@@ -15,7 +15,7 @@ const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const refs = [...html.matchAll(/(?:src|href)="((?:css|js|assets)\/[^"]+)"/g)].map((m) => m[1]);
 const missing = refs.filter((r) => !fs.existsSync(path.join(out, r)));
 if (missing.length) { console.error('Referências quebradas no index.html: ' + missing.join(', ')); process.exit(1); }
-const menu = ['background','logo','airship','button-gold','button-dark','button-lit','play','continue','settings','codex','workshop','credits','corner-top','corner-bottom','corner-right'];
+const menu = ['background','logo','airship-near','airship-mid','airship-far','button-gold','button-dark','button-lit','play','continue','settings','codex','workshop','credits','corner-top','corner-bottom','corner-right'];
 for (const name of menu) {
   const file = path.join(out, 'assets', 'menu', name + '.webp');
   if (!fs.existsSync(file) || !fs.statSync(file).size) { console.error('Asset obrigatório ausente: ' + name); process.exit(1); }

@@ -49,52 +49,51 @@
 .result-card.win .result-title { filter: drop-shadow(0 0 14px rgba(255,210,90,.6)); }
 .result-card.lose .result-title { background: linear-gradient(#ffb09a, #c0442c 60%, #6e1d10); -webkit-background-clip: text; background-clip: text; }
 
-/* Menu ilustrado: os arquivos WebP são opcionais; o visual anterior continua como fallback. */
-#screen-menu { overflow:hidden; isolation:isolate; background:
-  linear-gradient(90deg,rgba(15,10,7,.64),rgba(15,10,7,.24) 58%,rgba(15,10,7,.38)),
-  url('../assets/menu/background.webp') center/cover no-repeat; }
-#screen-menu .menu-art { position:absolute; inset:0; pointer-events:none; z-index:-1; overflow:hidden; }
-#screen-menu .menu-art::after { content:''; position:absolute; inset:0;
-  background:url('../assets/menu/corner-top.webp') left top/ min(19vw,170px) auto no-repeat,
-    url('../assets/menu/corner-bottom.webp') left bottom/min(25vw,240px) auto no-repeat,
-    url('../assets/menu/corner-right.webp') right bottom/min(15vw,135px) auto no-repeat; }
-#screen-menu .menu-ship { position:absolute; left:110%; top:12%; width:clamp(88px,16vw,190px); aspect-ratio:1.6;
-  animation: menu-fly 32s linear infinite; }
+
+/* Menu 0.3.2 — cenário ultrawide, sem veículos embutidos; sprites recortados e alinhados. */
+#screen-menu { overflow:hidden; isolation:isolate; background:#24212c; }
+#screen-menu .menu-art { position:absolute; inset:0; pointer-events:none; z-index:-1; overflow:hidden;
+  background:linear-gradient(90deg,rgba(15,10,7,.28),rgba(15,10,7,.08) 55%,rgba(15,10,7,.27)),url('../assets/menu/background.webp') center/cover no-repeat; }
+#screen-menu .menu-ship { position:absolute; left:100%; top:var(--top); width:var(--ship-width); aspect-ratio:var(--ratio);
+  animation:menu-fly var(--travel) linear infinite; animation-delay:var(--phase); opacity:var(--opacity); }
 #screen-menu .menu-ship::before { content:''; display:block; width:100%; height:100%;
-  background:url('../assets/menu/airship.webp') 0% 50%/400% 100% no-repeat;
-  animation:menu-propeller .8s steps(1,end) infinite,menu-bob 3s ease-in-out infinite; }
-#screen-menu .menu-ship.second { top:27%; width:clamp(54px,10vw,112px); opacity:.72; animation-duration:44s; animation-delay:-19s; }
-@keyframes menu-fly { from {transform:translateX(0)} to {transform:translateX(-145vw)} }
-@keyframes menu-propeller { 0% {background-position:0% 50%} 25% {background-position:33.3333% 50%} 50% {background-position:66.6667% 50%} 75%,100% {background-position:100% 50%} }
-@keyframes menu-bob { 0%,100% {transform:translateY(0)} 50% {transform:translateY(-6px)} }
-#screen-menu .menu-wrap { position:relative; z-index:1; max-width:1040px; }
+  background:var(--ship-image) 0% 50%/400% 100% no-repeat;
+  animation:menu-propeller .4s steps(4,end) infinite,menu-bob var(--bob) ease-in-out infinite; }
+#screen-menu .near { --ship-image:url('../assets/menu/airship-near.webp'); --ratio:320/190; --ship-width:clamp(80px,30vh,300px); --top:5%; --travel:25s; --phase:-7s; --opacity:1; --bob:5s; --lift:5px; }
+#screen-menu .mid { --ship-image:url('../assets/menu/airship-mid.webp'); --ratio:224/134; --ship-width:clamp(55px,18vh,185px); --top:19%; --travel:38s; --phase:-25s; --opacity:.85; --bob:6s; --lift:3px; }
+#screen-menu .far { --ship-image:url('../assets/menu/airship-far.webp'); --ratio:144/86; --ship-width:clamp(32px,10vh,105px); --top:31%; --travel:56s; --phase:-18s; --opacity:.62; --bob:8s; --lift:2px; }
+@keyframes menu-fly { from {transform:translateX(0)} to {transform:translateX(calc(-100vw - 100%))} }
+@keyframes menu-propeller { from {background-position:0% 50%} to {background-position:133.333333% 50%} }
+@keyframes menu-bob { 0%,100% {transform:translateY(0)} 50% {transform:translateY(calc(-1 * var(--lift)))} }
+#screen-menu .menu-wrap { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  width:min(90vw,190vh,1040px); max-width:100%; gap:clamp(8px,3vh,28px); align-items:center; }
 #screen-menu .logo { min-width:0; text-align:center; }
-#screen-menu .menu-logo-image { display:none; width:100%; max-height:52vh; object-fit:contain; filter:drop-shadow(0 5px 9px #160c05);
-  animation:menu-logo-glow 4s ease-in-out infinite; }
+#screen-menu .menu-logo-image { display:none; width:100%; height:auto; max-height:49vh; object-fit:contain; filter:drop-shadow(0 5px 9px #160c05);
+  animation:menu-logo-glow 5s ease-in-out infinite; }
 #screen-menu .logo.has-menu-logo .menu-logo-image { display:block; }
 #screen-menu .logo.has-menu-logo .title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 #screen-menu .logo.has-menu-logo .logo-gear { display:none; }
-#screen-menu .tagline { text-shadow:0 2px 4px #000,0 0 8px #062b3b; color:#b6efff; }
+#screen-menu .tagline { font-size:clamp(9px,2vh,14px); letter-spacing:.13em; text-shadow:0 2px 4px #000,0 0 8px #062b3b; color:#b6efff; }
 @keyframes menu-logo-glow { 0%,100% {filter:drop-shadow(0 5px 9px #160c05)} 50% {filter:drop-shadow(0 5px 9px #160c05) drop-shadow(0 0 8px #34a5bd88)} }
-#screen-menu .menu-buttons { position:relative; padding:12px; border-radius:16px; background:rgba(20,12,7,.48); }
-#screen-menu .menu-buttons .btn { transition:filter .16s,transform .12s; text-shadow:0 1px 2px #1b0f04; color:#ffe5ac; }
+#screen-menu .menu-buttons { position:relative; min-width:0; padding:0; background:none; align-items:center; gap:clamp(5px,1.5vh,12px); }
+#screen-menu .menu-buttons .btn { transition:filter .16s,transform .12s; text-shadow:0 1px 2px #1b0f04; color:#ffe5ac; border:0; box-shadow:none; background-color:transparent; padding:0 10%; font-size:clamp(10px,2.8vh,17px); letter-spacing:0; }
 #screen-menu .menu-buttons .btn:not(:disabled):hover { filter:brightness(1.13); }
 #screen-menu .menu-buttons .btn:focus-visible { outline:2px solid #7be5ff; outline-offset:3px; }
-#screen-menu .menu-buttons .btn:active:not(:disabled) { transform:translateY(2px) scale(.98); }
-#screen-menu .menu-buttons #btn-play { background:url('../assets/menu/button-gold.webp') center/100% 100% no-repeat,linear-gradient(#e8bd6a,#9a6820); color:#301505; text-shadow:0 1px 1px #fff0aa; border:0; box-shadow:none; }
-#screen-menu .menu-buttons #btn-continue { background:url('../assets/menu/button-lit.webp') center/100% 100% no-repeat,linear-gradient(#473126,#20150e); border:0; box-shadow:none; }
-#screen-menu .menu-grid .btn { background:url('../assets/menu/button-dark.webp') center/100% 100% no-repeat,linear-gradient(#3a2a1b,#22160d); border:0; box-shadow:none; display:flex; align-items:center; justify-content:center; gap:3px; font-size:clamp(10px,1.8vw,13px); letter-spacing:0; }
-#screen-menu .menu-grid .btn::before { content:''; width:clamp(18px,4vh,31px); aspect-ratio:1; flex:none; background:var(--menu-icon) center/contain no-repeat; }
+#screen-menu .menu-buttons .btn:active:not(:disabled) { transform:scale(.97); }
+#screen-menu .menu-buttons #btn-play { width:70%; aspect-ratio:520/160; min-height:0; background:url('../assets/menu/button-gold.webp') center/contain no-repeat; color:#301505; text-shadow:0 1px 1px #fff0aa; }
+#screen-menu .menu-buttons #btn-continue { width:70%; aspect-ratio:520/144; min-height:0; background:url('../assets/menu/button-lit.webp') center/contain no-repeat; }
+#screen-menu .menu-grid { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(4px,1.4vh,10px); }
+#screen-menu .menu-grid .btn { width:100%; aspect-ratio:520/144; min-height:0; background:url('../assets/menu/button-dark.webp') center/contain no-repeat; display:flex; align-items:center; justify-content:center; gap:3px; font-size:clamp(8px,2.25vh,13px); padding:0 9%; white-space:nowrap; }
+#screen-menu .menu-grid .btn::before { content:''; width:clamp(12px,3.6vh,24px); aspect-ratio:1; flex:none; background:var(--menu-icon) center/contain no-repeat; }
 #screen-menu [data-go=workshop] { --menu-icon:url('../assets/menu/workshop.webp'); }
 #screen-menu [data-go=codex] { --menu-icon:url('../assets/menu/codex.webp'); }
 #screen-menu [data-go=settings] { --menu-icon:url('../assets/menu/settings.webp'); }
 #screen-menu [data-go=credits] { --menu-icon:url('../assets/menu/credits.webp'); }
 #screen-menu .version { color:#fff1d3; text-shadow:0 1px 3px #000; z-index:2; }
-@media (max-height:430px) { #screen-menu .menu-buttons {padding:8px;gap:6px} #screen-menu .menu-grid {gap:6px} }
-@media (max-width:740px) { #screen-menu .menu-buttons {flex:0 1 44%;min-width:220px} #screen-menu .menu-grid .btn::before {width:18px} }
+@media (max-width:580px) and (orientation:landscape) { #screen-menu .menu-grid .btn::before { display:none; } }
+.menu-low #screen-menu .menu-logo-image { animation:none; }
+.menu-low #screen-menu .menu-ship::before { animation:menu-propeller .65s steps(4,end) infinite; }
 @media (prefers-reduced-motion:reduce) {
- #screen-menu .menu-ship,#screen-menu .menu-ship::before,#screen-menu .menu-logo-image {animation:none}
- #screen-menu .menu-ship {left:56%} #screen-menu .menu-ship.second {left:79%}
+ #screen-menu .menu-ship,#screen-menu .menu-ship::before,#screen-menu .menu-logo-image { animation:none; }
+ #screen-menu .near { left:55%; } #screen-menu .mid { left:29%; } #screen-menu .far { left:44%; }
 }
-.menu-low #screen-menu .menu-ship.second {display:none}
-.menu-low #screen-menu .menu-logo-image,.menu-low #screen-menu .menu-ship::before {animation:none}
