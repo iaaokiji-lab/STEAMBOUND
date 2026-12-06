@@ -3,6 +3,8 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
 const root = path.resolve(__dirname, '..');
 const win = process.platform === 'win32';
+const release = process.argv.includes('--release');
+const variant = release ? 'release' : 'debug';
 const step = (n, m) => console.log('\n=== [' + n + '] ' + m);
 const die = (m) => { console.error('\nERRO: ' + m); process.exit(1); };
 function run(cmd, args, cwd) {
@@ -20,7 +22,7 @@ if (!process.env.ANDROID_HOME && !process.env.ANDROID_SDK_ROOT) {
 }
 
 step('2/7', 'Instalando dependências (npm)');
-if (!fs.existsSync(path.join(root, 'node_modules', '@capacitor', 'cli'))) run('npm', ['install']);
+if (!fs.existsSync(path.join(root, 'node_modules', '@capacitor', 'cli'))) run('npm', ['ci']);
 
 step('3/7', 'Copiando o jogo para www/');
 run('node', ['tools/prepare-www.js']);
@@ -35,14 +37,14 @@ step('6/7', 'Sincronizando www/ com o Android');
 run('npx', ['cap', 'sync', 'android']);
 run('node', ['tools/patch-android.js']); // o sync pode regravar arquivos; reaplica (idempotente)
 
-step('7/7', 'Compilando o APK de depuração (Gradle)');
+step('7/7', 'Compilando o APK ' + variant + ' (Gradle)');
 const androidDir = path.join(root, 'android');
-run(win ? 'gradlew.bat' : './gradlew', ['assembleDebug'], androidDir);
+run(win ? 'gradlew.bat' : './gradlew', [release ? 'assembleRelease' : 'assembleDebug'], androidDir);
 
-const apk = path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
+const apk = path.join(androidDir, 'app', 'build', 'outputs', 'apk', variant, release ? 'app-release-unsigned.apk' : 'app-debug.apk');
 if (!fs.existsSync(apk)) die('o Gradle terminou, mas o APK não foi encontrado em ' + apk);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-const dest = path.join(root, 'dist', 'STEAMBOUND-Android-debug.apk');
+const dest = path.join(root, 'dist', release ? 'STEAMBOUND-Android-unsigned.apk' : 'STEAMBOUND-Android-debug.apk');
 fs.copyFileSync(apk, dest);
 const size = (fs.statSync(dest).size / 1048576).toFixed(2);
 const sha = crypto.createHash('sha256').update(fs.readFileSync(dest)).digest('hex');

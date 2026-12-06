@@ -1,11 +1,9 @@
 name: Build Android APK
 
-# 1) "build": gera STEAMBOUND-Android-debug.apk nos servidores do GitHub.
-# 2) "emulator-test": instala o APK num emulador Android REAL e roda tools/emulator-smoke-test.sh
-#    (botão Voltar, Home/retorno, plugin App do Capacitor, paisagem). Os resultados e capturas ficam em Artifacts.
-# Como usar: suba o projeto para um repositório → aba Actions → "Build Android APK" → Run workflow.
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     tags: ['v*']
@@ -13,52 +11,22 @@ on:
 permissions:
   contents: read
 
-jobs:
-  signing-check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - name: Validar secret e certificado sem expor credenciais
-        env:
-          ANDROID_SIGNING_BACKUP: ${{ secrets.ANDROID_SIGNING_BACKUP }}
-          EXPECTED_CERT_SHA256: '156314a4cfdb2a69369f3f491a29bc94ca85e4a5bb4c233610eeaf12478fe821'
-        run: |
-          set -euo pipefail
-          umask 077
-          if [ -z "$ANDROID_SIGNING_BACKUP" ]; then
-            echo "::error::ANDROID_SIGNING_BACKUP indisponível."
-            exit 1
-          fi
-          signing=$(mktemp -d)
-          trap 'rm -rf "$signing"' EXIT
-          printf '%s' "$ANDROID_SIGNING_BACKUP" | base64 -d > "$signing/backup.zip"
-          unzip -p "$signing/backup.zip" steambound.p12 > "$signing/key.p12"
-          unzip -p "$signing/backup.zip" senha.txt > "$signing/password"
-          actual=$(keytool -exportcert -alias steambound -keystore "$signing/key.p12" -storetype PKCS12 -storepass:file "$signing/password" | sha256sum | cut -d' ' -f1)
-          if [ "$actual" != "$EXPECTED_CERT_SHA256" ]; then
-            echo "::error::Certificado diferente do backup original."
-            exit 1
-          fi
-          printf 'STEAMBOUND signing check' > "$signing/probe.txt"
-          jar --create --file "$signing/probe.jar" -C "$signing" probe.txt
-          jarsigner -keystore "$signing/key.p12" -storetype PKCS12 -storepass:file "$signing/password" -keypass:file "$signing/password" "$signing/probe.jar" steambound >/dev/null
-          jarsigner -verify "$signing/probe.jar" >/dev/null
-          echo "Secret disponível, certificado original conferido e chave privada funcional."
-          echo "### Assinatura original validada" >> "$GITHUB_STEP_SUMMARY"
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
+jobs:
   build:
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Validar arquivos do jogo antes de preparar o Android
-        run: node tools/prepare-www.js
+      - name: Validar jogo, assets e scripts de empacotamento
+        run: npm test
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
@@ -67,12 +35,6 @@ jobs:
       - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Instalar dependências
         run: npm ci
-      - name: Validar o verificador com arquivos de exemplo
-        run: python3 tools/test-verify-apk.py
-      - name: Testar regras do jogo e atlas visual
-        run: |
-          node tests/mechanics-snapshot.js
-          node tests/art-smoke.js
       - name: Gerar APK
         run: node tools/build-apk.js
       - name: Verificar integridade e assets dentro do APK
@@ -89,157 +51,87 @@ jobs:
           if-no-files-found: error
 
 
-  publish-preview:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: STEAMBOUND-Android-debug, path: dist }
-      - name: Publicar APK de teste em Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          version=$(node -p "require('./package.json').version")
-          tag="test-v$version-build-$GITHUB_RUN_NUMBER"
-          apk="dist/STEAMBOUND-v$version-debug.apk"
-          mv dist/STEAMBOUND-Android-debug.apk "$apk"
-          sha256sum "$apk" > "$apk.sha256"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Pré-release já existente, preservada."
-          else
-            gh release create "$tag" "$apk" "$apk.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "STEAMBOUND v$version - teste $GITHUB_RUN_NUMBER" --notes "APK debug validado quanto à integridade. Teste em Android separado. Não é versão de distribuição; a assinatura temporária pode impedir instalação sobre outra versão."
-          fi
-          echo "APK de teste: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
-
   distribution:
-    needs: [build, signing-check]
-    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Verificar disponibilidade da assinatura original
-        id: signing
-        env:
-          ANDROID_SIGNING_BACKUP: ${{ secrets.ANDROID_SIGNING_BACKUP }}
-        run: |
-          if [ -n "$ANDROID_SIGNING_BACKUP" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Distribuição bloqueada: configure ANDROID_SIGNING_BACKUP. O APK de teste permanece disponível."
-          fi
       - uses: actions/setup-node@v4
-        if: steps.signing.outputs.available == 'true'
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
-        if: steps.signing.outputs.available == 'true'
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
-        if: steps.signing.outputs.available == 'true'
         with: { packages: platform-tools }
-      - if: steps.signing.outputs.available == 'true'
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Compilar distribuição
-        if: steps.signing.outputs.available == 'true'
         run: |
           npm ci
-          node tools/build-apk.js
-          cd android
-          ./gradlew assembleRelease
+          node tools/build-apk.js --release
       - name: Assinar e verificar certificado original
-        if: steps.signing.outputs.available == 'true'
         env:
           ANDROID_SIGNING_BACKUP: ${{ secrets.ANDROID_SIGNING_BACKUP }}
           EXPECTED_CERT_SHA256: '156314a4cfdb2a69369f3f491a29bc94ca85e4a5bb4c233610eeaf12478fe821'
         run: |
           set -euo pipefail
           umask 077
+          if [ -z "$ANDROID_SIGNING_BACKUP" ]; then
+            echo "::error::ANDROID_SIGNING_BACKUP indisponível."
+            exit 1
+          fi
           signing=$(mktemp -d)
           trap 'rm -rf "$signing"' EXIT
           printf '%s' "$ANDROID_SIGNING_BACKUP" | base64 -d > "$signing/backup.zip"
           unzip -p "$signing/backup.zip" steambound.p12 > "$signing/key.p12"
           unzip -p "$signing/backup.zip" senha.txt > "$signing/password"
+          python3 -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); b=p.read_bytes().rstrip(bytes([13,10])); p.write_bytes(b+bytes([10])); pathlib.Path(sys.argv[2]).write_bytes(b+bytes([10]))' "$signing/password" "$signing/key-password"
           actual=$(keytool -exportcert -alias steambound -keystore "$signing/key.p12" -storetype PKCS12 -storepass:file "$signing/password" | sha256sum | cut -d' ' -f1)
           test "$actual" = "$EXPECTED_CERT_SHA256" || { echo "::error::Certificado diferente do backup original. Publicação cancelada."; exit 1; }
           version=$(node -p "require('./package.json').version")
           sdk="$ANDROID_HOME/build-tools/34.0.0"
           apk="dist/STEAMBOUND-v$version.apk"
-          "$sdk/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$signing/aligned.apk"
-          # apksigner lê uma linha por senha e reutiliza o stream de cada arquivo.
-          python3 -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); b=p.read_bytes().rstrip(bytes([13,10])); p.write_bytes(b+bytes([10])); pathlib.Path(sys.argv[2]).write_bytes(b+bytes([10]))' "$signing/password" "$signing/key-password"
+          "$sdk/zipalign" -f 4 dist/STEAMBOUND-Android-unsigned.apk "$signing/aligned.apk"
           "$sdk/apksigner" sign --ks "$signing/key.p12" --ks-key-alias steambound --ks-pass "file:$signing/password" --key-pass "file:$signing/key-password" --out "$apk" "$signing/aligned.apk"
           "$sdk/apksigner" verify --verbose --print-certs "$apk" > "$signing/cert.txt"
           grep -Fqi "certificate SHA-256 digest: $EXPECTED_CERT_SHA256" "$signing/cert.txt"
           python3 tools/verify-apk.py "$apk"
-          sha256sum "$apk" > "$apk.sha256"
+          metadata=$("$sdk/aapt" dump badging "$apk" | sed -n '1p')
+          IFS=. read -r major minor patch <<< "$version"
+          code=$((10#$major * 10000 + 10#$minor * 100 + 10#$patch))
+          if [[ $metadata != "package: name='com.steambound.game' versionCode='$code' versionName='$version'"* ]]; then
+            echo "::error::Pacote ou versão do APK assinado divergente: $metadata"
+            exit 1
+          fi
+          (cd dist && sha256sum "${apk##*/}" > "${apk##*/}.sha256")
       - uses: actions/upload-artifact@v4
-        if: steps.signing.outputs.available == 'true'
         with:
           name: STEAMBOUND-distribuicao
           path: |
             dist/STEAMBOUND-v*.apk
             dist/STEAMBOUND-v*.apk.sha256
           if-no-files-found: error
-      - name: Publicar candidato assinado em Releases
-        if: steps.signing.outputs.available == 'true' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          version=$(node -p "require('./package.json').version")
-          tag="signed-test-v$version-build-$GITHUB_RUN_NUMBER"
-          apk="dist/STEAMBOUND-v$version.apk"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Candidato assinado existente preservado."
-          else
-            gh release create "$tag" "$apk" "$apk.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "STEAMBOUND v$version - candidato assinado $GITHUB_RUN_NUMBER" --notes "APK assinado com o certificado original verificado. Integridade validada; teste Android ainda não certificado. Instale apenas sobre versões com o mesmo certificado. Não desinstale o jogo para forçar a atualização."
-          fi
-
-  publish-official:
-    needs: [distribution, emulator-test]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: STEAMBOUND-distribuicao, path: dist }
-      - name: Conferir checksum antes da publicação
-        run: sha256sum -c dist/STEAMBOUND-v*.apk.sha256
-      - name: Publicar versão assinada
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          version=$(node -p "require('./package.json').version")
-          tag="v$version"
-          apk="dist/STEAMBOUND-$tag.apk"
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            test "$GITHUB_REF_NAME" = "$tag"
-          fi
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release existente preservada; aumente a versão para outra publicação."
-          else
-            gh release create "$tag" "$apk" "$apk.sha256" --target "$GITHUB_SHA" --title "STEAMBOUND $tag" --notes "APK de distribuição assinado com o certificado verificado. Atualização sobre instalações com a mesma assinatura."
-          fi
-
   emulator-test:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 25 # Teste independente: falhas ficam visíveis, sem remover o APK já publicado.
+    needs: [build, distribution]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.distribution.result == 'success' || needs.distribution.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SIGNED: ${{ needs.distribution.result == 'success' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: STEAMBOUND-Android-debug, path: dist }
+        with:
+          name: ${{ needs.distribution.result == 'success' && 'STEAMBOUND-distribuicao' || 'STEAMBOUND-Android-debug' }}
+          path: dist
+      - name: Conferir APK assinado e baixar a versão de referência
+        if: env.SIGNED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum -c STEAMBOUND-v*.apk.sha256)
+          gh release download 0.3.0 --pattern STEAMBOUND-0.3.0.apk --dir dist
+          (cd dist && printf '%s\n' '86d3995c245d294b8120316a7c15a362d320fa9e612d54b7b5e2758511bdec56  STEAMBOUND-0.3.0.apk' | sha256sum -c)
       - name: Liberar espaço e verificar recursos do emulador
         run: |
           set -eu
@@ -272,10 +164,47 @@ jobs:
           ram-size: 2048M
           emulator-boot-timeout: 420
           disable-animations: true
-          script: STEAMBOUND_ALLOW_RESET=1 bash tools/emulator-smoke-test.sh dist/STEAMBOUND-Android-debug.apk
+          script: bash tools/ci-android-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: emulator-test-resultado
           path: emulator-out/
           if-no-files-found: warn
+
+
+  publish-official:
+    needs: [distribution, emulator-test]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with: { name: STEAMBOUND-distribuicao, path: dist }
+      - name: Publicar o APK assinado que passou no emulador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if [[ "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "::error::A tag $GITHUB_REF_NAME deve ser $tag."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::O commit da versão deve estar no histórico de main."
+            exit 1
+          fi
+          apk="STEAMBOUND-$tag.apk"
+          (cd dist && sha256sum -c "$apk.sha256")
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::A release $tag já existe. Preserve os APKs publicados e use outra versão."
+            exit 1
+          fi
+          gh release create "$tag" "dist/$apk" "dist/$apk.sha256" --verify-tag --latest --title "STEAMBOUND $tag" --notes "APK com assinatura original verificada. Instalação e atualização a partir do APK 0.3.0 aprovadas em emulador Android."

@@ -70,8 +70,8 @@
       if (!active) {
         this.lastBack = 0;
         if (SB.App) SB.App.autoPause();           // volta pausado: o jogador retoma tocando em Continuar
-        if (A && A.ctx && A.ctx.state === 'running') A.ctx.suspend();
-      } else if (A && A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
+        if (A && A.ctx && A.ctx.state === 'running') A.ctx.suspend().catch((err) => log('audio suspend falhou: ' + err));
+      } else if (A && A.ctx && A.ctx.state === 'suspended') A.ctx.resume().catch((err) => log('audio resume falhou: ' + err));
     },
 
     /** Voltar nunca fecha o app no meio de uma partida; no menu principal exige duplo toque */

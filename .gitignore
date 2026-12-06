@@ -1,10 +1,8 @@
 node_modules/
 www/
 dist/
-android/.gradle/
-android/build/
-android/app/build/
-android/local.properties
+/android/
+/emulator-out/
 *.keystore
 .DS_Store
 *.p12

@@ -1,9 +1,14 @@
 # STEAMBOUND — versão Android (Capacitor)
 
-## Caminho A — GitHub Actions (mais fácil; não instala nada no seu computador)
-1. Crie um repositório no GitHub e envie **todo o conteúdo desta pasta** (incluindo `.github/`).
-2. Aba **Actions → Build Android APK → Run workflow**.
-3. Ao terminar (~5–10 min), baixe **STEAMBOUND-Android-debug** em *Artifacts* (um ZIP contendo `STEAMBOUND-Android-debug.apk`).
+## GitHub Actions
+
+Na aba **Actions → Build Android APK**, abra a execução desejada. A execução separa os APKs em **Artifacts**.
+
+| Origem | Geração e teste |
+| --- | --- |
+| Pull request para `main` | APK debug em `STEAMBOUND-Android-debug`, com teste de interface no emulador |
+| Push ou execução manual em `main` | APK de distribuição em `STEAMBOUND-distribuicao`, verificado e testado sobre o APK 0.3.0 |
+| Tag `vX.Y.Z` apontando para o histórico de `main` | Publicação em Releases após aprovação do mesmo APK assinado no emulador |
 
 ## Caminho B — Script local
 Requisitos: **Node 18+**, **JDK 17**, **Android SDK** (instalado pelo Android Studio; defina `ANDROID_HOME`, ex.: `~/Android/Sdk`).
@@ -25,15 +30,9 @@ npx cap open android      # Build ▸ Build Bundle(s)/APK(s) ▸ Build APK(s)
 O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk` (renomeie para `STEAMBOUND-Android-debug.apk`).
 
 ## Como verificar de verdade (runtime real do Capacitor)
-**1. Automático, no GitHub:** o workflow tem dois jobs. `build` gera o APK; `emulator-test` instala o APK num **emulador Android real** (API 33) e roda
-`tools/emulator-smoke-test.sh`, que usa teclas reais (`KEYCODE_BACK`, `KEYCODE_HOME`) e lê o logcat. Confere: app abre em paisagem, `native.js` detecta
-a plataforma e o plugin App, listeners registrados, Voltar no menu/batalha, ida e volta de segundo plano, saída por duplo Voltar e ausência de erros fatais.
-Em *Actions → (execução) → Artifacts* baixe `emulator-test-resultado` (capturas de tela + `logcat.txt`).
-Consulte o resultado do teste e as capturas no histórico de Actions.
+**1. Automático no GitHub.** Em *Actions → execução → Artifacts*, baixe `emulator-test-resultado` para consultar os passos, capturas e logcat. O teste opera o jogo por toques e teclas Android e verifica paisagem, plugin App, Voltar, Home e retomada. Quando há APK assinado, o teste cria uma partida em 0.3.0, atualiza com `adb install -r` e verifica se *Continuar* carrega a partida.
 
-**2. Em um aparelho de teste sem progresso a preservar (o script desinstala o jogo):** `bash tools/emulator-smoke-test.sh STEAMBOUND-Android-debug.apk` (precisa de `adb` e Python 3).
-Para ver os marcadores ao vivo: `adb logcat | grep STEAMBOUND`. Esperado ao abrir:
-`native-init platform=android app-plugin=ok via=…` · `listener backButton=ok` · `listener appStateChange=ok`.
+**2. Dispositivo de teste sem instalação do STEAMBOUND.** Use `bash tools/emulator-smoke-test.sh APK [APK-BASE]`, com ADB e Python 3. O script interrompe o teste quando encontra uma instalação prévia. Em um aparelho físico, confirme o aviso de tela cheia do Android caso apareça.
 
 **3. Checklist manual (5 minutos):**
 - [ ] Abre em paisagem, sem barras do sistema. *Configurações ▸ Integração* mostra `plugin App: ok · Voltar: ok · Ciclo de vida: ok`.
@@ -67,14 +66,12 @@ Se *Integração* mostrar `plugin App: ausente` ou `Voltar: proteção por hist�
 Batalha → **pausa** (nunca fecha) · pausado → pergunta se quer sair (se há onda em andamento) · seleção/construção → cancela · modal → fecha · Oficina/Coleção/Configurações/História/Briefing/Resultado → menu · **menu principal → "Pressione voltar novamente para sair"** (2 toques em 2 s).
 Ao ir para segundo plano o jogo **pausa** e o áudio é suspenso; ao voltar, o jogador retoma tocando em *Continuar*.
 
-## Gerar novas versões
-Para distribuir versões que instalem por cima da anterior e mantenham o progresso, use o APK assinado de distribuição desde a primeira instalação. O APK debug de cada execução no GitHub usa uma chave temporária.
+## Publicar novas versões
 
-1. Para atualizar a versão 0.3.0 distribuída, use a chave **steambound.p12** e a senha do backup privado entregue com o APK. Guarde esse backup fora do repositório.
-2. Em **Settings → Secrets and variables → Actions**, cadastre **ANDROID_SIGNING_BACKUP**. O valor é o backup ZIP de assinatura codificado em base64 em uma única linha. No Linux, `base64 -w0 STEAMBOUND-chave-privada.zip` produz o valor. Mantenha esse valor privado.
-3. Edite o jogo e atualize a versão em `package.json`, `js/data.js` e o cache em `service-worker.js`. Use versões crescentes no formato X.Y.Z, com Y e Z entre 0 e 99. Mantenha o mesmo appId e a mesma chave.
-4. Envie o código para main e publique a tag correspondente, por exemplo `v0.3.1` para a versão `0.3.1`. Em **Actions → Build Android APK → Artifacts**, baixe **STEAMBOUND-v0.3.1** e extraia o APK. Abra-o no Android para instalar ou atualizar.
-
+1. Atualize `package.json`, `package-lock.json`, `SB.VERSION` em `js/data.js` e `CACHE_VERSION` em `service-worker.js`. Use X.Y.Z com Y e Z de 0 a 99, sem zeros à esquerda, e uma versão acima da distribuída aos jogadores.
+2. Mantenha `com.steambound.game` e o certificado original. O GitHub Actions usa o secret `ANDROID_SIGNING_BACKUP`, que contém o backup privado em base64. A chave e a senha ficam fora do Git.
+3. Faça o merge em `main` e verifique o teste do candidato assinado no emulador. No celular, teste a instalação sobre a versão assinada já instalada, a preservação do progresso e a checklist acima.
+4. Crie e envie a tag correspondente, por exemplo `v0.3.5` para a versão `0.3.5`. O workflow publica o APK e o SHA-256 em **Releases** após verificar a tag, o certificado, o pacote, a versão, os arquivos do jogo e o teste Android. O documento de [auditoria de releases](docs/RELEASE-AUDIT.md) identifica os APKs históricos.
 
 ## Salvamento
 Usa `localStorage` da WebView (persiste entre aberturas do app; **é apagado ao desinstalar ou ao limpar os dados do app**). O mesmo código de salvamento da versão web foi mantido.
@@ -89,8 +86,3 @@ Usa `localStorage` da WebView (persiste entre aberturas do app; **é apagado ao 
 - `SDK location not found`: defina `ANDROID_HOME` ou crie `android/local.properties` com `sdk.dir=/caminho/do/Sdk`.
 - Licenças do SDK: `sdkmanager --licenses`.
 - Tela branca ao abrir: rode `node tools/prepare-www.js && npx cap sync android` e recompile; inspecione com `chrome://inspect` (ative `webContentsDebuggingEnabled` em `capacitor.config.json` só durante testes).
-
-## Publicação e assinatura (workflow atualizado)
-- O APK debug validado fica em **Actions / Artifacts** e numa pré-release de teste em **Releases**, separado da versão oficial. Não instale por cima de um app com certificado diferente.
-- A distribuição oficial exige testes Android aprovados e o secret `ANDROID_SIGNING_BACKUP`. O backup privado já existente contém a chave de distribuição; a impressão digital pública do certificado é fixada no workflow. Não gere outra chave para atualizar uma instalação antiga. Não envie a chave ou senha ao Git.
-- Sem o secret, a pré-release debug continua disponível, mas a versão oficial não é publicada. Falhas do emulador e da distribuição não apagam o APK debug.

@@ -22,14 +22,20 @@ log('orientação paisagem configurada');
 
 /* 1b) Versão do app (versionName = package.json; versionCode cresce a cada versão, exigido pelo Android para atualizar por cima) */
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-const [maj, min, pat] = pkg.version.split('.').map((n) => parseInt(n, 10) || 0);
+if (!/^(0|[1-9]\d*)\.(0|[1-9]\d?)\.(0|[1-9]\d?)$/.test(pkg.version)) die('use uma versão X.Y.Z sem zeros à esquerda, com Y e Z de 0 a 99');
+const [maj, min, pat] = pkg.version.split('.').map(Number);
+const code = maj * 10000 + min * 100 + pat;
+if (code < 1 || code > 2100000000) die('versionCode fora do intervalo Android: ' + code);
 const gradlePath = path.join(androidDir, 'app', 'build.gradle');
 if (fs.existsSync(gradlePath)) {
   let gr = fs.readFileSync(gradlePath, 'utf8');
-  gr = gr.replace(/versionCode\s+\d+/, 'versionCode ' + (maj * 10000 + min * 100 + pat)).replace(/versionName\s+"[^"]*"/, 'versionName "' + pkg.version + '"');
+  if (!/versionCode\s+\d+/.test(gr) || !/versionName\s+"[^"]*"/.test(gr)) {
+    die('não consegui localizar versionCode e versionName em app/build.gradle');
+  }
+  gr = gr.replace(/versionCode\s+\d+/, 'versionCode ' + code).replace(/versionName\s+"[^"]*"/, 'versionName "' + pkg.version + '"');
   fs.writeFileSync(gradlePath, gr);
-  log('versão ' + pkg.version + ' (versionCode ' + (maj * 10000 + min * 100 + pat) + ')');
-} else log('aviso: app/build.gradle não encontrado, versão não ajustada');
+  log('versão ' + pkg.version + ' (versionCode ' + code + ')');
+} else die('app/build.gradle não encontrado');
 
 /* 2) Temas: tela cheia e área de entalhe (notch) */
 const stylesPath = path.join(main, 'res', 'values', 'styles.xml');
