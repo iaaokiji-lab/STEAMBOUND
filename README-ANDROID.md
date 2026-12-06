@@ -29,7 +29,7 @@ O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk` (renomeie para 
 `tools/emulator-smoke-test.sh`, que usa teclas reais (`KEYCODE_BACK`, `KEYCODE_HOME`) e lê o logcat. Confere: app abre em paisagem, `native.js` detecta
 a plataforma e o plugin App, listeners registrados, Voltar no menu/batalha, ida e volta de segundo plano, saída por duplo Voltar e ausência de erros fatais.
 Em *Actions → (execução) → Artifacts* baixe `emulator-test-resultado` (capturas de tela + `logcat.txt`).
-> Este job **nunca foi executado** (só o `build` é obrigatório; o de emulador tem `continue-on-error`). Se falhar, envie o `logcat.txt`/saída do job para ajustar.
+Consulte o resultado do teste e as capturas no histórico de Actions.
 
 **2. Em um aparelho de teste sem progresso a preservar (o script desinstala o jogo):** `bash tools/emulator-smoke-test.sh STEAMBOUND-Android-debug.apk` (precisa de `adb` e Python 3).
 Para ver os marcadores ao vivo: `adb logcat | grep STEAMBOUND`. Esperado ao abrir:
@@ -71,7 +71,7 @@ Ao ir para segundo plano o jogo **pausa** e o áudio é suspenso; ao voltar, o j
 Para distribuir versões que instalem por cima da anterior e mantenham o progresso, use o APK assinado de distribuição desde a primeira instalação. O APK debug de cada execução no GitHub usa uma chave temporária.
 
 1. Para atualizar a versão 0.3.0 distribuída, use a chave **steambound.p12** e a senha do backup privado entregue com o APK. Guarde esse backup fora do repositório.
-2. Em **Settings → Secrets and variables → Actions**, cadastre **ANDROID_KEYSTORE_BASE64** com o arquivo codificado em base64, **ANDROID_KEY_ALIAS** com `steambound` e **ANDROID_STORE_PASSWORD** e **ANDROID_KEY_PASSWORD** com a senha do PKCS12. Nunca envie a chave ao repositório.
+2. Em **Settings → Secrets and variables → Actions**, cadastre **ANDROID_SIGNING_BACKUP**. O valor é o backup ZIP de assinatura codificado em base64 em uma única linha. No Linux, `base64 -w0 STEAMBOUND-chave-privada.zip` produz o valor. Mantenha esse valor privado.
 3. Edite o jogo e atualize a versão em `package.json`, `js/data.js` e o cache em `service-worker.js`. Use versões crescentes no formato X.Y.Z, com Y e Z entre 0 e 99. Mantenha o mesmo appId e a mesma chave.
 4. Envie o código para main e publique a tag correspondente, por exemplo `v0.3.1` para a versão `0.3.1`. Em **Actions → Build Android APK → Artifacts**, baixe **STEAMBOUND-v0.3.1** e extraia o APK. Abra-o no Android para instalar ou atualizar.
 

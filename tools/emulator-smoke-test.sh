@@ -2,7 +2,9 @@
 # Teste de fumaça REAL via adb (emulador ou celular com depuração USB): instala o APK e confere a integração
 # com o runtime real do Capacitor lendo o logcat (marcadores "[STEAMBOUND]" gerados por js/native.js).
 # Uso: bash tools/emulator-smoke-test.sh dist/STEAMBOUND-Android-debug.apk
-set -uo pipefail
+set -u
+# grep -q encerra a leitura ao encontrar o marcador. O produtor pode receber SIGPIPE.
+# Use o status do filtro final nas verificações de presença.
 APK="${1:-dist/STEAMBOUND-Android-debug.apk}"
 PKG=com.steambound.game; ACT="$PKG/.MainActivity"; OUT="${OUT:-emulator-out}"
 mkdir -p "$OUT"; PASS=0; FAIL=0

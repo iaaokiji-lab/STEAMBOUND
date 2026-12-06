@@ -46,21 +46,20 @@ jobs:
       - name: Assinar APK de distribuição
         if: startsWith(github.ref, 'refs/tags/')
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_SIGNING_BACKUP: ${{ secrets.ANDROID_SIGNING_BACKUP }}
         run: |
           set -eu
           umask 077
-          keyfile=$(mktemp)
-          trap 'rm -f "$keyfile"' EXIT
-          test -n "$KEYSTORE_BASE64" || { echo "Configure a chave de distribuição conforme README-ANDROID.md"; exit 1; }
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keyfile"
+          signing=$(mktemp -d)
+          trap 'rm -rf "$signing"' EXIT
+          test -n "$ANDROID_SIGNING_BACKUP" || { echo "Configure o secret ANDROID_SIGNING_BACKUP"; exit 1; }
+          printf '%s' "$ANDROID_SIGNING_BACKUP" | base64 -d > "$signing/backup.zip"
+          unzip -p "$signing/backup.zip" steambound.p12 > "$signing/key.p12"
+          unzip -p "$signing/backup.zip" senha.txt > "$signing/password"
           sdk="$ANDROID_HOME/build-tools/34.0.0"
           "$sdk/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           apk="dist/STEAMBOUND-$GITHUB_REF_NAME.apk"
-          "$sdk/apksigner" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          "$sdk/apksigner" sign --ks "$signing/key.p12" --ks-key-alias steambound --ks-pass "file:$signing/password" --key-pass "file:$signing/password" --out "$apk" "$RUNNER_TEMP/aligned.apk"
           "$sdk/apksigner" verify --verbose "$apk"
       - uses: actions/upload-artifact@v4
         if: startsWith(github.ref, 'refs/tags/')
