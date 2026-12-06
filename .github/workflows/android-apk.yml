@@ -158,7 +158,8 @@ jobs:
         with:
           api-level: 33
           arch: x86_64
-          target: google_apis
+          # A imagem AOSP evita a janela de ANR do Pixel Launcher no boot.
+          target: default
           profile: pixel_6
           disk-size: 2048M
           ram-size: 2048M

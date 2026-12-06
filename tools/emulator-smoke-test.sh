@@ -154,6 +154,7 @@ pass 'Home pausa a partida e a pausa permanece após retornar'
 tap 'Voltar ao menu'
 see 'Jogar'
 key KEYCODE_BACK
+sleep 0.5
 focused || fail 'primeiro Voltar fechou o menu'
 sleep 2.2
 # Executar ambas as teclas no mesmo shell evita a latência de duas sessões ADB.
