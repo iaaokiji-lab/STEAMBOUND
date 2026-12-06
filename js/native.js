@@ -68,6 +68,7 @@
       const A = SB.Audio;
       log('app-state active=' + active);
       if (!active) {
+        this.lastBack = 0;
         if (SB.App) SB.App.autoPause();           // volta pausado: o jogador retoma tocando em Continuar
         if (A && A.ctx && A.ctx.state === 'running') A.ctx.suspend();
       } else if (A && A.ctx && A.ctx.state === 'suspended') A.ctx.resume();

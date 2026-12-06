@@ -11,7 +11,16 @@
     ctx.save(); ctx.translate(x,y); if(angle) ctx.rotate(angle);
     ctx.drawImage(image,...f,-dw/2,-dh*anchor,dw,dh); ctx.restore(); return true;
   }
-  SB.Art = { frames, draw, get ready(){return ready;} };
+  // Existing menu sheets are four equal-width frames, loaded independently.
+  const ships = {};
+  function shipFrame(time, phase=0) { return ((Math.floor(time*14+phase)%4)+4)%4; }
+  function drawShip(ctx,name,x,y,w,time,phase=0) {
+    const im=ships[name]; if(!im || !im.complete || !im.naturalWidth || im.naturalWidth%4) return false;
+    const sw=im.naturalWidth/4, sh=im.naturalHeight, h=w*sh/sw;
+    ctx.drawImage(im,shipFrame(time,phase)*sw,0,sw,sh,x-w/2,y-h/2,w,h);
+    return true;
+  }
+  SB.Art = { frames, draw, drawShip, shipFrame, get ready(){return ready;} };
   if(typeof Image !== 'undefined') {
     image=new Image();
     image.onload=()=>{ if(image.naturalWidth!==640||image.naturalHeight!==640)return;
@@ -19,5 +28,8 @@
       if(SB.App && SB.App.renderer) SB.App.renderer.dirty=true;
     };
     image.src='assets/art/game.webp';
+    if(typeof document !== 'undefined') for(const name of ['far','mid','near']) {
+      const im=ships[name]=new Image(); im.src='assets/menu/airship-'+name+'.webp';
+    }
   }
 })();

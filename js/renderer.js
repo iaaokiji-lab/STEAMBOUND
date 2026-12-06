@@ -77,7 +77,7 @@
       const ctx = this.ctx, time = game.time;
       this.background(time, game, game.shake);
       this.drawSlots(game, ui, time);
-      for (const t of game.towers) SB.Art.draw(ctx, 'pad'+t.level, t.x, t.y+1, 68, 33, 0, .6);
+      for (const t of game.towers) SB.Art.draw(ctx, 'pad'+t.level, t.x, t.y+4, 58, 25, 0, .6);
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
       for (const t of towers) S.drawTower(ctx, t, time);
       this.drawRange(game, ui);
@@ -162,8 +162,13 @@
         if (!q.on) continue;
         const a = q.life / q.max;
         switch (q.kind) {
-          case 'smoke': ctx.globalAlpha = a * 0.42; S.circ(ctx, q.x, q.y, q.size, q.color); break;
-          case 'steam': ctx.globalAlpha = a * 0.55; S.circ(ctx, q.x, q.y, q.size, q.color); break;
+          case 'smoke': case 'steam': {
+            ctx.globalAlpha = a * (q.kind==='smoke'?.32:.42);
+            if(this.low || q.size<=0) { S.circ(ctx,q.x,q.y,Math.max(.1,q.size),q.color); break; }
+            const grad=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.size);
+            grad.addColorStop(0,q.color);grad.addColorStop(.38,q.color);grad.addColorStop(1,'rgba(140,150,155,0)');
+            ctx.fillStyle=grad;ctx.beginPath();ctx.arc(q.x,q.y,q.size,0,TAU);ctx.fill();break;
+          }
           case 'fire': ctx.globalAlpha = Math.min(1, a * 1.6); S.circ(ctx, q.x, q.y, q.size, q.color); break;
           case 'flash': ctx.globalAlpha = a * 0.85; if(this.low || !SB.Art.draw(ctx,q.size>18?'blast':'flash',q.x,q.y,q.size*2.4,q.size*2.4)) S.circ(ctx,q.x,q.y,q.size,q.color); break;
           case 'spark': ctx.globalAlpha = Math.min(1,a*2); if(this.low || !SB.Art.draw(ctx,'spark',q.x,q.y,q.size*3,q.size*3,q.rot)) {ctx.fillStyle=q.color;ctx.fillRect(q.x-q.size/2,q.y-q.size/2,q.size,q.size);} break;

@@ -97,3 +97,20 @@
  #screen-menu .menu-ship,#screen-menu .menu-ship::before,#screen-menu .menu-logo-image { animation:none; }
  #screen-menu .near { left:55%; } #screen-menu .mid { left:29%; } #screen-menu .far { left:44%; }
 }
+
+/* 0.3.4: travel, lift and propeller use independent animation layers. */
+#screen-menu .menu-ship { will-change:transform; }
+#screen-menu .menu-ship::before { animation:menu-propeller .28s steps(4,end) infinite,menu-bob var(--bob) ease-in-out infinite; }
+#screen-menu .near { --travel:34s; --phase:-8s; --bob:7s; --lift:4px; }
+#screen-menu .mid { --travel:48s; --phase:-31s; --bob:9s; --lift:3px; }
+#screen-menu .far { --travel:66s; --phase:-48s; --bob:11s; --lift:2px; }
+@keyframes menu-fly { from { transform:translate3d(0,0,0); } to { transform:translate3d(calc(-100vw - 100% - 2px),0,0); } }
+@keyframes menu-bob { 0%,100% { transform:translateY(0) rotate(-.45deg); } 50% { transform:translateY(calc(-1 * var(--lift))) rotate(.45deg); } }
+#screen-menu .menu-buttons .btn { font-size:clamp(12px,3.6vh,18px); }
+#screen-menu .menu-grid .btn { font-size:clamp(10px,2.75vh,15px); }
+#screen-menu .menu-wrap { width:min(92vw,205vh,1100px); }
+#screen-menu .menu-buttons #btn-play,#screen-menu .menu-buttons #btn-continue { width:76%; }
+#screen-menu .tagline { color:#d4f5ff; text-shadow:0 1px 4px #000,0 0 10px #000; }
+#screen-menu .menu-buttons .btn:disabled { opacity:.6; }
+.menu-low #screen-menu .menu-ship::before { animation:menu-propeller .48s steps(4,end) infinite; }
+@media(prefers-reduced-motion:reduce){#screen-menu .menu-ship,#screen-menu .menu-ship::before,#screen-menu .menu-logo-image {animation:none!important;}}

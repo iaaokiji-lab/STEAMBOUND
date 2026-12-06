@@ -40,7 +40,7 @@ try: root = ET.parse(sys.argv[2]).getroot()
 except Exception: sys.exit(1)
 for n in root.iter('node'):
     txt = ((n.get('text') or '') + ' ' + (n.get('content-desc') or '')).lower()
-    if t in txt:
+    if t in txt and n.get('enabled') != 'false' and n.get('clickable') == 'true':
         m = re.findall(r'\d+', n.get('bounds') or '')
         if len(m) == 4:
             x1, y1, x2, y2 = map(int, m); print((x1 + x2) // 2, (y1 + y2) // 2); sys.exit(0)
@@ -84,7 +84,9 @@ check "listener appStateChange registrado" "logs | grep -q '\[STEAMBOUND\] liste
 echo "== Botão Voltar (tecla real do Android) =="
 key KEYCODE_BACK; check "Voltar no menu só avisa; app continua aberto" "logs | grep -q '\[STEAMBOUND\] back=warn' && resumed"
 sleep 2.3
-check "tocar em Jogar" "tap_text 'Jogar'"; tap_text 'Pular' >/dev/null; check "iniciar a defesa" "tap_text 'Iniciar'"
+# Recover the foreground for independent tests if the menu Back assertion failed.
+if ! resumed; then launch 3; wait_for 45 native_ready || true; fi
+check "tocar em Jogar" "tap_text 'Jogar'"; tap_text 'Pular' >/dev/null; check "iniciar a defesa" "tap_text 'Iniciar Defesa'"
 sleep 3; shot 02-batalha
 check "partida iniciou" "logs | grep -q '\[STEAMBOUND\] run-start'"
 key KEYCODE_BACK; check "Voltar na batalha PAUSA e não fecha" "logs | grep -q '\[STEAMBOUND\] back=pause' && resumed"; shot 03-pausa

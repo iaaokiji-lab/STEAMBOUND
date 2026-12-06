@@ -274,7 +274,7 @@
       else if (!game.canStartWave()) { label = 'Onda ' + w.next + '…'; dis = true; }
       else if (game.state === 'ready') label = 'Iniciar onda 1';
       else label = 'Próxima onda ' + (w.next + 1);
-      if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = '▶ ' + label; wb.disabled = dis || SB.App.paused; }
+      if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = label; wb.disabled = dis || SB.App.paused; }
       const sp = SB.App.speedLabel(); set('speed', 'btn-speed', sp);
       for (const id of SB.TOWER_ORDER) {
         const card = this.cards[id], poor = e.scrap < SB.TOWERS[id].cost;
