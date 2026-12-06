@@ -15,6 +15,7 @@ Inventário de Releases em 6 de dezembro de 2026.
 - Nos builds 21, 23 e 24, o workflow registrou falhas após abrir o jogo no emulador. No [build 24](https://github.com/iaaokiji-lab/STEAMBOUND/actions/runs/47712454831), o log e a árvore de acessibilidade mostram a janela `ImmersiveModeConfirmation` do Android sobre o app. O teste registra foco e configura a confirmação de tela cheia no emulador descartável antes de começar.
 - O build 26 compilou e instalou, mas uma janela de ANR do Pixel Launcher roubou o foco durante a inicialização. O emulador do CI usa a imagem AOSP para retirar esse componente do teste.
 - No build 27, a imagem AOSP abriu o jogo, mas o renderizador do emulador relatou perda do buffer gráfico e encerramento de uma chamada ADB. O CI seleciona o SwiftShader explicitamente e limita o tempo de coleta de diagnóstico quando o emulador perde a conexão.
+- No build 28, o menu foi renderizado. A árvore de acessibilidade retornou `JOGAR` em maiúsculas por causa do CSS. O teste usa os IDs dos controles quando disponíveis e compara os outros rótulos sem diferenciar maiúsculas e minúsculas.
 - O build 24 gerou os APKs debug e assinado. A etapa que liberava a publicação oficial usava o resultado de um teste do APK debug. O workflow atualizado instala e testa o próprio APK assinado, incluindo a atualização sobre 0.3.0.
 - O service worker buscava o `index.html` para qualquer requisição que falhasse offline. Agora o fallback é restrito a navegação. Arquivos em cache pertencem à versão e ao escopo do jogo.
 

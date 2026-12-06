@@ -52,15 +52,17 @@ import sys
 import xml.etree.ElementTree as ET
 
 filename, package, label, kind = sys.argv[1:]
+needle = label.casefold()
 for node in ET.parse(filename).iter("node"):
     if node.get("package") != package:
         continue
-    names = [node.get("text", "").strip(), node.get("content-desc", "").strip()]
+    names = [node.get("text", "").strip().casefold(), node.get("content-desc", "").strip().casefold()]
     if kind == "label":
-        if any(label in name for name in names):
+        if any(needle in name for name in names):
             sys.exit(0)
         continue
-    if label not in names or node.get("enabled") != "true":
+    matches = node.get("resource-id") == label[1:] if label.startswith("#") else needle in names
+    if not matches or node.get("enabled") != "true":
         continue
     bounds = re.findall(r"\d+", node.get("bounds", ""))
     if len(bounds) == 4:
@@ -96,12 +98,12 @@ if [[ -n "$BASE_APK" ]]; then
   adb install "$BASE_APK"
   launch
   wait_for 25 focused || fail 'versão inicial sem foco'
-  tap 'Jogar'
-  tap 'Pular'
-  tap 'Iniciar Defesa'
-  tap 'Pausar'
-  tap 'Voltar ao menu'
-  see 'Continuar'
+  tap '#btn-play'
+  tap '#story-skip'
+  tap '#brief-start'
+  tap '#btn-pause'
+  tap '#pause-menu'
+  see '#btn-continue'
   adb shell am force-stop "$PKG"
   adb install -r "$APK"
   pass 'APK assinado instalado por cima do APK de referência'
@@ -113,7 +115,7 @@ fi
 adb logcat -c
 launch
 wait_for 25 focused || fail 'jogo sem foco após abrir'
-see 'Jogar'
+see '#btn-play'
 shot 01-menu
 python3 - "$OUT/01-menu.png" <<'PY'
 import struct
@@ -131,36 +133,36 @@ see 'plugin App: ok' label
 see 'Voltar: ok' label
 see 'Ciclo de vida: ok' label
 key KEYCODE_BACK
-see 'Jogar'
+see '#btn-play'
 pass 'plugin App ativo e Voltar fecha configurações'
 
 if [[ -n "$BASE_APK" ]]; then
-  tap 'Continuar'
+  tap '#btn-continue'
   pass 'atualização preservou a partida salva'
 else
-  tap 'Jogar'
-  tap 'Pular'
-  tap 'Iniciar Defesa'
+  tap '#btn-play'
+  tap '#story-skip'
+  tap '#brief-start'
 fi
-see 'Pausar'
+see '#btn-pause'
 shot 02-batalha
 key KEYCODE_BACK
-see 'Pausado' label
+see '#pause-resume'
 shot 03-pausa
 pass 'Voltar na batalha pausa'
-tap 'Continuar'
-see 'Pausar'
+tap '#pause-resume'
+see '#btn-pause'
 key KEYCODE_HOME
 wait_for 20 background || fail 'Home não colocou o app em segundo plano'
 sleep 2
 launch
 wait_for 25 focused || fail 'app sem foco após retorno'
-see 'Pausado' label
+see '#pause-resume'
 shot 04-retorno
 pass 'Home pausa a partida e a pausa permanece após retornar'
 
-tap 'Voltar ao menu'
-see 'Jogar'
+tap '#pause-menu'
+see '#btn-play'
 key KEYCODE_BACK
 sleep 0.5
 focused || fail 'primeiro Voltar fechou o menu'
