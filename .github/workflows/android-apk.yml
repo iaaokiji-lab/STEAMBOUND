@@ -14,6 +14,40 @@ permissions:
   contents: read
 
 jobs:
+  signing-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Validar secret e certificado sem expor credenciais
+        env:
+          ANDROID_SIGNING_BACKUP: ${{ secrets.ANDROID_SIGNING_BACKUP }}
+          EXPECTED_CERT_SHA256: '156314a4cfdb2a69369f3f491a29bc94ca85e4a5bb4c233610eeaf12478fe821'
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "$ANDROID_SIGNING_BACKUP" ]; then
+            echo "::error::ANDROID_SIGNING_BACKUP indisponível."
+            exit 1
+          fi
+          signing=$(mktemp -d)
+          trap 'rm -rf "$signing"' EXIT
+          printf '%s' "$ANDROID_SIGNING_BACKUP" | base64 -d > "$signing/backup.zip"
+          unzip -p "$signing/backup.zip" steambound.p12 > "$signing/key.p12"
+          unzip -p "$signing/backup.zip" senha.txt > "$signing/password"
+          actual=$(keytool -exportcert -alias steambound -keystore "$signing/key.p12" -storetype PKCS12 -storepass:file "$signing/password" | sha256sum | cut -d' ' -f1)
+          if [ "$actual" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Certificado diferente do backup original."
+            exit 1
+          fi
+          printf 'STEAMBOUND signing check' > "$signing/probe.txt"
+          jar --create --file "$signing/probe.jar" -C "$signing" probe.txt
+          jarsigner -keystore "$signing/key.p12" -storetype PKCS12 -storepass:file "$signing/password" -keypass:file "$signing/password" "$signing/probe.jar" steambound >/dev/null
+          jarsigner -verify "$signing/probe.jar" >/dev/null
+          echo "Secret disponível, certificado original conferido e chave privada funcional."
+          echo "### Assinatura original validada" >> "$GITHUB_STEP_SUMMARY"
+
   build:
     permissions:
       contents: read
@@ -80,7 +114,7 @@ jobs:
           echo "APK de teste: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
 
   distribution:
-    needs: [build, emulator-test]
+    needs: [build, emulator-test, signing-check]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
