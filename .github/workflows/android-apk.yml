@@ -40,7 +40,9 @@ jobs:
 
       - name: Determinar versão de distribuição
         id: release_version
-        run: echo "tag=v$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
       - name: Conferir versão da tag
         if: startsWith(github.ref, 'refs/tags/')
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
