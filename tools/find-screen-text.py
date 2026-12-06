@@ -21,8 +21,13 @@ with open(sys.argv[1], encoding="utf-8", newline="") as source:
             lines[key].append(row)
 
 expected = normalize(sys.argv[2])
-matches = [words for words in lines.values()
-           if normalize(" ".join(word["text"] for word in words)) == expected]
+matches = []
+length = len(expected.split())
+for words in lines.values():
+    for start in range(len(words) - length + 1):
+        window = words[start:start + length]
+        if normalize(" ".join(word["text"] for word in window)) == expected:
+            matches.append(window)
 if len(matches) != 1:
     sys.exit(1)
 

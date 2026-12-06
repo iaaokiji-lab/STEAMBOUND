@@ -75,8 +75,14 @@ find_control() {
   if find_accessible "$selector"; then return 0; fi
   command -v tesseract >/dev/null || return 1
   timeout 10 adb exec-out screencap -p > "$OUT/current.png" || return 1
-  timeout 10 tesseract "$OUT/current.png" stdout -l eng --psm 11 tsv 2>/dev/null > "$OUT/ocr.tsv" || return 1
-  python3 tools/find-screen-text.py "$OUT/ocr.tsv" "$label"
+  if screen_text "$OUT/current.png" 11 "$label" || screen_text "$OUT/current.png" 3 "$label"; then return 0; fi
+  command -v convert >/dev/null || return 1
+  timeout 10 convert "$OUT/current.png" -colorspace Gray -threshold 52% -negate -type Grayscale -depth 8 "$OUT/contrast.png" || return 1
+  screen_text "$OUT/contrast.png" 11 "$label"
+}
+screen_text() {
+  timeout 10 tesseract "$1" stdout -l eng --psm "$2" tsv 2>/dev/null > "$OUT/ocr.tsv" || return 1
+  python3 tools/find-screen-text.py "$OUT/ocr.tsv" "$3"
 }
 tap() {
   local xy x y
