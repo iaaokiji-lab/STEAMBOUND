@@ -17,6 +17,12 @@
       this.menuFX = new SB.FX(140);
       SB.Input.init(canvas, this.renderer, (x, y) => this.tapWorld(x, y));
       SB.UI.init();
+      const menuLogo = document.getElementById('menu-logo-image');
+      if (menuLogo) {
+        menuLogo.addEventListener('load', () => menuLogo.parentElement.classList.add('has-menu-logo'));
+        menuLogo.addEventListener('error', () => menuLogo.parentElement.classList.remove('has-menu-logo'));
+        menuLogo.src = 'assets/menu/logo.webp';
+      }
       this.applySettings();
       this.game.on((n, d) => this.onEvent(n, d));
       window.addEventListener('resize', () => this.renderer.resize());
