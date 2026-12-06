@@ -89,3 +89,8 @@ Usa `localStorage` da WebView (persiste entre aberturas do app; **é apagado ao 
 - `SDK location not found`: defina `ANDROID_HOME` ou crie `android/local.properties` com `sdk.dir=/caminho/do/Sdk`.
 - Licenças do SDK: `sdkmanager --licenses`.
 - Tela branca ao abrir: rode `node tools/prepare-www.js && npx cap sync android` e recompile; inspecione com `chrome://inspect` (ative `webContentsDebuggingEnabled` em `capacitor.config.json` só durante testes).
+
+## Publicação e assinatura (workflow atualizado)
+- O APK debug validado fica em **Actions / Artifacts** e numa pré-release de teste em **Releases**, separado da versão oficial. Não instale por cima de um app com certificado diferente.
+- A distribuição oficial exige testes Android aprovados e o secret `ANDROID_SIGNING_BACKUP`. O backup privado já existente contém a chave de distribuição; a impressão digital pública do certificado é fixada no workflow. Não gere outra chave para atualizar uma instalação antiga. Não envie a chave ou senha ao Git.
+- Sem o secret, a pré-release debug continua disponível, mas a versão oficial não é publicada. Falhas do emulador e da distribuição não apagam o APK debug.

@@ -18,7 +18,10 @@ fs.mkdirSync(out, { recursive: true });
 for (const it of ITEMS) {
   const src = path.join(root, it);
   if (!fs.existsSync(src)) { console.error('Arquivo/pasta ausente: ' + it); process.exit(1); }
-  fs.cpSync(src, path.join(out, it), { recursive: true });
+  fs.cpSync(src, path.join(out, it), {
+    recursive: true,
+    filter: (file) => !['.gitkeep', '.DS_Store', 'Thumbs.db'].includes(path.basename(file))
+  });
 }
 // confere se todo css/js referenciado pelo index.html foi copiado
 const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
