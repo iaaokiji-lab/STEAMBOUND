@@ -18,10 +18,13 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - name: Validar arquivos do jogo antes de preparar o Android
+        run: node tools/prepare-www.js
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
@@ -32,6 +35,27 @@ jobs:
         run: npm ci
       - name: Gerar APK
         run: node tools/build-apk.js
+      - name: Verificar integridade e assets dentro do APK
+        run: |
+          set -eu
+          apk=dist/STEAMBOUND-Android-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
+          python3 - <<'PY'
+          import zipfile, pathlib, hashlib
+          apk = pathlib.Path('dist/STEAMBOUND-Android-debug.apk')
+          with zipfile.ZipFile(apk) as z:
+              bad = z.testzip()
+              if bad: raise SystemExit('APK corrompido: ' + bad)
+              files = list(pathlib.Path('www').rglob('*'))
+              for f in files:
+                  if f.is_file():
+                      entry = 'assets/public/' + f.relative_to('www').as_posix()
+                      if z.read(entry) != f.read_bytes():
+                          raise SystemExit('Arquivo divergente no APK: ' + entry)
+          print('APK contém os mesmos arquivos do jogo validados antes do build.')
+          print('SHA256:', hashlib.sha256(apk.read_bytes()).hexdigest())
+          PY
+          echo "### APK de teste gerado e validado" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: STEAMBOUND-Android-debug
@@ -106,7 +130,7 @@ jobs:
   emulator-test:
     needs: build
     runs-on: ubuntu-latest
-    continue-on-error: true   # o APK já foi entregue pelo job "build"; este job é só verificação
+    timeout-minutes: 25 # Teste independente: falhas ficam visíveis, sem remover o APK já publicado.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -123,7 +147,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: bash tools/emulator-smoke-test.sh dist/STEAMBOUND-Android-debug.apk
+          script: STEAMBOUND_ALLOW_RESET=1 bash tools/emulator-smoke-test.sh dist/STEAMBOUND-Android-debug.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

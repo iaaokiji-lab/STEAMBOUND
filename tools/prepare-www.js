@@ -1,6 +1,16 @@
 /* Copia somente os arquivos do jogo para www/ (pasta lida pelo Capacitor). Não altera o código do jogo. */
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..'), out = path.join(root, 'www');
+const { execFileSync } = require('child_process');
+const pkg = require('../package.json');
+const lock = require('../package-lock.json');
+const data = fs.readFileSync(path.join(root, 'js/data.js'), 'utf8');
+const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+if (!/^\d+\.\d{1,2}\.\d{1,2}$/.test(pkg.version) || lock.version !== pkg.version ||
+    lock.packages[''].version !== pkg.version || !data.includes("SB.VERSION = '" + pkg.version + "'") ||
+    !sw.includes("const CACHE = 'steambound-v" + pkg.version + "'")) {
+  throw new Error('Versões divergentes: package.json, lockfile, js/data.js ou cache.');
+}
 const ITEMS = ['index.html', 'manifest.json', 'css', 'js', 'assets'];
 
 fs.rmSync(out, { recursive: true, force: true });
@@ -20,4 +30,25 @@ for (const name of menu) {
   const file = path.join(out, 'assets', 'menu', name + '.webp');
   if (!fs.existsSync(file) || !fs.statSync(file).size) { console.error('Asset obrigatório ausente: ' + name); process.exit(1); }
 }
+// Verifique referências de CSS, inclusive imagens que não aparecem no HTML.
+for (const name of fs.readdirSync(path.join(out, 'css')).filter(n => n.endsWith('.css'))) {
+  const css = fs.readFileSync(path.join(out, 'css', name), 'utf8');
+  for (const m of css.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g)) {
+    const ref = m[2].trim();
+    if (/^(?:data:|https?:|\/\/|#)/i.test(ref)) continue;
+    const file = path.resolve(out, 'css', ref.split(/[?#]/)[0]);
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) throw new Error('CSS ' + name + ': arquivo ausente ' + ref);
+  }
+}
+for (const name of menu) {
+  const bytes = fs.readFileSync(path.join(out, 'assets/menu', name + '.webp'));
+  if (bytes.length < 20 || bytes.toString('ascii', 0, 4) !== 'RIFF' ||
+      bytes.toString('ascii', 8, 12) !== 'WEBP' || bytes.readUInt32LE(4) + 8 !== bytes.length) {
+    throw new Error('WebP inválido ou truncado: ' + name);
+  }
+}
+for (const name of fs.readdirSync(path.join(out, 'js')).filter(n => n.endsWith('.js'))) {
+  execFileSync(process.execPath, ['--check', path.join(out, 'js', name)], {stdio:'inherit'});
+}
+console.log('Pré-validação: versões, CSS, WebP e sintaxe JavaScript OK.');
 console.log('www/ pronto: ' + refs.length + ' arquivos referenciados, tudo presente.');
