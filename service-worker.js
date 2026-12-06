@@ -1,5 +1,5 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE = 'steambound-v0.3.0-menu1';
+const CACHE = 'steambound-v0.3.0-menu2';
 const FILES = [
   './', 'index.html', 'manifest.json',
   'css/style.css', 'css/menu.css', 'css/game.css', 'css/mobile.css',
