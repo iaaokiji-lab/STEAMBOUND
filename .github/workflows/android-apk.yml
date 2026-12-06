@@ -114,7 +114,7 @@ jobs:
           echo "APK de teste: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
 
   distribution:
-    needs: [build, emulator-test, signing-check]
+    needs: [build, signing-check]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -182,8 +182,34 @@ jobs:
             dist/STEAMBOUND-v*.apk
             dist/STEAMBOUND-v*.apk.sha256
           if-no-files-found: error
+      - name: Publicar candidato assinado em Releases
+        if: steps.signing.outputs.available == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(node -p "require('./package.json').version")
+          tag="signed-test-v$version-build-$GITHUB_RUN_NUMBER"
+          apk="dist/STEAMBOUND-v$version.apk"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Candidato assinado existente preservado."
+          else
+            gh release create "$tag" "$apk" "$apk.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "STEAMBOUND v$version - candidato assinado $GITHUB_RUN_NUMBER" --notes "APK assinado com o certificado original verificado. Integridade validada; teste Android ainda não certificado. Instale apenas sobre versões com o mesmo certificado. Não desinstale o jogo para forçar a atualização."
+          fi
+
+  publish-official:
+    needs: [distribution, emulator-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: STEAMBOUND-distribuicao, path: dist }
+      - name: Conferir checksum antes da publicação
+        run: sha256sum -c dist/STEAMBOUND-v*.apk.sha256
       - name: Publicar versão assinada
-        if: steps.signing.outputs.available == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
