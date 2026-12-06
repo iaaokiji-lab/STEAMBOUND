@@ -206,6 +206,45 @@
       ctx.globalAlpha = fl; circ(ctx, 0, sy, 7, '#fff'); ctx.globalAlpha = 1;
     }
   }
+  // Atlas opcionais: a arte procedural continua disponível se o PNG não carregar.
+  const atlases = {};
+  if (typeof Image !== 'undefined') {
+    for (const name of ['gatling','cannon','tesla','enemies','platforms','ui','effects']) {
+      const img = new Image();
+      img.src = 'assets/sprites/' + name + '.png';
+      atlases[name] = img;
+    }
+  }
+  function atlasFrame(ctx, name, x, y, w, h, dx, dy, dw, dh) {
+    const img = atlases[name];
+    if (!img || !img.complete || !img.naturalWidth) return false;
+    ctx.drawImage(img, x * img.naturalWidth, y * img.naturalHeight,
+      w * img.naturalWidth, h * img.naturalHeight, dx, dy, dw, dh);
+    return true;
+  }
+  function towerAtlas(ctx, t, time) {
+    const row = t.level <= 2 ? t.level - 1 :
+      (t.level === 4 ? 4 : 2) + (['turbo','fire','static'].includes(t.spec) ? 1 : 0);
+    const fire = t.flash > 0, idle = Math.floor(time * 5) % 4;
+    const col = fire ? 5 : t.kick > 0.15 ? 6 : t.type === 'tesla' && t.charge > 0.5 ? 4 : idle;
+    ctx.save();
+    if (t.type !== 'tesla' && Math.cos(t.aim) < 0) ctx.scale(-1, 1);
+    const ok = t.type === 'gatling'
+      ? atlasFrame(ctx, t.type, (fire ? 2 : t.kick > 0.15 ? 3 : idle) / 4,
+        (row * 2 + (fire || t.kick > 0.15 ? 1 : 0)) / 12, 1/4, 1/12, -66, -39, 132, 42)
+      : atlasFrame(ctx, t.type, (t.type === 'tesla' && fire ? 6 : col)/8, row/6, 1/8, 1/6, -34, -65, 68, 68);
+    ctx.restore();
+    return ok;
+  }
+  function enemyAtlas(ctx, e) {
+    const ids = {crawler:0, armored:1, wasp:2, boss:3};
+    const id = ids[e.type]; if (id === undefined) return false;
+    const row = e.hit > 0 || e.slowT > 0 ? 2 : 1;
+    const col = e.hit > 0 ? 1 : e.slowT > 0 ? 2 : Math.floor((e.flying ? e.anim * 12 : e.walk) % 5 + 5) % 5;
+    const w = e.r * (e.type === 'boss' ? 3.1 : 3.2), h = w * 0.95;
+    return atlasFrame(ctx,'enemies',(id%2)*0.5+col/10,Math.floor(id/2)*0.5+row/8,1/10,1/8,-w/2,-h*0.7,w,h);
+  }
+
   const TOWER_DRAW = { gatling, cannon, tesla };
 
   function drawTower(ctx, t, time) {
@@ -213,7 +252,7 @@
     if (t.vib > 0) ctx.translate(Math.sin(time * 90) * t.vib * 1.1, Math.cos(time * 71) * t.vib * 0.8); // vibração do coice
     if (t.level >= 4) { ell(ctx, 0, 2, 30 + Math.sin(time * 3) * 2, 7, 'rgba(242,193,78,0.28)'); }
     if (t.stun > 0) ctx.globalAlpha = 0.72;
-    TOWER_DRAW[t.type](ctx, t, time);
+    if (!towerAtlas(ctx, t, time)) TOWER_DRAW[t.type](ctx, t, time);
     ctx.globalAlpha = 1;
     for (let i = 0; i < t.level; i++) circ(ctx, -((t.level - 1) * 4) + i * 8, 5.5, 2.1, t.level >= 4 ? '#ffe28a' : C.gold);
     if (t.stun > 0) {
@@ -335,7 +374,7 @@
     if (e.type === 'boss') { if (c < -0.1) ctx.scale(-1, 1); }
     else if (e.flying) { if (c < -0.1) ctx.scale(-1, 1); ctx.rotate((c < 0 ? -1 : 1) * Math.sin(ang * (c < 0 ? -1 : 1)) * 0.45); }
     else { if (c < -0.1) { ctx.scale(-1, 1); ang = Math.PI - ang; } ctx.rotate(ang); }
-    ENEMY_DRAW[e.type](ctx, e);
+    if (!enemyAtlas(ctx, e)) ENEMY_DRAW[e.type](ctx, e);
     if (e.slowT > 0) ell(ctx, 0, 0, e.r * 1.05, e.r * 0.75, 'rgba(110,190,255,0.32)');
     if (e.burnT > 0) {
       const f = Math.sin(e.anim * 25) * 2;
