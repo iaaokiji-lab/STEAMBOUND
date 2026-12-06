@@ -375,7 +375,7 @@
     else if (e.flying) { if (c < -0.1) ctx.scale(-1, 1); ctx.rotate((c < 0 ? -1 : 1) * Math.sin(ang * (c < 0 ? -1 : 1)) * 0.45); }
     else { if (c < -0.1) { ctx.scale(-1, 1); ang = Math.PI - ang; } ctx.rotate(ang); }
     if (!enemyAtlas(ctx, e)) ENEMY_DRAW[e.type](ctx, e);
-    if (e.slowT > 0) ell(ctx, 0, 0, e.r * 1.05, e.r * 0.75, 'rgba(110,190,255,0.32)');
+    if (e.slowT > 0) { ell(ctx, 0, 0, e.r * 1.05, e.r * 0.75, 'rgba(110,190,255,0.32)'); if(SB.Art)SB.Art.draw(ctx,'slow',0,-e.r-9,12,12); }
     if (e.burnT > 0) {
       const f = Math.sin(e.anim * 25) * 2;
       ell(ctx, -3, -e.r * 0.7 + f, 4, 6, 'rgba(255,130,30,0.8)'); ell(ctx, 4, -e.r * 0.6 - f, 3, 5, 'rgba(255,220,80,0.8)');
@@ -388,7 +388,7 @@
     ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x - 1, y - 1, w + 2, 6);
     ctx.fillStyle = f > 0.55 ? '#6ed36e' : f > 0.25 ? '#f2c14e' : '#e0503a';
     ctx.fillRect(x, y, w * f, 4);
-    if (selected) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(e.x, e.y, e.r + 6, e.r * 0.8 + 5, 0, 0, TAU); ctx.stroke(); }
+    if (selected && !(SB.Art && SB.Art.draw(ctx,'target',e.x,e.y,e.r*2+14,e.r*2+14))) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(e.x, e.y, e.r + 6, e.r * 0.8 + 5, 0, 0, TAU); ctx.stroke(); }
   }
   /** ícone de inimigo para a Coleção */
   function enemyIcon(ctx, type, size) {

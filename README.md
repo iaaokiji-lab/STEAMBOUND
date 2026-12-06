@@ -1,4 +1,4 @@
-# STEAMBOUND — protótipo jogável v0.3.0
+# STEAMBOUND — protótipo jogável v0.3.3
 
 Tower Defense 2D Steampunk em **HTML5 + CSS3 + JavaScript nativo + Canvas 2D**. Sem engine, sem dependências, sem backend.
 Feito para o navegador do celular Android, em **paisagem**, com controles por toque.
@@ -103,3 +103,6 @@ Ao atualizar o jogo, altere `CACHE` em `service-worker.js` (ex.: `steambound-v0.
 
 ## Testes realizados
 Ver o relatório na resposta de entrega. Os testes de simulação ficam em `tests/` (Node, sem DOM).
+
+## Arte v0.3.3
+Atlas WebP com 60 recortes de sete folhas (UI, efeitos, projéteis, terreno, objetos, melhorias e marcadores) e três placas. Integrados: HUD, oficina, especializações, plataformas, cenário de Ferrugem Alta, projéteis, efeitos de impacto, seleção e resultado. O atlas contém também ícones reservados para funcionalidades futuras; não são novas mecânicas. As torres e os quatro inimigos ainda usam a arte procedural quando as folhas PNG opcionais não estão disponíveis. Mantidos mapa, física, controles, economia e salvamento.

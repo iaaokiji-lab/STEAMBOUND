@@ -85,6 +85,7 @@
         const x1 = Math.min(a[0], b[0]), x2 = Math.max(a[0], b[0]), y = a[1];
         const g = ctx.createLinearGradient(0, y - 12, 0, y + 12); g.addColorStop(0, '#9b7a4c'); g.addColorStop(0.5, '#6e5334'); g.addColorStop(1, '#473421');
         ctx.fillStyle = g; ctx.fillRect(x1 - 14, y - 12, x2 - x1 + 28, 24);
+        for(let x=x1; x<x2-12; x+=28) SB.Art.draw(ctx,'road',x+14,y,28,24);
         ctx.fillStyle = '#d8ae6e'; ctx.fillRect(x1 - 14, y - 12, x2 - x1 + 28, 2);
         ctx.fillStyle = 'rgba(25,16,8,0.55)'; for (let x = Math.ceil(x1 / 14) * 14; x < x2; x += 14) ctx.fillRect(x, y - 7, 3, 14);
         ctx.fillStyle = '#d4dcde'; ctx.fillRect(x1 - 14, y - 6, x2 - x1 + 28, 2.5); ctx.fillRect(x1 - 14, y + 3, x2 - x1 + 28, 2.5);
@@ -130,12 +131,16 @@
     ctx.beginPath(); ctx.ellipse(b.x + 46, b.y - 70, 30, 24, 0, Math.PI, 0); ctx.fillStyle = '#c9923f'; ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#8a5f26'; ctx.fillRect(b.x + 44, b.y - 110, 4, 16);
     for (let i = 0; i < 4; i++) { ctx.fillStyle = 'rgba(8,12,14,0.8)'; ctx.fillRect(b.x + i * 28, b.y - 40, 14, 22); }
+    // Elementos decorativos, fora das rotas e dos pontos de construção.
+    for(const [name,x,y,w,h] of [['boiler',310,470,100,66],['generator',650,470,90,66],['scrapheap',105,470,95,42],['crate',760,474,38,40],['lamp',65,318,22,65],['chimney',570,190,30,55],['vent',410,288,24,20],['barrier',105,445,54,28]]) SB.Art.draw(ctx,name,x,y,w,h,0,1);
+    SB.Art.draw(ctx,'portal',M.entrance.x+18,M.entrance.y,48,42,0,.85);
+    SB.Art.draw(ctx,'core',b.x+46,b.y-32,120,82);
   }
 
   /* ---------- animados ---------- */
   function drawFarDynamic(ctx, time, ext, low) {
     for (const g of M.gears) {
-      S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.95)', 'rgba(60,80,88,0.5)');
+      ctx.save();ctx.globalAlpha=.45;if(!SB.Art.draw(ctx,'gear',g.x,g.y,g.r*2,g.r*2,time*g.speed)) S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.95)', 'rgba(60,80,88,0.5)');ctx.restore();
     }
     if (low) return;
     const ax = ((time * 8 + 300) % (ext.x1 - ext.x0 + 520)) + ext.x0 - 260, ay = 92 + Math.sin(time * 0.5) * 6;

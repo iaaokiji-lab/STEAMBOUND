@@ -50,6 +50,10 @@ for (const name of menu) {
     throw new Error('WebP inválido ou truncado: ' + name);
   }
 }
+for(const name of ['game','hud','victory','defeat']){
+  const b=fs.readFileSync(path.join(out,'assets/art',name+'.webp'));
+  if(b.length<20||b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WEBP'||b.readUInt32LE(4)+8!==b.length)throw new Error('Arte inválida: '+name);
+}
 for (const name of fs.readdirSync(path.join(out, 'js')).filter(n => n.endsWith('.js'))) {
   execFileSync(process.execPath, ['--check', path.join(out, 'js', name)], {stdio:'inherit'});
 }

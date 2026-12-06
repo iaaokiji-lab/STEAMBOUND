@@ -4,6 +4,7 @@
   const SB = window.SB;
   const $ = (id) => document.getElementById(id);
   const ico = (n, cls) => '<svg class="ico ' + (cls || '') + '"><use href="#i-' + n + '"/></svg>';
+  const artIcon = name => '<span aria-hidden="true" class="art-icon art-'+name+'"></span>';
   const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'credits', 'pause', 'result'];
   const fmt = (n) => (Math.round(n * 10) / 10).toString();
 
@@ -94,7 +95,7 @@
         const lvl = d.workshop[up.id], maxed = lvl >= up.max, cost = maxed ? 0 : up.costs[lvl];
         const el = document.createElement('div'); el.className = 'entry';
         let pips = ''; for (let i = 0; i < up.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
-        el.innerHTML = '<div class="entry-body"><h4>' + up.name + '</h4><p>' + up.desc + '</p><div class="pips">' + pips + '</div>' +
+        el.innerHTML = artIcon(({scrap:'income',integrity:'armor',damage:'damage'})[up.id]) + '<div class="entry-body"><h4>' + up.name + '</h4><p>' + up.desc + '</p><div class="pips">' + pips + '</div>' +
           '<p class="muted">Atual: ' + (lvl ? up.fmt(lvl) : 'nenhum bônus') + '</p></div>';
         const btn = document.createElement('button'); btn.className = 'btn small' + (maxed ? ' dark' : '');
         btn.innerHTML = maxed ? 'Nível máximo' : 'Melhorar ' + ico('gear') + ' ' + cost;
@@ -249,7 +250,7 @@
         const cost = SB.Upgrades.nextCost(t);
         h += '<div class="tp-specs">';
         for (const s of SB.Upgrades.specList(t.type)) {
-          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span>' + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
+          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span>' + artIcon(({pierce:'pierce',turbo:'rapid',wide:'splash',fire:'burn',chain:'chain',static:'slow'})[s.id]) + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
         }
         h += '</div>';
       } else if (t.level < 4) {

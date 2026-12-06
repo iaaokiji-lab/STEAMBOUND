@@ -69,6 +69,10 @@ jobs:
         run: npm ci
       - name: Validar o verificador com arquivos de exemplo
         run: python3 tools/test-verify-apk.py
+      - name: Testar regras do jogo e atlas visual
+        run: |
+          node tests/mechanics-snapshot.js
+          node tests/art-smoke.js
       - name: Gerar APK
         run: node tools/build-apk.js
       - name: Verificar integridade e assets dentro do APK
@@ -169,7 +173,9 @@ jobs:
           sdk="$ANDROID_HOME/build-tools/34.0.0"
           apk="dist/STEAMBOUND-v$version.apk"
           "$sdk/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$signing/aligned.apk"
-          "$sdk/apksigner" sign --ks "$signing/key.p12" --ks-key-alias steambound --ks-pass "file:$signing/password" --key-pass "file:$signing/password" --out "$apk" "$signing/aligned.apk"
+          # apksigner lê uma linha por senha e reutiliza o stream de cada arquivo.
+          python3 -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); b=p.read_bytes().rstrip(b"\\r\\n"); p.write_bytes(b+b"\\n"); pathlib.Path(sys.argv[2]).write_bytes(b+b"\\n")' "$signing/password" "$signing/key-password"
+          "$sdk/apksigner" sign --ks "$signing/key.p12" --ks-key-alias steambound --ks-pass "file:$signing/password" --key-pass "file:$signing/key-password" --out "$apk" "$signing/aligned.apk"
           "$sdk/apksigner" verify --verbose --print-certs "$apk" > "$signing/cert.txt"
           grep -Fqi "certificate SHA-256 digest: $EXPECTED_CERT_SHA256" "$signing/cert.txt"
           python3 tools/verify-apk.py "$apk"
