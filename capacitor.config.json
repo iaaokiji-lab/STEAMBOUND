@@ -1,0 +1,8 @@
+{
+  "appId": "com.steambound.game",
+  "appName": "STEAMBOUND",
+  "webDir": "www",
+  "backgroundColor": "#0b1a21",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false }
+}

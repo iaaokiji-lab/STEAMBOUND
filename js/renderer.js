@@ -1,0 +1,199 @@
+/* STEAMBOUND — renderização: ajuste de resolução, camadas em cache e composição de cada quadro. */
+(function () {
+  'use strict';
+  const SB = window.SB;
+  const S = SB.Sprites, TAU = Math.PI * 2;
+  const W = SB.WORLD.w, H = SB.WORLD.h;
+
+  class Renderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d', { alpha: false });
+      this.far = document.createElement('canvas');
+      this.near = document.createElement('canvas');
+      this.low = false;
+      this.maxDpr = 2; // teto de resolução interna; a adaptação automática pode reduzi-lo em aparelhos lentos
+      this.resize();
+    }
+    /** ajusta a resolução interna ao tamanho disponível (limite de DPR e de pixels) */
+    resize() {
+      const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+      let d = Math.min(window.devicePixelRatio || 1, this.maxDpr);
+      while (w * h * d * d > 2.4e6 && d > 1) d -= 0.25;
+      d = Math.max(1, d);
+      this.cssW = w; this.cssH = h; this.dpr = d;
+      this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d);
+      this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
+      this.k = Math.min(w / W, h / H);
+      this.ox = (w - W * this.k) / 2; this.oy = (h - H * this.k) / 2;
+      this.dirty = true;
+    }
+    setMaxDpr(v) { if (v !== this.maxDpr) { this.maxDpr = v; this.resize(); } }
+    toWorld(cx, cy) { return { x: (cx - this.ox) / this.k, y: (cy - this.oy) / this.k }; }
+    toScreen(wx, wy) { return { x: this.ox + wx * this.k, y: this.oy + wy * this.k }; }
+
+    rebuild() {
+      const d = this.dpr, k = this.k;
+      const ext = { x0: -this.ox / k, x1: (this.cssW - this.ox) / k, y0: -this.oy / k, y1: (this.cssH - this.oy) / k };
+      this.ext = ext;
+      for (const [cv, fn] of [[this.far, SB.Scene.drawFar], [this.near, SB.Scene.drawNear]]) {
+        cv.width = this.canvas.width; cv.height = this.canvas.height;
+        const c = cv.getContext('2d');
+        c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+        c.setTransform(d * k, 0, 0, d * k, d * this.ox, d * this.oy);
+        fn(c, ext);
+      }
+      this.dirty = false;
+    }
+    world(sx, sy) {
+      const d = this.dpr, k = this.k;
+      this.ctx.setTransform(d * k, 0, 0, d * k, d * (this.ox + sx * k), d * (this.oy + sy * k));
+    }
+    background(time, game, shake) {
+      if (this.dirty) this.rebuild();
+      const ctx = this.ctx, d = this.dpr, k = this.k;
+      const sx = shake ? Math.sin(time * 97) * shake * 0.3 : 0, sy = shake ? Math.cos(time * 83) * shake * 0.3 : 0;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#0b1a21'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      const px = Math.round(sx * k * d), py = Math.round(sy * k * d);
+      ctx.drawImage(this.far, px, py);
+      this.world(sx, sy);
+      SB.Scene.drawFarDynamic(ctx, time, this.ext, this.low);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(this.near, px, py);
+      this.world(sx, sy);
+      SB.Scene.drawNearDynamic(ctx, time, game, this.low);
+      return { sx, sy };
+    }
+
+    /** cena do menu: cenário + fumaça */
+    drawMenu(time, fx) {
+      this.background(time, null, 0);
+      this.drawFX(fx);
+    }
+
+    /** quadro da partida. ui = { armed, hint } */
+    drawGame(game, ui) {
+      const ctx = this.ctx, time = game.time;
+      this.background(time, game, game.shake);
+      this.drawSlots(game, ui, time);
+      const towers = game.towers.slice().sort((a, b) => a.y - b.y);
+      for (const t of towers) S.drawTower(ctx, t, time);
+      this.drawRange(game, ui);
+      const ground = [], air = [];
+      for (const e of game.enemies) (e.flying ? air : ground).push(e);
+      ground.sort((a, b) => a.y - b.y);
+      for (const e of ground) S.drawEnemy(ctx, e, Math.min(1, e.d / 45));
+      this.drawProjectiles(game);
+      for (const e of air) S.drawEnemy(ctx, e, 1);
+      for (const e of game.enemies) {
+        if (e.type === 'boss') continue;
+        const sel = game.selectedEnemy === e.id;
+        if (sel || e.showBar > 0 || e.hp < e.maxHp) S.drawBar(ctx, e, sel);
+      }
+      this.drawFX(game.fx);
+      this.drawBossBar(game);
+    }
+
+    drawSlots(game, ui, time) {
+      const ctx = this.ctx;
+      for (const s of game.map.slots) {
+        if (game.towerAt(s.id)) continue;
+        const sel = game.selectedSlot === s.id, hot = sel || ui.armed;
+        const pulse = 0.5 + 0.5 * Math.sin(time * 4 + s.id);
+        ctx.save(); ctx.translate(s.x, s.y);
+        ctx.strokeStyle = hot ? 'rgba(255,214,110,' + (0.65 + pulse * 0.35) + ')' : 'rgba(255,214,110,0.4)';
+        ctx.lineWidth = hot ? 2.6 : 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * 25, Math.sin(a) * 6.5 - 1); }
+        ctx.closePath(); ctx.stroke();
+        if (hot) { ctx.fillStyle = 'rgba(255,214,110,' + (0.12 + pulse * 0.1) + ')'; ctx.fill(); }
+        const by = -20 + Math.sin(time * 3 + s.id) * 2;
+        ctx.strokeStyle = hot ? '#ffe28a' : 'rgba(255,226,138,0.7)'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-7, by); ctx.lineTo(7, by); ctx.moveTo(0, by - 7); ctx.lineTo(0, by + 7); ctx.stroke();
+        ctx.lineCap = 'butt';
+        if (sel) { ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -2, 34, 11, 0, 0, TAU); ctx.stroke(); }
+        ctx.restore();
+        if (ui.armed && SB.TOWERS[ui.armed]) {
+          const r = SB.TOWERS[ui.armed].levels[0].range;
+          ctx.fillStyle = 'rgba(255,214,120,0.05)'; ctx.beginPath(); ctx.arc(s.x, s.y - 26, r, 0, TAU); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,214,120,0.35)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+        }
+      }
+    }
+    drawRange(game) {
+      const t = game.selectedSlot != null ? game.towerAt(game.selectedSlot) : null;
+      if (!t) return;
+      const ctx = this.ctx;
+      ctx.fillStyle = 'rgba(255,214,120,0.10)'; ctx.beginPath(); ctx.arc(t.x, t.y - 26, t.stats.range, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,224,140,0.85)'; ctx.lineWidth = 1.8; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(t.x, t.y + 2, 34, 11, 0, 0, TAU); ctx.stroke();
+    }
+    drawProjectiles(game) {
+      const ctx = this.ctx;
+      for (const b of game.projectiles.pool) {
+        if (!b.on) continue;
+        if (b.kind === 'bullet') {
+          ctx.strokeStyle = b.trail; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(b.x - b.vx * 0.022, b.y - b.vy * 0.022); ctx.lineTo(b.x, b.y); ctx.stroke();
+          S.circ(ctx, b.x, b.y, 1.6, '#fff8dc');
+        } else {
+          const u = Math.min(1, b.t / b.T);
+          ctx.strokeStyle = 'rgba(255,200,120,' + (0.25 + 0.3 * u) + ')'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.ellipse(b.tx, b.ty + 10, 9 + (1 - u) * 6, 3.5, 0, 0, TAU); ctx.stroke();
+          S.circ(ctx, b.x, b.y, 4.6, '#1d2427'); S.circ(ctx, b.x - 1, b.y - 1.2, 2, '#7a8a90');
+          if (b.burn) S.circ(ctx, b.x, b.y, 2.4, 'rgba(255,120,40,0.9)');
+        }
+      }
+    }
+    drawFX(fx) {
+      const ctx = this.ctx;
+      for (const r of fx.rings) {
+        const u = r.t / r.life;
+        ctx.globalAlpha = (1 - u) * 0.9; ctx.strokeStyle = r.color; ctx.lineWidth = 3 * (1 - u) + 1;
+        ctx.beginPath(); ctx.arc(r.x, r.y, r.r + (r.max - r.r) * u, 0, TAU); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.font = 'bold 12px "Trebuchet MS", Verdana, sans-serif'; ctx.textAlign = 'center';
+      for (const q of fx.p) {
+        if (!q.on) continue;
+        const a = q.life / q.max;
+        switch (q.kind) {
+          case 'smoke': ctx.globalAlpha = a * 0.42; S.circ(ctx, q.x, q.y, q.size, q.color); break;
+          case 'steam': ctx.globalAlpha = a * 0.55; S.circ(ctx, q.x, q.y, q.size, q.color); break;
+          case 'fire': ctx.globalAlpha = Math.min(1, a * 1.6); S.circ(ctx, q.x, q.y, q.size, q.color); break;
+          case 'flash': ctx.globalAlpha = a * 0.85; S.circ(ctx, q.x, q.y, q.size, q.color); break;
+          case 'spark': ctx.globalAlpha = Math.min(1, a * 2); ctx.fillStyle = q.color; ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size); break;
+          case 'debris':
+            ctx.globalAlpha = Math.min(1, a * 2); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+            ctx.fillStyle = q.color; ctx.fillRect(-q.size / 2, -q.size / 3, q.size, q.size * 0.66); ctx.restore(); break;
+          case 'text':
+            ctx.globalAlpha = Math.min(1, a * 2.2); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+            ctx.strokeText(q.txt, q.x, q.y); ctx.fillStyle = q.color; ctx.fillText(q.txt, q.x, q.y); break;
+        }
+      }
+      ctx.globalAlpha = 1;
+      for (const a of fx.arcs) {
+        const f = a.life / a.max;
+        for (const [w, col] of [[7, 'rgba(95,208,255,' + 0.22 * f + ')'], [3.2, 'rgba(140,225,255,' + 0.75 * f + ')'], [1.3, 'rgba(255,255,255,' + f + ')']]) {
+          ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.beginPath();
+          a.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+          ctx.stroke();
+        }
+      }
+    }
+    drawBossBar(game) {
+      let boss = null;
+      for (const e of game.enemies) if (e.type === 'boss') boss = e;
+      if (!boss) return;
+      const ctx = this.ctx, w = 300, x = W / 2 - w / 2, y = 50, f = Math.max(0, boss.hp / boss.maxHp);
+      S.fillRR(ctx, x - 6, y - 6, w + 12, 26, 6, 'rgba(20,12,6,0.88)', '#c9923f');
+      const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#a01e12'); g.addColorStop(1, '#ff8a2a');
+      ctx.fillStyle = '#2a0f0a'; ctx.fillRect(x, y, w, 14);
+      ctx.fillStyle = g; ctx.fillRect(x, y, w * f, 14);
+      ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+      ctx.strokeText('O TRITURADOR', W / 2, y + 11); ctx.fillStyle = '#ffe9b0'; ctx.fillText('O TRITURADOR', W / 2, y + 11);
+    }
+  }
+  SB.Renderer = Renderer;
+})();

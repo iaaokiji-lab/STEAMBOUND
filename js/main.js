@@ -1,0 +1,194 @@
+/* STEAMBOUND — aplicação: estado geral, loop principal (um único requestAnimationFrame), eventos e PWA. */
+(function () {
+  'use strict';
+  const SB = window.SB;
+  const STEP = SB.CONFIG.fixedStep, MAXSTEPS = SB.CONFIG.maxStepsPerFrame;
+  const portraitMQ = window.matchMedia ? window.matchMedia('(orientation: portrait)') : null;
+
+  const App = {
+    state: 'menu', paused: false, speedIdx: 0, acc: 0, last: 0, menuT: 0, menuEmit: 0, ft: 0.016, slow: 0,
+    game: null, renderer: null, menuFX: null,
+
+    init() {
+      SB.Save.load();
+      const canvas = document.getElementById('stage');
+      this.game = new SB.Game();
+      this.renderer = new SB.Renderer(canvas);
+      this.menuFX = new SB.FX(140);
+      SB.Input.init(canvas, this.renderer, (x, y) => this.tapWorld(x, y));
+      SB.UI.init();
+      this.applySettings();
+      this.game.on((n, d) => this.onEvent(n, d));
+      window.addEventListener('resize', () => this.renderer.resize());
+      window.addEventListener('orientationchange', () => setTimeout(() => this.renderer.resize(), 150));
+      document.addEventListener('visibilitychange', () => { if (document.hidden) this.autoPause(); });
+      window.addEventListener('blur', () => this.autoPause());
+      document.addEventListener('pointerdown', () => SB.Audio.unlock(), { passive: true });
+      document.addEventListener('keydown', (e) => this.onKey(e));
+      SB.UI.showMenu();
+      SB.Native.init();
+      this.registerSW();
+      requestAnimationFrame((t) => { this.last = t; this.frame(t); });
+    },
+
+    /* ---------- configurações ---------- */
+    applySettings() {
+      const s = SB.Save.data.settings;
+      SB.Audio.volume = s.volume; SB.Audio.muted = s.muted; SB.Audio.apply();
+      this.applyQuality();
+    },
+    applyQuality() {
+      const low = SB.Save.data.settings.quality === 'low';
+      this.renderer.low = low;
+      this.game.fx.density = low ? 0.4 : 1; this.menuFX.density = low ? 0.4 : 1;
+    },
+
+    /* ---------- fluxo de menus ---------- */
+    play() {
+      const go = () => { if (SB.Save.data.seen.intro) SB.UI.showBrief(); else SB.UI.startStory(() => SB.UI.showBrief()); };
+      if (SB.Save.hasRun()) SB.UI.confirm('Nova partida?', 'Você tem uma partida salva. Iniciar uma nova apaga esse progresso da partida.', 'Nova partida', go);
+      else go();
+    },
+    continueRun() {
+      const snap = SB.Save.data.run;
+      if (!snap) { SB.UI.showMenu(); return; }
+      this.startRun(snap);
+      SB.UI.toast('Partida retomada — onda ' + (snap.nextWave + 1), 'good');
+    },
+    startLevel() { SB.Save.clearRun(); this.startRun(null); },
+    startRun(snapshot) {
+      this.game.newRun({ workshop: SB.Save.data.workshop, snapshot });
+      this.state = 'playing'; this.paused = false; this.speedIdx = 0; this.acc = 0;
+      console.info('[STEAMBOUND] run-start wave=' + this.game.waves.next);
+      this.applyQuality();
+      SB.UI.setPausedView(false);
+      SB.UI.enterGame(this.game);
+    },
+    toMenu() {
+      const g = this.game;
+      if (this.state === 'playing' && g && !g.ended && g.canSnapshot()) SB.Save.setRun(g.serialize());
+      this.state = 'menu'; this.paused = false;
+      SB.UI.closeModal(false);
+      SB.UI.showMenu();
+    },
+    requestQuit() {
+      const g = this.game;
+      if (!g.ended && !g.canSnapshot()) {
+        SB.UI.confirm('Sair da partida?', 'A onda em andamento será perdida. Você voltará ao último ponto salvo.', 'Sair', () => this.toMenu());
+      } else this.toMenu();
+    },
+    setPaused(p) {
+      if (this.state !== 'playing' || this.game.ended) return;
+      this.paused = p; SB.UI.setPausedView(p);
+      SB.Audio.play('click');
+    },
+    autoPause() { if (this.state === 'playing' && !this.paused && !this.game.ended) this.setPaused(true); },
+    startWave() { if (this.state === 'playing' && !this.paused) this.game.startWave(); },
+    cycleSpeed() { this.speedIdx = (this.speedIdx + 1) % SB.CONFIG.speeds.length; SB.Audio.play('click'); },
+    speedLabel() { return SB.CONFIG.speeds[this.speedIdx] + 'x'; },
+    onKey(e) {
+      if (this.state !== 'playing') return;
+      if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') this.setPaused(!this.paused);
+      else if (e.key === 'n' || e.key === 'N') this.startWave();
+      else if (e.key >= '1' && e.key <= '3') this.speedIdx = Number(e.key) - 1;
+    },
+
+    /* ---------- toque no campo ---------- */
+    tapWorld(x, y) {
+      const g = this.game;
+      if (this.state !== 'playing' || this.paused || g.ended) return;
+      let slot = null, bd = 1e9;
+      for (const s of g.map.slots) {
+        if (Math.abs(x - s.x) > 38 || y < s.y - 72 || y > s.y + 20) continue;
+        const d = Math.hypot(x - s.x, (y - (s.y - 22)) * 0.7);
+        if (d < bd) { bd = d; slot = s; }
+      }
+      if (slot) { SB.UI.tapSlot(slot.id); return; }
+      const e = g.enemyNear(x, y, 14);
+      if (e) { SB.UI.armed = null; g.selectEnemy(e); return; }
+      SB.UI.armed = null; g.deselect();
+    },
+
+    /* ---------- eventos do jogo ---------- */
+    onEvent(name, d) {
+      const A = SB.Audio, UI = SB.UI;
+      switch (name) {
+        case 'shot': A.play(d.type === 'gatling' ? 'gatling' : d.type === 'cannon' ? 'cannon' : 'zap'); break;
+        case 'boom': A.play('boom'); break;
+        case 'kill': A.play('die'); break;
+        case 'build': A.play('build'); break;
+        case 'upgrade': A.play('upgrade'); break;
+        case 'sell': A.play('sell'); UI.toast('Torre vendida: +' + d.value + ' sucata'); break;
+        case 'wave': A.play('wave'); UI.toast('Onda ' + (d + 1) + ' iniciada'); break;
+        case 'waveclear':
+          A.play('clear');
+          UI.toast('Onda ' + (d.index + 1) + ' concluída: +' + d.scrap + ' sucata' + (d.ether ? ', +' + d.ether + ' Éter' : ''), 'good'); break;
+        case 'basehit': A.play('basehit'); UI.toast('A base foi atingida!', 'warn'); break;
+        case 'stomp': A.play('stomp'); break;
+        case 'spawn':
+          SB.Save.markEnemySeen(d.type);
+          if (d.type === 'boss') { UI.toast('O Triturador se aproxima!', 'boss'); A.play('stomp'); }
+          break;
+        case 'autosave': if (this.state === 'playing') SB.Save.setRun(d); break;
+        case 'end': {
+          const gears = SB.Save.recordResult(SB.MAP.id, d);
+          this.paused = false;
+          A.play(d.won ? 'win' : 'lose');
+          UI.showResult(d, gears);
+          break;
+        }
+      }
+    },
+
+    /* ---------- loop principal ---------- */
+    frame(ts) {
+      requestAnimationFrame((t) => this.frame(t));
+      const dt = Math.min(0.1, Math.max(0, (ts - this.last) / 1000));
+      this.last = ts;
+      if (this.state === 'playing') {
+        const g = this.game, blocked = portraitMQ && portraitMQ.matches;
+        if (!this.paused && !blocked) {
+          this.acc += dt * SB.CONFIG.speeds[this.speedIdx];
+          let n = 0;
+          while (this.acc >= STEP && n < MAXSTEPS) { g.update(STEP); this.acc -= STEP; n++; }
+          if (n >= MAXSTEPS) this.acc = 0;
+          this.watchPerformance(dt);
+        }
+        this.renderer.drawGame(g, SB.UI);
+        SB.UI.update(g);
+      } else {
+        this.menuT += dt; this.menuEmit -= dt;
+        if (this.menuEmit <= 0) {
+          this.menuEmit = 0.45;
+          for (const c of SB.MAP.scenery.chimneys) this.menuFX.smoke(c.x, c.y, 6);
+          for (const v of SB.MAP.vents) this.menuFX.steam(v.x, v.y, 0, -26);
+        }
+        this.menuFX.update(dt);
+        this.renderer.drawMenu(this.menuT, this.menuFX);
+      }
+    },
+    /** adaptação automática se o aparelho não acompanhar: 1º reduz efeitos; 2º reduz a resolução interna do canvas */
+    watchPerformance(dt) {
+      this.ft = this.ft * 0.96 + dt * 0.04;
+      if (this.ft <= 0.036) { this.slow = Math.max(0, this.slow - dt); return; }
+      this.slow += dt;
+      if (this.slow <= 5) return;
+      this.slow = 0; this.ft = 0.02;
+      if (SB.Save.data.settings.quality === 'high') {
+        SB.Save.setSetting('quality', 'low'); this.applyQuality();
+        SB.UI.toast('Efeitos reduzidos para manter a fluidez');
+      } else {
+        const steps = [2, 1.5, 1.25, 1], cur = steps.indexOf(this.renderer.maxDpr);
+        if (cur < steps.length - 1) { this.renderer.setMaxDpr(steps[cur + 1]); SB.UI.toast('Resolução reduzida para manter a fluidez'); }
+      }
+    },
+    registerSW() {
+      if (SB.Native && SB.Native.isNative) return; // no APK os arquivos já são locais: sem Service Worker
+      const ok = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if ('serviceWorker' in navigator && ok) navigator.serviceWorker.register('service-worker.js').catch(() => { /* offline opcional */ });
+    }
+  };
+  SB.App = App;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => App.init());
+  else App.init();
+})();

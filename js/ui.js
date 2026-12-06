@@ -1,0 +1,313 @@
+/* STEAMBOUND — interface: telas, HUD, painel de torres, oficina, coleção e configurações. */
+(function () {
+  'use strict';
+  const SB = window.SB;
+  const $ = (id) => document.getElementById(id);
+  const ico = (n, cls) => '<svg class="ico ' + (cls || '') + '"><use href="#i-' + n + '"/></svg>';
+  const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'credits', 'pause', 'result'];
+  const fmt = (n) => (Math.round(n * 10) / 10).toString();
+
+  const UI = {
+    game: null, armed: null, cards: {}, cache: {}, panelSig: '', storyIdx: 0, modalCb: null,
+
+    init() {
+      $('version').textContent = 'v' + SB.VERSION + ' · protótipo';
+      $('credits-ver').textContent = SB.VERSION;
+      document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => this.go(b.dataset.go)));
+      $('btn-play').addEventListener('click', () => { SB.Audio.play('click'); SB.App.play(); });
+      $('btn-continue').addEventListener('click', () => { SB.Audio.play('click'); SB.App.continueRun(); });
+      $('story-next').addEventListener('click', () => this.storyNext());
+      $('story-skip').addEventListener('click', () => this.storyDone());
+      $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); SB.App.startLevel(false); });
+      $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
+      $('btn-wave').addEventListener('click', () => SB.App.startWave());
+      $('btn-speed').addEventListener('click', () => SB.App.cycleSpeed());
+      $('btn-pause').addEventListener('click', () => SB.App.setPaused(true));
+      $('pause-resume').addEventListener('click', () => SB.App.setPaused(false));
+      $('pause-restart').addEventListener('click', () => this.confirm('Reiniciar fase?', 'O progresso desta partida será perdido.', 'Reiniciar', () => SB.App.startLevel(false)));
+      $('pause-menu').addEventListener('click', () => SB.App.requestQuit());
+      $('result-again').addEventListener('click', () => SB.App.startLevel(false));
+      $('result-menu').addEventListener('click', () => SB.App.toMenu());
+      $('modal-cancel').addEventListener('click', () => this.closeModal(false));
+      $('modal-ok').addEventListener('click', () => this.closeModal(true));
+      $('tower-panel').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) this.panelAct(b.dataset.act); });
+      this.initSettings();
+    },
+
+    /* ---------- telas ---------- */
+    showScreen(name) { for (const s of SCREENS) $('screen-' + s).hidden = s !== name; },
+    showHud(on) { $('hud').hidden = !on; if (!on) { $('tower-panel').hidden = true; $('hud-hint').hidden = true; } },
+    go(name) {
+      SB.Audio.play('click');
+      if (name === 'menu') { SB.App.toMenu(); return; }
+      if (name === 'workshop') this.renderWorkshop();
+      if (name === 'codex') this.renderCodex();
+      if (name === 'settings') this.renderSettings();
+      this.showScreen(name);
+    },
+    showMenu() {
+      this.showHud(false); this.showScreen('menu');
+      $('btn-continue').hidden = !SB.Save.hasRun();
+    },
+    toast(msg, kind) {
+      const box = $('toast');
+      while (box.children.length >= 3) box.removeChild(box.firstChild);
+      const d = document.createElement('div'); d.className = 'toast ' + (kind || ''); d.textContent = msg;
+      box.appendChild(d); setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 2700);
+    },
+    confirm(title, text, okLabel, cb) {
+      $('modal-title').textContent = title; $('modal-text').textContent = text; $('modal-ok').textContent = okLabel || 'Confirmar';
+      this.modalCb = cb; $('modal').hidden = false;
+    },
+    closeModal(ok) { $('modal').hidden = true; const cb = this.modalCb; this.modalCb = null; if (ok && cb) cb(); },
+
+    /* ---------- história e briefing ---------- */
+    startStory(done) { this.storyIdx = 0; this.storyDone_ = done; this.renderStory(); this.showScreen('story'); },
+    renderStory() {
+      $('story-text').textContent = SB.STORY[this.storyIdx];
+      $('story-text').style.animation = 'none'; void $('story-text').offsetWidth; $('story-text').style.animation = '';
+      $('story-dots').innerHTML = SB.STORY.map((_, i) => '<i class="' + (i === this.storyIdx ? 'on' : '') + '"></i>').join('');
+      $('story-next').textContent = this.storyIdx === SB.STORY.length - 1 ? 'Começar' : 'Continuar';
+    },
+    storyNext() { SB.Audio.play('click'); if (++this.storyIdx >= SB.STORY.length) this.storyDone(); else this.renderStory(); },
+    storyDone() { SB.Save.markIntroSeen(); const cb = this.storyDone_; this.storyDone_ = null; if (cb) cb(); },
+    starsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += ico('star', i < n ? 'on' : ''); return s; },
+    showBrief() {
+      const lv = SB.Save.level(SB.MAP.id);
+      $('brief-name').textContent = SB.MAP.name; $('brief-sub').textContent = SB.MAP.subtitle;
+      $('brief-stars').innerHTML = this.starsHtml(lv.stars);
+      $('brief-best').textContent = lv.done ? 'Melhor resultado: ' + lv.stars + ' estrela(s), integridade ' + lv.bestIntegrity + '.' : (lv.bestWave ? 'Maior onda alcançada: ' + lv.bestWave + '.' : 'Fase ainda não concluída.');
+      this.showScreen('brief');
+    },
+
+    /* ---------- oficina ---------- */
+    towerIconCanvas(type, size) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = size * 2; cv.style.width = cv.style.height = size + 'px';
+      SB.Sprites.towerIcon(cv.getContext('2d'), type, size * 2); return cv;
+    },
+    renderWorkshop() {
+      const d = SB.Save.data;
+      $('ws-gears').innerHTML = ico('gear', 'ico-scrap') + ' ' + d.gears + ' Engrenagens';
+      const box = $('ws-upgrades'); box.innerHTML = '';
+      for (const up of SB.WORKSHOP) {
+        const lvl = d.workshop[up.id], maxed = lvl >= up.max, cost = maxed ? 0 : up.costs[lvl];
+        const el = document.createElement('div'); el.className = 'entry';
+        let pips = ''; for (let i = 0; i < up.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
+        el.innerHTML = '<div class="entry-body"><h4>' + up.name + '</h4><p>' + up.desc + '</p><div class="pips">' + pips + '</div>' +
+          '<p class="muted">Atual: ' + (lvl ? up.fmt(lvl) : 'nenhum bônus') + '</p></div>';
+        const btn = document.createElement('button'); btn.className = 'btn small' + (maxed ? ' dark' : '');
+        btn.innerHTML = maxed ? 'Nível máximo' : 'Melhorar ' + ico('gear') + ' ' + cost;
+        btn.disabled = maxed;
+        btn.addEventListener('click', () => {
+          if (SB.Save.buyUpgrade(up.id)) { SB.Audio.play('upgrade'); this.renderWorkshop(); }
+          else { SB.Audio.play('error'); this.toast('Engrenagens insuficientes', 'warn'); }
+        });
+        el.querySelector('.entry-body').appendChild(btn); box.appendChild(el);
+      }
+      const tb = $('ws-towers'); tb.innerHTML = '';
+      for (const id of SB.TOWER_ORDER) {
+        const def = SB.TOWERS[id], el = document.createElement('div'); el.className = 'entry';
+        el.appendChild(this.towerIconCanvas(id, 56));
+        const L = def.levels;
+        const rows = L.map((l, i) => SB.LEVEL_NAMES[i] + ': dano ' + l.dmg + ' · alc. ' + l.range + ' · ' + (1 / l.cd).toFixed(1) + '/s').join('<br>');
+        const specs = Object.keys(def.specs).map((s) => def.specs[s].name).join(' / ');
+        const body = document.createElement('div'); body.className = 'entry-body';
+        body.innerHTML = '<h4>' + def.name + '</h4><p>' + def.desc + '</p><p class="muted small">Custo: ' + def.cost + ' sucata · ' + def.damageLabel + '<br>' + rows + '<br>Níveis III: ' + specs + '</p>';
+        el.appendChild(body); tb.appendChild(el);
+      }
+    },
+
+    /* ---------- coleção ---------- */
+    renderCodex() {
+      const box = $('codex-enemies'); box.innerHTML = '';
+      const seen = SB.Save.data.seen.enemies;
+      for (const id of Object.keys(SB.ENEMIES)) {
+        const def = SB.ENEMIES[id], el = document.createElement('div'); el.className = 'entry';
+        const cv = document.createElement('canvas'); cv.width = cv.height = 112; el.appendChild(cv);
+        const body = document.createElement('div'); body.className = 'entry-body';
+        if (seen[id]) {
+          SB.Sprites.enemyIcon(cv.getContext('2d'), id, 112);
+          const res = [];
+          const names = { bullet: 'cinético', explosive: 'explosivo', electric: 'elétrico' };
+          for (const t of Object.keys(def.res)) {
+            const v = def.res[t];
+            if (v > 0) res.push('resiste a ' + names[t] + ' (' + Math.round(v * 100) + '%)');
+            else if (v < 0) res.push('fraco a ' + names[t] + ' (+' + Math.round(-v * 100) + '%)');
+          }
+          body.innerHTML = '<h4>' + def.name + '</h4><p>' + def.lore + '</p><p class="muted small">Vida ' + def.hp + ' · Velocidade ' + def.speed + ' · ' + (def.flying ? 'Voador' : 'Terrestre') +
+            '<br>' + (res.length ? res.join(', ') : 'sem resistências especiais') + '<br>Recompensa: ' + def.reward.scrap + ' sucata' + (def.reward.ether ? ' + ' + def.reward.ether + ' Éter' : '') + '</p>';
+        } else {
+          const c = cv.getContext('2d'); c.fillStyle = '#6a5a44'; c.font = 'bold 60px Georgia'; c.textAlign = 'center'; c.fillText('?', 56, 76);
+          body.innerHTML = '<h4>???</h4><p class="muted">Desconhecido. Enfrente-o em batalha para registrá-lo.</p>';
+        }
+        el.appendChild(body); box.appendChild(el);
+      }
+    },
+
+    /* ---------- configurações ---------- */
+    initSettings() {
+      const vol = $('set-volume');
+      vol.addEventListener('input', () => { SB.Audio.setVolume(vol.value / 100); $('set-volume-val').textContent = vol.value + '%'; });
+      vol.addEventListener('change', () => { SB.Save.setSetting('volume', vol.value / 100); SB.Audio.play('click'); });
+      $('set-mute').addEventListener('click', () => { const m = !SB.Save.data.settings.muted; SB.Save.setSetting('muted', m); SB.Audio.setMuted(m); this.renderSettings(); });
+      $('set-quality').addEventListener('click', () => { const q = SB.Save.data.settings.quality === 'high' ? 'low' : 'high'; SB.Save.setSetting('quality', q); SB.App.applyQuality(); this.renderSettings(); });
+      $('set-fullscreen').addEventListener('click', () => {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => this.toast('Tela cheia indisponível', 'warn'));
+        else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+        else this.toast('Tela cheia não suportada neste navegador', 'warn');
+      });
+      $('set-reset').addEventListener('click', () => this.confirm('Apagar progresso?', 'Estrelas, engrenagens, melhorias da oficina e a partida salva serão apagadas.', 'Apagar', () => {
+        SB.Save.resetAll(); SB.App.applySettings(); this.renderSettings(); this.toast('Progresso apagado');
+      }));
+    },
+    renderSettings() {
+      const s = SB.Save.data.settings;
+      $('set-volume').value = Math.round(s.volume * 100); $('set-volume-val').textContent = Math.round(s.volume * 100) + '%';
+      $('set-mute').textContent = s.muted ? 'Som desligado' : 'Som ligado';
+      $('set-quality').textContent = s.quality === 'high' ? 'Completos' : 'Reduzidos';
+      if (SB.Native && SB.Native.isNative) { $('native-status').hidden = false; $('native-status-text').textContent = SB.Native.describe(); }
+    },
+
+    /* ---------- partida ---------- */
+    enterGame(game) {
+      this.game = game; this.armed = null; this.cache = {}; this.panelSig = '';
+      const bar = $('tower-bar'); bar.innerHTML = ''; this.cards = {};
+      for (const id of SB.TOWER_ORDER) {
+        const def = SB.TOWERS[id], b = document.createElement('button'); b.className = 'tcard';
+        b.appendChild(this.towerIconCanvas(id, 42));
+        const t = document.createElement('div');
+        t.innerHTML = '<span class="nm">' + def.short + '</span><span class="ct">' + ico('gear') + def.cost + '</span>';
+        b.appendChild(t); b.addEventListener('click', () => this.cardTap(id));
+        bar.appendChild(b); this.cards[id] = b;
+      }
+      $('tower-panel').hidden = true;
+      this.showScreen(null); this.showHud(true); this.update(game, true);
+    },
+    cardTap(type) {
+      const g = this.game; if (!g || SB.App.paused || g.ended) return;
+      const sid = g.selectedSlot;
+      if (sid != null && !g.towerAt(sid)) {
+        const r = g.build(sid, type);
+        if (r.ok) { this.armed = null; g.deselect(); } else this.buildFail(r.reason, type);
+        return;
+      }
+      SB.Audio.play('click');
+      this.armed = this.armed === type ? null : type;
+      if (this.armed) g.deselect();
+    },
+    buildFail(reason, type) {
+      SB.Audio.play('error');
+      if (reason === 'scrap') this.toast('Sucata insuficiente', 'warn');
+      const c = this.cards[type]; if (c) { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+    },
+    tapSlot(id) {
+      const g = this.game, t = g.towerAt(id);
+      if (t) { this.armed = null; if (g.selectedSlot === id) g.deselect(); else g.selectSlot(id); SB.Audio.play('click'); return; }
+      if (this.armed) {
+        const r = g.build(id, this.armed);
+        if (r.ok) { this.armed = null; g.deselect(); } else this.buildFail(r.reason, this.armed);
+        return;
+      }
+      SB.Audio.play('click');
+      if (g.selectedSlot === id) g.deselect(); else g.selectSlot(id);
+    },
+    panelAct(act) {
+      const g = this.game; if (!g || SB.App.paused) return;
+      const sid = g.selectedSlot; if (sid == null) return;
+      if (act === 'close') { g.deselect(); return; }
+      if (act === 'sell') { g.sell(sid); g.deselect(); return; }
+      const spec = act.indexOf('spec:') === 0 ? act.slice(5) : undefined;
+      const r = g.upgrade(sid, spec);
+      if (!r.ok) {
+        SB.Audio.play('error');
+        this.toast(r.reason === 'ether' ? 'Éter insuficiente' : r.reason === 'scrap' ? 'Sucata insuficiente' : 'Melhoria indisponível', 'warn');
+      }
+    },
+    statLines(t) {
+      const s = t.stats, rows = [['Dano', fmt(s.dmg)], ['Alcance', Math.round(s.range)], ['Cadência', (1 / s.cd).toFixed(1) + '/s'], ['Tipo', t.def.damageLabel]];
+      if (s.splash) rows.push(['Explosão', Math.round(s.splash) + ' px']);
+      if (s.chain) rows.push(['Cadeia', '+' + s.chain + ' alvos']);
+      if (s.pierce > 1) rows.push(['Perfura', s.pierce + ' alvos']);
+      if (s.burn) rows.push(['Queimadura', s.burn.dps + '/s']);
+      if (s.slow) rows.push(['Lentidão', Math.round((1 - s.slow.mul) * 100) + '%']);
+      return rows.map((r) => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
+    },
+    costHtml(cost, econ) {
+      let h = '<span class="tp-cost"><span class="' + (econ.scrap >= cost.scrap ? '' : 'no') + '">' + ico('gear') + ' ' + cost.scrap + '</span>';
+      if (cost.ether) h += '<span class="' + (econ.ether >= cost.ether ? '' : 'no') + '">' + ico('ether') + ' ' + cost.ether + '</span>';
+      return h + '</span>';
+    },
+    renderPanel(t) {
+      const g = this.game, p = $('tower-panel'), def = t.def, econ = g.econ;
+      let h = '<div class="tp-head"><canvas width="80" height="80"></canvas><div><h3>' + def.name + '</h3><div class="tp-lvl">NÍVEL ' + SB.LEVEL_NAMES[t.level - 1] + '</div></div><button class="tp-x" data-act="close" aria-label="Fechar">×</button></div>';
+      h += '<div class="tp-stats">' + this.statLines(t) + '</div>';
+      const sp = t.spec ? def.specs[t.spec] : null;
+      h += '<div class="tp-spec">' + (sp ? 'Especialização: <b>' + sp.name + '</b>' : 'Especialização: livre no nível III') + '</div>';
+      if (t.level === 2) {
+        const cost = SB.Upgrades.nextCost(t);
+        h += '<div class="tp-specs">';
+        for (const s of SB.Upgrades.specList(t.type)) {
+          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span>' + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
+        }
+        h += '</div>';
+      } else if (t.level < 4) {
+        const cost = SB.Upgrades.nextCost(t);
+        h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="up"><span>Melhorar → ' + SB.LEVEL_NAMES[t.level] + (t.level === 3 ? ' (suprema)' : '') + '</span>' + this.costHtml(cost, econ) + '</button>';
+      } else h += '<div class="tp-spec">Evolução suprema alcançada</div>';
+      h += '<button class="btn dark tp-btn tp-sell" data-act="sell"><span>Vender</span><span class="tp-cost">' + ico('gear') + ' +' + SB.Economy.sellValue(t.invested) + '</span></button>';
+      p.innerHTML = h; p.className = t.x < 480 ? 'right' : 'left'; p.hidden = false;
+      SB.Sprites.towerIcon(p.querySelector('canvas').getContext('2d'), t.type, 80, t.level);
+    },
+    /** atualiza HUD e painéis (chamado a cada quadro, só mexe no DOM quando algo muda) */
+    update(game, force) {
+      const c = this.cache, e = game.econ;
+      const set = (key, id, val) => { if (force || c[key] !== val) { c[key] = val; $(id).textContent = val; return true; } return false; };
+      if (set('int', 'hud-int', game.integrity + '/' + game.maxIntegrity) && !force) { const el = $('hud-int').parentNode; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+      set('scrap', 'hud-scrap', e.scrap); set('ether', 'hud-ether', e.ether);
+      set('wave', 'hud-wave', game.waves.next + '/' + game.waves.total); set('left', 'hud-left', game.enemiesLeft);
+      const w = game.waves, wb = $('btn-wave');
+      let label = 'Onda ' + (w.next + 1), dis = false;
+      if (w.allStarted) { label = 'Última onda'; dis = true; }
+      else if (!game.canStartWave()) { label = 'Onda ' + w.next + '…'; dis = true; }
+      else if (game.state === 'ready') label = 'Iniciar onda 1';
+      else label = 'Próxima onda ' + (w.next + 1);
+      if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = '▶ ' + label; wb.disabled = dis || SB.App.paused; }
+      const sp = SB.App.speedLabel(); set('speed', 'btn-speed', sp);
+      for (const id of SB.TOWER_ORDER) {
+        const card = this.cards[id], poor = e.scrap < SB.TOWERS[id].cost;
+        card.classList.toggle('poor', poor);
+        card.classList.toggle('armed', this.armed === id);
+        card.classList.toggle('pulse', game.selectedSlot != null && !game.towerAt(game.selectedSlot) && !poor);
+      }
+      let msg = null;
+      if (this.armed) msg = 'Toque num ponto livre: ' + SB.TOWERS[this.armed].name;
+      else if (game.selectedSlot != null && !game.towerAt(game.selectedSlot)) msg = 'Escolha uma torre abaixo';
+      else if (game.state === 'ready' && game.towers.length === 0) msg = 'Toque num ponto de construção para começar';
+      if (c.hint !== msg) { c.hint = msg; const hh = $('hud-hint'); hh.hidden = !msg; if (msg) hh.textContent = msg; }
+      const t = game.selectedSlot != null ? game.towerAt(game.selectedSlot) : null;
+      if (!t) { if (c.panel) { c.panel = false; $('tower-panel').hidden = true; } this.panelSig = ''; }
+      else {
+        const nc = SB.Upgrades.nextCost(t);
+        const sig = [t.slot.id, t.level, t.spec, nc ? e.scrap >= nc.scrap : 0, nc ? e.ether >= nc.ether : 0].join('|');
+        if (sig !== this.panelSig) { this.panelSig = sig; c.panel = true; this.renderPanel(t); }
+      }
+    },
+    setPausedView(p) { this.showScreen(p ? 'pause' : null); $('btn-pause').innerHTML = ico(p ? 'play' : 'pause'); this.cache.wbtn = null; },
+    showResult(res, gears) {
+      $('toast').innerHTML = '';
+      const win = res.won, card = $('result-card');
+      card.className = 'card result-card ' + (win ? 'win' : 'lose');
+      $('result-title').textContent = win ? 'Vitória!' : 'Derrota';
+      $('result-sub').textContent = win ? 'O Setor Industrial 01 está seguro. O Triturador caiu.' : 'A base caiu diante dos Devoradores.';
+      $('result-stars').innerHTML = win ? this.starsHtml(res.stars) : '';
+      const rows = win
+        ? [['Integridade restante', res.integrity + '/' + res.maxIntegrity], ['Sucata obtida', res.scrap], ['Éter obtido', res.ether], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]]
+        : [['Ondas alcançadas', res.wave + '/' + SB.WAVES.length], ['Sucata obtida', res.scrap], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]];
+      $('result-list').innerHTML = rows.map((r) => '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>').join('');
+      $('result-again').textContent = win ? 'Jogar Novamente' : 'Tentar Novamente';
+      this.showScreen('result');
+    }
+  };
+  SB.UI = UI;
+})();

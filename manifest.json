@@ -1,0 +1,18 @@
+{
+  "name": "STEAMBOUND",
+  "short_name": "STEAMBOUND",
+  "description": "Tower Defense Steampunk para o navegador do celular.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b1a21",
+  "theme_color": "#1a120b",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "assets/images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

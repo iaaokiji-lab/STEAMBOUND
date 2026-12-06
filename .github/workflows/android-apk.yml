@@ -1,0 +1,96 @@
+name: Build Android APK
+
+# 1) "build": gera STEAMBOUND-Android-debug.apk nos servidores do GitHub.
+# 2) "emulator-test": instala o APK num emulador Android REAL e roda tools/emulator-smoke-test.sh
+#    (botão Voltar, Home/retorno, plugin App do Capacitor, paisagem). Os resultados e capturas ficam em Artifacts.
+# Como usar: suba o projeto para um repositório → aba Actions → "Build Android APK" → Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Instalar dependências
+        run: npm ci
+      - name: Gerar APK
+        run: node tools/build-apk.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STEAMBOUND-Android-debug
+          path: dist/STEAMBOUND-Android-debug.apk
+          if-no-files-found: error
+
+      - name: Conferir versão da tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - name: Compilar versão de distribuição
+        if: startsWith(github.ref, 'refs/tags/')
+        working-directory: android
+        run: ./gradlew assembleRelease
+      - name: Assinar APK de distribuição
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eu
+          umask 077
+          keyfile=$(mktemp)
+          trap 'rm -f "$keyfile"' EXIT
+          test -n "$KEYSTORE_BASE64" || { echo "Configure a chave de distribuição conforme README-ANDROID.md"; exit 1; }
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keyfile"
+          sdk="$ANDROID_HOME/build-tools/34.0.0"
+          "$sdk/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          apk="dist/STEAMBOUND-$GITHUB_REF_NAME.apk"
+          "$sdk/apksigner" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          "$sdk/apksigner" verify --verbose "$apk"
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: STEAMBOUND-${{ github.ref_name }}
+          path: dist/STEAMBOUND-v*.apk
+          if-no-files-found: error
+
+  emulator-test:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true   # o APK já foi entregue pelo job "build"; este job é só verificação
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: STEAMBOUND-Android-debug, path: dist }
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash tools/emulator-smoke-test.sh dist/STEAMBOUND-Android-debug.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-test-resultado
+          path: emulator-out/
+          if-no-files-found: warn

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1a120b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="STEAMBOUND">
+  <meta name="description" content="STEAMBOUND — Tower Defense Steampunk para o navegador do celular.">
+  <title>STEAMBOUND</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/images/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="stage"></canvas>
+
+  <!-- MENU INICIAL -->
+  <section id="screen-menu" class="screen" hidden>
+    <div class="menu-wrap">
+      <div class="logo">
+        <svg class="logo-gear" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
+        <h1 class="title">STEAMBOUND</h1>
+        <p class="tagline">Defenda Vhaldria. Domine o Éter.</p>
+      </div>
+      <nav class="menu-buttons">
+        <button id="btn-play" class="btn big">Jogar</button>
+        <button id="btn-continue" class="btn big alt" hidden>Continuar</button>
+        <div class="menu-grid">
+          <button class="btn dark" data-go="workshop">Oficina</button>
+          <button class="btn dark" data-go="codex">Coleção</button>
+          <button class="btn dark" data-go="settings">Configurações</button>
+          <button class="btn dark" data-go="credits">Créditos</button>
+        </div>
+      </nav>
+    </div>
+    <div class="version" id="version"></div>
+  </section>
+
+  <!-- INTRODUÇÃO NARRATIVA -->
+  <section id="screen-story" class="screen dim" hidden>
+    <div class="card story-card">
+      <h2 class="card-title">O Grande Silêncio</h2>
+      <p id="story-text" class="story-text"></p>
+      <div class="dots" id="story-dots"></div>
+      <div class="row">
+        <button id="story-skip" class="btn dark small">Pular</button>
+        <button id="story-next" class="btn">Continuar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIEFING DA FASE -->
+  <section id="screen-brief" class="screen dim" hidden>
+    <div class="card brief-card">
+      <p class="eyebrow">Fase 1</p>
+      <h2 class="card-title" id="brief-name"></h2>
+      <p class="muted" id="brief-sub"></p>
+      <p class="brief-text">Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
+      <div class="stars big-stars" id="brief-stars"></div>
+      <p class="muted small" id="brief-best"></p>
+      <div class="row">
+        <button class="btn dark" data-go="menu">Voltar</button>
+        <button id="brief-start" class="btn">Iniciar Defesa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFICINA -->
+  <section id="screen-workshop" class="screen dim" hidden>
+    <div class="panel-screen">
+      <header class="panel-head">
+        <button class="btn dark small" data-go="menu">‹ Voltar</button>
+        <h2 class="card-title">Oficina</h2>
+        <div class="chip" id="ws-gears"></div>
+      </header>
+      <div class="scroll">
+        <h3 class="section">Melhorias permanentes</h3>
+        <div id="ws-upgrades" class="list"></div>
+        <h3 class="section">Torres</h3>
+        <div id="ws-towers" class="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLEÇÃO -->
+  <section id="screen-codex" class="screen dim" hidden>
+    <div class="panel-screen">
+      <header class="panel-head">
+        <button class="btn dark small" data-go="menu">‹ Voltar</button>
+        <h2 class="card-title">Coleção</h2>
+        <button id="codex-story" class="btn dark small">Rever história</button>
+      </header>
+      <div class="scroll">
+        <h3 class="section">Devoradores</h3>
+        <div id="codex-enemies" class="list"></div>
+        <h3 class="section">Vhaldria</h3>
+        <div class="entry"><div class="entry-body">
+          <p><b>Éter</b> — energia extraída das profundezas, combustível de cidades, trens e autômatos.</p>
+          <p><b>O Grande Silêncio</b> — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.</p>
+          <p><b>Cidades-fortaleza</b> — últimos refúgios dos sobreviventes, defendidos por engenheiros como você.</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFIGURAÇÕES -->
+  <section id="screen-settings" class="screen dim" hidden>
+    <div class="panel-screen narrow">
+      <header class="panel-head">
+        <button class="btn dark small" data-go="menu">‹ Voltar</button>
+        <h2 class="card-title">Configurações</h2>
+        <span></span>
+      </header>
+      <div class="scroll">
+        <div class="setting"><label for="set-volume">Volume</label><input id="set-volume" type="range" min="0" max="100" step="5"><span id="set-volume-val" class="chip"></span></div>
+        <div class="setting"><label>Som</label><button id="set-mute" class="btn dark small"></button></div>
+        <div class="setting"><label>Efeitos visuais</label><button id="set-quality" class="btn dark small"></button></div>
+        <div class="setting" id="native-status" hidden><label>Integração</label><span class="chip" id="native-status-text"></span></div>
+        <div class="setting" id="row-fullscreen"><label>Tela cheia</label><button id="set-fullscreen" class="btn dark small">Alternar</button></div>
+        <div class="setting"><label>Progresso</label><button id="set-reset" class="btn danger small">Apagar tudo</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRÉDITOS -->
+  <section id="screen-credits" class="screen dim" hidden>
+    <div class="card">
+      <h2 class="card-title">Créditos</h2>
+      <p class="credits-text">STEAMBOUND — protótipo jogável v<span id="credits-ver"></span><br>Design, código e arte procedural: gerados a partir do Prompt Mestre do projeto.<br>Feito com HTML5, CSS3, JavaScript e Canvas 2D. Sons sintetizados com Web Audio API.<br>Sem dependências externas.</p>
+      <div class="row"><button class="btn" data-go="menu">Voltar</button></div>
+    </div>
+  </section>
+
+  <!-- HUD DA PARTIDA -->
+  <div id="hud" hidden>
+    <div id="hud-top">
+      <div class="stat" title="Integridade da base"><svg class="ico ico-heart"><use href="#i-shield"/></svg><b id="hud-int">20</b></div>
+      <div class="stat" title="Sucata"><svg class="ico ico-scrap"><use href="#i-gear"/></svg><b id="hud-scrap">0</b></div>
+      <div class="stat" title="Éter"><svg class="ico ico-ether"><use href="#i-ether"/></svg><b id="hud-ether">0</b></div>
+      <div class="stat wide"><span>Onda</span><b id="hud-wave">0/10</b></div>
+      <div class="stat" title="Inimigos restantes"><svg class="ico ico-skull"><use href="#i-skull"/></svg><b id="hud-left">0</b></div>
+    </div>
+    <div id="hud-hint" hidden></div>
+    <div id="hud-bottom">
+      <div id="tower-bar"></div>
+      <div id="ctrl-bar">
+        <button id="btn-wave" class="btn go">Iniciar Onda</button>
+        <button id="btn-speed" class="btn dark sq" aria-label="Velocidade">1x</button>
+        <button id="btn-pause" class="btn dark sq" aria-label="Pausar"><svg class="ico"><use href="#i-pause"/></svg></button>
+      </div>
+    </div>
+    <aside id="tower-panel" hidden></aside>
+  </div>
+
+  <!-- PAUSA -->
+  <section id="screen-pause" class="screen dim" hidden>
+    <div class="card">
+      <h2 class="card-title">Pausado</h2>
+      <div class="stack">
+        <button id="pause-resume" class="btn big">Continuar</button>
+        <button id="pause-restart" class="btn dark">Reiniciar fase</button>
+        <button id="pause-menu" class="btn dark">Voltar ao menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="screen-result" class="screen dim" hidden>
+    <div class="card result-card" id="result-card">
+      <h2 class="card-title result-title" id="result-title"></h2>
+      <p class="muted" id="result-sub"></p>
+      <div class="stars big-stars" id="result-stars"></div>
+      <ul class="result-list" id="result-list"></ul>
+      <div class="row">
+        <button id="result-again" class="btn"></button>
+        <button id="result-menu" class="btn dark">Voltar ao Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" aria-live="polite"></div>
+
+  <div id="modal" class="screen dim" hidden>
+    <div class="card">
+      <h2 class="card-title" id="modal-title"></h2>
+      <p id="modal-text" class="modal-text"></p>
+      <div class="row"><button id="modal-cancel" class="btn dark">Cancelar</button><button id="modal-ok" class="btn">Confirmar</button></div>
+    </div>
+  </div>
+
+  <div id="orient" aria-live="assertive">
+    <svg viewBox="0 0 64 64" class="orient-ico" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="44" r="2" fill="currentColor"/><path d="M12 54h40m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p>Gire o aparelho para o modo horizontal</p>
+    <small>STEAMBOUND é jogado em paisagem.</small>
+  </div>
+</div>
+
+<!-- símbolos SVG reutilizáveis -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="gear-shape" viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="M44 4h12l2 10a37 37 0 0 1 9 3.700l8.500-5.800 8.500 8.500-5.800 8.500A37 37 0 0 1 86 42l10 2v12l-10 2a37 37 0 0 1-3.700 9l5.800 8.500-8.500 8.500-8.500-5.800a37 37 0 0 1-9 3.700L56 96H44l-2-10a37 37 0 0 1-9-3.700l-8.500 5.800-8.500-8.500 5.800-8.500A37 37 0 0 1 14 58L4 56V44l10-2a37 37 0 0 1 3.700-9l-5.800-8.500 8.500-8.500 8.500 5.800a37 37 0 0 1 9-3.700zM50 32a18 18 0 1 0 0 36 18 18 0 0 0 0-36z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path fill="currentColor" d="M19.140 12.940c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.030-1.580a.49.49 0 0 0 .12-.61l-1.920-3.320a.488.488 0 0 0-.590-.22l-2.390.96c-.5-.38-1.030-.7-1.620-.94l-.36-2.540a.484.484 0 0 0-.48-.41h-3.840c-.24 0-.43.17-.47.41l-.36 2.540c-.59.24-1.130.57-1.620.94l-2.390-.96c-.22-.08-.47 0-.59.22L2.740 8.870c-.12.21-.08.47.12.61l2.030 1.580c-.05.3-.09.63-.09.94s.02.64.07.94l-2.030 1.580a.49.49 0 0 0-.12.61l1.920 3.320c.12.22.37.29.59.22l2.390-.96c.5.38 1.030.7 1.620.94l.36 2.540c.05.24.24.41.48.41h3.840c.24 0 .44-.17.47-.41l.36-2.540c.59-.24 1.130-.56 1.620-.94l2.390.96c.22.08.47 0 .59-.22l1.920-3.320c.12-.22.07-.47-.12-.61l-2.010-1.580zM12 15.600c-1.980 0-3.600-1.620-3.600-3.600s1.620-3.600 3.600-3.600 3.600 1.620 3.600 3.600-1.620 3.600-3.600 3.600z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 3v6c0 5-3.400 9.400-8 11-4.600-1.600-8-6-8-11V5z"/></symbol>
+    <symbol id="i-ether" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l6 9-6 11-6-11z"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a8 8 0 0 0-8 8c0 2.600 1.200 4.500 3 5.700V19h2v-2h2v2h2v-2h2v2h2v-3.300c1.800-1.200 3-3.100 3-5.700a8 8 0 0 0-8-8zM8.500 12.500a1.800 1.800 0 1 1 0-3.600 1.800 1.800 0 0 1 0 3.600zm7 0a1.800 1.800 0 1 1 0-3.600 1.800 1.800 0 0 1 0 3.600z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l3 6.500 7 .8-5.200 4.800 1.500 7L12 17.500 5.700 21.100l1.500-7L2 9.300l7-.8z"/></symbol>
+  </defs>
+</svg>
+
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/save.js"></script>
+<script src="js/economy.js"></script>
+<script src="js/upgrades.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/projectiles.js"></script>
+<script src="js/towers.js"></script>
+<script src="js/waves.js"></script>
+<script src="js/game.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/input.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/native.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

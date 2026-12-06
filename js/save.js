@@ -1,0 +1,156 @@
+/* STEAMBOUND — salvamento local (LocalStorage) com validação e migração. */
+(function () {
+  'use strict';
+  const SB = window.SB;
+  const KEY = 'steambound.save';
+  const VERSION = 1;
+  let memoryStore = null; // reserva quando o LocalStorage não está disponível
+
+  const num = (x, min, max, def) => {
+    x = Number(x);
+    return Number.isFinite(x) ? Math.min(max, Math.max(min, x)) : def;
+  };
+
+  function defaults() {
+    return {
+      v: VERSION, gears: 0,
+      workshop: { scrap: 0, integrity: 0, damage: 0 },
+      levels: {},
+      settings: { volume: 0.7, muted: false, quality: 'high' },
+      seen: { intro: false, enemies: {} },
+      run: null
+    };
+  }
+
+  function validateRun(r) {
+    if (!r || typeof r !== 'object' || !Array.isArray(r.towers)) return null;
+    const towers = [];
+    const used = {};
+    for (const t of r.towers) {
+      if (!t || !SB.TOWERS[t.type] || used[t.slot]) continue;
+      if (!SB.MAP.slots.some((s) => s.id === t.slot)) continue;
+      const def = SB.TOWERS[t.type];
+      const level = Math.round(num(t.level, 1, 4, 1));
+      const spec = level >= 3 && def.specs[t.spec] ? t.spec : null;
+      if (level >= 3 && !spec) continue;
+      used[t.slot] = true;
+      towers.push({ slot: t.slot, type: t.type, level, spec, invested: num(t.invested, 0, 99999, def.cost) });
+    }
+    const maxIntegrity = Math.round(num(r.maxIntegrity, 1, 99, SB.CONFIG.baseIntegrity));
+    return {
+      towers,
+      scrap: Math.floor(num(r.scrap, 0, 999999, 0)),
+      ether: Math.floor(num(r.ether, 0, 999, 0)),
+      maxIntegrity,
+      integrity: Math.round(num(r.integrity, 1, maxIntegrity, maxIntegrity)),
+      nextWave: Math.round(num(r.nextWave, 0, SB.WAVES.length - 1, 0)),
+      earnedScrap: Math.floor(num(r.earnedScrap, 0, 9999999, 0)),
+      earnedEther: Math.floor(num(r.earnedEther, 0, 9999, 0)),
+      kills: Math.floor(num(r.kills, 0, 999999, 0)),
+      dmgBonus: num(r.dmgBonus, 0, 2, 0)
+    };
+  }
+
+  /** valida e completa dados vindos do armazenamento (ausentes, corrompidos ou antigos) */
+  function validate(raw) {
+    const d = defaults();
+    if (!raw || typeof raw !== 'object') return d;
+    d.gears = Math.floor(num(raw.gears, 0, 9999999, 0));
+    const w = raw.workshop || {};
+    for (const up of SB.WORKSHOP) d.workshop[up.id] = Math.round(num(w[up.id], 0, up.max, 0));
+    if (raw.levels && typeof raw.levels === 'object') {
+      for (const id of Object.keys(raw.levels)) {
+        const l = raw.levels[id] || {};
+        d.levels[id] = {
+          done: !!l.done,
+          stars: Math.round(num(l.stars, 0, 3, 0)),
+          bestIntegrity: Math.round(num(l.bestIntegrity, 0, 99, 0)),
+          bestWave: Math.round(num(l.bestWave, 0, SB.WAVES.length, 0)),
+          wins: Math.floor(num(l.wins, 0, 99999, 0))
+        };
+      }
+    }
+    const s = raw.settings || {};
+    d.settings.volume = num(s.volume, 0, 1, 0.7);
+    d.settings.muted = !!s.muted;
+    d.settings.quality = s.quality === 'low' ? 'low' : 'high';
+    const seen = raw.seen || {};
+    d.seen.intro = !!seen.intro;
+    if (seen.enemies && typeof seen.enemies === 'object') {
+      for (const id of Object.keys(SB.ENEMIES)) if (seen.enemies[id]) d.seen.enemies[id] = true;
+    }
+    d.run = validateRun(raw.run);
+    return d;
+  }
+
+  function read() {
+    try {
+      const txt = window.localStorage.getItem(KEY);
+      if (txt == null) return null;
+      try { return JSON.parse(txt); } catch (e) {
+        try { window.localStorage.setItem(KEY + '.corrupt', txt); } catch (e2) { /* ignora */ }
+        return null;
+      }
+    } catch (e) {
+      return memoryStore;
+    }
+  }
+
+  function write(data) {
+    memoryStore = JSON.parse(JSON.stringify(data));
+    try { window.localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* modo privado/cheio */ }
+  }
+
+  SB.Save = {
+    data: defaults(),
+    load() { this.data = validate(read()); return this.data; },
+    commit() { write(this.data); },
+    level(id) {
+      return this.data.levels[id] || { done: false, stars: 0, bestIntegrity: 0, bestWave: 0, wins: 0 };
+    },
+    hasRun() { return !!this.data.run; },
+    setRun(snapshot) { this.data.run = validateRun(snapshot); this.commit(); },
+    clearRun() { this.data.run = null; this.commit(); },
+    setSetting(k, v) { this.data.settings[k] = v; this.commit(); },
+    markIntroSeen() { this.data.seen.intro = true; this.commit(); },
+    markEnemySeen(id) {
+      if (!this.data.seen.enemies[id]) { this.data.seen.enemies[id] = true; this.commit(); }
+    },
+    /** registra o fim de uma partida (uma única gravação: evita duplicar recompensas) */
+    recordResult(levelId, res) {
+      const d = this.data;
+      const prev = this.level(levelId);
+      const gears = SB.Economy.gearsForResult(res, prev.done);
+      d.gears += gears;
+      d.levels[levelId] = {
+        done: prev.done || res.won,
+        stars: Math.max(prev.stars, res.won ? res.stars : 0),
+        bestIntegrity: res.won ? Math.max(prev.bestIntegrity, res.integrity) : prev.bestIntegrity,
+        bestWave: Math.max(prev.bestWave, res.wave),
+        wins: prev.wins + (res.won ? 1 : 0)
+      };
+      d.run = null;
+      this.commit();
+      return gears;
+    },
+    /** compra de melhoria permanente; retorna true se comprou */
+    buyUpgrade(id) {
+      const up = SB.WORKSHOP.find((u) => u.id === id);
+      if (!up) return false;
+      const lvl = this.data.workshop[id];
+      if (lvl >= up.max) return false;
+      const cost = up.costs[lvl];
+      if (this.data.gears < cost) return false;
+      this.data.gears -= cost;
+      this.data.workshop[id] = lvl + 1;
+      this.commit();
+      return true;
+    },
+    resetAll() {
+      this.data = defaults();
+      try { window.localStorage.removeItem(KEY); } catch (e) { /* ignora */ }
+      memoryStore = null;
+    },
+    validate
+  };
+})();
