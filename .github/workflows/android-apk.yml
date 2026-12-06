@@ -149,6 +149,12 @@ jobs:
             echo "::error::Espaço insuficiente para instalar e iniciar o emulador (mínimo 12 GiB antes da instalação)."
             exit 1
           fi
+      - name: Instalar reconhecimento de texto para a interface Android
+        run: |
+          if ! command -v tesseract >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+          fi
       - name: Habilitar KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

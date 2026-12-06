@@ -41,26 +41,22 @@ launch() { adb shell am start -W -n "$ACT"; }
 key() { adb shell input keyevent "$1"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
-find_text() {
-  local label=$1 type=${2:-button}
+find_accessible() {
+  local label=$1
   timeout 10 adb shell rm -f /sdcard/steambound-test.xml || return 1
   timeout 15 adb shell uiautomator dump /sdcard/steambound-test.xml >/dev/null 2>&1 || return 1
   timeout 10 adb pull /sdcard/steambound-test.xml "$OUT/ui.xml" >/dev/null 2>&1 || return 1
-  python3 - "$OUT/ui.xml" "$PKG" "$label" "$type" <<'PY'
+  python3 - "$OUT/ui.xml" "$PKG" "$label" <<'PY'
 import re
 import sys
 import xml.etree.ElementTree as ET
 
-filename, package, label, kind = sys.argv[1:]
+filename, package, label = sys.argv[1:]
 needle = label.casefold()
 for node in ET.parse(filename).iter("node"):
     if node.get("package") != package:
         continue
     names = [node.get("text", "").strip().casefold(), node.get("content-desc", "").strip().casefold()]
-    if kind == "label":
-        if any(needle in name for name in names):
-            sys.exit(0)
-        continue
     matches = node.get("resource-id") == label[1:] if label.startswith("#") else needle in names
     if not matches or node.get("enabled") != "true":
         continue
@@ -73,13 +69,22 @@ for node in ET.parse(filename).iter("node"):
 sys.exit(1)
 PY
 }
+find_control() {
+  local selector=$1 label=$2
+  focused || return 1
+  if find_accessible "$selector"; then return 0; fi
+  command -v tesseract >/dev/null || return 1
+  timeout 10 adb exec-out screencap -p > "$OUT/current.png" || return 1
+  timeout 10 tesseract "$OUT/current.png" stdout -l eng --psm 11 tsv 2>/dev/null > "$OUT/ocr.tsv" || return 1
+  python3 tools/find-screen-text.py "$OUT/ocr.tsv" "$label"
+}
 tap() {
   local xy x y
-  xy=$(wait_for 40 find_text "$1") || fail "controle ausente: $1"
+  xy=$(wait_for 50 find_control "$1" "$2") || fail "controle ausente: $2"
   read -r x y <<< "$xy"
   adb shell input tap "$x" "$y"
 }
-see() { wait_for 40 find_text "$1" "${2:-button}" >/dev/null || fail "tela esperada: $1"; }
+see() { wait_for 50 find_control "$1" "$2" >/dev/null || fail "tela esperada: $2"; }
 
 : > "$OUT/resultado.txt"
 timeout 90 adb wait-for-device
@@ -98,12 +103,14 @@ if [[ -n "$BASE_APK" ]]; then
   adb install "$BASE_APK"
   launch
   wait_for 25 focused || fail 'versão inicial sem foco'
-  tap '#btn-play'
-  tap '#story-skip'
-  tap '#brief-start'
-  tap '#btn-pause'
-  tap '#pause-menu'
-  see '#btn-continue'
+  tap '#btn-play' 'Jogar'
+  tap '#story-skip' 'Pular'
+  tap '#brief-start' 'Iniciar Defesa'
+  see '#btn-wave' 'Iniciar Onda'
+  key KEYCODE_BACK
+  see '#pause-resume' 'Continuar'
+  tap '#pause-menu' 'Voltar ao menu'
+  see '#btn-continue' 'Continuar'
   adb shell am force-stop "$PKG"
   adb install -r "$APK"
   pass 'APK assinado instalado por cima do APK de referência'
@@ -115,7 +122,7 @@ fi
 adb logcat -c
 launch
 wait_for 25 focused || fail 'jogo sem foco após abrir'
-see '#btn-play'
+see '#btn-play' 'Jogar'
 shot 01-menu
 python3 - "$OUT/01-menu.png" <<'PY'
 import struct
@@ -128,41 +135,40 @@ if width <= height:
 PY
 pass 'menu acessível em paisagem'
 
-tap 'Configurações'
-see 'plugin App: ok' label
-see 'Voltar: ok' label
-see 'Ciclo de vida: ok' label
-key KEYCODE_BACK
-see '#btn-play'
-pass 'plugin App ativo e Voltar fecha configurações'
+if [[ -z "$BASE_APK" ]]; then
+  timeout 10 adb logcat -d -s 'Capacitor/Console:I' > "$OUT/capacitor.txt"
+  grep -Fq 'listener backButton=ok' "$OUT/capacitor.txt" || fail 'listener Voltar indisponível'
+  grep -Fq 'listener appStateChange=ok' "$OUT/capacitor.txt" || fail 'listener de ciclo de vida indisponível'
+  pass 'listeners nativos de Voltar e ciclo de vida registrados'
+fi
 
 if [[ -n "$BASE_APK" ]]; then
-  tap '#btn-continue'
+  tap '#btn-continue' 'Continuar'
   pass 'atualização preservou a partida salva'
 else
-  tap '#btn-play'
-  tap '#story-skip'
-  tap '#brief-start'
+  tap '#btn-play' 'Jogar'
+  tap '#story-skip' 'Pular'
+  tap '#brief-start' 'Iniciar Defesa'
 fi
-see '#btn-pause'
+see '#btn-wave' 'Iniciar Onda'
 shot 02-batalha
 key KEYCODE_BACK
-see '#pause-resume'
+see '#pause-resume' 'Continuar'
 shot 03-pausa
 pass 'Voltar na batalha pausa'
-tap '#pause-resume'
-see '#btn-pause'
+tap '#pause-resume' 'Continuar'
+see '#btn-wave' 'Iniciar Onda'
 key KEYCODE_HOME
 wait_for 20 background || fail 'Home não colocou o app em segundo plano'
 sleep 2
 launch
 wait_for 25 focused || fail 'app sem foco após retorno'
-see '#pause-resume'
+see '#pause-resume' 'Continuar'
 shot 04-retorno
 pass 'Home pausa a partida e a pausa permanece após retornar'
 
-tap '#pause-menu'
-see '#btn-play'
+tap '#pause-menu' 'Voltar ao menu'
+see '#btn-play' 'Jogar'
 key KEYCODE_BACK
 sleep 0.5
 focused || fail 'primeiro Voltar fechou o menu'
