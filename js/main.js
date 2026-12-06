@@ -39,6 +39,7 @@
     },
     applyQuality() {
       const low = SB.Save.data.settings.quality === 'low';
+      document.documentElement.classList.toggle('menu-low', low);
       this.renderer.low = low;
       this.game.fx.density = low ? 0.4 : 1; this.menuFX.density = low ? 0.4 : 1;
     },
