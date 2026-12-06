@@ -99,6 +99,16 @@
     exit() {
       if (this.plugin && this.plugin.exitApp) this.plugin.exitApp();
     },
+    async openUpdates() {
+      const url = 'https://github.com/iaaokiji-lab/STEAMBOUND/releases/latest';
+      if (!isNative) { window.open(url, '_blank', 'noopener,noreferrer'); return; }
+      try {
+        if (!C.registerPlugin) throw new Error('Plugin indisponível');
+        await C.registerPlugin('SteamBoundUpdates').open();
+      } catch (e) {
+        SB.UI.toast('Abra o GitHub no navegador e consulte as Releases do STEAMBOUND.', 'warn');
+      }
+    },
     /** texto para a tela de Configurações (diagnóstico) */
     describe() {
       const s = this.status;

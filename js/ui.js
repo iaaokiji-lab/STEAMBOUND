@@ -31,6 +31,7 @@
       $('modal-cancel').addEventListener('click', () => this.closeModal(false));
       $('modal-ok').addEventListener('click', () => this.closeModal(true));
       $('tower-panel').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) this.panelAct(b.dataset.act); });
+      $('set-updates').addEventListener('click', () => SB.Native.openUpdates());
       this.initSettings();
     },
 

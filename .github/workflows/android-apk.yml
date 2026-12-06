@@ -15,6 +15,8 @@ permissions:
 
 jobs:
   build:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,15 +38,16 @@ jobs:
           path: dist/STEAMBOUND-Android-debug.apk
           if-no-files-found: error
 
+      - name: Determinar versão de distribuição
+        id: release_version
+        run: echo "tag=v$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
       - name: Conferir versão da tag
         if: startsWith(github.ref, 'refs/tags/')
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - name: Compilar versão de distribuição
-        if: startsWith(github.ref, 'refs/tags/')
         working-directory: android
         run: ./gradlew assembleRelease
       - name: Assinar APK de distribuição
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           ANDROID_SIGNING_BACKUP: ${{ secrets.ANDROID_SIGNING_BACKUP }}
         run: |
@@ -58,15 +61,28 @@ jobs:
           unzip -p "$signing/backup.zip" senha.txt > "$signing/password"
           sdk="$ANDROID_HOME/build-tools/34.0.0"
           "$sdk/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          apk="dist/STEAMBOUND-$GITHUB_REF_NAME.apk"
+          apk="dist/STEAMBOUND-${{ steps.release_version.outputs.tag }}.apk"
           "$sdk/apksigner" sign --ks "$signing/key.p12" --ks-key-alias steambound --ks-pass "file:$signing/password" --key-pass "file:$signing/password" --out "$apk" "$RUNNER_TEMP/aligned.apk"
           "$sdk/apksigner" verify --verbose "$apk"
       - uses: actions/upload-artifact@v4
-        if: startsWith(github.ref, 'refs/tags/')
         with:
-          name: STEAMBOUND-${{ github.ref_name }}
+          name: STEAMBOUND-${{ steps.release_version.outputs.tag }}
           path: dist/STEAMBOUND-v*.apk
           if-no-files-found: error
+
+      - name: Publicar versão assinada no repositório privado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release_version.outputs.tag }}
+        run: |
+          set -eu
+          apk="dist/STEAMBOUND-$TAG.apk"
+          sha256sum "$apk" > "$apk.sha256"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release existente preservada; aumente a versão para publicar outra."
+          else
+            gh release create "$TAG" "$apk" "$apk.sha256" --target "$GITHUB_SHA" --title "STEAMBOUND $TAG" --notes "APK assinado de distribuição. Instale por cima da versão anterior para preservar o progresso, se a assinatura for a mesma."
+          fi
 
   emulator-test:
     needs: build
