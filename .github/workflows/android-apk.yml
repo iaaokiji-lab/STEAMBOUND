@@ -160,7 +160,8 @@ jobs:
           arch: x86_64
           # A imagem AOSP evita a janela de ANR do Pixel Launcher no boot.
           target: default
-          profile: pixel_6
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
           disk-size: 2048M
           ram-size: 2048M
           emulator-boot-timeout: 420

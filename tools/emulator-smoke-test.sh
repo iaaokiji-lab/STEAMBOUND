@@ -8,7 +8,15 @@ PKG=com.steambound.game
 ACT="$PKG/.MainActivity"
 OUT=${OUT:-emulator-out}
 mkdir -p "$OUT"
-trap 'status=$?; adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true; adb shell dumpsys window > "$OUT/window.txt" 2>/dev/null || true; exit "$status"' EXIT
+collect_diagnostics() {
+  local status=$?
+  timeout 15 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
+  timeout 15 adb shell dumpsys window > "$OUT/window.txt" 2>/dev/null || true
+  if (( status != 0 )); then
+    timeout 15 adb exec-out screencap -p > "$OUT/failure.png" 2>/dev/null || true
+  fi
+}
+trap collect_diagnostics EXIT
 
 fail() { echo "FAIL $*" | tee -a "$OUT/resultado.txt"; exit 1; }
 pass() { echo "PASS $*" | tee -a "$OUT/resultado.txt"; }
@@ -22,11 +30,11 @@ wait_for() {
   done
 }
 boot_ready() { [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; }
-focused() { adb shell dumpsys window | awk -v pkg="$PKG/" '/mCurrentFocus=/ && index($0, pkg) {found=1} END {exit !found}'; }
+focused() { timeout 10 adb shell dumpsys window | awk -v pkg="$PKG/" '/mCurrentFocus=/ && index($0, pkg) {found=1} END {exit !found}'; }
 background() { ! focused; }
 stopped() {
   local activities
-  activities=$(adb shell dumpsys activity activities) || return 1
+  activities=$(timeout 10 adb shell dumpsys activity activities) || return 1
   [[ "$activities" != *"$ACT"* && "$activities" != *"$PKG/$PKG.MainActivity"* ]]
 }
 launch() { adb shell am start -W -n "$ACT"; }
@@ -35,9 +43,9 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 find_text() {
   local label=$1 type=${2:-button}
-  adb shell rm -f /sdcard/steambound-test.xml
+  timeout 10 adb shell rm -f /sdcard/steambound-test.xml || return 1
   timeout 15 adb shell uiautomator dump /sdcard/steambound-test.xml >/dev/null 2>&1 || return 1
-  adb pull /sdcard/steambound-test.xml "$OUT/ui.xml" >/dev/null 2>&1 || return 1
+  timeout 10 adb pull /sdcard/steambound-test.xml "$OUT/ui.xml" >/dev/null 2>&1 || return 1
   python3 - "$OUT/ui.xml" "$PKG" "$label" "$type" <<'PY'
 import re
 import sys
