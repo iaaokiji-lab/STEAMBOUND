@@ -7,7 +7,7 @@ Na aba **Actions → Build Android APK**, abra a execução desejada. A execuç�
 | Origem | Geração e teste |
 | --- | --- |
 | Pull request para `main` | APK debug em `STEAMBOUND-Android-debug`, com teste de interface no emulador |
-| Push ou execução manual em `main` | APK de distribuição em `STEAMBOUND-distribuicao`, verificado e testado sobre o APK 0.3.0 |
+| Push ou execução manual em `main` | APK de distribuição em `STEAMBOUND-distribuicao`, verificado e testado sobre o APK 0.4.0 |
 | Execução manual com `validate_signed` | APK assinado para teste interno, sem criar uma release |
 | Tag `vX.Y.Z` apontando para o histórico de `main` | Publicação em Releases após aprovação do mesmo APK assinado no emulador |
 
@@ -31,7 +31,7 @@ npx cap open android      # Build ▸ Build Bundle(s)/APK(s) ▸ Build APK(s)
 O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk` (renomeie para `STEAMBOUND-Android-debug.apk`).
 
 ## Como verificar de verdade (runtime real do Capacitor)
-**1. Automático no GitHub.** Em *Actions → execução → Artifacts*, baixe `emulator-test-resultado` para consultar os passos, capturas e logcat. O teste opera o jogo por toques e teclas Android e verifica paisagem, plugin App, Voltar, Home e retomada. Quando há APK assinado, o teste cria uma partida em 0.3.0, atualiza com `adb install -r` e verifica se *Continuar* carrega a partida.
+**1. Automático no GitHub.** Em *Actions → execução → Artifacts*, baixe `emulator-test-resultado` para consultar os passos, capturas e logcat. O teste opera o jogo por toques e teclas Android e verifica paisagem, plugin App, Voltar, Home e retomada. Quando há APK assinado, o teste cria uma partida em 0.4.0, atualiza com `adb install -r` e verifica se *Continuar* carrega a partida.
 
 **2. Dispositivo de teste sem instalação do STEAMBOUND.** Use `bash tools/emulator-smoke-test.sh APK [APK-BASE]`, com ADB, JDK 17 e SDK Android 34. O script instala um APK auxiliar que mantém a sessão de acessibilidade aberta durante os testes. O script interrompe o teste quando encontra uma instalação prévia. Em um aparelho físico, confirme o aviso de tela cheia do Android caso apareça.
 
@@ -68,6 +68,8 @@ Batalha → **pausa** (nunca fecha) · pausado → pergunta se quer sair (se há
 Ao ir para segundo plano o jogo **pausa** e o áudio é suspenso; ao voltar, o jogador retoma tocando em *Continuar*.
 
 ## Publicar novas versões
+
+Um push em `main` com o título de commit `release: vX.Y.Z` também publica o APK após os mesmos testes. O título deve corresponder à versão do pacote.
 
 1. Atualize `package.json`, `package-lock.json`, `SB.VERSION` em `js/data.js` e `CACHE_VERSION` em `service-worker.js`. Use X.Y.Z com Y e Z de 0 a 99, sem zeros à esquerda, e uma versão acima da distribuída aos jogadores.
 2. Mantenha `com.steambound.game` e o certificado original. O GitHub Actions usa o secret `ANDROID_SIGNING_BACKUP`, que contém o backup privado em base64. A chave e a senha ficam fora do Git.
