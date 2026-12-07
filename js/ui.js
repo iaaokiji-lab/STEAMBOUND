@@ -136,31 +136,7 @@
     },
 
     /* ---------- coleção ---------- */
-    renderCodex() {
-      const box = $('codex-enemies'); box.innerHTML = '';
-      const seen = SB.Save.data.seen.enemies;
-      for (const id of Object.keys(SB.ENEMIES)) {
-        const def = SB.ENEMIES[id], el = document.createElement('div'); el.className = 'entry';
-        const cv = document.createElement('canvas'); cv.width = cv.height = 112; el.appendChild(cv);
-        const body = document.createElement('div'); body.className = 'entry-body';
-        if (seen[id]) {
-          SB.Sprites.enemyIcon(cv.getContext('2d'), id, 112);
-          const res = [];
-          const names = { bullet: 'cinético', explosive: 'explosivo', electric: 'elétrico' };
-          for (const t of Object.keys(def.res)) {
-            const v = def.res[t];
-            if (v > 0) res.push('resiste a ' + names[t] + ' (' + Math.round(v * 100) + '%)');
-            else if (v < 0) res.push('fraco a ' + names[t] + ' (+' + Math.round(-v * 100) + '%)');
-          }
-          body.innerHTML = '<h4>' + def.name + '</h4><p>' + def.lore + '</p><p class="muted small">Vida ' + def.hp + ' · Velocidade ' + def.speed + ' · ' + (def.flying ? 'Voador' : 'Terrestre') +
-            '<br>' + (res.length ? res.join(', ') : 'sem resistências especiais') + '<br>Recompensa: ' + def.reward.scrap + ' sucata' + (def.reward.ether ? ' + ' + def.reward.ether + ' Éter' : '') + '</p>';
-        } else {
-          const c = cv.getContext('2d'); c.fillStyle = '#6a5a44'; c.font = 'bold 60px Georgia'; c.textAlign = 'center'; c.fillText('?', 56, 76);
-          body.innerHTML = '<h4>???</h4><p class="muted">Desconhecido. Enfrente-o em batalha para registrá-lo.</p>';
-        }
-        el.appendChild(body); box.appendChild(el);
-      }
-    },
+    renderCodex() { SB.Diary.open(); },
 
     /* ---------- configurações ---------- */
     renderProfiles(message = '') {
