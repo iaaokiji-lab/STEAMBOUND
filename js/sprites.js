@@ -243,10 +243,19 @@
     const col = fire ? 5 : t.kick > 0.15 ? 6 : t.type === 'tesla' && t.charge > 0.5 ? 4 : idle;
     ctx.save();
     if (t.type !== 'tesla' && Math.cos(t.aim) < 0) ctx.scale(-1, 1);
+    const grid = ATLAS_GRID[t.type], sheet = atlases[t.type];
+    const normalized = grid && sheet && sheet.naturalWidth === grid[0]*128 && sheet.naturalHeight === grid[1]*128;
+    // Folhas normalizadas: base desenhada em y=115 da célula de 128 px.
+    // Mantém a mira lógica e os efeitos existentes; arte de direção lateral é provisória.
+    const size = t.type === 'tesla' ? 80 : 76;
+    const left = normalized ? -size/2 : t.type === 'gatling' ? -66 : -34;
+    const top = normalized ? 3-size*115/128 : t.type === 'gatling' ? -39 : -65;
+    const width = normalized ? size : t.type === 'gatling' ? 132 : 68;
+    const height = normalized ? size : t.type === 'gatling' ? 42 : 68;
     const ok = t.type === 'gatling'
-      ? atlasFrame(ctx, t.type, (fire ? 2 : t.kick > 0.15 ? 3 : idle) / 4,
-        (row * 2 + (fire || t.kick > 0.15 ? 1 : 0)) / 12, 1/4, 1/12, -66, -39, 132, 42)
-      : atlasFrame(ctx, t.type, (t.type === 'tesla' && fire ? 6 : col)/8, row/6, 1/8, 1/6, -34, -65, 68, 68);
+      ? atlasFrame(ctx, t.type, (fire ? 2 : t.kick > 0.15 ? (normalized ? 0 : 3) : idle) / 4,
+        (row * 2 + (fire || t.kick > 0.15 ? 1 : 0)) / 12, 1/4, 1/12, left, top, width, height)
+      : atlasFrame(ctx, t.type, (t.type === 'tesla' && fire && !normalized ? 6 : col)/8, row/6, 1/8, 1/6, left, top, width, height);
     ctx.restore();
     return ok;
   }
@@ -256,6 +265,13 @@
     const row = e.hit > 0 || e.slowT > 0 ? 2 : 1;
     const col = e.hit > 0 ? 1 : e.slowT > 0 ? 2 : Math.floor((e.flying ? e.anim * 12 : e.walk) % 5 + 5) % 5;
     const w = e.r * (e.type === 'boss' ? 3.1 : 3.2), h = w * 0.95;
+    const sheet = atlases.enemies;
+    if (sheet && sheet.naturalWidth === 1280 && sheet.naturalHeight === 1024) {
+      const size = e.r * (e.type === 'boss' ? 3.7 : 4);
+      const pivot = e.flying ? 88/128 : 115/128;
+      const y = (e.flying ? 0 : e.r*0.55) - size*pivot;
+      return atlasFrame(ctx,'enemies',(id%2)*0.5+col/10,Math.floor(id/2)*0.5+row/8,1/10,1/8,-size/2,y,size,size,pivot);
+    }
     return atlasFrame(ctx,'enemies',(id%2)*0.5+col/10,Math.floor(id/2)*0.5+row/8,1/10,1/8,-w/2,-h*0.7,w,h,0.7);
   }
 

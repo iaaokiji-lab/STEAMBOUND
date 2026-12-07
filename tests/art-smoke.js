@@ -61,3 +61,23 @@ sheets.gatling.naturalWidth++; fallback(()=>S.drawTower(canvas,tower,0));
 sheets.gatling.complete=false; fallback(()=>S.drawTower(canvas,tower,0));
 sheets.enemies.naturalHeight=0; fallback(()=>S.drawEnemy(canvas,enemy,1));
 console.log(towers+' quadros de torres, '+enemies+' quadros de inimigos e 3 fallbacks: OK');
+
+ // Contrato específico das folhas normalizadas (128 x 128).
+for (const name of Object.keys(specs)) {
+  ready(name,128,128);
+  for (const [level,spec] of [[1,null],[2,null],[3,specs[name][0]],[3,specs[name][1]],[4,specs[name][0]],[4,specs[name][1]]]) {
+    for (const state of [{},{flash:1},{kick:1},{charge:1}]) {
+      const before=spriteCalls.length;
+      S.drawTower(canvas,{x:0,y:0,type:name,level,spec,aim:0,flash:0,kick:0,charge:0,shots:0,stun:0,...state},0);
+      check(name,before,115/128,3);
+      if(name==='tesla' && state.flash) assert.equal(spriteCalls.at(-1)[1],5*128);
+    }
+  }
+}
+ready('enemies',128,128);
+for(const [type,r] of [['crawler',11],['armored',15],['wasp',9],['boss',36]]) {
+  const before=spriteCalls.length;
+  S.drawEnemy(canvas,{x:0,y:0,type,r,ang:0,flying:type==='wasp',walk:0,anim:0,hit:0,slowT:0,burnT:0},1);
+  check('enemies',before,type==='wasp'?88/128:115/128,type==='wasp'?0:r*.55);
+}
+console.log('76 cenários de folha normalizada: escala, pivô e descarga Tesla OK');
