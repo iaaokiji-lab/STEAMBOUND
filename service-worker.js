@@ -1,5 +1,5 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.5.0';
+const CACHE_VERSION = 'steambound-v0.5.1';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
 const CACHE = CACHE_PREFIX + CACHE_VERSION + '-station-2';
 const FILES = [

@@ -48,3 +48,9 @@
 .result-list b { color: var(--brass-l); }
 .result-card.win .result-title { filter: drop-shadow(0 0 14px rgba(255,210,90,.6)); }
 .result-card.lose .result-title { background: linear-gradient(#ffb09a, #c0442c 60%, #6e1d10); -webkit-background-clip: text; background-clip: text; }
+
+.profile-fields { display: grid; gap: 9px; align-content: start; padding-top: 14px; }
+.profile-fields label { font-weight: 700; }
+.profile-fields input, .profile-fields select, .profile-fields textarea { width: 100%; padding: 8px; font: inherit; background: #201810; color: var(--text); border: 1px solid var(--brass); border-radius: 5px; }
+.profile-fields textarea { user-select: text; }
+.profile-fields p { margin: 0; }

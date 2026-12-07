@@ -4,7 +4,7 @@
   const SB = window.SB;
   const $ = (id) => document.getElementById(id);
   const ico = (n, cls) => '<svg class="ico ' + (cls || '') + '"><use href="#i-' + n + '"/></svg>';
-  const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'credits', 'pause', 'result'];
+  const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'profiles', 'credits', 'pause', 'result'];
   const fmt = (n) => (Math.round(n * 10) / 10).toString();
 
   const UI = {
@@ -36,6 +36,7 @@
       $('tower-panel').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) this.panelAct(b.dataset.act); });
       $('set-updates').addEventListener('click', () => SB.Native.openUpdates());
       this.initSettings();
+      this.initProfiles();
     },
 
     /* ---------- telas ---------- */
@@ -46,6 +47,7 @@
       if (name === 'menu') { SB.App.toMenu(); return; }
       if (name === 'workshop') this.renderWorkshop();
       if (name === 'codex') this.renderCodex();
+      if (name === 'profiles') this.renderProfiles();
       if (name === 'settings') this.renderSettings();
       this.showScreen(name);
     },
@@ -155,6 +157,39 @@
     },
 
     /* ---------- configurações ---------- */
+    renderProfiles(message = '') {
+      const { entries, active } = SB.Save.profiles;
+      const list = $('profile-list');
+      list.replaceChildren(new Option('Visitante', ''), ...entries.map(p => new Option(p.name, p.id)));
+      list.value = active;
+      $('profile-name').value = ''; $('profile-backup').value = '';
+      $('profile-message').textContent = message;
+      $('profile-hint').textContent = entries.length ? 'Novos perfis começam uma campanha do zero.' :
+        'Seu primeiro perfil recebe uma cópia do progresso atual do visitante.';
+    },
+    initProfiles() {
+      const act = (fn) => {
+        try { fn(); } catch (e) {
+          $('profile-message').textContent = e.name === 'Error' ? e.message : 'O aparelho não conseguiu salvar. Verifique o espaço disponível.';
+        }
+      };
+      const changed = (msg) => { SB.App.applySettings(); this.renderProfiles(msg); };
+      $('profile-create').onclick = () => act(() => {
+        SB.Save.createProfile($('profile-name').value); changed('Perfil criado e selecionado.');
+      });
+      $('profile-list').onchange = () => act(() => {
+        SB.Save.selectProfile($('profile-list').value); changed('Perfil selecionado.');
+      });
+      $('profile-export').onclick = () => {
+        const box = $('profile-backup');
+        box.value = SB.Save.exportProgress(); box.focus(); box.select();
+        $('profile-message').textContent = 'Copie o código selecionado e guarde-o para restaurar esta campanha.';
+      };
+      $('profile-import').onclick = () => act(() => {
+        const data = SB.Save.readBackup($('profile-backup').value);
+        SB.Save.createProfile($('profile-name').value, data); changed('Campanha restaurada em um novo perfil.');
+      });
+    },
     initSettings() {
       const vol = $('set-volume');
       vol.addEventListener('input', () => { SB.Audio.setVolume(vol.value / 100); $('set-volume-val').textContent = vol.value + '%'; });

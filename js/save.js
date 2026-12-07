@@ -3,7 +3,26 @@
   'use strict';
   const SB = window.SB;
   const KEY = 'steambound.save';
+  const PROFILE_INDEX = KEY + '.profiles';
   const VERSION = 1;
+  let profiles = { active: '', entries: [] };
+  function progressKey() {
+    return profiles.active ? KEY + '.profile.' + profiles.active : KEY;
+  }
+  function loadProfiles() {
+    try {
+      const index = JSON.parse(window.localStorage.getItem(PROFILE_INDEX));
+      if (!index || !Array.isArray(index.entries)) return;
+      const entries = index.entries.filter(p => p && typeof p.name === 'string' &&
+        typeof p.id === 'string' && /^[a-f0-9]{32}$/.test(p.id));
+      profiles = { entries, active: entries.some(p => p.id === index.active) ? index.active : '' };
+    } catch (_) { /* Primeiro acesso ou armazenamento indisponível. */ }
+  }
+  function persistProfiles(index) {
+    window.localStorage.setItem(PROFILE_INDEX, JSON.stringify(index));
+    profiles = index;
+    memoryStore = null;
+  }
   let memoryStore = null; // reserva quando o LocalStorage não está disponível
 
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
@@ -91,10 +110,10 @@
 
   function read() {
     try {
-      const txt = window.localStorage.getItem(KEY);
+      const txt = window.localStorage.getItem(progressKey());
       if (txt == null) return null;
       try { return JSON.parse(txt); } catch (e) {
-        try { window.localStorage.setItem(KEY + '.corrupt', txt); } catch (e2) { /* ignora */ }
+        try { window.localStorage.setItem(progressKey() + '.corrupt', txt); } catch (e2) { /* ignora */ }
         return null;
       }
     } catch (e) {
@@ -104,12 +123,41 @@
 
   function write(data) {
     memoryStore = JSON.parse(JSON.stringify(data));
-    try { window.localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* modo privado/cheio */ }
+    try { window.localStorage.setItem(progressKey(), JSON.stringify(data)); } catch (e) { /* modo privado/cheio */ }
   }
 
   SB.Save = {
     data: defaults(),
-    load() { this.data = validate(read()); return this.data; },
+    load() { loadProfiles(); this.data = validate(read()); return this.data; },
+    get profiles() { return profiles; },
+    createProfile(rawName, backup) {
+      const name = rawName.trim();
+      if (!name || name.length > 32) throw new Error('Use um nome de 1 a 32 caracteres.');
+      if (profiles.entries.some(p => p.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error('Esse nome já existe neste aparelho.');
+      const data = backup ? validate(backup) : (profiles.entries.length ? defaults() : this.data);
+      const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+      const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+      window.localStorage.setItem(KEY + '.profile.' + id, JSON.stringify(data));
+      persistProfiles({ active: id, entries: [...profiles.entries, { id, name }] });
+      this.data = validate(data);
+    },
+    selectProfile(id) {
+      if (id && !profiles.entries.some(p => p.id === id)) throw new Error('Perfil desconhecido.');
+      persistProfiles({ active: id, entries: profiles.entries });
+      this.data = validate(read());
+    },
+    exportProgress() {
+      return JSON.stringify({ game: 'STEAMBOUND', format: 1, progress: this.data });
+    },
+    readBackup(text) {
+      if (text.length > 131072) throw new Error('Backup muito grande.');
+      let b;
+      try { b = JSON.parse(text); } catch (_) { /* Mensagem de formato abaixo. */ }
+      if (!b || b.game !== 'STEAMBOUND' || b.format !== 1 || !b.progress ||
+          b.progress.v !== VERSION || !b.progress.levels || !b.progress.workshop ||
+          !Number.isFinite(b.progress.gears)) throw new Error('Cole o backup completo do STEAMBOUND.');
+      return validate(b.progress);
+    },
     commit() { write(this.data); },
     level(id) {
       if (hasOwn(this.data.levels, id)) return this.data.levels[id];
@@ -155,7 +203,7 @@
     },
     resetAll() {
       this.data = defaults();
-      try { window.localStorage.removeItem(KEY); } catch (e) { /* ignora */ }
+      try { window.localStorage.removeItem(progressKey()); } catch (e) { /* ignora */ }
       memoryStore = null;
     },
     validate

@@ -127,7 +127,28 @@
         <div class="setting" id="native-status" hidden><label>Integração</label><span class="chip" id="native-status-text"></span></div>
         <div class="setting" id="row-fullscreen"><label>Tela cheia</label><button id="set-fullscreen" class="btn dark small">Alternar</button></div>
         <div class="setting"><label>Atualizações</label><button id="set-updates" class="btn dark small">Ver novas versões</button></div>
-        <div class="setting"><label>Progresso</label><button id="set-reset" class="btn danger small">Apagar tudo</button></div>
+        <div class="setting"><label>Conta e backup</label><button class="btn dark small" data-go="profiles">Gerenciar perfis</button></div>
+        <div class="setting"><label>Progresso</label><button id="set-reset" class="btn danger small">Apagar progresso atual</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-profiles" class="screen dim" hidden>
+    <div class="panel-screen narrow">
+      <header class="panel-head"><button class="btn dark small" data-go="settings">‹ Voltar</button><h2 class="card-title">Conta e backup</h2></header>
+      <div class="scroll profile-fields">
+        <label for="profile-list">Perfil neste aparelho</label>
+        <select id="profile-list"></select>
+        <label for="profile-name">Nome do novo perfil</label>
+        <input id="profile-name" maxlength="32" autocomplete="off">
+        <small id="profile-hint"></small>
+        <button id="profile-create" class="btn">Criar perfil</button>
+        <h3 class="section">Transferir progresso</h3>
+        <p>Para levar sua campanha a outro celular, guarde uma cópia do código de backup. Para recuperar, escolha um nome novo e cole o código abaixo.</p>
+        <label for="profile-backup">Código de backup</label>
+        <textarea id="profile-backup" rows="3" maxlength="131072" spellcheck="false"></textarea>
+        <div class="row"><button id="profile-export" class="btn dark">Gerar código</button><button id="profile-import" class="btn dark">Restaurar em novo perfil</button></div>
+        <p id="profile-message" role="status"></p>
       </div>
     </div>
   </section>
