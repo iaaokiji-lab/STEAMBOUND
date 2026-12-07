@@ -36,6 +36,9 @@
       this.plugin = found.api; st.plugin = 'ok (' + found.how + ')';
       this.listen('backButton', () => this.handleBack(), 'back');
       this.listen('appStateChange', (s) => this.onAppState(!!(s && s.isActive)), 'state');
+      // Uma volta rápida pode chegar sem onStop. A partida deve voltar pausada.
+      this.listen('pause', () => this.pauseGame(), 'pause');
+      this.listen('resume', () => this.pauseGame(), 'resume');
       log('native-init platform=' + st.platform + ' app-plugin=ok via=' + found.how);
     },
 
@@ -63,15 +66,19 @@
       });
     },
 
+    pauseGame() {
+      this.lastBack = 0;
+      if (SB.App) SB.App.autoPause();
+    },
+
     /** app foi para segundo plano (false) ou voltou (true) */
     onAppState(active) {
       const A = SB.Audio;
       log('app-state active=' + active);
       if (!active) {
-        this.lastBack = 0;
-        if (SB.App) SB.App.autoPause();           // volta pausado: o jogador retoma tocando em Continuar
-        if (A && A.ctx && A.ctx.state === 'running') A.ctx.suspend();
-      } else if (A && A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
+        this.pauseGame();
+        if (A && A.ctx && A.ctx.state === 'running') A.ctx.suspend().catch((err) => log('audio suspend falhou: ' + err));
+      } else if (A && A.ctx && A.ctx.state === 'suspended') A.ctx.resume().catch((err) => log('audio resume falhou: ' + err));
     },
 
     /** Voltar nunca fecha o app no meio de uma partida; no menu principal exige duplo toque */

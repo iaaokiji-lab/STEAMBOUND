@@ -8,7 +8,7 @@ const data = fs.readFileSync(path.join(root, 'js/data.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 if (!/^\d+\.\d{1,2}\.\d{1,2}$/.test(pkg.version) || lock.version !== pkg.version ||
     lock.packages[''].version !== pkg.version || !data.includes("SB.VERSION = '" + pkg.version + "'") ||
-    !sw.includes("const CACHE = 'steambound-v" + pkg.version + "'")) {
+    !sw.includes("const CACHE_VERSION = 'steambound-v" + pkg.version + "'")) {
   throw new Error('Versões divergentes: package.json, lockfile, js/data.js ou cache.');
 }
 const ITEMS = ['index.html', 'manifest.json', 'css', 'js', 'assets'];

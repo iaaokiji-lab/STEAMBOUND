@@ -6,7 +6,10 @@
   const VERSION = 1;
   let memoryStore = null; // reserva quando o LocalStorage não está disponível
 
+  const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const num = (x, min, max, def) => {
+    if (typeof x !== 'number' && typeof x !== 'string') return def;
+    if (typeof x === 'string' && !x.trim()) return def;
     x = Number(x);
     return Number.isFinite(x) ? Math.min(max, Math.max(min, x)) : def;
   };
@@ -25,15 +28,15 @@
   function validateRun(r) {
     if (!r || typeof r !== 'object' || !Array.isArray(r.towers)) return null;
     const towers = [];
-    const used = {};
+    const used = new Set();
     for (const t of r.towers) {
-      if (!t || !SB.TOWERS[t.type] || used[t.slot]) continue;
+      if (!t || typeof t.type !== 'string' || !hasOwn(SB.TOWERS, t.type) || used.has(t.slot)) continue;
       if (!SB.MAP.slots.some((s) => s.id === t.slot)) continue;
       const def = SB.TOWERS[t.type];
       const level = Math.round(num(t.level, 1, 4, 1));
-      const spec = level >= 3 && def.specs[t.spec] ? t.spec : null;
+      const spec = level >= 3 && typeof t.spec === 'string' && hasOwn(def.specs, t.spec) ? t.spec : null;
       if (level >= 3 && !spec) continue;
-      used[t.slot] = true;
+      used.add(t.slot);
       towers.push({ slot: t.slot, type: t.type, level, spec, invested: num(t.invested, 0, 99999, def.cost) });
     }
     const maxIntegrity = Math.round(num(r.maxIntegrity, 1, 99, SB.CONFIG.baseIntegrity));
@@ -60,6 +63,7 @@
     for (const up of SB.WORKSHOP) d.workshop[up.id] = Math.round(num(w[up.id], 0, up.max, 0));
     if (raw.levels && typeof raw.levels === 'object') {
       for (const id of Object.keys(raw.levels)) {
+        if (hasOwn(Object.prototype, id)) continue;
         const l = raw.levels[id] || {};
         d.levels[id] = {
           done: !!l.done,
@@ -106,7 +110,8 @@
     load() { this.data = validate(read()); return this.data; },
     commit() { write(this.data); },
     level(id) {
-      return this.data.levels[id] || { done: false, stars: 0, bestIntegrity: 0, bestWave: 0, wins: 0 };
+      if (hasOwn(this.data.levels, id)) return this.data.levels[id];
+      return { done: false, stars: 0, bestIntegrity: 0, bestWave: 0, wins: 0 };
     },
     hasRun() { return !!this.data.run; },
     setRun(snapshot) { this.data.run = validateRun(snapshot); this.commit(); },

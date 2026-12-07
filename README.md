@@ -4,7 +4,7 @@ Tower Defense 2D Steampunk em **HTML5 + CSS3 + JavaScript nativo + Canvas 2D**. 
 Feito para o navegador do celular Android, em **paisagem**, com controles por toque.
 
 ## Versão Android
-Veja **README-ANDROID.md** (Capacitor, GitHub Actions, script `npm run apk`).
+Baixe a [versão oficial para Android](https://github.com/iaaokiji-lab/STEAMBOUND/releases/latest). Para gerar, testar e publicar APKs, consulte o [guia Android](README-ANDROID.md). O [inventário de versões](docs/RELEASE-AUDIT.md) registra os APKs históricos e as versões de teste.
 
 ## v0.3.0 — Etapa 1: animação e polimento visual das torres
 Somente visual; dano, cadência, alcance, custos, economia, inimigos, ondas, especializações, salvamento e controles estão idênticos à v0.2.0
@@ -16,27 +16,18 @@ Somente visual; dano, cadência, alcance, custos, economia, inimigos, ondas, esp
 
 ## Estrutura
 
-```text
-STEAMBOUND/
-├── index.html            # telas (menu, história, oficina, coleção, HUD, resultado)
-├── manifest.json         # PWA
-├── service-worker.js     # cache offline
-├── css/  style.css · menu.css · game.css · mobile.css
-├── js/
-│   ├── data.js           # TODO o balanceamento: torres, inimigos, ondas, oficina, textos
-│   ├── map.js            # rotas, pontos de construção, cenário
-│   ├── save.js           # LocalStorage com validação/migração
-│   ├── economy.js        # sucata, Éter, bônus, recompensas
-│   ├── upgrades.js       # níveis e especializações das torres
-│   ├── effects.js        # partículas, arcos elétricos, anéis (pool)
-│   ├── enemies.js · projectiles.js · towers.js · waves.js
-│   ├── game.js           # simulação (sem DOM): regras, vitória/derrota
-│   ├── audio.js          # sons sintetizados (Web Audio)
-│   ├── sprites.js · scene.js · renderer.js   # arte procedural e composição do Canvas
-│   ├── input.js · ui.js · main.js            # toque, interface, loop principal
-├── assets/               # ícones PWA (arte do jogo é procedural; pastas prontas para sprites futuros)
-└── tests/                # simulação headless e bot de balanceamento (Node)
-```
+| Caminho | Conteúdo |
+| --- | --- |
+| `index.html`, `css/`, `manifest.json`, `service-worker.js` | Telas, layout e PWA offline |
+| `js/data.js`, `js/map.js` | Balanceamento, ondas, textos, rotas e cenário |
+| `js/game.js`, `js/towers.js`, `js/enemies.js`, `js/waves.js` | Simulação e regras de combate |
+| `js/ui.js`, `js/main.js`, `js/save.js`, `js/native.js` | Interface, loop, progresso local e integração Android |
+| `assets/menu/`, `assets/art/`, `assets/images/` | Arte do menu, atlas do jogo e ícones PWA |
+| `android-overrides/` | Activity, ícones e recursos aplicados ao projeto nativo |
+| `tools/`, `tests/`, `.github/workflows/` | Empacotamento, testes locais e CI do APK |
+| `docs/` | Auditorias de arte e releases |
+
+`www/`, `android/` e `dist/` são gerados pelas ferramentas de build.
 
 ## Rodar localmente
 
@@ -48,7 +39,7 @@ python3 -m http.server 8000
 # abra http://localhost:8000
 ```
 
-Teste de balanceamento (opcional): `node tests/balance-bot.js`
+Rode `npm test` para validar os assets, a simulação, o PWA e o verificador do APK. O teste exploratório de balanceamento roda com `node tests/balance-bot.js`.
 
 ## Jogar no celular
 
@@ -68,7 +59,7 @@ Teste de balanceamento (opcional): `node tests/balance-bot.js`
 
 ### Instalar como app (PWA)
 No Chrome Android, abra o link HTTPS → menu ⋮ → **Instalar app / Adicionar à tela inicial**. Depois do primeiro carregamento o jogo roda offline.
-Ao atualizar o jogo, altere `CACHE` em `service-worker.js` (ex.: `steambound-v0.3.1`) para forçar a renovação do cache.
+Ao alterar a versão do jogo, atualize `CACHE_VERSION` em `service-worker.js`. Para atualizar arquivos web dentro da mesma versão, incremente o sufixo de `CACHE`.
 
 ## Como jogar
 - **Toque num ponto de construção** (símbolo +) e escolha a torre no painel inferior — ou toque primeiro na torre do painel e depois no ponto.
