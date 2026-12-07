@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/menu.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/mobile.css">
+  <link rel="stylesheet" href="css/diary.css">
 </head>
 <body>
 <div id="app">
@@ -35,7 +36,7 @@
         <button id="btn-continue" class="btn big alt" hidden>Continuar</button>
         <div class="menu-grid">
           <button class="btn dark" data-go="workshop">Oficina</button>
-          <button class="btn dark" data-go="codex">Coleção</button>
+          <button class="btn dark" data-go="codex">Diário</button>
           <button class="btn dark" data-go="settings">Configurações</button>
           <button class="btn dark" data-go="credits">Créditos</button>
         </div>
@@ -91,24 +92,28 @@
     </div>
   </section>
 
-  <!-- COLEÇÃO -->
+  <!-- DIÁRIO (antiga Coleção; mantém rota codex) -->
   <section id="screen-codex" class="screen dim" hidden>
-    <div class="panel-screen">
+    <div class="panel-screen diary-shell">
       <header class="panel-head">
         <button class="btn dark small" data-go="menu">‹ Voltar</button>
-        <h2 class="card-title">Coleção</h2>
+        <h2 class="card-title">Diário</h2>
         <button id="codex-story" class="btn dark small">Rever história</button>
       </header>
-      <div class="scroll">
-        <h3 class="section">Devoradores</h3>
-        <div id="codex-enemies" class="list"></div>
-        <h3 class="section">Vhaldria</h3>
-        <div class="entry"><div class="entry-body">
-          <p><b>Éter</b> — energia extraída das profundezas, combustível de cidades, trens e autômatos.</p>
-          <p><b>O Grande Silêncio</b> — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.</p>
-          <p><b>Cidades-fortaleza</b> — últimos refúgios dos sobreviventes, defendidos por engenheiros como você.</p>
-        </div></div>
+      <nav class="diary-index" aria-label="Capítulos do diário">
+        <button class="btn dark small" id="diary-cover">Capa</button>
+        <button class="btn dark small" id="diary-towers">Torres</button>
+        <button class="btn dark small" id="diary-enemies">Devoradores</button>
+        <button class="btn dark small" id="diary-world">Vhaldria</button>
+      </nav>
+      <div class="diary-book" id="diary-book" aria-label="Livro de campo">
+        <div id="diary-page" class="diary-spread"></div>
       </div>
+      <footer class="diary-nav">
+        <button id="diary-prev" class="btn dark" aria-label="Página anterior">‹ Anterior</button>
+        <span id="diary-count" aria-live="polite"></span>
+        <button id="diary-next" class="btn" aria-label="Próxima página">Próxima ›</button>
+      </footer>
     </div>
   </section>
 
@@ -262,6 +267,7 @@
 <script src="js/scene.js"></script>
 <script src="js/renderer.js"></script>
 <script src="js/input.js"></script>
+<script src="js/diary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/native.js"></script>
 <script src="js/main.js"></script>

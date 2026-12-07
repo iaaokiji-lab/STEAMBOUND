@@ -692,3 +692,47 @@ Referências diretas ao commit de base:
 - [Workflow Android](https://github.com/iaaokiji-lab/STEAMBOUND/blob/a91918cd894fb8e80ee99adce44770c18a5d5e38/.github/workflows/android-apk.yml)
 
 **Changelog do documento:** revisão 2.0 — reorganização em 16 capítulos, baseline exata de torres/inimigos/ondas/economia, estado da main atualizado, inventário visual, matriz de aceite e roadmap condicional v0.4.0. Próxima revisão: aprovação do responsável, recuperação dos trechos históricos ausentes, teste físico e publicação oficial. Nenhum número de balanceamento, arquivo do jogo ou secret foi alterado para produzir este documento.
+
+
+---
+
+# 17. Coleção — Diário de campo do engenheiro (adendo 07/12/2026)
+
+**Decisão D-011 — direção narrativa e visual da Coleção.** Solicitada pelo responsável em 07/12/2026. Estado: especificação registrada e pranchas conceituais para avaliação visual; integração ao jogo não realizada neste adendo. Esta seção complementa os capítulos 3, 6, 9 e 10, sem substituir as regras de combate.
+
+**Referência de estado:** a leitura da branch main nesta sessão encontrou `package.json` na versão 0.5.2, quatro inimigos em `js/data.js`, desenhos procedurais em `js/sprites.js` e Coleção em `js/ui.js`. O estado histórico v0.3.4 do corpo deste GDD não deve ser confundido com a versão atual do código. A missão Estação do Último Turno está descrita em `docs/estacao-ultimo-turno.md`; o adendo não altera seus acontecimentos. Não representa auditoria de release/APK.
+
+## 17.1 Enquadramento narrativo
+
+A Coleção pode ser apresentada como o diário de campo do próprio engenheiro jogável: um conjunto de pranchas de observação, com esboços e notas manuscritas sobre ameaças enfrentadas durante a defesa das cidades-fortaleza. Os registros pertencem ao período dez anos após o Grande Silêncio. A voz do engenheiro é prática, observadora e cautelosa, em primeira pessoa; ele não é onisciente. Seu nome, aparência e biografia continuam indefinidos. Não atribuir aos Devoradores uma origem definitiva, anatomia interna confirmada, composição não observada, intenção consciente, vínculo causal comprovado com Éter ou identidade de um criador. A investigação do Coração de Vhaldria permanece aberta. Nenhuma nova criatura, facção, torre, localização ou evento histórico é introduzido.
+
+## 17.2 Pranchas e transcrições em português
+
+As notas abaixo são novos textos diegéticos derivados das regras e descrições já existentes. Números correspondem aos atributos do jogo; não são medições físicas do mundo ficcional.
+
+| Prancha / ID | Referência visual procedural (js/sprites.js) | Observação manuscrita do engenheiro | Nota tática |
+|---|---|---|---|
+| 01 — Rastejante (`crawler`) | Corpo baixo oval vermelho-ferrugem segmentado, três espinhos dorsais, seis patas finas articuladas, dois olhos amarelos, apêndices frontais. | “Sozinho, é frágil. Em enxame, sobrecarrega minhas defesas lentas.” | “Priorizar cadência e dano em área.” Vida 75; velocidade 58; terrestre; sem resistências especiais. |
+| 02 — Blindado (`armored`) | Corpo oval robusto, oito patas, três placas de escória em bronze/ocre com rebites, frestas alaranjadas, cabeça escura com olho laranja e ponta frontal. | “Os tiros rápidos pouco fazem contra a carapaça de escória. As explosões são mais eficazes.” | “Usar o Canhão de Pressão.” Vida 380; velocidade 34; terrestre; resistência cinética 55% e elétrica 15%; recebe 20% a mais de dano explosivo. |
+| 03 — Vespa (`wasp`) | Abdômen amarelo-ocre com três listras escuras, ferrão laranja, tórax escuro, cabeça pequena dourada, olho vermelho, duas asas translúcidas azul-claras, apêndices inferiores finos. | “Passa por cima das rotas. Meu canhão não a alcança; as descargas elétricas a derrubam.” | “Manter cobertura aérea com Tesla ou Metralhadora.” Vida 55; velocidade 105; voadora; recebe 30% a mais de dano elétrico. |
+| 04 — O Triturador (`boss`) | Quadrúpede pesado, casco largo de ferro escuro com faixa de bronze e rebites, quatro pernas mecânicas, duas chaminés traseiras, engrenagens laterais e dois discos dentados frontais superpostos, brilho laranja na caldeira e olho frontal vermelho. | “Cada pisada silencia as torres próximas. Preciso manter a defesa funcionando fora do alcance do impacto.” | “Pisada: a cada 7 s; raio 125 unidades; torres desativadas por 2,2 s.” Vida 4.200; velocidade 24; terrestre; resiste a cinético 40%, explosivo 10%, elétrico 25%; reduz intensidade da lentidão em 50%. |
+
+Rótulos dos desenhos devem identificar somente estruturas externas observáveis. Evitar cortes anatômicos especulativos, mecanismos internos inventados ou novas vulnerabilidades. A numeração é editorial, não ordem cronológica canônica de encontros.
+
+## 17.3 Direção artística e integração futura
+
+- Quatro pranchas independentes, verticais 2:3, visual steampunk de desenho técnico à mão em papel azul-petróleo envelhecido, traço marfim/ciano, pequenas amostras em bronze, ferro e cores originais dos inimigos. Uma silhueta lateral dominante, estudos de detalhes e vista auxiliar com linhas de chamada. Margens generosas e notas em português legíveis em celular. Sem inventar órgãos, peças, armas ou asas adicionais. A ilustração não substitui o sprite de combate.
+- Preservar as quatro chaves de inimigos, desbloqueio por encontro via `SB.Save.data.seen.enemies`, estado desconhecido “???”, descrição canônica, estatísticas e recompensas. Pranchas não podem revelar inimigos bloqueados. Não modificar a história existente em `SB.STORY`.
+- Proposta de implementação: imagem por ID (`assets/codex/crawler.webp`, `armored.webp`, `wasp.webp`, `boss.webp`), com texto acessível no HTML em vez de depender exclusivamente de letras rasterizadas. Abrir prancha descoberta em visualização ampliada, com rolagem/zoom e retorno à Coleção. Testar layout paisagem no Android; manter desenho procedural como fallback. Caminhos propostos, não arquivos já presentes.
+- Critérios de aceite: fidelidade às quatro silhuetas do código; textos legíveis e transcritos; sem spoilers de entradas bloqueadas; sem alteração de save, balanceamento, desbloqueios, campanha, assinatura ou versão do jogo. Validar integração e capturas em aparelho antes de aprovar inclusão no APK.
+
+**Changelog — adendo 07/12/2026:** D-011 adiciona o enquadramento do diário, quatro anotações do engenheiro, referências de aparência e requisitos futuros de integração. Nenhuma nova revelação de lore ou mecânica de jogo.
+
+
+## 17.4 Diário ilustrado — implementação v0.6.0 (07/12/2026)
+
+**D-012 — aprovado pelo responsável:** transformar a antiga Coleção em um livro interativo, com as artes aprovadas dos Devoradores e do Arsenal. O menu passa a exibir “Diário”; mantém-se a rota interna `codex`, os perfis e o desbloqueio por encontro. A capa, três pranchas de torres, visão do arsenal, quatro registros de Devoradores e seção Vhaldria totalizam dez páginas. O livro abre em paisagem, com ilustração à esquerda, texto acessível à direita, índice por capítulo, botões, gesto horizontal e setas do teclado. A folha anterior gira em perspectiva; a preferência de movimento reduzido desativa a animação. As imagens fornecidas foram recortadas em oito WebP em `assets/images/diary/` e incluídas no pacote Android e cache PWA; as torres usam pranchas horizontais e os inimigos verticais, sem deformação. Nenhum registro de inimigo bloqueado expõe seu nome, imagem ou atributos. Mantêm-se história original e texto sobre Éter, Grande Silêncio e cidades-fortaleza.
+
+**Notas novas do engenheiro (arsenal):** Metralhadora — “Cadência alta. Segura enxames e ajuda contra alvos aéreos.” Canhão — “Lento, mas devastador. Ideal para Blindados e grupos compactos.” Tesla — “Descargas em cadeia. Excelente contra Vespas e para controle.” Arsenal — “Uso as três máquinas em conjunto: a Metralhadora contém o enxame, o Canhão elimina as maiores ameaças e a Tesla controla o campo com descargas em cadeia.” São interpretações táticas das funções existentes; não introduzem novas tecnologias, origens ou acontecimentos. As especializações são lidas de `SB.TOWERS` e as estatísticas de `SB.ENEMIES`; nenhuma regra é alterada. O detalhe gráfico das pranchas é conceitual e não estabelece anatomia ou peças internas canônicas.
+
+**Estado:** código candidato v0.6.0 em branch de tarefa, baseado em main v0.5.2. Não constitui release publicada. Teste automatizado `tests/diary.js` cobre catálogo, segredo de entradas bloqueadas, integridade WebP, empacotamento e cache; teste visual e APK assinado ainda dependem da execução e validação efetivas do CI/aparelho. Não alterar certificado, appId, save ou mecânicas.
