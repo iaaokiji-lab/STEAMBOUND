@@ -3,6 +3,12 @@
 Tower Defense 2D Steampunk em **HTML5 + CSS3 + JavaScript nativo + Canvas 2D**. Sem engine, sem dependências, sem backend.
 Feito para o navegador do celular Android, em **paisagem**, com controles por toque.
 
+## Documento mestre e direção de desenvolvimento
+
+- [GDD mestre 2.0](docs/GDD.md): design, baseline, histórico e protocolo de continuidade.
+- [Pipeline visual v0.4.0](docs/ART-PIPELINE.md): contrato de sprites, protótipos e critérios de aceite.
+- A versão 0.3.4 permanece a baseline até haver uma candidata nova validada; trabalho na branch de desenvolvimento não equivale a release.
+
 ## Versão Android
 Baixe a [versão oficial para Android](https://github.com/iaaokiji-lab/STEAMBOUND/releases/latest). Para gerar, testar e publicar APKs, consulte o [guia Android](README-ANDROID.md). O [inventário de versões](docs/RELEASE-AUDIT.md) registra os APKs históricos e as versões de teste.
 
@@ -87,7 +93,7 @@ Ao alterar a versão do jogo, atualize `CACHE_VERSION` em `service-worker.js`. P
 ## Sistemas provisórios / limitações
 - Apenas **uma fase**; a campanha completa não existe (por escopo do protótipo).
 - Sem música; apenas efeitos sonoros sintetizados.
-- Arte 100% procedural (Canvas), sem sprites desenhados à mão.
+- Arte híbrida: menu e atlas WebP integrados; torres e inimigos ainda usam Canvas procedural enquanto as folhas de sprites finais não existem.
 - A Coleção mostra os Devoradores descobertos e lore básica; não há galeria de torres além da Oficina.
 - Éter não é reembolsado ao vender torres (decisão de design para manter o recurso limitado).
 - Ondas só podem ser antecipadas quando a anterior terminou de surgir; não há bônus por antecipar.
