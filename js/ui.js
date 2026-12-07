@@ -3,7 +3,12 @@
   'use strict';
   const SB = window.SB;
   const $ = (id) => document.getElementById(id);
-  const ico = (n, cls) => '<svg class="ico ' + (cls || '') + '"><use href="#i-' + n + '"/></svg>';
+  const HUD_ICONS = new Set(["integrity","scrap","ether","wave","remaining","gear","star","pause","speed","gate","damage","rapid","range","splash","chain","pierce","burn","slow","upgrade","sell","gatling","cannon","tesla","stock","hull","powder","spec-pierce","spec-turbo","spec-wide","spec-fire","spec-chain","spec-static"]);
+  const ico = (n, cls) => HUD_ICONS.has(n)
+    ? '<span class="ico sb-icon sb-i-' + n + ' ' + (cls || '') + '" aria-hidden="true"></span>'
+    : '<svg class="ico ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+  const WORKSHOP_ICONS = { scrap: 'stock', integrity: 'hull', damage: 'powder' };
+  const STAT_ICONS = { Dano: 'damage', Alcance: 'range', 'Cadência': 'rapid', 'Explosão': 'splash', Cadeia: 'chain', Perfura: 'pierce', Queimadura: 'burn', Lentidão: 'slow' };
   const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'profiles', 'credits', 'pause', 'result'];
   const fmt = (n) => (Math.round(n * 10) / 10).toString();
 
@@ -93,9 +98,10 @@
     },
 
     /* ---------- oficina ---------- */
-    towerIconCanvas(type, size) {
-      const cv = document.createElement('canvas'); cv.width = cv.height = size * 2; cv.style.width = cv.style.height = size + 'px';
-      SB.Sprites.towerIcon(cv.getContext('2d'), type, size * 2); return cv;
+    towerIconBadge(type) {
+      const el = document.createElement('span');
+      el.className = 'ico sb-icon sb-i-' + type + ' tower-badge'; el.setAttribute('aria-hidden', 'true');
+      return el;
     },
     renderWorkshop() {
       const d = SB.Save.data;
@@ -105,10 +111,10 @@
         const lvl = d.workshop[up.id], maxed = lvl >= up.max, cost = maxed ? 0 : up.costs[lvl];
         const el = document.createElement('div'); el.className = 'entry';
         let pips = ''; for (let i = 0; i < up.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
-        el.innerHTML = '<div class="entry-body"><h4>' + up.name + '</h4><p>' + up.desc + '</p><div class="pips">' + pips + '</div>' +
+        el.innerHTML = ico(WORKSHOP_ICONS[up.id], 'workshop-badge') + '<div class="entry-body"><h4>' + up.name + '</h4><p>' + up.desc + '</p><div class="pips">' + pips + '</div>' +
           '<p class="muted">Atual: ' + (lvl ? up.fmt(lvl) : 'nenhum bônus') + '</p></div>';
         const btn = document.createElement('button'); btn.className = 'btn small' + (maxed ? ' dark' : '');
-        btn.innerHTML = maxed ? 'Nível máximo' : 'Melhorar ' + ico('gear') + ' ' + cost;
+        btn.innerHTML = maxed ? 'Nível máximo' : ico('upgrade') + ' Melhorar ' + ico('gear') + ' ' + cost;
         btn.disabled = maxed;
         btn.addEventListener('click', () => {
           if (SB.Save.buyUpgrade(up.id)) { SB.Audio.play('upgrade'); this.renderWorkshop(); }
@@ -119,7 +125,7 @@
       const tb = $('ws-towers'); tb.innerHTML = '';
       for (const id of SB.TOWER_ORDER) {
         const def = SB.TOWERS[id], el = document.createElement('div'); el.className = 'entry';
-        el.appendChild(this.towerIconCanvas(id, 56));
+        el.appendChild(this.towerIconBadge(id));
         const L = def.levels;
         const rows = L.map((l, i) => SB.LEVEL_NAMES[i] + ': dano ' + l.dmg + ' · alc. ' + l.range + ' · ' + (1 / l.cd).toFixed(1) + '/s').join('<br>');
         const specs = Object.keys(def.specs).map((s) => def.specs[s].name).join(' / ');
@@ -220,9 +226,9 @@
       const bar = $('tower-bar'); bar.innerHTML = ''; this.cards = {};
       for (const id of SB.TOWER_ORDER) {
         const def = SB.TOWERS[id], b = document.createElement('button'); b.className = 'tcard';
-        b.appendChild(this.towerIconCanvas(id, 42));
+        b.appendChild(this.towerIconBadge(id));
         const t = document.createElement('div');
-        t.innerHTML = '<span class="nm">' + def.short + '</span><span class="ct">' + ico('gear') + def.cost + '</span>';
+        t.innerHTML = '<span class="nm">' + def.short + '</span><span class="ct">' + ico('scrap') + def.cost + '</span>';
         b.appendChild(t); b.addEventListener('click', () => this.cardTap(id));
         bar.appendChild(b); this.cards[id] = b;
       }
@@ -276,10 +282,10 @@
       if (s.pierce > 1) rows.push(['Perfura', s.pierce + ' alvos']);
       if (s.burn) rows.push(['Queimadura', s.burn.dps + '/s']);
       if (s.slow) rows.push(['Lentidão', Math.round((1 - s.slow.mul) * 100) + '%']);
-      return rows.map((r) => '<span>' + r[0] + '</span><b>' + r[1] + '</b>').join('');
+      return rows.map((r) => '<span class="sb-stat-label">' + (STAT_ICONS[r[0]] ? ico(STAT_ICONS[r[0]]) : '') + r[0] + '</span><b>' + r[1] + '</b>').join('');
     },
     costHtml(cost, econ) {
-      let h = '<span class="tp-cost"><span class="' + (econ.scrap >= cost.scrap ? '' : 'no') + '">' + ico('gear') + ' ' + cost.scrap + '</span>';
+      let h = '<span class="tp-cost"><span class="' + (econ.scrap >= cost.scrap ? '' : 'no') + '">' + ico('scrap') + ' ' + cost.scrap + '</span>';
       if (cost.ether) h += '<span class="' + (econ.ether >= cost.ether ? '' : 'no') + '">' + ico('ether') + ' ' + cost.ether + '</span>';
       return h + '</span>';
     },
@@ -293,14 +299,14 @@
         const cost = SB.Upgrades.nextCost(t);
         h += '<div class="tp-specs">';
         for (const s of SB.Upgrades.specList(t.type)) {
-          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span>' + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
+          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span class="sb-action-label">' + ico('spec-' + s.id) + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
         }
         h += '</div>';
       } else if (t.level < 4) {
         const cost = SB.Upgrades.nextCost(t);
-        h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="up"><span>Melhorar → ' + SB.LEVEL_NAMES[t.level] + (t.level === 3 ? ' (suprema)' : '') + '</span>' + this.costHtml(cost, econ) + '</button>';
+        h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="up"><span class="sb-action-label">' + ico('upgrade') + 'Melhorar → ' + SB.LEVEL_NAMES[t.level] + (t.level === 3 ? ' (suprema)' : '') + '</span>' + this.costHtml(cost, econ) + '</button>';
       } else h += '<div class="tp-spec">Evolução suprema alcançada</div>';
-      h += '<button class="btn dark tp-btn tp-sell" data-act="sell"><span>Vender</span><span class="tp-cost">' + ico('gear') + ' +' + SB.Economy.sellValue(t.invested) + '</span></button>';
+      h += '<button class="btn dark tp-btn tp-sell" data-act="sell"><span class="sb-action-label">' + ico('sell') + 'Vender</span><span class="tp-cost">' + ico('scrap') + ' +' + SB.Economy.sellValue(t.invested) + '</span></button>';
       p.innerHTML = h; p.className = t.x < 480 ? 'right' : 'left'; p.hidden = false;
       SB.Sprites.towerIcon(p.querySelector('canvas').getContext('2d'), t.type, 80, t.level);
     },
@@ -316,7 +322,7 @@
       if (game.map.routes) {
         const gate = $('gate-switch');
         gate.disabled = SB.App.paused || !game.canStartWave() || w.next === 0;
-        set('gate', 'gate-switch', game.gate === 'yard' ? 'Portão: pátio ⇄' : 'Portão: corredor ⇄');
+        set('gate', 'gate-switch-label', game.gate === 'yard' ? 'Portão: pátio ⇄' : 'Portão: corredor ⇄');
         const cleared = w.cleared.filter(Boolean).length;
         const wave = game.map.waves[w.next];
         const preview = wave && game.canStartWave() ? ' · ' + wave.groups.map(g => g.n + '× ' + SB.ENEMIES[g.t].name).join(' + ') : '';
@@ -328,7 +334,7 @@
       else if (game.state === 'ready') label = 'Iniciar onda 1';
       else label = 'Próxima onda ' + (w.next + 1);
       if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = label; wb.disabled = dis || SB.App.paused; }
-      const sp = SB.App.speedLabel(); set('speed', 'btn-speed', sp);
+      const sp = SB.App.speedLabel(); set('speed', 'btn-speed-label', sp);
       for (const id of SB.TOWER_ORDER) {
         const card = this.cards[id], poor = e.scrap < SB.TOWERS[id].cost;
         card.classList.toggle('poor', poor);
@@ -361,7 +367,8 @@
       const rows = win
         ? [['Integridade restante', res.integrity + '/' + res.maxIntegrity], ['Sucata obtida', res.scrap], ['Éter obtido', res.ether], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]]
         : [['Ondas alcançadas', res.wave + '/' + this.game.waves.total], ['Sucata obtida', res.scrap], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]];
-      $('result-list').innerHTML = rows.map((r) => '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>').join('');
+      const resultIcons = { 'Integridade restante': 'integrity', 'Sucata obtida': 'scrap', 'Éter obtido': 'ether', 'Devoradores abatidos': 'remaining', 'Engrenagens ganhas': 'gear', 'Ondas alcançadas': 'wave' };
+      $('result-list').innerHTML = rows.map((r) => '<li><span class="sb-stat-label">' + ico(resultIcons[r[0]]) + r[0] + '</span><b>' + r[1] + '</b></li>').join('');
       $('result-again').textContent = win ? 'Jogar Novamente' : 'Tentar Novamente';
       this.showScreen('result');
     }

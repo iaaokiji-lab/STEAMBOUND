@@ -49,3 +49,43 @@ button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
 .big-stars .ico { width: 38px; height: 38px; }
 .row { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 14px; flex-wrap: wrap; }
 .stack { display: flex; flex-direction: column; gap: 10px; min-width: 220px; }
+
+/* Clean HUD — atlas aprovado, 8 colunas × 4 linhas, células de 128px. */
+.sb-icon { display:inline-block; flex:none; vertical-align:middle; width:1.35em; height:1.35em; background-image:url('../assets/images/clean-hud.webp'); background-size:800% 400%; background-repeat:no-repeat; border-radius:3px; }
+.sb-i-integrity { background-position:0.000000% 0.000000%; }
+.sb-i-scrap { background-position:14.285714% 0.000000%; }
+.sb-i-ether { background-position:28.571429% 0.000000%; }
+.sb-i-wave { background-position:42.857143% 0.000000%; }
+.sb-i-remaining { background-position:57.142857% 0.000000%; }
+.sb-i-gear { background-position:71.428571% 0.000000%; }
+.sb-i-star { background-position:85.714286% 0.000000%; }
+.sb-i-pause { background-position:100.000000% 0.000000%; }
+.sb-i-speed { background-position:0.000000% 33.333333%; }
+.sb-i-gate { background-position:14.285714% 33.333333%; }
+.sb-i-damage { background-position:28.571429% 33.333333%; }
+.sb-i-rapid { background-position:42.857143% 33.333333%; }
+.sb-i-range { background-position:57.142857% 33.333333%; }
+.sb-i-splash { background-position:71.428571% 33.333333%; }
+.sb-i-chain { background-position:85.714286% 33.333333%; }
+.sb-i-pierce { background-position:100.000000% 33.333333%; }
+.sb-i-burn { background-position:0.000000% 66.666667%; }
+.sb-i-slow { background-position:14.285714% 66.666667%; }
+.sb-i-upgrade { background-position:28.571429% 66.666667%; }
+.sb-i-sell { background-position:42.857143% 66.666667%; }
+.sb-i-gatling { background-position:57.142857% 66.666667%; }
+.sb-i-cannon { background-position:71.428571% 66.666667%; }
+.sb-i-tesla { background-position:85.714286% 66.666667%; }
+.sb-i-stock { background-position:100.000000% 66.666667%; }
+.sb-i-hull { background-position:0.000000% 100.000000%; }
+.sb-i-powder { background-position:14.285714% 100.000000%; }
+.sb-i-spec-pierce { background-position:28.571429% 100.000000%; }
+.sb-i-spec-turbo { background-position:42.857143% 100.000000%; }
+.sb-i-spec-wide { background-position:57.142857% 100.000000%; }
+.sb-i-spec-fire { background-position:71.428571% 100.000000%; }
+.sb-i-spec-chain { background-position:85.714286% 100.000000%; }
+.sb-i-spec-static { background-position:100.000000% 100.000000%; }
+.stars .sb-icon:not(.on) { filter:grayscale(1) brightness(.48); }
+.entry .tower-badge,.entry .workshop-badge { width:56px; height:56px; align-self:flex-start; }
+.sb-stat-label,.sb-action-label { display:inline-flex; align-items:center; gap:4px; }
+.sb-stat-label .sb-icon { width:1.25em; height:1.25em; }
+.sb-action-label .sb-icon { width:1.65em; height:1.65em; }

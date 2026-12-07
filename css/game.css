@@ -58,3 +58,11 @@
   display: grid; gap: 2px; padding: 4px; max-width: 38vw; border-radius: 6px; background: var(--panel); }
 #station-report { font-size: clamp(10px, 2.6vh, 13px); color: var(--brass-l); }
 #station-controls:not([hidden]) ~ #hud-hint { left: auto; right: 8px; transform: none; max-width: 52vw; white-space: normal; }
+
+/* Compact icons without changing the canvas/gameplay or click targets. */
+.stat .sb-icon { width:1.35em; height:1.35em; }
+.tcard .tower-badge { width:clamp(30px,9vh,42px); height:clamp(30px,9vh,42px); }
+#btn-speed,#gate-switch { display:inline-flex; align-items:center; justify-content:center; gap:4px; }
+#gate-switch:disabled { opacity:.65; }
+.tp-stats .sb-stat-label { min-width:0; }
+.tp-btn .sb-action-label { justify-content:center; }
