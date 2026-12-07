@@ -2,6 +2,11 @@
 # Em um dispositivo de teste vazio: bash tools/emulator-smoke-test.sh APK [APK-BASE]
 set -euo pipefail
 
+instrument baseline
+pass 'partida criada e disponível para continuar no APK de referência'
+sleep 10                                 # deixa o WebView gravar em disco
+adb shell am force-stop "$PKG"
+
 APK=${1:-dist/STEAMBOUND-Android-debug.apk}
 BASE_APK=${2:-}
 DRIVER_APK=${STEAMBOUND_SMOKE_DRIVER:-dist/STEAMBOUND-smoke-driver.apk}
