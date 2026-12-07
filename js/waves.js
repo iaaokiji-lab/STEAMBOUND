@@ -8,17 +8,17 @@
     reset(next) {
       this.next = next;          // índice da próxima onda a iniciar
       this.active = [];          // ondas ainda surgindo inimigos
-      this.alive = SB.WAVES.map(() => 0);
-      this.cleared = SB.WAVES.map((_, i) => i < next);
+      this.alive = this.game.map.waves.map(() => 0);
+      this.cleared = this.game.map.waves.map((_, i) => i < next);
       this.pending = 0;          // inimigos agendados que ainda não surgiram
     }
-    get total() { return SB.WAVES.length; }
-    get allStarted() { return this.next >= SB.WAVES.length; }
+    get total() { return this.game.map.waves.length; }
+    get allStarted() { return this.next >= this.game.map.waves.length; }
     canStart() { return !this.allStarted && this.pending === 0; }
     start() {
       const index = this.next++;
       const list = [];
-      for (const g of SB.WAVES[index].groups) {
+      for (const g of this.game.map.waves[index].groups) {
         for (let k = 0; k < g.n; k++) list.push({ t: (g.at || 0) + k * g.gap, type: g.t });
       }
       list.sort((a, b) => a.t - b.t);

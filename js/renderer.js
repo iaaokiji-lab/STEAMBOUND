@@ -41,7 +41,7 @@
         const c = cv.getContext('2d');
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
         c.setTransform(d * k, 0, 0, d * k, d * this.ox, d * this.oy);
-        fn(c, ext);
+        fn(c, ext, this.map);
       }
       this.dirty = false;
     }
@@ -50,6 +50,8 @@
       this.ctx.setTransform(d * k, 0, 0, d * k, d * (this.ox + sx * k), d * (this.oy + sy * k));
     }
     background(time, game, shake) {
+      const map = game ? game.map : SB.MAP;
+      if (this.map !== map) { this.map = map; this.dirty = true; }
       if (this.dirty) this.rebuild();
       const ctx = this.ctx, d = this.dpr, k = this.k;
       const sx = shake ? Math.sin(time * 97) * shake * 0.3 : 0, sy = shake ? Math.cos(time * 83) * shake * 0.3 : 0;
@@ -77,7 +79,6 @@
       const ctx = this.ctx, time = game.time;
       this.background(time, game, game.shake);
       this.drawSlots(game, ui, time);
-      for (const t of game.towers) SB.Art.draw(ctx, 'pad'+t.level, t.x, t.y+4, 58, 25, 0, .6);
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
       for (const t of towers) S.drawTower(ctx, t, time);
       this.drawRange(game, ui);
@@ -102,7 +103,6 @@
         if (game.towerAt(s.id)) continue;
         const sel = game.selectedSlot === s.id, hot = sel || ui.armed;
         const pulse = 0.5 + 0.5 * Math.sin(time * 4 + s.id);
-        SB.Art.draw(ctx, 'pad1', s.x, s.y+1, 64, 33, 0, .6);
         ctx.save(); ctx.translate(s.x, s.y);
         ctx.strokeStyle = hot ? 'rgba(255,214,110,' + (0.65 + pulse * 0.35) + ')' : 'rgba(255,214,110,0.4)';
         ctx.lineWidth = hot ? 2.6 : 1.8;
@@ -138,13 +138,12 @@
         if (b.kind === 'bullet') {
           ctx.strokeStyle = b.trail; ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.moveTo(b.x - b.vx * 0.022, b.y - b.vy * 0.022); ctx.lineTo(b.x, b.y); ctx.stroke();
-          if (!SB.Art.draw(ctx, 'bullet', b.x-3*Math.cos(Math.atan2(b.vy,b.vx)), b.y-3*Math.sin(Math.atan2(b.vy,b.vx)), 20, 6, Math.atan2(b.vy,b.vx))) S.circ(ctx, b.x, b.y, 1.6, '#fff8dc');
+          S.circ(ctx, b.x, b.y, 1.6, '#fff8dc');
         } else {
           const u = Math.min(1, b.t / b.T);
           ctx.strokeStyle = 'rgba(255,200,120,' + (0.25 + 0.3 * u) + ')'; ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.ellipse(b.tx, b.ty + 10, 9 + (1 - u) * 6, 3.5, 0, 0, TAU); ctx.stroke();
-          const angle = Math.atan2(b.ty-b.sy-4*b.h*(1-2*u),b.tx-b.sx);
-          if (!SB.Art.draw(ctx, b.burn ? 'flameshell' : 'shell', b.x,b.y,b.burn?22:12,10,angle)) { S.circ(ctx, b.x, b.y, 4.6, '#1d2427'); S.circ(ctx, b.x - 1, b.y - 1.2, 2, '#7a8a90'); }
+          S.circ(ctx, b.x, b.y, 4.6, '#1d2427'); S.circ(ctx, b.x - 1, b.y - 1.2, 2, '#7a8a90');
           if (b.burn) S.circ(ctx, b.x, b.y, 2.4, 'rgba(255,120,40,0.9)');
         }
       }
@@ -162,16 +161,11 @@
         if (!q.on) continue;
         const a = q.life / q.max;
         switch (q.kind) {
-          case 'smoke': case 'steam': {
-            ctx.globalAlpha = a * (q.kind==='smoke'?.32:.42);
-            if(this.low || q.size<=0) { S.circ(ctx,q.x,q.y,Math.max(.1,q.size),q.color); break; }
-            const grad=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.size);
-            grad.addColorStop(0,q.color);grad.addColorStop(.38,q.color);grad.addColorStop(1,'rgba(140,150,155,0)');
-            ctx.fillStyle=grad;ctx.beginPath();ctx.arc(q.x,q.y,q.size,0,TAU);ctx.fill();break;
-          }
+          case 'smoke': ctx.globalAlpha = a * 0.42; S.circ(ctx, q.x, q.y, q.size, q.color); break;
+          case 'steam': ctx.globalAlpha = a * 0.55; S.circ(ctx, q.x, q.y, q.size, q.color); break;
           case 'fire': ctx.globalAlpha = Math.min(1, a * 1.6); S.circ(ctx, q.x, q.y, q.size, q.color); break;
-          case 'flash': ctx.globalAlpha = a * 0.85; if(this.low || !SB.Art.draw(ctx,q.size>18?'blast':'flash',q.x,q.y,q.size*2.4,q.size*2.4)) S.circ(ctx,q.x,q.y,q.size,q.color); break;
-          case 'spark': ctx.globalAlpha = Math.min(1,a*2); if(this.low || !SB.Art.draw(ctx,'spark',q.x,q.y,q.size*3,q.size*3,q.rot)) {ctx.fillStyle=q.color;ctx.fillRect(q.x-q.size/2,q.y-q.size/2,q.size,q.size);} break;
+          case 'flash': ctx.globalAlpha = a * 0.85; S.circ(ctx, q.x, q.y, q.size, q.color); break;
+          case 'spark': ctx.globalAlpha = Math.min(1, a * 2); ctx.fillStyle = q.color; ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size); break;
           case 'debris':
             ctx.globalAlpha = Math.min(1, a * 2); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
             ctx.fillStyle = q.color; ctx.fillRect(-q.size / 2, -q.size / 3, q.size, q.size * 0.66); ctx.restore(); break;
@@ -183,7 +177,6 @@
       ctx.globalAlpha = 1;
       for (const a of fx.arcs) {
         const f = a.life / a.max;
-        if(!this.low && a.pts.length){const p=a.pts[a.pts.length-1];ctx.globalAlpha=f;SB.Art.draw(ctx,'electric',p.x,p.y,22,22);ctx.globalAlpha=1;}
         for (const [w, col] of [[7, 'rgba(95,208,255,' + 0.22 * f + ')'], [3.2, 'rgba(140,225,255,' + 0.75 * f + ')'], [1.3, 'rgba(255,255,255,' + f + ')']]) {
           ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.beginPath();
           a.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));

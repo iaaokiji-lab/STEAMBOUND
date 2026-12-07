@@ -6,24 +6,6 @@
   const M = SB.MAP;
   const TIERS = [{ y: 400, x1: -2000, x2: 820 }, { y: 270, x1: 140, x2: 820 }, { y: 140, x1: 140, x2: 840 }];
 
-  const layers = {};
-  if (typeof Image !== 'undefined') {
-    for (const name of ['skyline', 'foundry', 'frame']) {
-      const image = layers[name] = new Image();
-      image.onload = () => {
-        if (SB.App && SB.App.renderer) SB.App.renderer.dirty = true;
-      };
-      image.src = 'assets/backgrounds/' + name + '.webp';
-    }
-  }
-
-  function drawLayer(ctx, name, x, bottom, width) {
-    const image = layers[name];
-    if (!image || !image.complete || !image.naturalWidth) return;
-    const height = width * image.naturalHeight / image.naturalWidth;
-    ctx.drawImage(image, x, bottom - height, width, height);
-  }
-
   function drawFar(ctx, ext) {
     const w = ext.x1 - ext.x0 + 10, h = ext.y1 - ext.y0 + 10;
     const g = ctx.createLinearGradient(0, -80, 0, 480);
@@ -46,10 +28,9 @@
         if (r() < 0.16) { ctx.fillStyle = 'rgba(230,170,70,0.4)'; ctx.fillRect(x, y, 3.5, 4.5); }
       }
     }
-    drawLayer(ctx, 'skyline', 0, 365, 960);
   }
 
-  function drawNear(ctx, ext) {
+  function drawNear(ctx, ext, map) {
     const r = SB.mulberry32(5);
     // prédios intermediários
     for (const b of M.scenery.mid) {
@@ -69,14 +50,21 @@
       }
       ctx.strokeStyle = '#3a2c20'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x + b.w - 5, top + 6); ctx.lineTo(b.x + b.w - 5, 480); ctx.stroke();
     }
-    drawLayer(ctx, 'foundry', 0, 475, 960);
-    drawLayer(ctx, 'frame', 0, 320, 960);
     // chão inferior
     const gr = ctx.createLinearGradient(0, 440, 0, 520); gr.addColorStop(0, '#1c2326'); gr.addColorStop(1, '#0c1011');
     ctx.fillStyle = gr; ctx.fillRect(ext.x0 - 5, 438, ext.x1 - ext.x0 + 10, ext.y1 - 438 + 5);
     for (let x = ext.x0; x < ext.x1; x += 120) {
       S.fillRR(ctx, x + 10, 446, 46, 34, 8, '#2a3438', '#10181b'); S.fillRR(ctx, x + 70, 458, 34, 22, 6, '#232d31', '#10181b');
       ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, 462); ctx.lineTo(x + 120, 462); ctx.stroke();
+    }
+    if (map && map.routes) {
+      for (const path of Object.values(map.routes)) {
+        track(ctx, path, '#4f3828', 15);
+        track(ctx, path, '#ae865a', 9);
+        track(ctx, path, '#373b37', 5);
+      }
+      for (const slot of map.slots) S.fillRR(ctx, slot.x - 32, slot.y, 64, 10, 3, '#a27942', '#35261c');
+      return;
     }
     // estruturas de apoio
     for (let i = 0; i < TIERS.length; i++) {
@@ -106,7 +94,6 @@
         const x1 = Math.min(a[0], b[0]), x2 = Math.max(a[0], b[0]), y = a[1];
         const g = ctx.createLinearGradient(0, y - 12, 0, y + 12); g.addColorStop(0, '#9b7a4c'); g.addColorStop(0.5, '#6e5334'); g.addColorStop(1, '#473421');
         ctx.fillStyle = g; ctx.fillRect(x1 - 14, y - 12, x2 - x1 + 28, 24);
-        // One continuous track bed; do not stack a cropped atlas tile under the rails.
         ctx.fillStyle = '#d8ae6e'; ctx.fillRect(x1 - 14, y - 12, x2 - x1 + 28, 2);
         ctx.fillStyle = 'rgba(25,16,8,0.55)'; for (let x = Math.ceil(x1 / 14) * 14; x < x2; x += 14) ctx.fillRect(x, y - 7, 3, 14);
         ctx.fillStyle = '#d4dcde'; ctx.fillRect(x1 - 14, y - 6, x2 - x1 + 28, 2.5); ctx.fillRect(x1 - 14, y + 3, x2 - x1 + 28, 2.5);
@@ -121,19 +108,7 @@
         ctx.strokeStyle = 'rgba(255,214,130,0.45)'; ctx.lineWidth = 2; const dir = b[1] > a[1] ? 1 : -1;
         for (let y = y1 + 30; y < y2 - 10; y += 50) { ctx.beginPath(); ctx.moveTo(x - 5, y - dir * 4); ctx.lineTo(x, y + dir * 4); ctx.lineTo(x + 5, y - dir * 4); ctx.stroke(); }
       }
-      // Join the rail pair across each corner without masking the track with a disk.
-    }
-    // Continuous rail outlines at the four right-angle joints.
-    for(let i=1;i<pts.length-1;i++) {
-      const a=pts[i-1], b=pts[i], c=pts[i+1];
-      for(const offset of [-5,5]){
-        const v1=[Math.sign(b[0]-a[0]),Math.sign(b[1]-a[1])];
-        const v2=[Math.sign(c[0]-b[0]),Math.sign(c[1]-b[1])];
-        const nx=-v1[1]*offset,ny=v1[0]*offset,mx=-v2[1]*offset,my=v2[0]*offset;
-        ctx.strokeStyle='#d4dcde';ctx.lineWidth=2.5;ctx.lineJoin='round';
-        ctx.beginPath();ctx.moveTo(b[0]-v1[0]*12+nx,b[1]-v1[1]*12+ny);
-        ctx.lineTo(b[0]+nx+mx,b[1]+ny+my);ctx.lineTo(b[0]+v2[0]*12+mx,b[1]+v2[1]*12+my);ctx.stroke();
-      }
+      if (i < pts.length - 1) S.circ(ctx, b[0], b[1], 13, '#6e5334');
     }
     // boca da mina (entrada dos Devoradores)
     ctx.fillStyle = '#1a1411';
@@ -164,28 +139,15 @@
     ctx.beginPath(); ctx.ellipse(b.x + 46, b.y - 70, 30, 24, 0, Math.PI, 0); ctx.fillStyle = '#c9923f'; ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#8a5f26'; ctx.fillRect(b.x + 44, b.y - 110, 4, 16);
     for (let i = 0; i < 4; i++) { ctx.fillStyle = 'rgba(8,12,14,0.8)'; ctx.fillRect(b.x + i * 28, b.y - 40, 14, 22); }
-    // Elementos decorativos, fora das rotas e dos pontos de construção.
-    for(const [name,x,y,w,h] of [['boiler',310,470,100,66],['generator',650,470,90,66],['scrapheap',105,470,95,42],['crate',760,474,38,40],['lamp',65,318,22,65],['chimney',570,190,30,55],['vent',410,288,24,20],['barrier',105,445,54,28]]) SB.Art.draw(ctx,name,x,y,w,h,0,1);
-    SB.Art.draw(ctx,'portal',M.entrance.x+18,M.entrance.y,48,42,0,.85);
-    SB.Art.draw(ctx,'core',b.x+46,b.y-32,108,74);
   }
 
   /* ---------- animados ---------- */
   function drawFarDynamic(ctx, time, ext, low) {
     for (const g of M.gears) {
-      ctx.save();ctx.globalAlpha=.45;if(!SB.Art.draw(ctx,'gear',g.x,g.y,g.r*2,g.r*2,time*g.speed)) S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.95)', 'rgba(60,80,88,0.5)');ctx.restore();
+      S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.95)', 'rgba(60,80,88,0.5)');
     }
     if (low) return;
-    const span=ext.x1-ext.x0+280;
-    // Aircraft use simulation time, wrap fully outside the viewport and retain source aspect ratio.
-    const wrap=(v)=>((v%span)+span)%span;
-    for(const [name,velocity,phase,altitude,width,alpha] of [['far',12,120,63,55,.48],['mid',19,480,91,104,.73]]) {
-      const x=ext.x1+140-wrap(time*velocity+phase), y=altitude+Math.sin(time*.7+phase)*3;
-      ctx.save();ctx.globalAlpha=alpha;
-      const drawn=SB.Art.drawShip(ctx,name,x,y,width,time,phase);
-      ctx.restore(); if(name==='mid' && drawn)return;
-    }
-    const ax = wrap(time * 12 + 300) + ext.x0 - 140, ay = 92 + Math.sin(time * 0.5) * 3;
+    const ax = ((time * 8 + 300) % (ext.x1 - ext.x0 + 520)) + ext.x0 - 260, ay = 92 + Math.sin(time * 0.5) * 6;
     ctx.save(); ctx.translate(ax, ay);
     S.ell(ctx, 0, 0, 62, 20, '#1b2b33'); S.ell(ctx, -8, -5, 46, 7, 'rgba(120,160,170,0.22)');
     ctx.fillStyle = '#12202a'; ctx.beginPath(); ctx.moveTo(-58, 0); ctx.lineTo(-76, -16); ctx.lineTo(-70, 8); ctx.fill();
@@ -196,7 +158,40 @@
     ctx.restore();
   }
 
+  function track(ctx, path, color, width) {
+    ctx.beginPath();
+    for (const [i, point] of path.pts.entries()) {
+      if (i === 0) ctx.moveTo(...point);
+      else ctx.lineTo(...point);
+    }
+    ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  }
+
+  function drawStation(ctx, time, game) {
+    const map = game.map;
+    ctx.save();
+    ctx.setLineDash([7, 14]); ctx.lineDashOffset = -time * 15;
+    track(ctx, map.routes[game.gate], '#ffcf68', 3);
+    ctx.setLineDash([]);
+    for (const [gate, path] of Object.entries(map.routes)) {
+      const y = path.pts[0][1];
+      ctx.fillStyle = '#352a20'; ctx.fillRect(18, y - 36, 7, 36);
+      S.circ(ctx, 21, y - 36, 5, gate === game.gate ? '#a6f4a0' : '#ff6c57');
+    }
+    const departure = game.state === 'won' ? Math.min(220, (time - game.departedAt) * 75) : 0;
+    ctx.translate(map.base.x + departure, map.base.y - 10);
+    S.fillRR(ctx, -38, -24, 59, 24, 8, '#97703c', '#32291e');
+    S.fillRR(ctx, 12, -37, 30, 37, 3, '#604735', '#221c18');
+    ctx.fillStyle = '#fad792'; ctx.fillRect(18, -32, 15, 12);
+    ctx.fillStyle = '#332e27'; ctx.fillRect(-31, -39, 9, 18);
+    for (const x of [-28, -4, 22]) {
+      S.gear(ctx, x, 1, 8, 9, departure / 8, '#393a35', '#bc965c');
+    }
+    ctx.restore();
+  }
+
   function drawNearDynamic(ctx, time, game, low) {
+    if (game && game.map.routes) { drawStation(ctx, time, game); return; }
     // luzes de alerta na entrada e elevadores
     const on = Math.sin(time * 5) > 0;
     S.circ(ctx, 52, 360, 3, on ? '#ff5a3c' : '#4a1a14');
@@ -209,9 +204,9 @@
     const pulse = 0.65 + 0.25 * Math.sin(time * 3);
     const col = hp > 0.4 ? '95,208,255' : '255,110,70';
     const rg = ctx.createRadialGradient(b.x + 46, b.y - 30, 2, b.x + 46, b.y - 30, 36);
-    rg.addColorStop(0, 'rgba(' + col + ',' + (SB.Art.ready ? pulse*.32 : pulse) + ')'); rg.addColorStop(1, 'rgba(' + col + ',0)');
+    rg.addColorStop(0, 'rgba(' + col + ',' + pulse + ')'); rg.addColorStop(1, 'rgba(' + col + ',0)');
     ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(b.x + 46, b.y - 30, 36, 0, TAU); ctx.fill();
-    if (!SB.Art.ready) { S.circ(ctx, b.x + 46, b.y - 30, 9, '#1c3a44'); S.circ(ctx, b.x + 46, b.y - 30, 6.5, 'rgba(' + col + ',1)'); S.circ(ctx, b.x + 44, b.y - 32, 2, '#fff'); }
+    S.circ(ctx, b.x + 46, b.y - 30, 9, '#1c3a44'); S.circ(ctx, b.x + 46, b.y - 30, 6.5, 'rgba(' + col + ',1)'); S.circ(ctx, b.x + 44, b.y - 32, 2, '#fff');
     if (game && game.baseHit > 0) {
       ctx.fillStyle = 'rgba(255,60,40,' + Math.min(0.5, game.baseHit) + ')'; ctx.fillRect(b.x - 30, b.y - 70, 140, 84);
     }

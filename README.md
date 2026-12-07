@@ -1,4 +1,4 @@
-# STEAMBOUND — candidata de teste v0.4.0
+# STEAMBOUND — v0.5.0 · Campanha clássica
 
 Tower Defense 2D Steampunk em **HTML5 + CSS3 + JavaScript nativo + Canvas 2D**. Sem engine, sem dependências, sem backend.
 Feito para o navegador do celular Android, em **paisagem**, com controles por toque.
@@ -6,8 +6,8 @@ Feito para o navegador do celular Android, em **paisagem**, com controles por to
 ## Documento mestre e direção de desenvolvimento
 
 - [GDD mestre 2.0](docs/GDD.md): design, baseline, histórico e protocolo de continuidade.
-- [Pipeline visual v0.4.0](docs/ART-PIPELINE.md): contrato de sprites, protótipos e critérios de aceite.
-- A candidata 0.4.0 integra quatro folhas de sprites e três camadas de cenário industrial.
+- [Estação do Último Turno](docs/estacao-ultimo-turno.md) é o segundo setor. Vença Ferrugem Alta para liberar a missão de seis ondas, dois portões e uma locomotiva para evacuar os mineiros.
+- Torres, Devoradores, menu e efeitos voltam ao Canvas 2D procedural da v0.3.0.
 
 ## Versão Android
 Baixe a [versão oficial para Android](https://github.com/iaaokiji-lab/STEAMBOUND/releases/latest). Para gerar, testar e publicar APKs, consulte o [guia Android](README-ANDROID.md). O [inventário de versões](docs/RELEASE-AUDIT.md) registra os APKs históricos e as versões de teste.

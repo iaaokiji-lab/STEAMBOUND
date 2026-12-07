@@ -162,8 +162,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd dist && sha256sum -c STEAMBOUND-v*.apk.sha256)
-          gh release download 0.3.0 --pattern STEAMBOUND-0.3.0.apk --dir dist
-          (cd dist && printf '%s\n' '86d3995c245d294b8120316a7c15a362d320fa9e612d54b7b5e2758511bdec56  STEAMBOUND-0.3.0.apk' | sha256sum -c)
+          mkdir -p dist/baseline
+          gh release download v0.4.0 --pattern STEAMBOUND-v0.4.0.apk --dir dist/baseline
+          (cd dist/baseline && printf '%s\n' '5b9d70508f3db69ab24638294b8c82dd5a7b907320f0fff37e9b5e5739185258  STEAMBOUND-v0.4.0.apk' | sha256sum -c)
       - name: Liberar espaço e verificar recursos do emulador
         run: |
           set -eu
@@ -209,7 +210,9 @@ jobs:
 
   publish-official:
     needs: [distribution, emulator-test]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -227,7 +230,9 @@ jobs:
           set -euo pipefail
           version=$(node -p "require('./package.json').version")
           tag="v$version"
-          if [[ "$GITHUB_REF_NAME" != "$tag" ]]; then
+          if [[ "$GITHUB_REF_TYPE" == "branch" ]]; then
+            [[ "$(git log -1 --format=%s)" == "release: $tag" ]] || exit 1
+          elif [[ "$GITHUB_REF_NAME" != "$tag" ]]; then
             echo "::error::A tag $GITHUB_REF_NAME deve ser $tag."
             exit 1
           fi
@@ -241,4 +246,12 @@ jobs:
             echo "::error::A release $tag já existe. Preserve os APKs publicados e use outra versão."
             exit 1
           fi
-          gh release create "$tag" "dist/$apk" "dist/$apk.sha256" --verify-tag --latest --title "STEAMBOUND $tag" --notes "APK com assinatura original verificada. Instalação e atualização a partir do APK 0.3.0 aprovadas em emulador Android."
+          if [[ "$GITHUB_REF_TYPE" == "branch" ]]; then
+            if git show-ref --verify --quiet "refs/tags/$tag"; then
+              [[ "$(git rev-list -n 1 "$tag")" == "$GITHUB_SHA" ]] || exit 1
+            else
+              git tag "$tag" "$GITHUB_SHA"
+              git push origin "refs/tags/$tag"
+            fi
+          fi
+          gh release create "$tag" "dist/$apk" "dist/$apk.sha256" --verify-tag --latest --title "STEAMBOUND $tag" --notes "APK com assinatura original verificada. Instalação e atualização a partir do APK 0.4.0 aprovadas em emulador Android."

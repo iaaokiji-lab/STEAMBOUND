@@ -17,12 +17,6 @@
       this.menuFX = new SB.FX(140);
       SB.Input.init(canvas, this.renderer, (x, y) => this.tapWorld(x, y));
       SB.UI.init();
-      const menuLogo = document.getElementById('menu-logo-image');
-      if (menuLogo) {
-        menuLogo.addEventListener('load', () => menuLogo.parentElement.classList.add('has-menu-logo'));
-        menuLogo.addEventListener('error', () => menuLogo.parentElement.classList.remove('has-menu-logo'));
-        menuLogo.src = 'assets/menu/logo.webp';
-      }
       this.applySettings();
       this.game.on((n, d) => this.onEvent(n, d));
       window.addEventListener('resize', () => this.renderer.resize());
@@ -64,12 +58,14 @@
     },
     startLevel() { SB.Save.clearRun(); this.startRun(null); },
     startRun(snapshot) {
-      this.game.newRun({ workshop: SB.Save.data.workshop, snapshot });
+      this.game.newRun({ workshop: SB.Save.data.workshop, snapshot, mapId: this.levelId });
+      this.levelId = this.game.map.id;
       this.state = 'playing'; this.paused = false; this.speedIdx = 0; this.acc = 0;
       console.info('[STEAMBOUND] run-start wave=' + this.game.waves.next);
       this.applyQuality();
       SB.UI.setPausedView(false);
       SB.UI.enterGame(this.game);
+      this.game.autosave();
     },
     toMenu() {
       const g = this.game;
@@ -138,7 +134,7 @@
           break;
         case 'autosave': if (this.state === 'playing') SB.Save.setRun(d); break;
         case 'end': {
-          const gears = SB.Save.recordResult(SB.MAP.id, d);
+          const gears = SB.Save.recordResult(this.game.map.id, d);
           this.paused = false;
           A.play(d.won ? 'win' : 'lose');
           UI.showResult(d, gears);

@@ -9,8 +9,8 @@
       this.listeners = [];
       this.fx = new SB.FX(CFG.particleCap);
       this.projectiles = new SB.Projectiles(this);
-      this.waves = new SB.WaveManager(this);
       this.map = SB.MAP;
+      this.waves = new SB.WaveManager(this);
       this.newRun({});
     }
     on(fn) { this.listeners.push(fn); }
@@ -18,6 +18,9 @@
 
     /** opts.workshop: níveis da oficina; opts.snapshot: partida salva a restaurar */
     newRun(opts) {
+      const snapshot = opts.snapshot;
+      this.map = SB.mapFor(snapshot ? snapshot.mapId : opts.mapId);
+      this.gate = snapshot && snapshot.nextWave > 0 && snapshot.gate === 'corridor' ? 'corridor' : 'yard';
       const bonus = SB.Economy.workshopBonuses(opts.workshop);
       this.maxIntegrity = CFG.baseIntegrity + bonus.integrity;
       this.integrity = this.maxIntegrity;
@@ -55,6 +58,7 @@
 
     serialize() {
       return {
+        mapId: this.map.id, gate: this.gate,
         towers: this.towers.map((t) => ({ slot: t.slot.id, type: t.type, level: t.level, spec: t.spec, invested: t.invested })),
         scrap: this.econ.scrap, ether: this.econ.ether,
         maxIntegrity: this.maxIntegrity, integrity: this.integrity,
@@ -66,7 +70,15 @@
     autosave() { if (this.canSnapshot()) this.emit('autosave', this.serialize()); }
 
     /* ---------- ondas ---------- */
-    canStartWave() { return !this.ended && this.waves.canStart(); }
+    canStartWave() {
+      return !this.ended && this.waves.canStart() && (!this.map.routes || this.enemiesLeft === 0);
+    }
+    switchGate() {
+      if (!this.map.routes || this.wave === 0 || !this.canStartWave()) return false;
+      this.gate = this.gate === 'yard' ? 'corridor' : 'yard';
+      this.autosave();
+      return true;
+    }
     startWave() {
       if (!this.canStartWave()) return false;
       this.state = 'playing';
@@ -226,7 +238,7 @@
       for (let i = 0; i < w.next; i++) {
         if (w.cleared[i] || w.spawning(i) || w.alive[i] > 0) continue;
         w.cleared[i] = true;
-        const scrap = CFG.waveBonusScrap(i + 1), ether = SB.WAVES[i].ether;
+        const scrap = CFG.waveBonusScrap(i + 1), ether = this.map.waves[i].ether;
         this.econ.gain({ scrap, ether });
         this.emit('waveclear', { index: i, scrap, ether });
         this.autosave();
@@ -239,9 +251,10 @@
     }
     finish(won) {
       if (this.ended) return;
+      if (won && this.map.routes) this.departedAt = this.time;
       this.state = won ? 'won' : 'lost';
       this.result = {
-        won, wave: won ? SB.WAVES.length : this.waves.next,
+        won, wave: won ? this.map.waves.length : this.waves.next,
         integrity: this.integrity, maxIntegrity: this.maxIntegrity,
         stars: won ? SB.Economy.starsFor(this.integrity, this.maxIntegrity) : 0,
         scrap: this.econ.earnedScrap, ether: this.econ.earnedEther, kills: this.kills
