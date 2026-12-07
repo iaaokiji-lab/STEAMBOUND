@@ -12,6 +12,14 @@ DRIVER=com.steambound.smoke
 OUT=${OUT:-emulator-out}
 mkdir -p "$OUT"
 
+instrument baseline
+pass 'partida criada e disponível para continuar no APK de referência'
+
+adb shell input keyevent KEYCODE_HOME
+sleep 10
+
+adb shell am force-stop "$PKG"
+
 collect_diagnostics() {
   timeout 15 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
   timeout 15 adb shell dumpsys window > "$OUT/window.txt" 2>/dev/null || true
