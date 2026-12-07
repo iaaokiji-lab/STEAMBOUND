@@ -4,7 +4,7 @@
   "private": true,
   "description": "STEAMBOUND — Tower Defense Steampunk (HTML5 Canvas) empacotado para Android com Capacitor.",
   "scripts": {
-    "test": "npm run www && node tests/mechanics-snapshot.js && node tests/art-smoke.js && node tests/save-regression.js && node tests/service-worker.js && python3 tools/test-verify-apk.py",
+    "test": "npm run www && node tests/mechanics-snapshot.js && node tests/art-smoke.js && node tests/save-regression.js && node tests/native-lifecycle.js && node tests/service-worker.js && python3 tools/test-verify-apk.py",
     "www": "node tools/prepare-www.js",
     "sync": "node tools/prepare-www.js && cap sync android && node tools/patch-android.js",
     "apk": "node tools/build-apk.js",

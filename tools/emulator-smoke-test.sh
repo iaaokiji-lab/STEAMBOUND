@@ -15,8 +15,9 @@ collect_diagnostics() {
   timeout 15 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
   timeout 15 adb shell dumpsys window > "$OUT/window.txt" 2>/dev/null || true
   for name in 01-menu 02-batalha 03-pausa 04-retorno failure-baseline failure-upgrade failure-debug; do
-    if ! timeout 8 adb exec-out run-as "$DRIVER" cat "cache/$name.png" > "$OUT/$name.png" 2>/dev/null; then
-      rm -f "$OUT/$name.png"
+    if timeout 8 adb shell run-as "$DRIVER" test -s "cache/$name.png" >/dev/null 2>&1; then
+      timeout 8 adb exec-out run-as "$DRIVER" cat "cache/$name.png" > "$OUT/$name.png" 2>/dev/null \
+        || rm -f "$OUT/$name.png"
     fi
   done
 }

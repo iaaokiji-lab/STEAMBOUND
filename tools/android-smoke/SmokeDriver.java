@@ -105,6 +105,7 @@ public final class SmokeDriver extends Instrumentation {
         tap("pause-menu", "Voltar ao menu");
         await("btn-play", "Jogar");
         back();
+        SystemClock.sleep(350);
         await("btn-play", "Jogar");
         SystemClock.sleep(2200);
         back();

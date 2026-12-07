@@ -25,6 +25,8 @@ Inventário de Releases em 6 de dezembro de 2026.
 
 - As execuções seguintes confirmaram que os instantâneos de acessibilidade da WebView e a leitura de texto das capturas variavam entre os runners. A validação usa instrumentação Android em um APK auxiliar, com uma sessão de acessibilidade aberta durante cada fase. A atualização usa o mesmo APK assinado que a distribuição publica após aprovar os testes.
 
+- A instrumentação confirmou que Voltar abria a pausa, mas Home seguido de retorno imediato podia manter a partida ativa. No log o Capacitor emitia `pause` e `resume`, embora `appStateChange(false)` não tivesse sido entregue. O jogo agora pausa nesses eventos, e a regressão cobre o retorno rápido.
+
 ## Retenção
 
 Use **Actions → Artifacts** para builds de PR e candidatos. Use **Releases** para a distribuição oficial. Preserve os APKs assinados usados como referência de atualização e os checksums disponíveis. A remoção de uma pré-release quebra seus links de download.
