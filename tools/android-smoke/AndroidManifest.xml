@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.steambound.smoke">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <application android:debuggable="true" android:label="STEAMBOUND Smoke Test" />
+    <instrumentation android:name=".SmokeDriver" android:targetPackage="com.steambound.smoke" />
+</manifest>

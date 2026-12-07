@@ -2,6 +2,11 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      validate_signed:
+        description: Validar candidato assinado sem publicar
+        type: boolean
+        default: false
   pull_request:
     branches: [main]
   push:
@@ -44,6 +49,13 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
           python3 tools/verify-apk.py "$apk"
           echo "### APK de teste gerado e validado" >> "$GITHUB_STEP_SUMMARY"
+      - name: Compilar APK auxiliar de instrumentação
+        run: bash tools/build-smoke-driver.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STEAMBOUND-smoke-driver
+          path: dist/STEAMBOUND-smoke-driver.apk
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: STEAMBOUND-Android-debug
@@ -53,7 +65,7 @@ jobs:
 
   distribution:
     needs: build
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.validate_signed)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -124,6 +136,10 @@ jobs:
         with:
           name: ${{ needs.distribution.result == 'success' && 'STEAMBOUND-distribuicao' || 'STEAMBOUND-Android-debug' }}
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: STEAMBOUND-smoke-driver
+          path: dist
       - name: Conferir APK assinado e baixar a versão de referência
         if: env.SIGNED == 'true'
         env:
@@ -149,12 +165,6 @@ jobs:
             echo "::error::Espaço insuficiente para instalar e iniciar o emulador (mínimo 12 GiB antes da instalação)."
             exit 1
           fi
-      - name: Instalar reconhecimento de texto para a interface Android
-        run: |
-          if ! command -v tesseract >/dev/null || ! command -v convert >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y tesseract-ocr tesseract-ocr-eng imagemagick
-          fi
       - name: Habilitar KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -162,7 +172,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 35
           arch: x86_64
           # A imagem AOSP evita a janela de ANR do Pixel Launcher no boot.
           target: default

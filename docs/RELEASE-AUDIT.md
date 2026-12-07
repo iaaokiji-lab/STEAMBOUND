@@ -23,6 +23,8 @@ Inventário de Releases em 6 de dezembro de 2026.
 - Valores inválidos em partidas antigas podiam interromper a abertura do jogo. A validação agora descarta entradas inválidas e mantém torres reconhecidas e os campos válidos.
 - A auditoria npm não retornou alertas para dependências de produção. A cadeia de ferramentas de desenvolvimento do Capacitor 6 retornou cinco alertas, incluindo `tar` crítico. O ajuste automático proposto pelo npm exige mudança de versão principal do CLI. A migração continua pendente de validação do toolchain Android e do upgrade de APK.
 
+- As execuções seguintes confirmaram que os instantâneos de acessibilidade da WebView e a leitura de texto das capturas variavam entre os runners. A validação usa instrumentação Android em um APK auxiliar, com uma sessão de acessibilidade aberta durante cada fase. A atualização usa o mesmo APK assinado que a distribuição publica após aprovar os testes.
+
 ## Retenção
 
 Use **Actions → Artifacts** para builds de PR e candidatos. Use **Releases** para a distribuição oficial. Preserve os APKs assinados usados como referência de atualização e os checksums disponíveis. A remoção de uma pré-release quebra seus links de download.
