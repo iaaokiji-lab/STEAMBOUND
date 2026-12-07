@@ -6,6 +6,24 @@
   const M = SB.MAP;
   const TIERS = [{ y: 400, x1: -2000, x2: 820 }, { y: 270, x1: 140, x2: 820 }, { y: 140, x1: 140, x2: 840 }];
 
+  const layers = {};
+  if (typeof Image !== 'undefined') {
+    for (const name of ['skyline', 'foundry', 'frame']) {
+      const image = layers[name] = new Image();
+      image.onload = () => {
+        if (SB.App && SB.App.renderer) SB.App.renderer.dirty = true;
+      };
+      image.src = 'assets/backgrounds/' + name + '.webp';
+    }
+  }
+
+  function drawLayer(ctx, name, x, bottom, width) {
+    const image = layers[name];
+    if (!image || !image.complete || !image.naturalWidth) return;
+    const height = width * image.naturalHeight / image.naturalWidth;
+    ctx.drawImage(image, x, bottom - height, width, height);
+  }
+
   function drawFar(ctx, ext) {
     const w = ext.x1 - ext.x0 + 10, h = ext.y1 - ext.y0 + 10;
     const g = ctx.createLinearGradient(0, -80, 0, 480);
@@ -28,6 +46,7 @@
         if (r() < 0.16) { ctx.fillStyle = 'rgba(230,170,70,0.4)'; ctx.fillRect(x, y, 3.5, 4.5); }
       }
     }
+    drawLayer(ctx, 'skyline', 0, 365, 960);
   }
 
   function drawNear(ctx, ext) {
@@ -50,6 +69,8 @@
       }
       ctx.strokeStyle = '#3a2c20'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x + b.w - 5, top + 6); ctx.lineTo(b.x + b.w - 5, 480); ctx.stroke();
     }
+    drawLayer(ctx, 'foundry', 0, 475, 960);
+    drawLayer(ctx, 'frame', 0, 320, 960);
     // chão inferior
     const gr = ctx.createLinearGradient(0, 440, 0, 520); gr.addColorStop(0, '#1c2326'); gr.addColorStop(1, '#0c1011');
     ctx.fillStyle = gr; ctx.fillRect(ext.x0 - 5, 438, ext.x1 - ext.x0 + 10, ext.y1 - 438 + 5);

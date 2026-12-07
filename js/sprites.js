@@ -209,7 +209,7 @@
   // Atlas opcionais: a arte procedural continua disponível se o PNG não carregar.
   const atlases = {};
   if (typeof Image !== 'undefined') {
-    for (const name of ['gatling','cannon','tesla','enemies','platforms','ui','effects']) {
+    for (const name of ['gatling','cannon','tesla','enemies']) {
       const img = new Image();
       img.src = 'assets/sprites/' + name + '.png';
       atlases[name] = img;

@@ -63,7 +63,7 @@ console.log('www/ pronto: ' + refs.length + ' arquivos referenciados, tudo prese
  // Candidatos artísticos devem entrar como conjunto; baseline sem folhas mantém fallback.
 const sprites = [['gatling',512,1536],['cannon',1024,768],['tesla',1024,768],['enemies',1280,1024]];
 const present = sprites.filter(([n])=>fs.existsSync(path.join(out,'assets/sprites',n+'.png')));
-if(present.length && present.length!==sprites.length) throw new Error('Sprites incompletos: enviar as quatro folhas juntas.');
+if(present.length!==sprites.length) throw new Error('Sprites incompletos: enviar as quatro folhas juntas.');
 for(const [name,w,h] of present) {
   const bytes=fs.readFileSync(path.join(out,'assets/sprites',name+'.png'));
   if(bytes.length<33 || bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a' ||
@@ -73,3 +73,9 @@ for(const [name,w,h] of present) {
   }
 }
 console.log(present.length ? '4 folhas normalizadas de sprites presentes (224 células).' : 'Sprites definitivos ausentes: fallback procedural; não é candidato visual completo.');
+
+for (const name of ['skyline','foundry','frame']) {
+  const file = fs.readFileSync(path.join(out, 'assets/backgrounds', name + '.webp'));
+  if (file.toString('ascii',0,4) !== 'RIFF' || file.toString('ascii',8,12) !== 'WEBP' ||
+      file.readUInt32LE(4) + 8 !== file.length) throw new Error('Cenário inválido: ' + name);
+}
