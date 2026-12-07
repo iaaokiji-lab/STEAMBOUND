@@ -198,4 +198,7 @@
   SB.App = App;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => App.init());
   else App.init();
+
+  console.log('SB-DIAG hasRun=' + SB.Save.hasRun() +
+  ' raw=' + ((localStorage.getItem('steambound.save') || '').length));
 })();
