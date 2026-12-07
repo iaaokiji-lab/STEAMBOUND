@@ -151,8 +151,8 @@ public final class SmokeDriver extends Instrumentation {
         if (node.isVisibleToUser() && node.isEnabled()
                 && (id.equals(resource) || (resource != null && resource.endsWith("/" + id))
                     || ("android.widget.Button".equals(String.valueOf(node.getClassName()))
-                        && (label.equalsIgnoreCase(String.valueOf(node.getText()))
-                            || label.equalsIgnoreCase(String.valueOf(node.getContentDescription())))))) {
+                        && (matchesLabel(label, node.getText())
+                            || matchesLabel(label, node.getContentDescription()))))) {
             Rect bounds = new Rect();
             node.getBoundsInScreen(bounds);
             if (!bounds.isEmpty()) return bounds;
@@ -164,6 +164,13 @@ public final class SmokeDriver extends Instrumentation {
             if (bounds != null) return bounds;
         }
         return null;
+    }
+
+    private boolean matchesLabel(String label, CharSequence value) {
+        if (value == null) return false;
+        String text = value.toString().trim();
+        if (text.startsWith("▶")) text = text.substring(1).trim();
+        return label.equalsIgnoreCase(text);
     }
 
     private void touch(long downTime, int action, int x, int y) {
