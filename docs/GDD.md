@@ -1,0 +1,694 @@
+---
+title: 'STEAMBOUND'
+subtitle: 'The Industrial Defense | Game Design Document — revisão 2.0'
+lang: pt-BR
+---
+
+**Documento mestre de design e produção**  
+**Base do jogo:** v0.3.4 • **Próximo marco proposto:** v0.4.0  
+**Data de referência:** 6 de dezembro de 2026, horário do Brasil  
+**Repositório:** `iaaokiji-lab/STEAMBOUND` (privado)  
+**Commit de referência:** `a91918cd894fb8e80ee99adce44770c18a5d5e38`
+
+> **Controle de versão:** a revisão 2.0 é a versão deste documento, não a versão do APK. O código v0.3.4 está integrado à main; o candidato assinado passou no CI. A release oficial v0.3.4 ainda não existe. A v0.4.0 é um plano de desenvolvimento, não uma versão entregue.
+
+## Como utilizar este documento
+
+Este GDD reorganiza o núcleo recuperável dos GDDs anteriores, o adendo de continuidade e os fatos verificados no código. O material integral dos antigos 16 capítulos não pôde ser recuperado dos chats indexados; portanto, não é uma transcrição nem uma alegação de recuperação de todas as decisões antigas. Os capítulos 12, 13 e 15 mantêm a função histórica de controlar versões, estado e continuidade, mas sua redação é reconstruída. Quando os originais aparecerem, reconciliar diferenças sem apagar decisões confirmadas.
+
+- **IMPLEMENTADO:** confirmado no código ou inventário do commit de referência; não significa teste exaustivo.
+- **VALIDADO:** teste específico com evidência identificável.
+- **PENDENTE:** trabalho necessário ou recurso ainda ausente.
+- **PROPOSTA:** hipótese de design ou escopo novo, sujeito à aprovação do responsável.
+- **NÃO RECUPERADO:** detalhe histórico sem fonte suficiente; não completar por suposição.
+
+Em caso de conflito, o código descreve o comportamento atual, o GDD aprovado define o comportamento desejado e o resultado de testes comprova apenas o cenário executado. Nenhum plano é automaticamente uma autorização para mudar o jogo.
+
+## Sumário
+
+1. Identidade e visão do jogo
+2. Pilares, público e experiência central
+3. Universo, narrativa e identidade do mundo
+4. Loop, regras de partida e controles
+5. Torres, níveis e especializações
+6. Devoradores, combate e efeitos de estado
+7. Mapa, ondas e campanha
+8. Economia, recompensas e progressão
+9. Interface, acessibilidade e experiência mobile
+10. Direção artística, animação e produção de assets
+11. Áudio, arquitetura e persistência
+12. Histórico de versões e distribuição Android
+13. Estado atual e inventário de implementação
+14. Qualidade, testes e critérios de aceite
+15. Roadmap v0.4.0 e protocolo de continuidade
+16. Governança de produção, registro de decisões e fontes
+
+# 1. Identidade e visão do jogo
+
+| Campo | Definição |
+|---|---|
+| Nome | STEAMBOUND |
+| Subtítulo histórico | The Industrial Defense |
+| Gênero | Tower Defense 2D steampunk |
+| Experiência | Estratégia de defesa, administração de recursos e progressão permanente |
+| Plataformas atuais | Navegador HTML5 e Android via Capacitor 6; PWA para web |
+| Orientação | Paisagem, controles por toque; teclado opcional no PC |
+| Tecnologia | HTML5, CSS3, JavaScript nativo e Canvas 2D |
+| Estado | Protótipo jogável v0.3.4; uma fase de dez ondas |
+| Modelo online | Jogo local, sem backend; não há multiplayer implementado |
+
+STEAMBOUND coloca o jogador no papel de um engenheiro que protege as cidades-fortaleza de Vhaldria contra os Devoradores. A defesa é realizada por máquinas industriais movidas a vapor e Éter. A identidade do projeto combina a leitura tática do tower defense com metal, caldeiras, engrenagens, trilhos, aeronaves e instalações de uma civilização industrial em ruínas.
+
+A visão de evolução é aprofundar a estratégia e a apresentação do protótipo antes de aumentar indiscriminadamente a quantidade de conteúdo. A grande atualização deverá transformar os componentes atuais em um conjunto visualmente coerente e expandível. O jogo precisa continuar legível no celular, oferecer decisões relevantes e preservar o progresso de quem atualiza o APK.
+
+**Limites do marco atual:** não há campanha completa, monetização, loja online, login, multiplayer, sistema de heróis ou inventário de equipamento comprovados. Público etário, classificação indicativa, modelo comercial, duração-alvo de campanha e distribuição em lojas são decisões não recuperadas; não são requisitos aprovados desta revisão.
+
+# 2. Pilares, público e experiência central
+
+## 2.1 Pilares de design
+
+1. **Engenharia defensiva:** cada torre tem papel, custo, alcance e alvos próprios; o jogador monta uma defesa complementar, em vez de buscar somente a torre com maior dano.
+2. **Escolhas com consequências:** três posições de construção e Éter limitado tornam a escolha de especializações e níveis máximos relevante. Vender devolve apenas parte da Sucata.
+3. **Identidade industrial:** tecnologia, animação e feedback devem transmitir peso mecânico, vapor, eletricidade e pressão. A arte deve ajudar a ler a ameaça, não esconder informação.
+4. **Progressão persistente:** tentativas geram Engrenagens e permitem evoluir a Oficina; resultados e descobertas são registrados localmente.
+5. **Continuidade mobile:** o jogo deve funcionar com toque, mudanças de foco e atualizações assinadas sem depender de internet durante a partida.
+
+Os pilares acima sintetizam o comportamento e a direção registrados no projeto. São diretrizes de organização desta revisão; não pretendem recuperar uma redação original não disponível.
+
+## 2.2 Experiência e dificuldade
+
+O jogador observa os grupos de inimigos, escolhe uma torre, inicia uma onda, reage ao resultado e investe os ganhos. A introdução gradual dos inimigos ensina, por meio das próprias regras, que cadência, dano em área e capacidade antiaérea têm funções distintas. O chefe exige que a defesa sobreviva à interrupção temporária de torres.
+
+A dificuldade deve resultar de composição de ondas, restrições de posicionamento e decisões de investimento. Novos sistemas devem ser avaliados quanto ao impacto sobre a legibilidade e a viabilidade de estratégias diferentes. Não alterar os valores da v0.3.4 somente para acomodar novos sprites ou efeitos.
+
+**Proposta de experiência v0.4.0:** melhorar o ensino visual das resistências, o entendimento de Éter, a previsão de ameaças e a comparação entre evoluções sem criar tutoriais longos obrigatórios. O tempo de sessão e o público-alvo comercial serão definidos após testes físicos.
+
+# 3. Universo, narrativa e identidade do mundo
+
+## 3.1 Cânone recuperado
+
+Vhaldria foi uma civilização no auge da engenhosidade. Cidades, trens e aeronaves eram movidos pelo Éter, energia extraída das profundezas do mundo. A construção do **Coração de Vhaldria**, o maior reator conhecido naquele contexto narrativo, terminou em uma reação em cadeia que silenciou as máquinas e derrubou as cidades. A catástrofe tornou-se conhecida como **O Grande Silêncio**.
+
+Das minas e fendas surgiram os **Devoradores**. Dez anos depois do desastre, os sobreviventes vivem em cidades-fortaleza. O jogador interpreta o engenheiro encarregado de defendê-las e descobrir o que realmente aconteceu.
+
+Essa sequência está presente em `SB.STORY`, no arquivo `js/data.js`. A relação causal definitiva entre os Devoradores, o Éter e o acidente não foi estabelecida no texto atual. Não definir a origem final dos inimigos ou um vilão específico sem aprovação.
+
+## 3.2 Cronologia narrativa
+
+| Período | Acontecimento confirmado |
+|---|---|
+| Antes da catástrofe | Vhaldria prospera usando Éter em sua infraestrutura industrial. |
+| Grande Silêncio | Reação em cadeia associada ao Coração de Vhaldria; máquinas silenciam e cidades caem. |
+| Após o desastre | Devoradores emergem das minas e fendas; sobreviventes se reorganizam. |
+| Dez anos depois | Cidades-fortaleza resistem; engenheiro inicia sua missão de defesa e investigação. |
+
+## 3.3 Lugares, personagens e grupos
+
+| Elemento | Estado e papel |
+|---|---|
+| Vhaldria | Mundo/civilização citado na introdução. Geografia detalhada não recuperada. |
+| Coração de Vhaldria | Reator central do passado; não é uma fase jogável atual. |
+| Ferrugem Alta | Setor Industrial 01, único mapa jogável. |
+| Engenheiro | Protagonista funcional. Nome, aparência e biografia não definidos no código inspecionado. |
+| Sobreviventes | População das cidades-fortaleza; organizações específicas não recuperadas. |
+| Devoradores | Grupo inimigo; três tipos comuns e um chefe implementados. |
+| O Triturador | Chefe quadrúpede de metal e engrenagens. |
+
+## 3.4 Apresentação narrativa
+
+O menu inicia uma história em três trechos e conduz ao briefing; a introdução pode ser pulada. O jogo registra que a introdução foi vista. A Coleção apresenta os inimigos descobertos e suas descrições de lore.
+
+**Proposta:** transformar a história em painéis ilustrados, manter a opção Pular e apresentar informações de missão com uma hierarquia clara: região, ameaça, objetivo, regras especiais e início da defesa. A narrativa da campanha futura pode aprofundar as ruínas industriais e o mistério do Coração, sem alterar o cânone atual. Nomes de novas cidades, facções, personagens e revelações ficam em aberto.
+
+# 4. Loop, regras de partida e controles
+
+## 4.1 Fluxo principal
+
+**Menu → Jogar → Introdução (quando aplicável) → Briefing → Preparação → Construção → Iniciar onda → Combate → Recompensas → Nova preparação → Vitória ou derrota → Oficina/Coleção → Nova tentativa.**
+
+Continuar é uma alternativa a Jogar quando existe snapshot válido. Iniciar nova partida exige confirmação se há uma partida salva. A partida não possui movimento direto de um personagem: o jogador administra as posições de construção e os controles da defesa.
+
+## 4.2 Regras atuais da partida
+
+- A base inicia com 20 pontos de integridade, 150 de Sucata e 3 de Éter, antes de bônus da Oficina.
+- Há três posições fixas de construção, uma torre por posição. A rota não é bloqueada nem redesenhada pelo jogador.
+- Torres atacam automaticamente alvos elegíveis no alcance. O jogador pode selecionar, construir, melhorar e vender; inimigos seguem rotas definidas.
+- Uma nova onda pode começar depois que a anterior terminou de gerar inimigos; não precisa esperar todos morrerem. A sobreposição aumenta pressão, sem bônus por antecipação.
+- Vitória: todas as dez ondas iniciadas e concluídas, sem inimigos vivos ou pendentes. Derrota: integridade chega a zero.
+- Inimigos que atingem o final causam dano à base conforme o tipo. O jogador recebe recursos por abates e conclusão de ondas.
+- A partida pode ser pausada e executada a 1x, 2x ou 3x. A simulação usa passo fixo de 1/60 s, com limite de oito passos por quadro.
+
+## 4.3 Estados e transições
+
+| Estado | Interação principal | Transição |
+|---|---|---|
+| Menu | Jogar, Continuar, Oficina, Coleção, Configurações, Créditos | História/briefing ou restauração |
+| Briefing | Consultar missão e Iniciar Defesa | Preparação inicial |
+| Preparação | Construir, melhorar, vender, iniciar onda | Combate |
+| Combate | Gerenciar torres e velocidade; antecipar onda se permitido | Preparação, pausa ou resultado |
+| Pausa | Continuar ou Voltar ao menu | Retomar ou salvar/confirmar saída |
+| Resultado | Jogar/Tentar de novo ou Voltar ao menu | Nova tentativa ou menu |
+
+## 4.4 Controles e feedback
+
+Toque em posição vazia para escolher torre; também é possível escolher a torre antes da posição. Toque em torre existente para inspecionar alcance/atributos e ações disponíveis. Toque em inimigo para mostrar vida. O botão de onda deve indicar disponibilidade real. No PC, P pausa, N inicia onda e 1/2/3 selecionam velocidade. O botão Android Voltar abre pausa durante jogo; o ciclo Home/retorno deve preservar a pausa, conforme teste de lifecycle.
+
+A interface precisa distinguir ação indisponível por falta de Sucata, falta de Éter, posição ocupada, nível máximo ou estado da partida. A v0.4.0 não deve transformar efeitos visuais em novos comandos sem atualizar o GDD e os testes.
+
+# 5. Torres, níveis e especializações
+
+Os valores abaixo são a baseline implementada de `js/data.js` na v0.3.4. Dano, recarga em segundos e alcance em unidades do mundo lógico 960 × 480, antes dos multiplicadores de especialização e Oficina. Não são valores propostos para rebalanceamento.
+
+## 5.1 Catálogo e atributos
+
+| Torre | Custo de construção | Dano | Alvos | Função |
+|---|---:|---|---|---|
+| Metralhadora a Vapor (`gatling`) | 55 | Cinético | Solo e ar | Cadência elevada e cobertura geral |
+| Canhão de Pressão (`cannon`) | 90 | Explosivo | Solo | Dano em área e resposta a Blindados |
+| Bobina Tesla (`tesla`) | 100 | Elétrico | Solo e ar | Correntes elétricas, cobertura aérea e controle |
+
+| Torre | Nível | Dano | Recarga (s) | Alcance | Extra |
+|---|---|---:|---:|---:|---|
+| Metralhadora | I | 5 | 0,17 | 120 | Projétil: 560 u/s |
+| Metralhadora | II | 7 | 0,15 | 128 | — |
+| Metralhadora | III | 9 | 0,14 | 136 | Escolha especialização |
+| Metralhadora | IV | 12 | 0,12 | 148 | Evolução suprema |
+| Canhão | I | 42 | 2,00 | 138 | Raio explosivo 52 |
+| Canhão | II | 58 | 1,90 | 146 | Raio 56 |
+| Canhão | III | 76 | 1,80 | 154 | Raio 60 |
+| Canhão | IV | 105 | 1,65 | 164 | Raio 66 |
+| Tesla | I | 15 | 1,00 | 108 | 2 saltos; distância 72 |
+| Tesla | II | 21 | 0,95 | 114 | 2 saltos; distância 76 |
+| Tesla | III | 27 | 0,90 | 122 | 3 saltos; distância 80 |
+| Tesla | IV | 36 | 0,80 | 132 | 4 saltos; distância 88 |
+
+Na Tesla, `chain` conta os saltos adicionais ao primeiro alvo (`js/towers.js`). Cada salto multiplica o dano do anterior por 0,85. A distância de salto é separada do alcance de aquisição inicial. O Canhão tem velocidade de projétil de 270 u/s. O uso de projéteis, recuo, faíscas e descargas deve manter sincronia com a simulação.
+
+## 5.2 Custos de evolução
+
+| Torre | I → II (Sucata/Éter) | II → III | III → IV | Investimento total até IV |
+|---|---|---|---|---|
+| Metralhadora | 70 / 0 | 110 / 2 | 260 / 3 | 495 / 5 |
+| Canhão | 95 / 0 | 140 / 2 | 300 / 3 | 625 / 5 |
+| Tesla | 100 / 0 | 150 / 2 | 320 / 3 | 670 / 5 |
+
+Os totais incluem construção. A especialização é escolhida no nível III, com dois caminhos por torre. O IV é a evolução suprema daquele caminho. Não existe troca gratuita de especialização implementada; vender e reconstruir tem custo. Não há torres de nível V.
+
+## 5.3 Especializações — seis caminhos existentes
+
+| Torre / caminho | Nível III | Nível IV (supremo) |
+|---|---|---|
+| Metralhadora — Disparos Perfurantes (`pierce`) | Atravessa até 3 alvos; penetração 0,5 | Até 5 alvos; penetração 0,75 |
+| Metralhadora — Câmara Superaquecida (`turbo`) | Recarga ×0,65 | Recarga ×0,50; dano ×1,15 |
+| Canhão — Explosão Ampliada (`wide`) | Raio ×1,50; dano ×1,10 | Raio ×1,80; dano ×1,20 |
+| Canhão — Projétil Incendiário (`fire`) | Queimadura 14 DPS por 3,5 s | 32 DPS por 4,5 s; raio ×1,15 |
+| Tesla — Descarga em Cadeia (`chain`) | +3 saltos; distância ×1,30 | +5 saltos; distância ×1,50 |
+| Tesla — Campo Estático (`static`) | Velocidade ×0,55 por 2 s | Velocidade ×0,40 por 2,8 s; dano ×1,15 |
+
+No nível IV, as propriedades supremas substituem as propriedades homônimas do III, não multiplicam todos os bônus anteriores cumulativamente (`js/upgrades.js`). O bônus de dano da Oficina é aplicado ao atributo de dano calculado. A penetração reduz a resistência positiva em pontos absolutos: por exemplo, 0,55 − 0,50 = 0,05. O texto antigo que descreve “metade da blindagem” é impreciso em relação à fórmula implementada; registrar a discrepância para futura decisão de texto ou balanceamento, sem mudar a mecânica nesta revisão.
+
+## 5.4 Função tática e direção visual
+
+**Metralhadora a Vapor:** canos giratórios, alta cadência e vapor da caldeira. O caminho Perfurante precisa ser legível como munição que atravessa múltiplos alvos; Superaquecida deve comunicar aceleração e calor sem prejudicar leitura. **Canhão de Pressão:** massa, pistões, recuo e explosões. A variante Ampliada destaca o raio; Incendiário destaca o estado de queimadura. **Bobina Tesla:** núcleo energizado, anéis, arcos e descarga encadeada. Cadeia evidencia múltiplos saltos; Campo Estático evidencia lentidão sem confundir com paralisia.
+
+As três famílias já têm arte procedural e efeitos funcionais. A produção de sprites definitivos deve respeitar pivôs, posicionamento e o mesmo alcance/tempo de ataque. Para cada torre, planejar seis configurações visuais distinguíveis: I, II, III-A, III-B, IV-A, IV-B (18 combinações ao todo). Pode haver componentes reutilizados. Nenhum novo tipo de torre é aprovado nesta revisão.
+
+# 6. Devoradores, combate e efeitos de estado
+
+## 6.1 Catálogo de inimigos implementado
+
+| Tipo | Vida | Velocidade | Raio | Rota | Recompensa S/E | Dano à base |
+|---|---:|---:|---:|---|---|---:|
+| Rastejante (`crawler`) | 75 | 58 | 11 | Solo | 4 / 0 | 1 |
+| Blindado (`armored`) | 380 | 34 | 15 | Solo | 11 / 0 | 2 |
+| Vespa (`wasp`) | 55 | 105 | 9 | Ar | 6 / 0 | 1 |
+| O Triturador (`boss`) | 4.200 | 24 | 36 | Solo | 150 / 2 | 10 |
+
+Velocidade em unidades por segundo, raio em unidades do mundo; S/E = Sucata/Éter. O raio é dado de simulação, não o tamanho obrigatório do PNG.
+
+| Tipo | Cinético | Explosivo | Elétrico | Leitura tática |
+|---|---:|---:|---:|---|
+| Rastejante | 0% | 0% | 0% | Enxame comum, frágil individualmente |
+| Blindado | +55% | −20% | +15% | Carapaça de escória; explosões eficazes |
+| Vespa | 0% | Não atingida pelo Canhão | −30% | Ameaça aérea rápida; vulnerável à Tesla |
+| O Triturador | +40% | +10% | +25% | Grande resistência e interrupção da defesa |
+
+Percentual positivo reduz dano; negativo aumenta. O cálculo limita a resistência entre −50% e +90%, após eventual penetração. Dano final direto = dano efetivo × (1 − resistência). O código de queimadura usa dano contínuo direto (`hurt`), sem nova aplicação da resistência a cada tick. Lentidão e queimadura preservam o maior efeito/duração segundo suas rotinas, sem somar ilimitadamente múltiplas aplicações.
+
+## 6.2 Chefe: O Triturador
+
+A cada sete segundos de simulação, o chefe executa pisada que desliga torres num raio de 125 unidades por 2,2 s. Possui resistência de 50% à intensidade da lentidão. A habilidade deve ter antecipação visual suficiente (proposta de arte) e efeito sincronizado à regra já existente, sem aumentar ou diminuir o alcance por motivos estéticos.
+
+O jogador precisa equilibrar dano sustentado, cobertura aérea para os inimigos acompanhantes e recuperação das torres. A chegada do chefe à base representa perda de dez pontos de integridade, não derrota automática em qualquer situação.
+
+## 6.3 Requisitos de combate e arte inimiga
+
+Cada inimigo deve ser reconhecível pela silhueta antes de mostrar a barra de vida. Estados mínimos de produção propostos: locomoção, impacto, morte, sombra; Vespa precisa de voo e sombra independente; Triturador precisa de pisada sincronizada e indicação de escala. Blindado deve aparentar massa e carapaça, não ser apenas um Rastejante maior. As descrições de lore atuais devem permanecer na Coleção.
+
+Novas famílias, inimigos de suporte, inimigos especiais e chefes adicionais serão planejados após a revisão da campanha. Não há quantidade ou nome aprovado recuperável para esses conteúdos.
+
+# 7. Mapa, ondas e campanha
+
+## 7.1 Ferrugem Alta — Setor Industrial 01
+
+Identificador de save `ferrugem-alta-01`. Mundo lógico 960 × 480, três slots, uma rota terrestre em curvas retas e uma rota aérea. A entrada, a base e o caminho de combate são distintos de elementos decorativos.
+
+| Elemento | Coordenadas no mundo lógico (x, y) |
+|---|---|
+| Entrada | (0, 400) |
+| Base | (890, 140) |
+| Slot 0 | (480, 335) |
+| Slot 1 | (690, 205) |
+| Slot 2 | (250, 205) |
+| Rota terrestre | (10,400) → (820,400) → (820,270) → (140,270) → (140,140) → (840,140) |
+| Rota aérea | (−60,330) → (200,215) → (520,255) → (780,175) → (870,128) |
+
+A rota e seus pontos são dados de `js/map.js`. A decoração procedural inclui prédios, chaminés, engrenagens e saídas de vapor. Os sprites do cenário podem sobrepor camadas visuais, mas não podem alterar coordenadas de construção, entrada, base ou colisões sem decisão específica de design.
+
+## 7.2 Dez ondas atuais
+
+| Onda | Rastejantes | Blindados | Vespas | Chefe | Bônus Sucata | Bônus Éter |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 0 | 0 | 0 | 13 | 1 |
+| 2 | 12 | 0 | 0 | 0 | 16 | 1 |
+| 3 | 10 | 3 | 0 | 0 | 19 | 0 |
+| 4 | 10 | 0 | 6 | 0 | 22 | 1 |
+| 5 | 0 | 6 | 8 | 0 | 25 | 1 |
+| 6 | 14 | 5 | 8 | 0 | 28 | 1 |
+| 7 | 14 | 10 | 0 | 0 | 31 | 1 |
+| 8 | 26 | 6 | 12 | 0 | 34 | 1 |
+| 9 | 22 | 13 | 14 | 0 | 37 | 1 |
+| 10 | 16 | 6 | 10 | 1 | 40 | 0 |
+
+A onda 3 introduz Blindados; a 4 introduz Vespas; a 10 combina o chefe com inimigos comuns. O bônus de conclusão é separado das recompensas de abate. Total nominal: 240 inimigos, incluindo o chefe (132 Rastejantes, 49 Blindados, 58 Vespas e 1 Triturador). A tabela acima é a referência por onda.
+
+### Agenda de spawn exata
+
+Notação: tipo × quantidade @ atraso inicial / intervalo em segundos. R = Rastejante, B = Blindado, V = Vespa, T = Triturador. Atraso zero quando omitido no código.
+
+| Onda | Grupos programados |
+|---|---|
+| 1 | R×8 @0/1,7 |
+| 2 | R×12 @0/1,35 |
+| 3 | R×10 @0/1,2; B×3 @6/4,5 |
+| 4 | R×10 @0/1,1; V×6 @7/1,6 |
+| 5 | B×6 @0/3,2; V×8 @4/1,3 |
+| 6 | R×14 @0/1,0; B×5 @5/3,4; V×8 @9/1,4 |
+| 7 | B×10 @0/2,6; R×14 @3/0,95 |
+| 8 | R×26 @0/0,6; V×12 @6/0,85; B×6 @4/3,0 |
+| 9 | B×8 @0/2,4; V×14 @2/0,9; R×22 @8/0,7; B×5 @24/2,0 |
+| 10 | T×1 @3/1,0; R×16 @8/0,9; B×6 @14/3,5; V×10 @20/1,2 |
+
+## 7.3 Campanha — proposta, não implementação
+
+Ferrugem Alta deve continuar como fase de entrada e referência de regressão. A campanha futura poderá introduzir novos setores com diferentes geometrias, número de slots, encontros e objetivos narrativos. Antes de criar mapas, aprovar a estrutura de dados multi-mapa, como desbloqueios funcionam e como o save identifica fases distintas.
+
+Proposta de ficha obrigatória para cada fase: ID estável, nome, contexto narrativo, objetivo, dimensão lógica, rotas solo/ar, posições de torre, grupos de ondas, recursos iniciais, recompensas, arte necessária, riscos de balanceamento e critérios de aceite. Não definir quantidade total de fases, nomes ou geografia de campanha sem recuperar ou aprovar essas decisões.
+
+# 8. Economia, recompensas e progressão
+
+## 8.1 Três recursos
+
+**Sucata:** recurso de combate para construir e melhorar. Inicia em 150 sem bônus; ganhos de inimigos e ondas; venda retorna `floor(0,60 × Sucata investida)`. **Éter:** recurso limitado para evoluções III e IV; começa em três, recebe bônus de determinadas ondas e dois ao derrotar o Triturador. Não é reembolsado na venda. **Engrenagens:** recurso permanente da Oficina, obtido ao registrar resultado. Não é moeda de compra de torre em partida.
+
+O bônus de Sucata por onda concluída é `10 + 3 × número da onda`. Se todos os bônus forem recebidos, a soma é 265. O Éter de ondas totaliza oito. Com o chefe abatido, a disponibilidade teórica máxima é 13 de Éter (3 iniciais + 8 das ondas + 2 do chefe), sem considerar o momento em que os recursos chegam. As três torres no nível IV exigiriam 15 de Éter, reforçando a necessidade de escolha.
+
+## 8.2 Estrelas e Engrenagens
+
+| Resultado | Critério | Engrenagens |
+|---|---|---:|
+| Vitória 3 estrelas | Integridade final ≥80% do máximo | 60 (+20 na primeira vitória) |
+| Vitória 2 estrelas | 40% a menos de 80% | 50 (+20 na primeira vitória) |
+| Vitória 1 estrela | Vitória com menos de 40% | 40 (+20 na primeira vitória) |
+| Derrota | Integridade zero | 2 × valor de onda registrado no resultado |
+
+Fórmula de vitória: `30 + 10 × estrelas + (20 se primeiro clear)`. Resultados guardam melhor integridade, melhor onda, maior número de estrelas, vitórias e estado de conclusão. A Oficina não deve reduzir as conquistas já registradas quando o jogador perde.
+
+## 8.3 Oficina permanente
+
+| Melhoria | Efeito por nível | Máximo | Custos em Engrenagens (ordem) | Efeito máximo |
+|---|---|---:|---|---|
+| Estoque de Sucata | +12 Sucata inicial | 5 | 15, 25, 40, 60, 90 | +60 |
+| Casco Reforçado | +1 integridade inicial | 4 | 25, 45, 75, 120 | +4 |
+| Pólvora Refinada | +4% dano das torres | 5 | 30, 50, 80, 120, 170 | +20% |
+
+Sem alterações de balanceamento, valores iniciais máximos são 210 de Sucata, 24 de integridade e multiplicador de dano 1,20. Éter inicial não recebe bônus. A Oficina já é funcional; futuras linhas de pesquisa, desbloqueios ou recursos exigem proposta separada, incluindo impacto sobre compatibilidade do save.
+
+## 8.4 Regras de expansão econômica
+
+Não incluir moeda premium, recursos reservados dos ícones ou bônus de antecipação só porque há arte correspondente. Para qualquer recurso novo: definir origem, destino, limites, persistência, legibilidade e efeito no balanceamento. Comparar estratégias sem Oficina e com Oficina máxima, registrar resultados e obter aprovação antes de alterar `SB.CONFIG`, `SB.TOWERS`, `SB.ENEMIES`, `SB.WAVES` ou `SB.GEARS`.
+
+# 9. Interface, acessibilidade e experiência mobile
+
+## 9.1 Telas e conteúdo
+
+| Tela | Implementado | Melhoria proposta |
+|---|---|---|
+| Menu principal | Logo, Jogar, Continuar condicional, Oficina, Coleção, Configurações, Créditos, aeronaves | Hierarquia consistente, proporções corretas em formatos diferentes |
+| Introdução | Texto narrativo e opção Pular | Painéis ilustrados e transições leves |
+| Briefing | Identificação da missão e Iniciar Defesa | Arte da região, previsão de ameaças e regras legíveis |
+| Batalha | HUD de recursos/integridade/ondas, velocidade, pausa, painel de torres | Separar informação de controles e reduzir poluição visual |
+| Seleção de torre | Alcance, estatísticas, ações de melhoria/venda | Comparação de especializações e custo explícito |
+| Pausa | Continuar, Voltar ao menu | Consistência com o menu e retorno Android |
+| Oficina | Três melhorias permanentes e seus custos | Feedback de nível máximo e prévia do próximo nível |
+| Coleção | Devoradores descobertos e lore | Retratos/sprites finais; expansão de páginas depende de aprovação |
+| Configurações | Volume, mudo, qualidade e reset confirmado | Revisão de legibilidade e controles; não adicionar opções inertes |
+| Resultado | Vitória/derrota, estrelas, recursos, reinício/menu | Composição final com dados sem sobreposição |
+
+## 9.2 Requisitos de apresentação e toque (propostos)
+
+- Usar o layout adaptativo sem esticar arte: preservar aspect ratio, utilizar contain para elementos inteiros e crop deliberado apenas em fundos. Não deformar a proporção do mundo para ocupar todas as telas.
+- Testar pelo menos 16:9, formatos alongados de celular (por exemplo, 20:9), telas menores e navegador desktop. Considerar recortes de câmera e áreas seguras. A resolução lógica de combate permanece 960 × 480.
+- Controles táteis principais devem buscar alvos de pelo menos 48 dp, com espaçamento e estados normal/pressionado/desabilitado. Isso é meta de UX, não resultado de medição atual.
+- Mostrar custos e tipos de recurso por ícone e texto/número; não depender exclusivamente de cor. Preservar o texto e IDs acessíveis usados pela instrumentação.
+- Menu deve manter Continue oculto quando não há save, mas visível, habilitado e acionável quando há. Testar não apenas a aparência, mas a ação real e o estado restaurado.
+- Qualidade baixa e preferência de movimento reduzido devem preservar informação de jogo. O cenário não pode usar animação indispensável ao combate como ornamento invisível em qualidade baixa.
+
+## 9.3 Android e estado de foco
+
+O aplicativo utiliza modo imersivo em paisagem e pausa ao sair de foco. A camada nativa recebe eventos do Capacitor App. Voltar durante jogo abre pausa; retorno de segundo plano mantém jogo pausado. A confirmação de saída e o salvamento em pontos seguros devem preservar a intenção do jogador. Não exigir internet para abrir o menu ou carregar a partida local.
+
+# 10. Direção artística, animação e produção de assets
+
+## 10.1 Identidade visual
+
+A base visual recuperada do projeto é steampunk industrial: metais, latão, aço, ferrugem, engrenagens, tubulações, reatores, vapor, eletricidade e aeronaves. A interface e o cenário devem parecer partes do mesmo universo. O overhaul v0.3.3 integrou arte de menu e um atlas; a v0.3.4 corrigiu composição, proporções e movimento de aeronaves no código.
+
+**Proposta de guia visual:** usar marrom/ferrugem e cobre/latão como materiais, azul-petróleo e cinza escuro para áreas de fundo, âmbar para luz e calor e azul elétrico para energia/Éter. Reservar contraste de maior intensidade a controles, alvos e ameaças relevantes. A paleta é uma orientação, não um conjunto de cores históricas recuperado. A perspectiva da batalha é lateral/oblíqua 2D com profundidade em camadas; não migrar para isometria, pixel art ou 3D sem decisão explícita. A arte final deve acompanhar a direção e os pivôs usados pelo Canvas.
+
+## 10.2 Camadas do menu e do mapa
+
+| Camada | Função | Regra de composição |
+|---|---|---|
+| Fundo distante | Silhueta urbana/industrial, atmosfera | Menor contraste e detalhe; sem interferir no texto |
+| Plano intermediário | Arquitetura, chaminés, maquinário | Profundidade e parallax discretos |
+| Aeronaves distantes/médias/próximas | Vida do mundo | Cada instância tem posição, escala e tempo independentes |
+| Plano de jogo | Trilhos, entrada, base, slots e inimigos | Caminho e áreas de interação sempre legíveis |
+| Objetos e efeitos | Engrenagens, vapor, projéteis, impactos | Z-order consistente; limitar opacidade/partículas |
+| Interface | Logo, botões, HUD, painéis | Âncoras responsivas e margens seguras |
+
+O menu atual usa folhas `airship-near.webp`, `airship-mid.webp` e `airship-far.webp` (quatro quadros de mesma largura), em conjunto com movimento por CSS. `js/art.js` utiliza os mesmos assets no cenário; avanço de quadros em 14 fps com fase independente. A v0.3.4 ajustou velocidade e composição das camadas. A meta é não deixar aeronaves desenhadas permanentemente no fundo parecendo estáticas, e evitar duplicação do veículo entre fundo e sprite animado. Isso ainda requer verificação visual no APK físico.
+
+## 10.3 Inventário real de arte e áudio
+
+| Grupo / caminho | Situação atual | Próxima entrega |
+|---|---|---|
+| `assets/menu/background.webp`, `logo.webp` | Arquivos existentes e integrados | Validar recorte, escala e legibilidade |
+| `assets/menu/airship-*.webp`, `airship.webp` | Folhas existentes, camadas reutilizadas no cenário | Revisar continuidade e proporções em dispositivos |
+| `assets/menu/button-*.webp`, ícones de menu, cantos | Existem | Unificar estados de interação e margens |
+| `assets/art/game.webp` | Atlas de 60 recortes registrado em `js/art.js` | Conferir bounds, transparência, pivôs e escala |
+| `assets/art/hud.webp`, `victory.webp`, `defeat.webp` | Placas de HUD e resultado existentes | Revisão de texto e sobreposição |
+| Plataformas I–IV, portal, núcleo, trilhos, ventilação, decoração | Recortes e integração parcial/procedural | Cenário final em camadas sem repetir marcadores |
+| Projéteis, faíscas, explosões, efeitos elétricos, seleção | Atlas + efeitos procedurais | Folhas de animação limpas e sincronizadas |
+| Sprites definitivos das três torres | Pendente; fallback procedural | Produzir famílias completas por nível/especialização |
+| Rastejante, Blindado, Vespa, Triturador | Arte procedural funcional; folhas finais ausentes | Produzir quatro conjuntos de inimigos |
+| `assets/backgrounds/` | Apenas `.gitkeep` no inventário atual | Mapa ilustrado em camadas; história e briefing |
+| `assets/sprites/`, `assets/effects/` | Apenas `.gitkeep` | Folhas finais, estados e metadados |
+| `assets/audio/` | Apenas `.gitkeep`; áudio sintetizado em JS | Música e efeitos definitivos, se aprovados |
+| `assets/images/icon-*.png` e ícones Android | Existentes | Conferir consistência de marca e legibilidade |
+
+O atlas possui recortes com nomes de funções que ainda não existem (por exemplo, `radar`, `trap`, `overdrive`, `repair`, `income`, `critical`). A presença do ícone não implica uma mecânica pronta nem aprovada. Registrar esses recortes como reserva até existir requisito correspondente.
+
+## 10.4 Especificação proposta de produção de sprites
+
+Entregar arte em tamanho de origem suficiente para recorte, com fundo transparente quando o asset será composto sobre outros. Usar dimensões uniformes dentro de cada folha, sem escala variável, margens inconsistentes, textos, numeração de quadros ou bordas embutidas. A resolução final e quantidade de quadros devem ser decididas por conjunto após protótipo visual; não impor uma resolução fictícia de padrão antigo.
+
+**Metadados mínimos:** ID do asset; versão; arquivo; tamanho da célula; quantidade e ordem dos quadros; FPS ou duração de quadro; pivô/âncora; offset de render; sombra; estado; direção quando aplicável; evento de ataque; referência do GDD; autor/origem/licença; fallback; data e resultado de teste. Cada recorte deve caber integralmente no arquivo. Preservar escala e silhueta entre estados; manter o ponto de contato no chão e a boca da arma consistentes. Componentes rotativos podem ser separados do corpo quando facilitarem a animação.
+
+| Família | Estados mínimos propostos |
+|---|---|
+| Metralhadora I–IV, dois caminhos | Idle, giro/mira, aceleração, disparo, recuo, resfriamento, desativada |
+| Canhão I–IV, dois caminhos | Idle, mira, disparo, recuo/retorno, recarga, desativado |
+| Tesla I–IV, dois caminhos | Idle, carga, descarga, dissipação, desativada |
+| Rastejante e Blindado | Locomoção, impacto, morte, sombra |
+| Vespa | Voo, impacto, morte, sombra independente |
+| Triturador | Locomoção, preparação de pisada, pisada, impacto, morte |
+| Aeronaves decorativas | Hélice/propulsão em loop, translação independente e saída de cena |
+| Efeitos | Início, ápice e dissipação; relação temporal com evento de combate |
+
+**Definição de pronto:** o asset está no repositório, possui configuração de recorte e pivô, aparece no contexto correto, mantém o aspect ratio, passa por teste de fallback e não causa regressão de mecânica ou desempenho. Imagem gerada, mas não integrada, continua pendente.
+
+## 10.5 Problemas observados no APK e controles de regressão
+
+A revisão do vídeo de cerca de três minutos do APK anterior registrou menu/briefing e combate até a quinta onda. Foram observadas proporções esticadas, aeronaves com movimento desigual e um elemento estático destoante, trilhos/decorações sobrepostos, núcleo com composição duplicada, fumaça circular e HUD/barras Android. A v0.3.4 alterou código de menu, desenho dos trilhos, núcleo, aeronaves e partículas; não há evidência de revisão física integral posterior. O aceite exige repetir as cenas em aparelho real, comparar capturas antes/depois e verificar todas as ondas.
+
+Priorizar: primeiro escala/âncoras e clareza, depois arte definitiva, por último efeitos adicionais. Um sprite que altera a percepção de alcance ou obscurece um alvo não está pronto mesmo que visualmente detalhado.
+
+# 11. Áudio, arquitetura e persistência
+
+## 11.1 Áudio
+
+O jogo possui efeitos sonoros sintetizados, volume inicial 0,7 e opção mudo; não possui música definitiva. A futura direção sonora deve distinguir disparos cinéticos, explosões, descargas, pisada, seleção/erro, conclusão de onda e vitória/derrota. Proposta: ambiência industrial leve e música em loops distintos para menu e combate, sem saturar a leitura sonora. Definir licença, duração, formato, compressão e limites de vozes antes de integração. Testar volume/mudo, pausa/retorno e reprodução após interação do usuário; não exigir áudio para jogar.
+
+## 11.2 Arquitetura atual
+
+O projeto utiliza namespace `SB`, com módulos JavaScript carregados pelo HTML. Não possui engine externa de jogo. O Capacitor empacota conteúdo web como aplicativo Android. O navegador usa manifest e Service Worker para PWA/offline; no APK o conteúdo já é local, e o registro do Service Worker é evitado. Manter a separação entre simulação, apresentação e plataforma.
+
+| Módulo | Responsabilidade |
+|---|---|
+| `data.js` | Constantes, balanceamento, textos de história, catálogo, ondas e Oficina |
+| `map.js` | Rotas, coordenadas, slots e cenário determinístico |
+| `game.js`, `waves.js` | Estado da partida, regras, agenda de inimigos, eventos e resultados |
+| `towers.js`, `upgrades.js`, `enemies.js`, `projectiles.js` | Ataques, cálculo de atributos, movimento, danos e efeitos de estado |
+| `economy.js`, `save.js` | Recursos, resultados, Oficina e persistência/validação |
+| `main.js`, `ui.js`, `input.js` | Estados da aplicação, loop, controles, telas e feedback |
+| `renderer.js`, `scene.js`, `sprites.js`, `art.js`, `effects.js` | Renderização Canvas, arte procedural, atlas e partículas |
+| `audio.js`, `native.js` | Efeitos sonoros e integração de ciclo de vida Android |
+| `tools/`, `android-overrides/`, `.github/workflows/` | Empacotamento, Activity, CI, teste e assinatura |
+| `tests/` | Testes Node, snapshots, regressão e simulação |
+
+A renderização tem DPR limitado e redução automática de qualidade. O limite de partículas definido é 360. Otimizações devem medir custo de atualização e renderização separadamente, evitar alocações desnecessárias no loop e permitir fallback. Meta proposta: 60 fps quando o dispositivo suporta; experiência estável em qualidade reduzida, sem alterar o passo lógico. Não alegar FPS medido sem perfil ou captura.
+
+## 11.3 Save e compatibilidade
+
+A chave de armazenamento é `steambound.save`, versão de formato `1`, via `window.localStorage` com cópia em memória como fallback. Campos principais: `v`, `gears`, `workshop`, `levels`, `settings`, `seen` e `run`. O snapshot da partida inclui torres (slot, tipo, nível, especialização, investimento), recursos, integridade, bônus e progresso das ondas. O carregamento valida dados, descarta entradas inválidas e pode manter cópia de JSON corrompido. `run.towers` precisa ser array para o snapshot ser aceito.
+
+A partida só permite snapshot seguro quando não terminou, não há inimigos vivos e não há inimigos agendados. O autosave ocorre em operações de construção/melhoria/venda e conclusão de ondas quando o campo está vazio; voltar ao menu também salva quando permitido. Se o jogador sair durante onda em andamento, retorna ao último ponto salvo, com aviso/confirmacão no fluxo. Não implementar salvamento do combate completo sem tratar agenda de ondas, inimigos, projéteis, efeitos, timers e compatibilidade.
+
+A baseline Android verifica a criação de partida e o botão Continuar; a fase upgrade instala o novo APK por cima do 0.3.0 e exige retomada pela interface. A espera antes do force-stop é parte do teste, não mudança no sistema de save. O fallback em memória não garante persistência em disco. A hipótese de timing de flush é sustentada pelos testes aprovados após a mudança, mas não é causa raiz demonstrada isoladamente.
+
+**Regra obrigatória:** preservar appId `com.steambound.game`, origem efetiva do WebView (configuração `https`, sem mudanças de hostname/porta), chave `steambound.save`, certificado original e formato compatível. Uma futura migração de save exige especificação, testes de dados legados e plano de recuperação; nunca limpar o armazenamento como correção de uma atualização.
+
+# 12. Histórico de versões e distribuição Android
+
+Este capítulo substitui os registros desatualizados de estado de versões anteriores. Não representa cópia literal do antigo capítulo 12.
+
+| Marco | Evidência e estado |
+|---|---|
+| v0.2.0 | Baseline histórica de mecânicas citada no README. Conteúdo integral não recuperado. |
+| 0.3.0 | Release oficial histórica, APK de referência assinado; polimento de animação das três torres. Tag sem prefixo `v`. |
+| v0.3.2 | Pré-releases debug históricas em builds 18–21. Não tratá-las como distribuição oficial. |
+| v0.3.3 | Overhaul visual com atlas e UI; candidato assinado build 23 e pré-release debug separados. Teste Android desse candidato falhou. |
+| v0.3.4, build 24 | Polimento do menu, aeronaves, trilhos, núcleo, partículas e HUD; candidato assinado histórico com falha no emulador. |
+| v0.3.4, PR #3 | Correção de execução prematura do smoke test, HOME + 10 s antes do force-stop e cache Gradle. |
+| v0.3.4, run 47732776981 | Candidato assinado aprovado na branch de correção; baseline, upgrade e lifecycle passaram. |
+| v0.3.4, run 47733768885 | CI assinado da main pós-merge aprovado; publicação oficial ignorada por ausência de tag. |
+| v0.4.0 | Próximo marco proposto; desenvolvimento e escopo final não aprovados. |
+
+## 12.1 Estado atual de distribuição
+
+**Código atual:** v0.3.4, main em `a91918cd894fb8e80ee99adce44770c18a5d5e38`. **Versão oficial em Releases:** 0.3.0 na consulta. Existem pré-releases antigas com APK debug e candidatos assinados; elas não substituem a release oficial. **Candidato atual aprovado:** `STEAMBOUND-v0.3.4.apk`, artefato `STEAMBOUND-distribuicao` 16022562633, run 47733768885. **Release oficial v0.3.4:** ainda ausente. **Teste físico:** pendente.
+
+Links operacionais:
+
+- [APK assinado v0.3.4 aprovado na main](https://github.com/iaaokiji-lab/STEAMBOUND/actions/runs/47733768885/artifacts/16022562633)
+- [CI assinado da main](https://github.com/iaaokiji-lab/STEAMBOUND/actions/runs/47733768885)
+- [CI assinado anterior](https://github.com/iaaokiji-lab/STEAMBOUND/actions/runs/47732776981)
+- [PR #3 integrado](https://github.com/iaaokiji-lab/STEAMBOUND/pull/3)
+- [Release de referência 0.3.0](https://github.com/iaaokiji-lab/STEAMBOUND/releases/tag/0.3.0)
+- [Releases](https://github.com/iaaokiji-lab/STEAMBOUND/releases)
+
+Artefatos Actions têm retenção limitada e podem exigir sessão autenticada no repositório privado. O download pode ser ZIP com APK e SHA-256; não instalar o artefato debug por engano. Atualizar por cima da versão anterior é suportado quando appId, certificado e versionCode são compatíveis; a recuperação do save foi validada em emulador a partir do APK 0.3.0, não em todo aparelho ou APK histórico.
+
+## 12.2 Pipeline e identidade Android
+
+| Campo | Regra |
+|---|---|
+| Pacote | `com.steambound.game` |
+| Capacitor | Core/Android 6.2.4; App 6.0.3 |
+| Build | Java 17, Node 20, SDK/build-tools Android 34; emulador API 35 |
+| versionName | Derivado de `package.json` |
+| versionCode | `major × 10000 + minor × 100 + patch`; v0.3.4 = 304; v0.4.0 = 400 |
+| Origem | Esquema Android `https`; configuração deve ser preservada |
+| Assinatura | Certificado original; Secret `ANDROID_SIGNING_BACKUP` protegido |
+| Publicação | Tag `vX.Y.Z` correspondente a versão e commit no histórico de main |
+
+`build` valida testes e produz APK debug e driver. `distribution` compila release, alinha, assina, verifica certificado, pacote, versão e integridade. `emulator-test` usa o próprio candidato assinado quando distribuição foi aprovada; caso debug, testa instalação limpa. `publish-official` só pode publicar após aprovação da distribuição e do emulador em uma tag oficial. Nunca transformar um APK debug em release oficial nem sobrescrever releases antigas.
+
+## 12.3 Aprendizados do incidente de atualização
+
+A execução 47729773135 passou na criação da partida e na instalação assinada, mas reprovou em `btn-continue`. A comparação com 0.3.0 não encontrou mudança de origem, KEY ou VERSION do save. Inserções prematuras no shell causaram `instrument: command not found`; HTTP 429 do Maven também bloqueou uma compilação independente. O PR #3 removeu a chamada antes da função, posicionou HOME e `sleep 10` após baseline e adicionou cache Gradle aos dois builds. Duas execuções assinadas aprovadas confirmam o comportamento de atualização nos cenários testados. Não declarar o flush comprovado por instrumentação, nem garantia de ausência de futuros 429.
+
+# 13. Estado atual e inventário de implementação
+
+Este quadro é a fonte de estado para planejamento. O código implementado e a validação real são dimensões diferentes. As prioridades P0/P1/P2 abaixo são propostas de organização: P0 bloqueia encerramento/continuidade, P1 consolida a experiência e P2 depende de nova aprovação de escopo.
+
+| ID | Sistema | Estado | Próximo aceite |
+|---|---|---|---|
+| SYS-01 | Simulação, torres, inimigos, ondas | Implementado | Regressão das dez ondas e seis caminhos |
+| SYS-02 | Economia e Oficina | Implementado | Validar transações, limites e recompensas |
+| SYS-03 | Save local | Implementado; upgrade CI validado | Teste físico e snapshots adicionais |
+| SYS-04 | Ciclo de vida Android | Validado no smoke assinado | Repetir em aparelho real e após background longo |
+| SYS-05 | Menu, história e briefing | Implementado | Revisão visual e fluxos de retomada |
+| SYS-06 | Coleção e resultados | Implementado | Revisão de descobertas e UI final |
+| SYS-07 | Áudio sintetizado | Implementado | Testar mudo, volume e lifecycle |
+| SYS-08 | Campanha multi-mapa | Pendente / proposta | Aprovar estrutura e primeiro novo mapa |
+| ART-01 | Menu, atlas, aeronaves, HUD | Implementado parcial | Teste visual físico, proporções, camadas |
+| ART-02 | Sprites das três torres | Pendente | 18 configurações e estados sincronizados |
+| ART-03 | Sprites dos quatro inimigos | Pendente | Silhuetas, locomoção, estados de combate |
+| ART-04 | Ferrugem Alta em camadas | Pendente | Mapa final com rotas e slots preservados |
+| ART-05 | Ilustrações narrativas/briefing | Pendente | Painéis coerentes com texto aprovado |
+| ART-06 | Música e efeitos finais | Pendente / proposta | Licenças, loops, mix e integração |
+| CI-01 | Build e distribuição assinada | Validado | Publicação oficial via tag |
+| CI-02 | Emulador upgrade 0.3.0 → 0.3.4 | Validado em dois runs | Repetir para toda versão candidata |
+| CI-03 | Release oficial v0.3.4 | Pendente (P0) | Tag v0.3.4 e workflow verde |
+| QA-01 | Teste físico v0.3.4 | Pendente (P0) | Registro de dispositivo e resultado |
+| DOC-01 | GDD anterior integral | Não recuperado | Reconciliar capítulos e decisões quando acessíveis |
+
+A auditoria visual histórica e o README divergem em um trecho antigo: o README ainda descreve arte “100% procedural” na seção de limitações, enquanto o próprio README e o inventário do atlas confirmam integração de assets. A interpretação atual é arte híbrida (atlas e procedural), não jogo sem assets nem arte final completa. Essa inconsistência deve ser corrigida nos documentos do repositório em PR de documentação, sem reescrever a história.
+
+# 14. Qualidade, testes e critérios de aceite
+
+## 14.1 Testes existentes e alcance da evidência
+
+- `npm test`: suíte do projeto, incluindo validações de arte, mecânicas, save, ciclo de vida nativo, Service Worker e empacotamento; foi executada com sucesso nos jobs de build aprovados. Os arquivos `tests/art-smoke.js`, `tests/mechanics-snapshot.js`, `tests/save-regression.js`, `tests/native-lifecycle.js`, `tests/service-worker.js` e `tools/test-verify-apk.py` pertencem à baseline. `tests/balance-bot.js` é ferramenta exploratória, não teste de aceitação de todo estilo de jogo.
+- `tools/verify-apk.py`: verifica conteúdo e assets do APK; `apksigner` e SHA-256 verificam integridade/assinatura conforme o workflow.
+- Smoke driver Android: emulador API 35 x86_64, perfil pixel_2; cria partida no APK 0.3.0, volta ao menu, instala candidato assinado com `adb install -r`, exige Continuar, valida primeira onda disponível, paisagem, Voltar, Home, pausa e retomada, e ausência de erros fatais detectados.
+- Testes físicos, FPS real, experiência visual integral e todas as combinações de combate não são comprovados pelos dois smoke tests.
+
+## 14.2 Matriz de regressão e aceite para cada versão
+
+| ID | Cenário | Resultado obrigatório |
+|---|---|---|
+| QA-START | Instalação limpa | Abre menu, sem Continue inválido; inicia defesa |
+| QA-UPGRADE | Atualizar APK 0.3.0 assinado | Instala por cima; partida salva disponível e retomada |
+| QA-SAVE | Construção, volta ao menu, cold start | Torres, recursos, integridade e onda restaurados no checkpoint |
+| QA-SAVE-CORRUPT | JSON ausente, antigo ou inválido | Inicialização não quebra; validação preserva dados aceitos |
+| QA-NEW | Jogar com run existente | Confirma antes de apagar partida |
+| QA-TOWERS | 3 torres × 6 caminhos no total | Custos, níveis, alvos e estatísticas coerentes; não ultrapassa IV |
+| QA-SELL | Venda em diferentes níveis | 60% da Sucata investida arredondada para baixo; sem Éter |
+| QA-ENEMY | Tipos e resistências | Solo/ar, fraquezas, queimadura, lentidão e pisada funcionam |
+| QA-WAVE | Ondas 1–10 e sobreposição | Sem spawn duplicado; vitória só com campo vazio; derrota correta |
+| QA-WORKSHOP | Compra, limite, falta de Engrenagens | Bônus corretos e persistentes; saldo não negativo |
+| QA-UI | Menu, briefing, HUD, coleção, resultados | Texto, botões, estados e áreas seguras corretos |
+| QA-LIFE | Voltar, Home, pausa, retorno rápido | Pausa/retomada coerentes; sem saída ou ação indevida |
+| QA-SPEED | 1x/2x/3x e pausa | Simulação coerente; efeitos de combate sincronizados |
+| QA-VIS | 16:9, 20:9, qualidade alta/baixa | Sem deformação, duplicação de núcleo, aviões estáticos indevidos |
+| QA-AUDIO | Mudo, volume e background | Áudio respeita configuração e foco |
+| QA-OFFLINE | APK e PWA sem rede | Jogo e save local funcionam; PWA com cache preparado |
+| QA-PERF | Ondas 8–10 em dispositivo físico | Registrar FPS/tempo de quadro, memória e travamentos |
+| QA-RELEASE | APK oficial | Certificado, versão, checksum e testes aprovados; tag correta |
+
+Todos os cenários acima são critérios de aceite propostos para produção, não resultados já aprovados. Para mudanças visuais, comparar snapshots de mecânicas antes/depois. Para mudanças intencionais de design, registrar a diferença esperada e atualizar testes apenas mediante aprovação, sem remover asserções para obter um resultado verde.
+
+## 14.3 Teste físico imediato da v0.3.4
+
+1. Registrar modelo do aparelho, versão Android, APK instalado e versão conhecida. Se houver progresso importante, não desinstalar nem apagar dados; confirmar compatibilidade do APK antes da instalação.
+2. Baixar o candidato assinado aprovado da main e conferir nome/versão e checksum quando possível. Instalar por cima de uma versão com certificado compatível. Se Android rejeitar, registrar a mensagem e não forçar reinstalação destrutiva.
+3. Abrir Continuar e comparar torres, recursos, onda, Oficina e configurações. Testar Home, Voltar, pausa e retorno.
+4. Jogar Ferrugem Alta até a onda 10; testar o Triturador, construir cada tipo, evoluir pelos caminhos e observar efeitos. Repetir para testar todos os caminhos necessários. Registrar vitória/derrota, venda e recompensas.
+5. Gravar menu, aeronaves, transições e batalha; conferir proporções e HUD, qualidade alta/baixa e presença de arte esticada. Anotar FPS ou comportamento perceptível sem converter percepção em medição falsa.
+6. Registrar problemas com versão, cenário, reprodução, esperado, observado, evidência e prioridade. Não aprovar release com regressão de continuidade conhecida.
+
+# 15. Roadmap v0.4.0 e protocolo de continuidade
+
+## 15.1 Estratégia de escopo
+
+A próxima grande atualização deve consolidar o jogo em camadas, evitando misturar arte, balanceamento, campanha e infraestrutura num único commit. A prioridade é elevar a qualidade do conteúdo já funcional e preparar a expansão. A v0.4.0 não é promessa de campanha completa, número definido de novos inimigos ou data de entrega. O responsável aprovará cada escopo novo.
+
+| Marco | Entrega e dependências | Critério de passagem |
+|---|---|---|
+| M0 — fechar v0.3.4 | Teste físico, tag e release; manter APK assinado aprovado | CI verde, registro de aparelho, release não sobrescrita |
+| M1 — aprovar GDD 2.0 | Reconciliar decisões antigas, validar pilares, backlog e metas | Escopo aprovado, lacunas explicitadas |
+| M2 — guia visual e pipeline | Escalas, perspectiva, pivôs, atlas, animações e fallback | Uma torre, um inimigo e uma camada testados no jogo |
+| M3 — completar conteúdo existente | Três famílias de torres, quatro inimigos, Ferrugem Alta, UI e narrativa | Estados essenciais integrados, arte sem regressão |
+| M4 — consolidação de sistemas | Legibilidade, save, performance, Oficina/Coleção, áudio conforme escopo | Testes de regressão e comparações visuais |
+| M5 — expansão piloto | Aprovar arquitetura multi-mapa e um novo encontro/fase, se desejado | Design específico aprovado, save compatível, balanceamento testado |
+| M6 — candidata v0.4.0 | Versionamento coordenado, CI assinado, teste de upgrade e dispositivo | Certificado original, artefato aprovado, publicação por tag |
+
+**Corte de escopo recomendado:** novos sistemas grandes (facções jogáveis, heróis, árvores extensas, multiplayer, inventário, comércio ou monetização) não entram automaticamente na v0.4.0. Podem ser avaliados quando houver evidência de necessidade e uma especificação própria. O marco M5 é condicional, não compromisso de implementação.
+
+## 15.2 Backlog priorizado para implementação
+
+| Prioridade | Tarefa | Evidência de conclusão |
+|---|---|---|
+| P0 | Finalizar publicação e testar v0.3.4 fisicamente | Release e checklist QA-RELEASE/QA-UPGRADE/QA-VIS |
+| P0 | Manter documentação de versão e registro de decisões | Commit/PR de documentação aprovado |
+| P1 | Revisar proporção e fluxo das aeronaves | Capturas comparativas, ciclo fluido, nenhum veículo duplicado |
+| P1 | Criar protótipo de pipeline de sprites (uma torre e um inimigo) | Atlas/metadados, teste no Canvas e fallback |
+| P1 | Completar as três famílias e seis caminhos | 18 configurações visuais, estados e testes |
+| P1 | Completar quatro inimigos | Silhuetas, animações e telegraph de pisada |
+| P1 | Ferrugem Alta em camadas e efeitos | Rotas intactas, sem deformação, HUD legível |
+| P1 | História, briefing, resultados | Texto canônico e painéis finalizados |
+| P1 | Revisar áudio e desempenho | Perfil e comportamento em aparelho físico |
+| P2 | Definir mapa/onda por dados e expansão | Proposta de campanha e compatibilidade aprovadas |
+| P2 | Novas torres/inimigos/progressão | Fichas de design, valores e testes específicos aprovados |
+
+## 15.3 Protocolo de continuidade obrigatório
+
+Este protocolo foi reconstruído a partir das regras explícitas do projeto e da auditoria recente; não é uma transcrição do capítulo 15 antigo. Deve orientar qualquer desenvolvedor humano, ChatGPT, Claude ou outro assistente.
+
+1. **Ler antes de alterar.** Abrir este GDD, o registro de decisões e o código na branch/commit atual. Conferir capítulos 12, 13 e 15; confirmar a versão real, status de CI e diferenças desde o último registro. Não tratar resumo antigo como fonte atual.
+2. **Declarar objetivo e evidência.** Dizer o que se pretende alterar, por quê, quais arquivos serão afetados e se a mudança é design, arte, CI ou documentação. Se houver bug, separar hipótese de causa comprovada. Quando os dados não bastarem, propor instrumentação mínima.
+3. **Preservar o contrato.** Não alterar balanceamento, valores, lore, arte ou mecânicas fora do escopo aprovado. Preservar assinatura, appId, origem WebView, KEY e formato compatível do save. Nunca ler, copiar ou expor o conteúdo do Secret de assinatura. Não limpar dados do usuário.
+4. **Trabalhar isoladamente.** Criar branch de tarefa; uma mudança lógica por commit, mensagem clara em português; usar PR e evitar commits diretos na main. Se não houver acesso de escrita, entregar diff unificado. Não fazer merge, tag ou release sem autorização correspondente.
+5. **Validar com evidência.** Rodar testes locais e regressão; preservar asserções e emulador descartável. Comparar snapshots quando não há mudança de mecânica. Alterações visuais exigem captura dentro do jogo, não só inspeção do PNG. Não declarar concluído, compilado ou testado sem resultado real.
+6. **Versionar de forma coordenada.** Mudança exclusiva de CI não exige aumento de versão do jogo. Nova versão de código distribuída exige sincronizar `package.json`, lock, `SB.VERSION` e versão de cache PWA, respeitando versionCode crescente. Tags oficiais `vX.Y.Z` devem corresponder ao código no histórico da main; a referência histórica permanece `0.3.0` sem v.
+7. **Distinguir debug, candidato e release.** Workflow de PR verde pode ser apenas debug. Executar validação assinada explicitamente (`validate_signed=true`) na branch quando autorizado. Exigir o teste de atualização sobre 0.3.0, certificado e checksum. Publicar somente candidato aprovado via workflow oficial; não substituir APKs históricos.
+8. **Entregar relatório de continuidade.** Incluir commit, PR, versão, arquivos, mudanças, testes realizados e pendentes, links, riscos e próxima tarefa. Atualizar capítulo 12/13 e backlog com resultados reais. Remover instrumentação temporária após diagnóstico e antes da publicação oficial, se aplicável.
+
+## 15.4 Modelo de passagem de contexto para outro desenvolvedor
+
+Copiar o bloco abaixo e preencher os dados verificados na sessão de trabalho:
+
+> Projeto STEAMBOUND — Tower Defense 2D HTML5/Canvas + Capacitor 6. Leia o GDD mestre, especialmente histórico, estado e protocolo. Base conhecida v0.3.4 na main, commit a91918c; confira se ainda é atual. A assinatura original e o save local são contratos de continuidade. Trabalhe em branch/PR, sem mexer em mecânicas fora do escopo. Antes de declarar qualquer conclusão, mostre logs e artefatos. Objetivo da tarefa: [definir]. Critérios de aceite: [definir]. Último CI: [verificar]. Próximo passo: [definir].
+
+# 16. Governança de produção, registro de decisões e fontes
+
+## 16.1 Rastreabilidade e regras de aprovação
+
+Cada requisito novo deve ter ID, descrição, justificativa, dependências, estado, dono da aprovação e critério verificável. O GDD deve ser versionado no repositório (proposta: `docs/GDD.md`), com changelog do documento e sem incluir chaves ou credenciais. Cópias Word/PDF são para leitura; Markdown é a fonte editável sugerida. O arquivo entregue nesta revisão não foi inserido no GitHub nem substitui automaticamente um GDD anterior.
+
+Mantenha um inventário de assets com os campos ID, família, arquivo, referência visual, estado (planejado/criado/integrado/validado), versão, dependências, licença, teste, prioridade e observação. Use issues ou painel do projeto para tarefas, não para contradizer silenciosamente o GDD. Bugs devem ter passos de reprodução e evidência, versão do APK, dispositivo/ambiente, comportamento esperado/observado e resolução.
+
+## 16.2 Registro de decisões
+
+| ID | Decisão / questão | Natureza |
+|---|---|---|
+| D-001 | STEAMBOUND é tower defense 2D steampunk; Vhaldria, Grande Silêncio e Devoradores | Cânone confirmado no código |
+| D-002 | Uma fase de dez ondas e três slots; três torres e seis especializações | Baseline implementada |
+| D-003 | Sucata/Éter/Engrenagens separados; Éter não reembolsado | Baseline implementada |
+| D-004 | Preservar certificado, appId, origem e save | Regra explícita do responsável |
+| D-005 | Branch/PR, testes reais e release por tag | Regra de continuidade registrada |
+| D-006 | H1 de flush: espera antes de force-stop aprovada em dois runs | Evidência de mitigação; causa raiz inconclusiva |
+| D-007 | Direção visual híbrida, finalizar arte existente antes da expansão | Proposta desta revisão |
+| D-008 | Campanha multi-mapa e novos conteúdos | Proposta; escopo e lore adicionais pendentes |
+| D-009 | Texto “metade da blindagem” versus penetração absoluta | Divergência identificada; não alterada |
+| D-010 | GDD original de 16 capítulos e seus detalhes ausentes | Lacuna de fonte; reconciliação pendente |
+
+## 16.3 Fontes e rastreabilidade documental
+
+As fontes abaixo permitem auditar o estado registrado. Links do repositório privado exigem autorização. As informações de chats antigos foram recuperadas como registros resumidos, não como transcrição completa.
+
+| Referência | Conteúdo utilizado |
+|---|---|
+| Chats “Atualizar GDD STEAMBOUND” e “Finalizar GDD do STEAMBOUND”, 06/12/2026 | Histórico de GDD de 16 capítulos, objetivos de consolidação e núcleo de decisões recuperáveis |
+| Chats “Implementar assets no jogo”, “Revisão do repositório”, auditoria do CI e vídeo | Problemas visuais, regras de assinatura, testes e pendências |
+| Adendo de continuidade v0.3.4 | Estado técnico anterior e protocolo de continuidade, atualizado por esta revisão |
+| `README.md`, `docs/ART-AUDIT.md`, `docs/RELEASE-AUDIT.md` | Inventário de sistemas, arte, histórico e limitações |
+| `js/data.js`, `js/map.js`, `js/game.js`, `js/waves.js` | Valores, história, coordenadas, ondas e regras |
+| `js/towers.js`, `js/upgrades.js`, `js/enemies.js`, `js/economy.js` | Fórmulas, especializações, estados e recursos |
+| `js/save.js`, `js/main.js`, `js/ui.js`, `js/native.js` | Persistência, telas, estado e ciclo de vida |
+| `js/art.js`, árvore `assets/` | Inventário e recortes de arte |
+| `.github/workflows/android-apk.yml`, PR #3 e runs 47732776981 / 47733768885 | Compilação, assinatura, evidência de upgrade, distribuição |
+
+Referências diretas ao commit de base:
+
+- [Código e README](https://github.com/iaaokiji-lab/STEAMBOUND/tree/a91918cd894fb8e80ee99adce44770c18a5d5e38)
+- [Dados centrais — balanceamento e lore](https://github.com/iaaokiji-lab/STEAMBOUND/blob/a91918cd894fb8e80ee99adce44770c18a5d5e38/js/data.js)
+- [Mapa](https://github.com/iaaokiji-lab/STEAMBOUND/blob/a91918cd894fb8e80ee99adce44770c18a5d5e38/js/map.js)
+- [Auditoria visual](https://github.com/iaaokiji-lab/STEAMBOUND/blob/a91918cd894fb8e80ee99adce44770c18a5d5e38/docs/ART-AUDIT.md)
+- [Auditoria de releases](https://github.com/iaaokiji-lab/STEAMBOUND/blob/a91918cd894fb8e80ee99adce44770c18a5d5e38/docs/RELEASE-AUDIT.md)
+- [Workflow Android](https://github.com/iaaokiji-lab/STEAMBOUND/blob/a91918cd894fb8e80ee99adce44770c18a5d5e38/.github/workflows/android-apk.yml)
+
+**Changelog do documento:** revisão 2.0 — reorganização em 16 capítulos, baseline exata de torres/inimigos/ondas/economia, estado da main atualizado, inventário visual, matriz de aceite e roadmap condicional v0.4.0. Próxima revisão: aprovação do responsável, recuperação dos trechos históricos ausentes, teste físico e publicação oficial. Nenhum número de balanceamento, arquivo do jogo ou secret foi alterado para produzir este documento.

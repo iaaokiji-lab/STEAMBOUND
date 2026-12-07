@@ -215,11 +215,25 @@
       atlases[name] = img;
     }
   }
-  function atlasFrame(ctx, name, x, y, w, h, dx, dy, dw, dh) {
-    const img = atlases[name];
-    if (!img || !img.complete || !img.naturalWidth) return false;
-    ctx.drawImage(img, x * img.naturalWidth, y * img.naturalHeight,
-      w * img.naturalWidth, h * img.naturalHeight, dx, dy, dw, dh);
+  // Contrato da folha existente: células inteiras, sem distorção, com pivô estável.
+  const ATLAS_GRID = { gatling: [4, 12], cannon: [8, 6], tesla: [8, 6], enemies: [10, 8] };
+  function atlasFrame(ctx, name, x, y, w, h, dx, dy, dw, dh, anchorY = 1) {
+    const img = atlases[name], grid = ATLAS_GRID[name];
+    if (!img || !grid || !img.complete || !img.naturalWidth || !img.naturalHeight) return false;
+    const [cols, rows] = grid;
+    if (img.naturalWidth % cols || img.naturalHeight % rows) return false;
+    if (![x, y, w, h, dx, dy, dw, dh, anchorY].every(Number.isFinite) ||
+        w <= 0 || h <= 0 || dw <= 0 || dh <= 0 || anchorY < 0 || anchorY > 1) return false;
+    const col = Math.round(x * cols), row = Math.round(y * rows);
+    const cw = img.naturalWidth / cols, ch = img.naturalHeight / rows;
+    if (Math.abs(x * cols - col) > 1e-8 || Math.abs(y * rows - row) > 1e-8 ||
+        Math.abs(w * cols - 1) > 1e-8 || Math.abs(h * rows - 1) > 1e-8 ||
+        col < 0 || col >= cols || row < 0 || row >= rows) return false;
+    const scale = Math.min(dw / cw, dh / ch);
+    const width = cw * scale, height = ch * scale;
+    // Mantém o centro horizontal e o ponto de apoio original (torre: pé; inimigo: 70%).
+    ctx.drawImage(img, col * cw, row * ch, cw, ch,
+      dx + (dw - width) / 2, dy + (dh - height) * anchorY, width, height);
     return true;
   }
   function towerAtlas(ctx, t, time) {
@@ -229,10 +243,19 @@
     const col = fire ? 5 : t.kick > 0.15 ? 6 : t.type === 'tesla' && t.charge > 0.5 ? 4 : idle;
     ctx.save();
     if (t.type !== 'tesla' && Math.cos(t.aim) < 0) ctx.scale(-1, 1);
+    const grid = ATLAS_GRID[t.type], sheet = atlases[t.type];
+    const normalized = grid && sheet && sheet.naturalWidth === grid[0]*128 && sheet.naturalHeight === grid[1]*128;
+    // Folhas normalizadas: base desenhada em y=115 da célula de 128 px.
+    // Mantém a mira lógica e os efeitos existentes; arte de direção lateral é provisória.
+    const size = t.type === 'tesla' ? 80 : 76;
+    const left = normalized ? -size/2 : t.type === 'gatling' ? -66 : -34;
+    const top = normalized ? 3-size*115/128 : t.type === 'gatling' ? -39 : -65;
+    const width = normalized ? size : t.type === 'gatling' ? 132 : 68;
+    const height = normalized ? size : t.type === 'gatling' ? 42 : 68;
     const ok = t.type === 'gatling'
-      ? atlasFrame(ctx, t.type, (fire ? 2 : t.kick > 0.15 ? 3 : idle) / 4,
-        (row * 2 + (fire || t.kick > 0.15 ? 1 : 0)) / 12, 1/4, 1/12, -66, -39, 132, 42)
-      : atlasFrame(ctx, t.type, (t.type === 'tesla' && fire ? 6 : col)/8, row/6, 1/8, 1/6, -34, -65, 68, 68);
+      ? atlasFrame(ctx, t.type, (fire ? 2 : t.kick > 0.15 ? (normalized ? 0 : 3) : idle) / 4,
+        (row * 2 + (fire || t.kick > 0.15 ? 1 : 0)) / 12, 1/4, 1/12, left, top, width, height)
+      : atlasFrame(ctx, t.type, (t.type === 'tesla' && fire && !normalized ? 6 : col)/8, row/6, 1/8, 1/6, left, top, width, height);
     ctx.restore();
     return ok;
   }
@@ -242,7 +265,14 @@
     const row = e.hit > 0 || e.slowT > 0 ? 2 : 1;
     const col = e.hit > 0 ? 1 : e.slowT > 0 ? 2 : Math.floor((e.flying ? e.anim * 12 : e.walk) % 5 + 5) % 5;
     const w = e.r * (e.type === 'boss' ? 3.1 : 3.2), h = w * 0.95;
-    return atlasFrame(ctx,'enemies',(id%2)*0.5+col/10,Math.floor(id/2)*0.5+row/8,1/10,1/8,-w/2,-h*0.7,w,h);
+    const sheet = atlases.enemies;
+    if (sheet && sheet.naturalWidth === 1280 && sheet.naturalHeight === 1024) {
+      const size = e.r * (e.type === 'boss' ? 3.7 : 4);
+      const pivot = e.flying ? 88/128 : 115/128;
+      const y = (e.flying ? 0 : e.r*0.55) - size*pivot;
+      return atlasFrame(ctx,'enemies',(id%2)*0.5+col/10,Math.floor(id/2)*0.5+row/8,1/10,1/8,-size/2,y,size,size,pivot);
+    }
+    return atlasFrame(ctx,'enemies',(id%2)*0.5+col/10,Math.floor(id/2)*0.5+row/8,1/10,1/8,-w/2,-h*0.7,w,h,0.7);
   }
 
   const TOWER_DRAW = { gatling, cannon, tesla };

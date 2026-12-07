@@ -59,3 +59,17 @@ for (const name of fs.readdirSync(path.join(out, 'js')).filter(n => n.endsWith('
 }
 console.log('Pré-validação: versões, CSS, WebP e sintaxe JavaScript OK.');
 console.log('www/ pronto: ' + refs.length + ' arquivos referenciados, tudo presente.');
+
+ // Candidatos artísticos devem entrar como conjunto; baseline sem folhas mantém fallback.
+const sprites = [['gatling',512,1536],['cannon',1024,768],['tesla',1024,768],['enemies',1280,1024]];
+const present = sprites.filter(([n])=>fs.existsSync(path.join(out,'assets/sprites',n+'.png')));
+if(present.length && present.length!==sprites.length) throw new Error('Sprites incompletos: enviar as quatro folhas juntas.');
+for(const [name,w,h] of present) {
+  const bytes=fs.readFileSync(path.join(out,'assets/sprites',name+'.png'));
+  if(bytes.length<33 || bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a' ||
+     bytes.toString('ascii',12,16)!=='IHDR' || bytes.readUInt32BE(16)!==w ||
+     bytes.readUInt32BE(20)!==h || bytes[24]!==8 || bytes[25]!==6) {
+    throw new Error('Sprite inválido (PNG RGBA8 e grade normalizada): '+name);
+  }
+}
+console.log(present.length ? '4 folhas normalizadas de sprites presentes (224 células).' : 'Sprites definitivos ausentes: fallback procedural; não é candidato visual completo.');
