@@ -83,6 +83,27 @@
     ],
     vents: [{ x: 410, y: 270 }, { x: 760, y: 140 }, { x: 60, y: 400 }]
   };
+  SB.MAP.waves = SB.WAVES;
+  SB.MAP.brief = 'Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.';
+  const yard = new Path([[0, 320], [480, 320], [480, 220], [310, 220], [310, 145], [855, 145]]);
+  const corridor = new Path([[0, 400], [740, 400], [740, 270], [190, 270], [190, 145], [855, 145]]);
+  SB.STATION = {
+    id: 'estacao-ultimo-turno-02', name: 'Estação do Último Turno', subtitle: 'Setor Ferroviário 02',
+    brief: '“O manômetro subiu. Faz dez anos que eu espero esse ponteiro mexer.” Defenda os mineiros por seis ondas enquanto a locomotiva ganha pressão. A partir da segunda, escolha o portão antes de iniciar. Vespas voam direto à plataforma.',
+    routes: { yard, corridor }, ground: yard,
+    air: new Path([[-40, 180], [360, 105], [670, 175], [855, 145]]),
+    slots: [{ id: 0, x: 402, y: 252 }, { id: 1, x: 610, y: 210 }, { id: 2, x: 735, y: 185 }],
+    base: { x: 870, y: 145 }, scenery: SB.MAP.scenery, vents: [{ x: 872, y: 100 }],
+    waves: [
+      { groups: [{ t: 'crawler', n: 7, gap: 1.4 }], ether: 1 },
+      { groups: [{ t: 'crawler', n: 9, gap: 1.3 }], ether: 1 },
+      { groups: [{ t: 'armored', n: 3, gap: 3.4 }], ether: 1 },
+      { groups: [{ t: 'crawler', n: 12, gap: 0.95 }, { t: 'wasp', n: 5, gap: 1.8, at: 6 }], ether: 1 },
+      { groups: [{ t: 'crawler', n: 14, gap: 0.55 }, { t: 'armored', n: 3, gap: 2.8, at: 10 }], ether: 1 },
+      { groups: [{ t: 'armored', n: 5, gap: 2.4 }, { t: 'wasp', n: 7, gap: 1.2, at: 8 }], ether: 0 }
+    ]
+  };
+  SB.mapFor = (id) => id === SB.STATION.id ? SB.STATION : SB.MAP;
   SB.Path = Path;
   SB.mulberry32 = mulberry32;
 })();

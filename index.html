@@ -24,12 +24,10 @@
 
   <!-- MENU INICIAL -->
   <section id="screen-menu" class="screen" hidden>
-    <div class="menu-art" aria-hidden="true"><span class="menu-ship far"></span><span class="menu-ship mid"></span><span class="menu-ship near"></span></div>
     <div class="menu-wrap">
       <div class="logo">
         <svg class="logo-gear" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
         <h1 class="title">STEAMBOUND</h1>
-        <img id="menu-logo-image" class="menu-logo-image" alt="">
         <p class="tagline">Defenda Vhaldria. Domine o Éter.</p>
       </div>
       <nav class="menu-buttons">
@@ -65,7 +63,8 @@
       <p class="eyebrow">Fase 1</p>
       <h2 class="card-title" id="brief-name"></h2>
       <p class="muted" id="brief-sub"></p>
-      <p class="brief-text">Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
+      <button id="sector-switch" class="btn dark small" hidden></button>
+      <p id="brief-text" class="brief-text">Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
       <div class="stars big-stars" id="brief-stars"></div>
       <p class="muted small" id="brief-best"></p>
       <div class="row">
@@ -151,6 +150,10 @@
       <div class="stat wide"><span>Onda</span><b id="hud-wave">0/10</b></div>
       <div class="stat" title="Inimigos restantes"><svg class="ico ico-skull"><use href="#i-skull"/></svg><b id="hud-left">0</b></div>
     </div>
+    <div id="station-controls" hidden>
+      <button id="gate-switch" class="btn dark small" aria-label="Alternar portão"></button>
+      <span id="station-report"></span>
+    </div>
     <div id="hud-hint" hidden></div>
     <div id="hud-bottom">
       <div id="tower-bar"></div>
@@ -183,6 +186,7 @@
       <div class="stars big-stars" id="result-stars"></div>
       <ul class="result-list" id="result-list"></ul>
       <div class="row">
+        <button id="result-next" class="btn" hidden>Ir à estação</button>
         <button id="result-again" class="btn"></button>
         <button id="result-menu" class="btn dark">Voltar ao Menu</button>
       </div>
@@ -233,7 +237,6 @@
 <script src="js/waves.js"></script>
 <script src="js/game.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/art.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/renderer.js"></script>

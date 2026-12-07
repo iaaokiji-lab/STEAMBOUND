@@ -9,7 +9,7 @@
       const def = SB.ENEMIES[type];
       this.game = game; this.id = id; this.type = type; this.def = def; this.wave = wave;
       this.flying = def.flying;
-      this.path = def.flying ? SB.MAP.air : SB.MAP.ground;
+      this.path = def.flying ? game.map.air : (game.map.routes ? game.map.routes[game.gate] : game.map.ground);
       this.r = def.r;
       this.maxHp = def.hp; this.hp = def.hp;
       this.d = 0; this.alive = true;

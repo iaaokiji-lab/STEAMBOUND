@@ -4,7 +4,6 @@
   const SB = window.SB;
   const $ = (id) => document.getElementById(id);
   const ico = (n, cls) => '<svg class="ico ' + (cls || '') + '"><use href="#i-' + n + '"/></svg>';
-  const artIcon = name => '<span aria-hidden="true" class="art-icon art-'+name+'"></span>';
   const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'credits', 'pause', 'result'];
   const fmt = (n) => (Math.round(n * 10) / 10).toString();
 
@@ -19,6 +18,9 @@
       $('btn-continue').addEventListener('click', () => { SB.Audio.play('click'); SB.App.continueRun(); });
       $('story-next').addEventListener('click', () => this.storyNext());
       $('story-skip').addEventListener('click', () => this.storyDone());
+      $('sector-switch').onclick = () => this.showBrief(SB.App.levelId === SB.STATION.id ? SB.MAP.id : SB.STATION.id);
+      $('result-next').onclick = () => { SB.App.toMenu(); this.showBrief(SB.STATION.id); };
+      $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
       $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); SB.App.startLevel(false); });
       $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
       $('btn-wave').addEventListener('click', () => SB.App.startWave());
@@ -74,9 +76,15 @@
     storyNext() { SB.Audio.play('click'); if (++this.storyIdx >= SB.STORY.length) this.storyDone(); else this.renderStory(); },
     storyDone() { SB.Save.markIntroSeen(); const cb = this.storyDone_; this.storyDone_ = null; if (cb) cb(); },
     starsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += ico('star', i < n ? 'on' : ''); return s; },
-    showBrief() {
-      const lv = SB.Save.level(SB.MAP.id);
-      $('brief-name').textContent = SB.MAP.name; $('brief-sub').textContent = SB.MAP.subtitle;
+    showBrief(id) {
+      const unlocked = SB.Save.level(SB.MAP.id).done;
+      const map = unlocked ? SB.mapFor(id) : SB.MAP;
+      SB.App.levelId = map.id;
+      $('sector-switch').hidden = !unlocked;
+      $('sector-switch').textContent = map === SB.MAP ? 'Ver Setor 02 →' : '← Ver Setor 01';
+      $('brief-text').textContent = map.brief;
+      const lv = SB.Save.level(map.id);
+      $('brief-name').textContent = map.name; $('brief-sub').textContent = map.subtitle;
       $('brief-stars').innerHTML = this.starsHtml(lv.stars);
       $('brief-best').textContent = lv.done ? 'Melhor resultado: ' + lv.stars + ' estrela(s), integridade ' + lv.bestIntegrity + '.' : (lv.bestWave ? 'Maior onda alcançada: ' + lv.bestWave + '.' : 'Fase ainda não concluída.');
       this.showScreen('brief');
@@ -95,7 +103,7 @@
         const lvl = d.workshop[up.id], maxed = lvl >= up.max, cost = maxed ? 0 : up.costs[lvl];
         const el = document.createElement('div'); el.className = 'entry';
         let pips = ''; for (let i = 0; i < up.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
-        el.innerHTML = artIcon(({scrap:'income',integrity:'armor',damage:'damage'})[up.id]) + '<div class="entry-body"><h4>' + up.name + '</h4><p>' + up.desc + '</p><div class="pips">' + pips + '</div>' +
+        el.innerHTML = '<div class="entry-body"><h4>' + up.name + '</h4><p>' + up.desc + '</p><div class="pips">' + pips + '</div>' +
           '<p class="muted">Atual: ' + (lvl ? up.fmt(lvl) : 'nenhum bônus') + '</p></div>';
         const btn = document.createElement('button'); btn.className = 'btn small' + (maxed ? ' dark' : '');
         btn.innerHTML = maxed ? 'Nível máximo' : 'Melhorar ' + ico('gear') + ' ' + cost;
@@ -250,7 +258,7 @@
         const cost = SB.Upgrades.nextCost(t);
         h += '<div class="tp-specs">';
         for (const s of SB.Upgrades.specList(t.type)) {
-          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span>' + artIcon(({pierce:'pierce',turbo:'rapid',wide:'splash',fire:'burn',chain:'chain',static:'slow'})[s.id]) + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
+          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span>' + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
         }
         h += '</div>';
       } else if (t.level < 4) {
@@ -269,6 +277,16 @@
       set('scrap', 'hud-scrap', e.scrap); set('ether', 'hud-ether', e.ether);
       set('wave', 'hud-wave', game.waves.next + '/' + game.waves.total); set('left', 'hud-left', game.enemiesLeft);
       const w = game.waves, wb = $('btn-wave');
+      $('station-controls').hidden = !game.map.routes;
+      if (game.map.routes) {
+        const gate = $('gate-switch');
+        gate.disabled = SB.App.paused || !game.canStartWave() || w.next === 0;
+        set('gate', 'gate-switch', game.gate === 'yard' ? 'Portão: pátio ⇄' : 'Portão: corredor ⇄');
+        const cleared = w.cleared.filter(Boolean).length;
+        const wave = game.map.waves[w.next];
+        const preview = wave && game.canStartWave() ? ' · ' + wave.groups.map(g => g.n + '× ' + SB.ENEMIES[g.t].name).join(' + ') : '';
+        set('pressure', 'station-report', 'Pressão ' + Math.round(100 * cleared / w.total) + '%' + preview);
+      }
       let label = 'Onda ' + (w.next + 1), dis = false;
       if (w.allStarted) { label = 'Última onda'; dis = true; }
       else if (!game.canStartWave()) { label = 'Onda ' + w.next + '…'; dis = true; }
@@ -302,10 +320,12 @@
       card.className = 'card result-card ' + (win ? 'win' : 'lose');
       $('result-title').textContent = win ? 'Vitória!' : 'Derrota';
       $('result-sub').textContent = win ? 'O Setor Industrial 01 está seguro. O Triturador caiu.' : 'A base caiu diante dos Devoradores.';
+      $('result-next').hidden = !win || this.game.map !== SB.MAP;
+      if (win && this.game.map === SB.STATION) $('result-sub').textContent = 'Os mineiros chegam a Ferrugem Alta. No livro de circulação, uma composição recebeu ordem de entrar na mina onze minutos após a parada geral. O operador reconhece a assinatura. “É minha letra. Só me deixa tirar o pessoal do trem primeiro.”';
       $('result-stars').innerHTML = win ? this.starsHtml(res.stars) : '';
       const rows = win
         ? [['Integridade restante', res.integrity + '/' + res.maxIntegrity], ['Sucata obtida', res.scrap], ['Éter obtido', res.ether], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]]
-        : [['Ondas alcançadas', res.wave + '/' + SB.WAVES.length], ['Sucata obtida', res.scrap], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]];
+        : [['Ondas alcançadas', res.wave + '/' + this.game.waves.total], ['Sucata obtida', res.scrap], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]];
       $('result-list').innerHTML = rows.map((r) => '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>').join('');
       $('result-again').textContent = win ? 'Jogar Novamente' : 'Tentar Novamente';
       this.showScreen('result');

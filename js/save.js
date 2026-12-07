@@ -27,11 +27,12 @@
 
   function validateRun(r) {
     if (!r || typeof r !== 'object' || !Array.isArray(r.towers)) return null;
+    const map = SB.mapFor(r.mapId);
     const towers = [];
     const used = new Set();
     for (const t of r.towers) {
       if (!t || typeof t.type !== 'string' || !hasOwn(SB.TOWERS, t.type) || used.has(t.slot)) continue;
-      if (!SB.MAP.slots.some((s) => s.id === t.slot)) continue;
+      if (!map.slots.some((s) => s.id === t.slot)) continue;
       const def = SB.TOWERS[t.type];
       const level = Math.round(num(t.level, 1, 4, 1));
       const spec = level >= 3 && typeof t.spec === 'string' && hasOwn(def.specs, t.spec) ? t.spec : null;
@@ -41,12 +42,13 @@
     }
     const maxIntegrity = Math.round(num(r.maxIntegrity, 1, 99, SB.CONFIG.baseIntegrity));
     return {
+      mapId: map.id, gate: map.routes && r.gate === 'corridor' ? 'corridor' : 'yard',
       towers,
       scrap: Math.floor(num(r.scrap, 0, 999999, 0)),
       ether: Math.floor(num(r.ether, 0, 999, 0)),
       maxIntegrity,
       integrity: Math.round(num(r.integrity, 1, maxIntegrity, maxIntegrity)),
-      nextWave: Math.round(num(r.nextWave, 0, SB.WAVES.length - 1, 0)),
+      nextWave: Math.round(num(r.nextWave, 0, map.waves.length - 1, 0)),
       earnedScrap: Math.floor(num(r.earnedScrap, 0, 9999999, 0)),
       earnedEther: Math.floor(num(r.earnedEther, 0, 9999, 0)),
       kills: Math.floor(num(r.kills, 0, 999999, 0)),
@@ -69,7 +71,7 @@
           done: !!l.done,
           stars: Math.round(num(l.stars, 0, 3, 0)),
           bestIntegrity: Math.round(num(l.bestIntegrity, 0, 99, 0)),
-          bestWave: Math.round(num(l.bestWave, 0, SB.WAVES.length, 0)),
+          bestWave: Math.round(num(l.bestWave, 0, SB.mapFor(id).waves.length, 0)),
           wins: Math.floor(num(l.wins, 0, 99999, 0))
         };
       }
