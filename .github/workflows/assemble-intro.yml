@@ -1,0 +1,19 @@
+name: Assemble approved intro media
+on:
+  push:
+    branches: [build/intro-v2-transfer-086]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and store video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat transfer/part-* > "$RUNNER_TEMP/intro.mp4"
+          echo "47c5ad8a1a8e2b158d21791a5b25a6513803f7c56d2c3d916bdaacfccb0a981c  $RUNNER_TEMP/intro.mp4" | sha256sum -c -
+          base64 -w0 "$RUNNER_TEMP/intro.mp4" | jq -Rs '{encoding:"base64",content:.}' | gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha | grep -Fx 28ce73cdbf8246b84b1d5e87618eff95ef34f5e9
