@@ -89,7 +89,7 @@
   const corridor = new Path([[0, 400], [740, 400], [740, 270], [190, 270], [190, 145], [855, 145]]);
   SB.STATION = {
     id: 'estacao-ultimo-turno-02', name: 'Estação do Último Turno', subtitle: 'Setor Ferroviário 02',
-    brief: '“O manômetro subiu. Faz dez anos que eu espero esse ponteiro mexer.” Defenda os mineiros por seis ondas enquanto a locomotiva ganha pressão. A partir da segunda, escolha o portão antes de iniciar. Vespas voam direto à plataforma.',
+    brief: '“O manômetro subiu. Faz dez anos que eu espero esse ponteiro mexer.” Defenda os mineiros por seis ondas enquanto a locomotiva ganha pressão. A partir da segunda, escolha o portão antes de iniciar. Vespas voam direto à plataforma. O Condensador da equipe de freios ajuda contra o enxame terrestre.',
     routes: { yard, corridor }, ground: yard,
     air: new Path([[-40, 180], [360, 105], [670, 175], [855, 145]]),
     slots: [{ id: 0, x: 402, y: 252 }, { id: 1, x: 610, y: 210 }, { id: 2, x: 735, y: 185 }],
@@ -118,7 +118,7 @@
   }
   const bridge = railSector({
     id: 'ponte-contrapesos-03', name: 'Ponte dos Contrapesos', subtitle: 'Setor Ferroviário 03',
-    brief: 'O operador aponta a ponte usada pelo trem da mina. Enquanto a equipe trava os contrapesos, as duas galerias se abrem alternadamente. Veja o trilho aceso e construa onde os caminhos se encontram.',
+    brief: 'O operador aponta a ponte usada pelo trem da mina. Enquanto a equipe trava os contrapesos, as duas galerias se abrem alternadamente. Veja o trilho aceso e construa onde os caminhos se encontram. Os vigias ouviram Sibilantes. O Condensador freia as arrancadas e o Farol marca alvos resistentes.',
     victory: 'A ponte suporta a locomotiva. Sob a placa do último contrapeso, o engenheiro encontra a cópia de uma ordem de retirada. O número do comboio coincide com o registro da estação.',
     automatic: true, objective: 'Travessia', waves: [wave(8,0,0),wave(7,1,0),wave(5,0,4),wave(12,2,0),wave(9,2,4),wave(4,4,5),wave(19,7,10)]
   }, [[0,320],[505,320],[505,225],[295,225],[295,145],[855,145]],
@@ -126,13 +126,20 @@
      [[394,254],[585,208],[735,185]]);
   const junction = railSector({
     id: 'entroncamento-mina-04', name: 'Entroncamento da Mina', subtitle: 'Setor Ferroviário 04',
-    brief: 'O último desvio leva ao abrigo da mina. Restam duas cargas de vapor para mudar o portão. Examine a previsão antes de cada onda. A carga só é usada quando você inicia a onda com uma rota diferente.',
+    brief: 'O último desvio leva ao abrigo da mina. Restam duas cargas de vapor para mudar o portão. Examine a previsão antes de cada onda. Rebitadores podem reparar a coluna. A carga só é usada quando você inicia a onda com uma rota diferente.',
     victory: 'O engenheiro traz o último grupo do abrigo para Ferrugem Alta. O operador enfim explica os onze minutos: abriu o desvio para buscar a equipe que ainda estava lá embaixo. No livro, o engenheiro acrescenta os nomes de quem voltou. A linha está segura. A causa do Grande Silêncio continua em aberto.',
     switches: 2, objective: 'Evacuação', waves: [wave(9,0,0),wave(9,1,0),wave(6,0,5),wave(12,2,2),wave(4,4,0),wave(13,1,6),wave(9,5,8),wave(18,10,15)]
   }, [[0,330],[490,330],[490,215],[280,215],[280,145],[855,145]],
      [[0,400],[710,400],[710,275],[215,275],[215,145],[855,145]],
      [[420,275],[621,241],[755,217]]);
   SB.WORLD_ONE = [SB.MAP, SB.STATION, bridge, junction];
+  bridge.waves[2].groups.push({t:'sprinter',n:3,gap:1.8,at:3});
+  bridge.waves[5].groups.push({t:'sprinter',n:4,gap:1.1,at:7});
+  junction.waves[2].groups.push({t:'riveter',n:1,gap:1,at:2});
+  junction.waves[4].groups.push({t:'riveter',n:2,gap:3,at:5});
+  junction.waves[6].groups.push({t:'sprinter',n:4,gap:1.4,at:4});
+  junction.waves[7].groups.push({t:'riveter',n:2,gap:4,at:5});
+  SB.towersFor = map => SB.TOWER_ORDER.filter(id => (SB.TOWERS[id].sector || 1) <= SB.WORLD_ONE.indexOf(map) + 1);
   SB.mapFor = id => SB.WORLD_ONE.find(map => map.id === id) || SB.MAP;
   SB.availableSectors = () => {
     const firstLocked = SB.WORLD_ONE.findIndex(map => !SB.Save.level(map.id).done);

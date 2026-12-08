@@ -1,13 +1,15 @@
-# STEAMBOUND — v0.7.0 · Linha de Ferrugem
+# STEAMBOUND — v0.8.0 · Linha de Ferrugem
 
 Tower Defense 2D Steampunk em **HTML5 + CSS3 + JavaScript nativo + Canvas 2D**. Campanha offline e salvamento online opcional no Supabase.
 Feito para o navegador do celular Android, em **paisagem**, com controles por toque.
+
+[Roadmap oficial](docs/ROADMAP.md) · [Relatório da expansão](docs/RELATORIO-v0.8.0.md)
 
 [Relatório da campanha, testes e contas online](docs/MUNDO-1-v0.7.0.md)
 
 ## Documento mestre e direção de desenvolvimento
 
-- [GDD mestre 2.1](docs/GDD.md): design, baseline, histórico e protocolo de continuidade.
+- [GDD mestre 2.2](docs/GDD.md): design, baseline, histórico e protocolo de continuidade.
 - [Estação do Último Turno](docs/estacao-ultimo-turno.md) é o segundo setor. Vença Ferrugem Alta para liberar a missão de seis ondas, dois portões e uma locomotiva para evacuar os mineiros.
 - Torres, Devoradores, menu e efeitos voltam ao Canvas 2D procedural da v0.3.0.
 

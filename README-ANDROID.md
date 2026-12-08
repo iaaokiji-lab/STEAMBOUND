@@ -7,7 +7,7 @@ Na aba **Actions → Build Android APK**, abra a execução desejada. A execuç�
 | Origem | Geração e teste |
 | --- | --- |
 | Pull request para `main` | APK debug em `STEAMBOUND-Android-debug`, com teste de interface no emulador |
-| Push ou execução manual em `main` | APK de distribuição em `STEAMBOUND-distribuicao`, verificado e testado sobre o APK 0.6.0 |
+| Push ou execução manual em `main` | APK de distribuição em `STEAMBOUND-distribuicao`, verificado e testado sobre o APK 0.7.0 |
 | Execução manual com `validate_signed` | APK assinado para teste interno, sem criar uma release |
 | Tag `vX.Y.Z` apontando para o histórico de `main` | Publicação em Releases após aprovação do mesmo APK assinado no emulador |
 
@@ -31,7 +31,7 @@ npx cap open android      # Build ▸ Build Bundle(s)/APK(s) ▸ Build APK(s)
 O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk` (renomeie para `STEAMBOUND-Android-debug.apk`).
 
 ## Como verificar de verdade (runtime real do Capacitor)
-**1. Automático no GitHub.** Em *Actions → execução → Artifacts*, baixe `emulator-test-resultado` para consultar os passos, capturas e logcat. O teste opera o jogo por toques e teclas Android e verifica paisagem, plugin App, Voltar, Home e retomada. Quando há APK assinado, o teste cria uma partida em 0.6.0, atualiza com `adb install -r` e verifica se *Continuar* carrega a partida.
+**1. Automático no GitHub.** Em *Actions → execução → Artifacts*, baixe `emulator-test-resultado` para consultar os passos, capturas e logcat. O teste opera o jogo por toques e teclas Android e verifica paisagem, plugin App, Voltar, Home e retomada. Quando há APK assinado, o teste cria uma partida em 0.7.0, atualiza com `adb install -r` e verifica se *Continuar* carrega a partida.
 
 **2. Dispositivo de teste sem instalação do STEAMBOUND.** Use `bash tools/emulator-smoke-test.sh APK [APK-BASE]`, com ADB, JDK 17 e SDK Android 34. O script instala um APK auxiliar que mantém a sessão de acessibilidade aberta durante os testes. O script interrompe o teste quando encontra uma instalação prévia. Em um aparelho físico, confirme o aviso de tela cheia do Android caso apareça.
 

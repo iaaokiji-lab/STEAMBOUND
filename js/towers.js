@@ -52,7 +52,7 @@
         const dx = e.x - this.x, dy = e.y - py;
         const lim = range + e.r * 0.5;
         if (dx * dx + dy * dy > lim * lim) continue;
-        const p = e.progress();
+        const p = this.type === 'beacon' ? e.hp : e.progress();
         if (p > bp) { bp = p; best = e; }
       }
       return best;
@@ -112,6 +112,21 @@
     fire(target) {
       const g = this.game, m = this.muzzle(), mf = this.muzzleFx();
       this.shots++;
+      if (this.type === 'condenser') {
+        const center = this.pivot(), s = this.stats;
+        for (const e of g.enemies) {
+          if (!e.alive || e.flying || Math.hypot(center.x-e.x,center.y-e.y) > s.range + e.r*0.5) continue;
+          const slow = s.slow || {mul:0.65,dur:1.6};
+          e.applySlow(slow.mul, slow.dur); e.damage(s.dmg, 'explosive');
+        }
+        g.fx.ring(center.x,center.y,s.range,'#bde7e2',0.4);
+        this.flash = 0.2; g.emit('shot',{type:'cannon',tower:this}); return;
+      }
+      if (this.type === 'beacon') {
+        target.damage(this.stats.dmg, 'electric'); target.markTime = 2;
+        g.fx.arc([{x:this.x,y:this.y-48},{x:target.x,y:target.y}]);
+        this.flash = 0.2; g.emit('shot',{type:'tesla',tower:this}); return;
+      }
       if (this.type === 'gatling') {
         g.projectiles.fireBullet(this, target, m.x, m.y);
         this.recoil = 1; this.flash = 0.05; this.spin = 1; this.kick = 1;

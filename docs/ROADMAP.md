@@ -1,0 +1,30 @@
+# Roadmap do STEAMBOUND
+
+Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento para decidir o próximo trabalho, o GDD para regras e cânone, e a última release para saber o que está disponível no Android. Atualizar o estado de um marco somente quando houver evidência de entrega. Os marcos futuros representam propostas de escopo, em ordem de prioridade.
+
+## Linha de base
+
+Mundo 1, Linha de Ferrugem: quatro setores, 31 ondas, cinco torres, seis Devoradores e 18 páginas de Diário. A campanha tem conclusão própria. O jogador pode repetir setores, evoluir a Oficina e recuperar uma campanha pelo backup local ou pela conta online por chave. O mistério do Coração de Vhaldria permanece aberto.
+
+## Marcos e critérios de passagem
+
+| Ordem | Objetivo para o jogador | Trabalho e dependências | Evidência para encerrar |
+|---|---|---|---|
+| Entregue · v0.7 | Completar a primeira linha ferroviária e retomar a campanha em outro aparelho. | Quatro setores, portões, contrapesos, cargas, epílogo, cofre Supabase. | Simulação de vitórias, restauração por chave entre clientes e APK assinado. |
+| v0.8 · conteúdo desta entrega | Aprender a combinar torres de apoio; entender quem mantém a linha viva. | Condensador, Farol, Sibilante, Rebitador, quatro testemunhos desbloqueáveis e Oficina atualizada. | Testes dos efeitos, disponibilidade por setor, descoberta no Diário e build instalável. |
+| Próximo · validação no celular | Construir cinco tipos de torre e ler a previsão sem perder a onda. | Testar dois tamanhos de tela em paisagem. Registrar setor, onda, torre escolhida e motivo da derrota. Testar troca de perfil e recuperação online em dois celulares. | Há ao menos duas composições viáveis documentadas nos setores 3 e 4. Nenhum controle fica inacessível e nenhuma campanha é sobrescrita ao recuperar. |
+| Depois · revisão do Mundo 1 | Perceber por que os reparos e as arrancadas mudam o resultado. | Usar as sessões anteriores para ajustar aviso, agrupamento, tempo de reparo ou posições. Alterar uma variável por rodada. | Jogadores identificam o sinal da habilidade, executam uma resposta e conseguem explicá-la após a partida. Saves v0.6–v0.8 continuam abrindo. |
+| Marco seguinte · protótipo do Mundo 2 | Investigar um destino indicado nos registros da ferrovia. | Aprovar a pergunta narrativa do novo arco. Prototipar um mapa com um único objetivo diferente e uma ameaça que interaja com duas torres existentes. | Uma missão completa, da seleção ao resultado e à retomada, jogável com o elenco já entregue. Aprovar a mecânica antes de produzir outras fases. |
+| Campanha ampliada | Concluir o segundo arco e voltar a qualquer setor anterior. | Escrever abertura, virada e resolução. Construir os encontros, adicionar evidências ao Diário e revisar a progressão permanente. | Desbloqueios, repetição, economia, epílogo e migração passam pela suíte. A publicação oferece um APK com a assinatura original. |
+
+## Próximo ciclo de trabalho
+
+1. **Design e narrativa.** Selecionar uma falha observada em teste. Registrar no GDD a regra atual, a mudança proposta, o trecho do Diário afetado e o que o jogador deverá conseguir fazer.
+2. **Protótipo e conteúdo.** Montar uma onda curta com defesa fixa e comparar o resultado antes e depois. Reutilizar o Canvas e o elenco existente até confirmar que a interação vale uma missão.
+3. **Integração.** Exercitar em conjunto briefing, combate, Oficina, Diário, derrota, vitória, troca de perfil e retomada. Recursos novos precisam de um estado legível antes e depois do desbloqueio.
+4. **Teste Android.** Usar uma partida antiga no emulador e uma sessão em aparelho físico. Registrar separadamente resultado automático, observação humana e pendência.
+5. **Publicação.** Atualizar versão, relatório e GDD no mesmo conjunto de mudanças. Conferir pacote, certificado, atualização sobre a versão anterior e APK disponível na release.
+
+## Perguntas que guiam o próximo mundo
+
+Quem recebeu a primeira mensagem da linha reaberta? Que parte do pedido o engenheiro consegue confirmar no terreno? Qual decisão durante a defesa muda o que pode ser resgatado? Responder a essas perguntas antes de fixar uma nova facção, chefe ou explicação para a origem dos Devoradores.

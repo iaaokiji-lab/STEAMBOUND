@@ -2,46 +2,69 @@
 (function () {
   'use strict';
   const SB=window.SB, $=id=>document.getElementById(id);
+  const RECORDS = [
+    ['ferrugem-alta-01','O sino sem badalo','Depois do Silêncio, os fundidores penduraram um aro de locomotiva no portão. Cada turno escolhe alguém para bater nele com uma chave. Voltei depois do ataque. O aro estava inteiro; a chave tinha entortado. Pedi que a deixassem assim.'],
+    ['estacao-ultimo-turno-02','A coluna dos ausentes','O operador me ensinou a ler o livro. A coluna estreita é para quem embarca. A larga, para quem falta. “É a que precisa de mais espaço”, disse. Na folha daquela noite, a coluna larga transbordava até a margem.'],
+    ['ponte-contrapesos-03','Duas marcas de giz','Os guardas desenham um risco branco no peso que sobe e um preto no que desce. Basta olhar da outra margem para saber qual galeria abriu. Copiei o sinal no meu mapa. O giz passa da mão de um turno para o outro, junto com a chave da ponte.'],
+    ['entroncamento-mina-04','A última ficha','Uma mulher que voltou do abrigo pediu a ficha de serviço do pai. Estava há dez anos no quadro dos atrasados. Ela virou a ficha para o lado de quem saiu do poço. Foi o primeiro nome que o operador me pediu para corrigir.']
+  ];
+  const FIELD_SPRITES = new Set(['condenser','beacon','sprinter','riveter']);
   const NOTES={
-    gatling:'Cadência alta. Segura enxames e ajuda contra alvos aéreos.',
-    cannon:'Lento, mas devastador. Ideal para Blindados e grupos compactos.',
-    tesla:'Descargas em cadeia. Excelente contra Vespas e para controle.',
+    condenser:'A primeira válvula ficava sob um banco da plataforma. O maquinista usava o sopro para soltar freios presos. Montei três no mesmo lastro: agora seguram um trecho inteiro da via.',
+    beacon:'Peguei emprestada a lanterna usada para ler trincas nos contrapesos. Sob sua luz, a equipe inteira enxerga onde a chapa cede.',
+    sprinter:'Contei três batidas do relógio antes do assobio. Na quarta, já estava embaixo da ponte. Com a válvula aberta, ouvi o assobio, mas ele continuou ao passo.',
+    riveter:'Quando um deles para junto de uma carapaça rachada, vejo o remendo brilhar. Procuro separar o reparador do resto da coluna.',
+    gatling:'O eixo veio do enrolador de cabos do portão. Enquanto ele gira, o vigia consegue ouvir o sino entre duas rajadas. Segura enxames e ajuda contra alvos aéreos.',
+    cannon:'O primeiro teste arrancou quatro rebites da plataforma. Desenhamos a marca do recuo no piso; ninguém mais fica atrás da culatra. Ideal para Blindados e grupos compactos.',
+    tesla:'À noite os mineiros contam os saltos da descarga para saber quantos ainda cruzam a galeria. Excelente contra Vespas e para controle.',
     arsenal:'Uso as três máquinas em conjunto: a Metralhadora contém o enxame, o Canhão elimina as maiores ameaças e a Tesla controla o campo com descargas em cadeia.',
-    crawler:'Sozinho, é frágil. Em enxame, sobrecarrega minhas defesas lentas.',
-    armored:'Os tiros rápidos pouco fazem contra a carapaça de escória. As explosões são mais eficazes.',
-    wasp:'Passa por cima das rotas. Meu canhão não a alcança; as descargas elétricas a derrubam.',
-    boss:'Cada pisada silencia as torres próximas. Preciso manter a defesa funcionando fora do alcance do impacto.'
+    crawler:'Encontrei rastros sob os dormentes antes de ver o primeiro. Sozinho, é frágil. Em enxame, sobrecarrega minhas defesas lentas.',
+    armored:'As placas que recolhi esfriaram em camadas, como escória no fundo de uma panela de fundição. Os tiros rápidos pouco fazem contra a carapaça de escória. As explosões são mais eficazes.',
+    wasp:'Perdi o primeiro sinal quando olhei só para os trilhos. A sombra chega às janelas antes do enxame. Passa por cima das rotas. Meu canhão não a alcança; as descargas elétricas a derrubam.',
+    boss:'A agulha do manômetro caiu a zero antes que o casco aparecesse atrás da fundição. Cada pisada silencia as torres próximas. Preciso manter a defesa funcionando fora do alcance do impacto.'
   };
-  const TACTICS={crawler:'Priorizar cadência e dano em área.',armored:'Usar o Canhão de Pressão.',wasp:'Manter cobertura aérea com Tesla ou Metralhadora.',boss:'Pisada a cada 7 s; raio 125; torres desativadas por 2,2 s.'};
+  const TACTICS={crawler:'Priorizar cadência e dano em área.',armored:'Usar o Canhão de Pressão.',wasp:'Manter cobertura aérea com Tesla ou Metralhadora.',sprinter:'Abra o pulso do Condensador no ponto de convergência.',riveter:'Use o Farol para concentrar dano e quebrar a formação.',boss:'Pisada a cada 7 s; raio 125; torres desativadas por 2,2 s.'};
   const ASSET='assets/images/diary/';
   const number=n=>String(n).replace('.',',');
   function pages(){
-    return [{kind:'cover',id:'cover'},...SB.TOWER_ORDER.map(id=>({kind:'tower',id})),{kind:'arsenal',id:'arsenal'},...Object.keys(SB.ENEMIES).map(id=>({kind:'enemy',id})),{kind:'world',id:'world'}];
+    return [{kind:'cover',id:'cover'},...SB.TOWER_ORDER.map(id=>({kind:'tower',id})),{kind:'arsenal',id:'arsenal'},...Object.keys(SB.ENEMIES).map(id=>({kind:'enemy',id})),{kind:'world',id:'world'},...RECORDS.map(([sector])=>({kind:'dispatch',id:sector}))];
   }
   // Função pura: nenhuma entrada oculta expõe nome, arte ou estatísticas.
-  function describe(page,seen){
+  function describe(page,seen,levels = {}){
     const {kind,id}=page;
+    if(kind==='dispatch'){
+      if(!levels[id]?.done)return {kind:'dispatch',chapter:'Caderno da linha',title:'Folha por preencher',description:'Conclua este setor para registrar o testemunho.'};
+      const record = RECORDS.find(row=>row[0]===id);
+      return {kind,chapter:'Caderno da linha',title:record[1],description:record[2]};
+    }
     if(kind==='enemy'&&!(seen&&seen[id]))return {kind:'locked',chapter:'Devoradores',title:'Registro desconhecido',description:'Enfrente esta criatura em batalha para registrá-la no diário.'};
     if(kind==='tower'){
       const d=SB.TOWERS[id], l=d.levels[0];
-      return {kind,chapter:'Arsenal • Torres',title:d.name,art:id,note:NOTES[id],description:d.desc,stats:[['Custo',d.cost+' Sucata'],['Dano I',l.dmg],['Recarga I',number(l.cd)+' s'],['Alcance I',l.range],['Alvos',d.air?'Solo e ar':'Solo'],['Dano',d.damageLabel]],heading:'Especializações • nível III',items:Object.values(d.specs).map(s=>s.name)};
+      return {kind,chapter:'Arsenal • Torres',title:d.name,art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:d.desc,stats:[['Custo',d.cost+' Sucata'],['Dano I',l.dmg],['Recarga I',number(l.cd)+' s'],['Alcance I',l.range],['Alvos',d.air?'Solo e ar':'Solo'],['Dano',d.damageLabel]],heading:'Especializações • nível III',items:Object.values(d.specs).map(s=>s.name)};
     }
     if(kind==='enemy'){
       const d=SB.ENEMIES[id], names={bullet:'Cinético',explosive:'Explosivo',electric:'Elétrico'};
       const res=Object.entries(d.res).filter(([k,v])=>v!==0&&!(d.flying&&k==='explosive')).map(([k,v])=>names[k]+': '+(v>0?'resiste a ':'recebe +')+Math.round(Math.abs(v)*100)+'%'+(v<0?' de dano':''));
       if(d.flying)res.push('Canhão não atinge alvos aéreos.');
       if(d.slowResist)res.push('Resistência à lentidão: '+Math.round(d.slowResist*100)+'%.');
-      return {kind,chapter:'Devoradores',title:d.name,art:id,note:NOTES[id],description:d.lore,tactic:TACTICS[id],stats:[['Vida',d.hp],['Velocidade',d.speed],['Rota',d.flying?'Voadora':'Terrestre'],['Dano à base',d.baseDamage],['Recompensa',d.reward.scrap+' Sucata'+(d.reward.ether?' + '+d.reward.ether+' Éter':'')]],heading:'Resistências e fraquezas',items:res.length?res:['Sem resistências especiais.']};
+      return {kind,chapter:'Devoradores',title:d.name,art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:d.lore,tactic:TACTICS[id],stats:[['Vida',d.hp],['Velocidade',d.speed],['Rota',d.flying?'Voadora':'Terrestre'],['Dano à base',d.baseDamage],['Recompensa',d.reward.scrap+' Sucata'+(d.reward.ether?' + '+d.reward.ether+' Éter':'')]],heading:'Resistências e fraquezas',items:res.length?res:['Sem resistências especiais.']};
     }
-    if(kind==='arsenal')return {kind,chapter:'Arsenal • Estratégia',title:'Arsenal de defesa',art:id,note:NOTES[id],description:'Três famílias de torres, quatro níveis e dois caminhos de especialização por família.',heading:'Caminhos de especialização',items:SB.TOWER_ORDER.map(t=>SB.TOWERS[t].short+' — '+Object.values(SB.TOWERS[t].specs).map(s=>s.name).join(' / '))};
-    if(kind==='world')return {kind,chapter:'Vhaldria',title:'O mundo após o Silêncio',description:'Éter — energia extraída das profundezas, combustível de cidades, trens e autômatos.',items:['O Grande Silêncio — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.','Cidades-fortaleza — últimos refúgios dos sobreviventes, defendidos por engenheiros como você.']};
-    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — três torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
+    if(kind==='arsenal')return {kind,chapter:'Arsenal • Estratégia',title:'Arsenal de defesa',art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:'Cinco famílias de torres, quatro níveis e dois caminhos de especialização por família.',heading:'Caminhos de especialização',items:SB.TOWER_ORDER.map(t=>SB.TOWERS[t].short+' — '+Object.values(SB.TOWERS[t].specs).map(s=>s.name).join(' / '))};
+    if(kind==='world')return {kind,chapter:'Vhaldria',title:'O mundo após o Silêncio',description:'Éter — energia extraída das profundezas, combustível de cidades, trens e autômatos.',items:['O Grande Silêncio — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.','Cidades-fortaleza — em Ferrugem Alta, a troca de turno começa quando o aro de uma roda bate no portão. O telégrafo e as fichas de ponto voltaram ao serviço antes dos relógios da praça.',
+      'Oficina — na bancada há três gavetas. A Sucata volta à fundição para a defesa desta operação. Os recipientes de Éter ficam lacrados até uma especialização. As Engrenagens pagam ajustes que ficam na bancada para o turno seguinte.',
+      'Linha de Ferrugem — o engenheiro guarda depoimentos na ordem em que consegue verificá-los. As quatro folhas seguintes se completam quando cada setor é salvo.']};
+    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — cinco torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
   }
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function fill(root,model){
     const art=el('div','diary-leaf diary-art'), paper=el('article','diary-leaf diary-paper');
     const emblem=()=>{const a=el('div','diary-cover-art');a.append(el('div','diary-seal',model.kind==='locked'?'?':'⚙'),el('strong','',model.kind==='locked'?'Não catalogado':'STEAMBOUND'),el('span','',model.kind==='locked'?'Aguardando descoberta':model.kind==='world'?'VHALDRIA':'DIÁRIO DE CAMPO'));art.replaceChildren(a);};
-    if(model.art){const img=el('img');img.alt='Prancha ilustrada: '+model.title;img.src=ASSET+model.art+'.webp';img.addEventListener('error',emblem,{once:true});art.append(img);}else emblem();
+    if(model.art){const img=el('img');img.alt='Prancha ilustrada: '+model.title;img.src=ASSET+model.art+'.webp';img.addEventListener('error',emblem,{once:true});art.append(img);}else if(model.sketch){
+      const cv=el('canvas','diary-sketch'); cv.width=cv.height=220;
+      cv.setAttribute('role','img'); cv.setAttribute('aria-label',model.title);
+      const draw=model.kind==='tower'?SB.Sprites.towerIcon:SB.Sprites.enemyIcon;
+      draw(cv.getContext('2d'),model.sketch,220); art.append(cv);
+    }else emblem();
     paper.append(el('div','diary-kicker',model.chapter),el('h3','',model.title));
     if(model.note)paper.append(el('p','diary-note','“'+model.note+'”'));
     paper.append(el('p','',model.description));
@@ -62,10 +85,10 @@
       turn=page.cloneNode(true);turn.removeAttribute('id');turn.setAttribute('aria-hidden','true');turn.classList.add('diary-turn',target>old?'forward':'backward');book.append(turn);
       const snapshot=turn;timer=setTimeout(()=>{if(turn===snapshot)clearTurn();},480);
     }
-    index=target;const m=describe(entries[index],SB.Save.data.seen.enemies);fill(page,m);
+    index=target;const m=describe(entries[index],SB.Save.data.seen.enemies,SB.Save.data.levels);fill(page,m);
     $('diary-count').textContent=(index+1)+' / '+entries.length+' · '+m.chapter;
     $('diary-prev').disabled=index===0;$('diary-next').disabled=index===entries.length-1;
-    const chapter=m.kind==='tower'||m.kind==='arsenal'?'towers':m.kind==='enemy'||m.kind==='locked'?'enemies':m.kind;
+    const chapter=m.kind==='tower'||m.kind==='arsenal'?'towers':m.kind==='enemy'||m.kind==='locked'?'enemies':m.kind==='dispatch'?'world':m.kind;
     for(const c of ['cover','towers','enemies','world'])$('diary-'+c).setAttribute('aria-pressed',String(c===chapter));
   }
   function navigate(n){if(n<0||n>=entries.length||n===index)return;SB.Audio.play('click');render(n,true);}

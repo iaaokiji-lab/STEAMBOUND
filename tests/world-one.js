@@ -1,11 +1,12 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const SB = require('./loadcore')(path.resolve(__dirname, '..'));
+for (const plan of [[[0,'cannon'],[2,'gatling'],[1,'tesla']], [[0,'cannon'],[2,'gatling'],[1,'condenser']], [[0,'cannon'],[2,'gatling'],[1,'beacon']]]) {
 for (const map of SB.WORLD_ONE.slice(2)) {
   const game = new SB.Game();
   game.newRun({ mapId: map.id });
   assert.equal(game.switchGate(), false);
-  const plan = [[0,'cannon'],[2,'gatling'],[1,'tesla']];
+
   let tick = 0;
   while (!game.ended && tick++ < 60000) {
     for (const [slot,type] of plan) {
@@ -36,9 +37,10 @@ for (const map of SB.WORLD_ONE.slice(2)) {
   }
   assert.equal(game.state, 'won', map.name);
   assert.equal(game.wave, map.waves.length);
-  console.log(map.name, 'vitória, integridade', game.integrity);
+  console.log(map.name, plan[2][1], 'vitória, integridade', game.integrity);
 }
 
+}
 const levels = SB.Save.data.levels;
 for (const [i, sector] of SB.WORLD_ONE.entries()) {
   assert.equal(SB.availableSectors().length, i + 1);

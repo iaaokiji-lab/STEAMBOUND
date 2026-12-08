@@ -4,7 +4,7 @@
   'use strict';
   const SB = (window.SB = window.SB || {});
 
-  SB.VERSION = '0.7.0';
+  SB.VERSION = '0.8.0';
   SB.WORLD = { w: 960, h: 480 };
 
   SB.CONFIG = {
@@ -82,11 +82,43 @@
       }
     }
   };
-  SB.TOWER_ORDER = ['gatling', 'cannon', 'tesla'];
+  SB.TOWERS.condenser = {
+    id:'condenser', name:'Condensador de Lastro', short:'Lastro', cost:75, sector:2,
+    damageType:'explosive', damageLabel:'Pressão', air:false, ground:true,
+    desc:'Descarrega vapor ao redor da base. Cada pulso freia todos os alvos terrestres no alcance por 1,6 s.',
+    levels:[{dmg:9,cd:2,range:96},{dmg:15,cd:1.9,range:104},{dmg:20,cd:1.8,range:112},{dmg:26,cd:1.7,range:120}],
+    up:SB.TOWERS.gatling.up,
+    specs:{
+      ballast:{name:'Válvula de retenção',desc:'Aumenta a intensidade e a duração da lentidão.',mods:{slow:{mul:0.48,dur:2}},supreme:{slow:{mul:0.40,dur:2.4}}},
+      piston:{name:'Pistão duplo',desc:'Encurta o intervalo entre pulsos.',mods:{cdMul:0.70},supreme:{cdMul:0.55}}
+    }
+  };
+  SB.TOWERS.beacon = {
+    id:'beacon', name:'Farol de Inspeção', short:'Farol', cost:85, sector:3,
+    damageType:'electric',damageLabel:'Elétrico',air:true,ground:true,
+    desc:'Foca o alvo com mais vida no alcance. A marca aumenta em 25% o dano direto recebido por 2 s.',
+    levels:[{dmg:13,cd:1.8,range:148},{dmg:18,cd:1.7,range:154},{dmg:25,cd:1.6,range:160},{dmg:32,cd:1.5,range:170}],
+    up:SB.TOWERS.tesla.up,
+    specs:{
+      lens:{name:'Lente de arco',desc:'Concentra a descarga e aumenta o dano direto.',mods:{dmgMul:1.6},supreme:{dmgMul:2.1}},
+      shutter:{name:'Obturador rápido',desc:'Renova a marca com maior frequência.',mods:{cdMul:0.65},supreme:{cdMul:0.48}}
+    }
+  };
+  SB.TOWER_ORDER = ['gatling', 'cannon', 'tesla', 'condenser', 'beacon'];
   SB.LEVEL_NAMES = ['I', 'II', 'III', 'IV'];
 
   /* res: >0 resistência, <0 fraqueza. slowResist reduz efeito de lentidão. */
   SB.ENEMIES = {
+    sprinter: {
+      id:'sprinter',name:'Sibilante',hp:90,speed:62,r:10,flying:false,
+      reward:{scrap:5,ether:0},baseDamage:1,res:{bullet:0,explosive:0,electric:-0.1},
+      lore:'O vigia da ponte reconhece o assobio antes de ver as patas. A cada quatro segundos, a criatura dispara por um segundo. A lentidão interrompe a arrancada enquanto dura.'
+    },
+    riveter: {
+      id:'riveter',name:'Rebitador',hp:240,speed:38,r:15,flying:false,
+      reward:{scrap:10,ether:0},baseDamage:2,res:{bullet:0.2,explosive:-0.15,electric:0},
+      lore:'No pátio da mina, ouvi três pancadas e vi uma placa voltar ao lugar. A cada três segundos repara até 28 de vida de outro aliado ferido a até 80 unidades.'
+    },
     crawler: {
       id: 'crawler', name: 'Rastejante', hp: 75, speed: 58, r: 11, flying: false,
       reward: { scrap: 4, ether: 0 }, baseDamage: 1,

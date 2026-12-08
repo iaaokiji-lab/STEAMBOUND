@@ -206,7 +206,22 @@
       ctx.globalAlpha = fl; circ(ctx, 0, sy, 7, '#fff'); ctx.globalAlpha = 1;
     }
   }
-  const TOWER_DRAW = { gatling, cannon, tesla };
+  function condenser(ctx,t,time) {
+    fillRR(ctx,-23,-12,46,15,4,'#7a6642','#292827');
+    for (const x of [-14,0,14]) {
+      fillRR(ctx,x-6,-38,12,28,5,'#51817e','#282d29');
+      fillRR(ctx,x-7,-37 + Math.sin(time*4+x)*2,14,5,2,'#bcab76','#39352d');
+    }
+    circ(ctx,0,-21,7,t.flash>0?'#edfff5':'#d3bb8a');
+  }
+  function beacon(ctx,t,time) {
+    fillRR(ctx,-20,-9,40,12,4,'#8e7147','#332b24');
+    fillRR(ctx,-6,-45,12,37,2,'#867353','#353026');
+    ctx.save(); ctx.translate(0,-45); ctx.rotate(t.aim);
+    fillRR(ctx,-12,-9,28,18,5,'#805e38','#352b22');
+    ell(ctx,15,0,5,8,t.flash>0?'#fff':'#82e3ea'); ctx.restore();
+  }
+  const TOWER_DRAW = { gatling, cannon, tesla, condenser, beacon };
 
   function drawTower(ctx, t, time) {
     ctx.save(); ctx.translate(t.x, t.y);
@@ -324,7 +339,18 @@
     ctx.fillStyle = '#ff3a2a'; ctx.beginPath(); ctx.moveTo(24, -28); ctx.lineTo(36, -26); ctx.lineTo(24, -22); ctx.closePath(); ctx.fill();
     circ(ctx, 29, -26, 2.4, '#ffd0a0');
   }
-  const ENEMY_DRAW = { crawler, armored, wasp, boss };
+  function sprinter(ctx,e) {
+    crawler(ctx,e);
+    const phase = (e.abilityTime || 0) % 4;
+    const glow = phase > 3 ? '#fff3a1' : phase > 2.4 ? '#ffaf4e' : '#b79454';
+    for (const x of [-9,-2,5]) fillRR(ctx,x,-13,3,9,1,glow,'#55492f');
+  }
+  function riveter(ctx,e) {
+    armored(ctx,e);
+    gear(ctx,-6,-9,8,7,e.anim*2,'#8bbb99','#395446');
+    fillRR(ctx,3,-14,14,5,2,'#bccbb5','#384e41');
+  }
+  const ENEMY_DRAW = { crawler, armored, wasp, boss, sprinter, riveter };
 
   function drawEnemy(ctx, e, alpha) {
     ctx.save();
@@ -337,6 +363,7 @@
     else { if (c < -0.1) { ctx.scale(-1, 1); ang = Math.PI - ang; } ctx.rotate(ang); }
     ENEMY_DRAW[e.type](ctx, e);
     if (e.slowT > 0) ell(ctx, 0, 0, e.r * 1.05, e.r * 0.75, 'rgba(110,190,255,0.32)');
+    if (e.markTime > 0) { ctx.strokeStyle='#ffda73'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,e.r+3,0,TAU); ctx.stroke(); }
     if (e.burnT > 0) {
       const f = Math.sin(e.anim * 25) * 2;
       ell(ctx, -3, -e.r * 0.7 + f, 4, 6, 'rgba(255,130,30,0.8)'); ell(ctx, 4, -e.r * 0.6 - f, 3, 5, 'rgba(255,220,80,0.8)');

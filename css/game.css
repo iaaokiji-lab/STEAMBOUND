@@ -66,3 +66,5 @@
 #gate-switch:disabled { opacity:.65; }
 .tp-stats .sb-stat-label { min-width:0; }
 .tp-btn .sb-action-label { justify-content:center; }
+#tower-bar { min-width: 0; overflow-x: auto; touch-action: pan-x; }
+#tower-bar .tcard, #ctrl-bar { flex-shrink: 0; }

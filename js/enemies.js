@@ -17,12 +17,14 @@
       this.slowT = 0; this.slowMul = 1;
       this.burnT = 0; this.burnDps = 0;
       this.hit = 0; this.showBar = 0;
+      this.abilityTime = 0; this.markTime = 0;
       this.stompT = def.stompEvery || 0;
       this.x = 0; this.y = 0; this.ang = 0;
       this.place();
     }
     offsetY() { return this.flying ? -26 : -this.r * 0.55; }
-    speedEff() { return this.def.speed * this.slowMul; }
+    speedEff() { const sprint = this.type === 'sprinter' && this.abilityTime % 4 >= 3 && this.slowT <= 0;
+      return this.def.speed * this.slowMul * (sprint ? 2 : 1); }
     progress() { return this.d / this.path.length; }
     place() {
       this.path.at(this.d, TMP);
@@ -38,6 +40,20 @@
     update(dt) {
       if (!this.alive) return;
       this.anim += dt;
+      this.markTime = Math.max(0, this.markTime - dt);
+      this.abilityTime += dt;
+      if (this.type === 'riveter' && this.abilityTime >= 3) {
+        this.abilityTime -= 3;
+        let ally = null;
+        for (const e of this.game.enemies) {
+          if (e === this || !e.alive || e.hp >= e.maxHp || Math.hypot(this.x-e.x,this.y-e.y)>80) continue;
+          if (!ally || e.hp/e.maxHp < ally.hp/ally.maxHp) ally = e;
+        }
+        if (ally) {
+          ally.hp = Math.min(ally.maxHp, ally.hp + 28);
+          this.game.fx.ring(ally.x, ally.y, 19, '#92e4a5', 0.4);
+        }
+      }
       if (this.slowT > 0) { this.slowT -= dt; if (this.slowT <= 0) this.slowMul = 1; }
       if (this.burnT > 0) {
         this.burnT -= dt;
@@ -63,7 +79,7 @@
       let res = this.def.res[type] || 0;
       if (res > 0 && o && o.armorPen) res = Math.max(0, res - o.armorPen);
       res = Math.min(SB.CONFIG.maxResist, Math.max(SB.CONFIG.minResist, res));
-      const dealt = amount * (1 - res);
+      const dealt = amount * (1 - res) * (this.markTime > 0 ? 1.25 : 1);
       this.hurt(dealt);
       this.hit = 0.12;
       return dealt;

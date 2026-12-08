@@ -24,4 +24,4 @@ for (const type of Object.keys(SB.ENEMIES)) {
   SB.Sprites.drawEnemy(ctx, enemy, 1);
   assert(shapes > before, type);
 }
-console.log('Três torres e quatro inimigos desenhados em Canvas 2D.');
+console.log('Cinco torres e seis inimigos desenhados em Canvas 2D.');

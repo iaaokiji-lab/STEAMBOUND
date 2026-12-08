@@ -1,10 +1,13 @@
 ---
 title: 'STEAMBOUND'
-subtitle: 'The Industrial Defense | Game Design Document — revisão 2.1'
+subtitle: 'The Industrial Defense | Game Design Document — revisão 2.2'
 lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
+**Revisão 2.2 · v0.8.0**  
+A referência atual de conteúdo é [Linha de Ferrugem ampliada](RELATORIO-v0.8.0.md). Esse capítulo faz parte do GDD e registra os dois novos Devoradores, as duas torres, os testemunhos por setor e as regras da marca, reparo, arrancada e pulso de pressão. O [roadmap do projeto](ROADMAP.md) é a fonte para prioridades, dependências e critérios de conclusão. As notas abaixo mantêm o histórico de cada versão.
+
 **Revisão 2.1 · Estado de desenvolvimento da v0.7.0**  
 O Mundo 1, Linha de Ferrugem, reúne Ferrugem Alta, Estação do Último Turno, Ponte dos Contrapesos e Entroncamento da Mina. São 31 ondas. A campanha combina a defesa clássica, escolha de portão, alternância obrigatória e um orçamento final de duas mudanças de rota. O Diário ilustrado, a Oficina e os perfis locais fazem parte do jogo. A conta online opcional salva e recupera campanhas por chave.
 

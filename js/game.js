@@ -101,7 +101,7 @@
     build(slotId, type) {
       const slot = this.map.slots.find((s) => s.id === slotId);
       const def = SB.TOWERS[type];
-      if (!slot || !def || this.ended) return { ok: false, reason: 'invalid' };
+      if (!slot || !def || !SB.towersFor(this.map).includes(type) || this.ended) return { ok: false, reason: 'invalid' };
       if (this.slotTower[slotId]) return { ok: false, reason: 'occupied' };
       if (!this.econ.spend({ scrap: def.cost })) return { ok: false, reason: 'scrap' };
       const t = new SB.Tower(this, slot, type, 1, null, def.cost);

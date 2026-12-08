@@ -106,6 +106,10 @@
 
     /* ---------- oficina ---------- */
     towerIconBadge(type) {
+      if (SB.TOWERS[type].sector) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+        cv.className = 'tower-badge'; SB.Sprites.towerIcon(cv.getContext('2d'),type,64); return cv;
+      }
       const el = document.createElement('span');
       el.className = 'ico sb-icon sb-i-' + type + ' tower-badge'; el.setAttribute('aria-hidden', 'true');
       return el;
@@ -207,8 +211,9 @@
     /* ---------- partida ---------- */
     enterGame(game) {
       this.game = game; this.armed = null; this.cache = {}; this.panelSig = '';
+      this.availableTowers = SB.towersFor(game.map);
       const bar = $('tower-bar'); bar.innerHTML = ''; this.cards = {};
-      for (const id of SB.TOWER_ORDER) {
+      for (const id of this.availableTowers) {
         const def = SB.TOWERS[id], b = document.createElement('button'); b.className = 'tcard';
         b.appendChild(this.towerIconBadge(id));
         const t = document.createElement('div');
@@ -283,7 +288,7 @@
         const cost = SB.Upgrades.nextCost(t);
         h += '<div class="tp-specs">';
         for (const s of SB.Upgrades.specList(t.type)) {
-          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span class="sb-action-label">' + ico('spec-' + s.id) + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
+          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span class="sb-action-label">' + ico(HUD_ICONS.has('spec-' + s.id) ? 'spec-' + s.id : 'upgrade') + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
         }
         h += '</div>';
       } else if (t.level < 4) {
@@ -319,7 +324,7 @@
       else label = 'Próxima onda ' + (w.next + 1);
       if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = label; wb.disabled = dis || SB.App.paused; }
       const sp = SB.App.speedLabel(); set('speed', 'btn-speed-label', sp);
-      for (const id of SB.TOWER_ORDER) {
+      for (const id of this.availableTowers) {
         const card = this.cards[id], poor = e.scrap < SB.TOWERS[id].cost;
         card.classList.toggle('poor', poor);
         card.classList.toggle('armed', this.armed === id);
