@@ -7,6 +7,9 @@ lang: pt-BR
 **Documento mestre de design e produção**  
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
+**Direção visual · v0.8.5 — The Living Iron Update**  
+Cada setor tem identidade própria: fundição e reservatórios em Ferrugem Alta; cobertura e relógio na Estação; torres e contrapesos na Ponte; guinchos e estruturas de extração no Entroncamento. As rotas e os encaixes existentes guiam a representação das passarelas, galerias e apoios; setas douradas seguem a rota ativa. Fumaça, mecanismos e luzes são decorativos e determinísticos, com efeitos reduzidos no modo de baixa qualidade. Os sinais do Sibilante respeitam lentidão e fase de arrancada; o Rebitador indica o ciclo de habilidade, sem prometer que existe alvo válido. O refinamento não altera cânone, geometria de colisão, alcance, ondas, economia ou saves. O CI do candidato artístico aprovou a suíte automatizada, testes de interface Chrome e execução Android debug (run 48115196695). A inspeção humana das capturas, a validação em aparelho físico e a confirmação da distribuição assinada da v0.8.5 permanecem pendentes neste registro.
+
 **Revisão 2.2 · v0.8.0**  
 A referência atual de conteúdo é [Linha de Ferrugem ampliada](RELATORIO-v0.8.0.md). Esse capítulo faz parte do GDD e registra os dois novos Devoradores, as duas torres, os testemunhos por setor e as regras da marca, reparo, arrancada e pulso de pressão. O [roadmap do projeto](ROADMAP.md) é a fonte para prioridades, dependências e critérios de conclusão. As notas abaixo mantêm o histórico de cada versão.
 

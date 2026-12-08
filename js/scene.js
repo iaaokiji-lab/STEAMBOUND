@@ -6,20 +6,60 @@
   const M = SB.MAP;
   const TIERS = [{ y: 400, x1: -2000, x2: 820 }, { y: 270, x1: 140, x2: 820 }, { y: 140, x1: 140, x2: 840 }];
 
-  function drawFar(ctx, ext) {
+  // Cenários distintos; geometria de gameplay permanece em map.js.
+  const THEMES = [
+    {sky:['#0b1a21','#20313a','#52402e','#94602f'],glow:'255,170,80',far:'#16252c',mid:['#26383f','#1b2a30']},
+    {sky:['#111c2a','#293b48','#54483b','#876346'],glow:'255,199,127',far:'#1c2d38',mid:['#35434a','#243037']},
+    {sky:['#101d29','#254653','#426369','#657b78'],glow:'164,214,211',far:'#192e38',mid:['#30434a','#1e3038']},
+    {sky:['#15191e','#353139','#544037','#775035'],glow:'255,136,72',far:'#29272c',mid:['#403a36','#27282a']}
+  ];
+  const sector=map=>Math.max(0,SB.WORLD_ONE.indexOf(map));
+  function beam(ctx,x1,y1,x2,y2,color,width){
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+  function skyline(ctx,map){
+    const n=sector(map);ctx.save();
+    if(n===1){
+      ctx.fillStyle='#23313a';ctx.beginPath();ctx.moveTo(60,156);ctx.lineTo(178,54);ctx.lineTo(626,54);ctx.lineTo(780,156);ctx.closePath();ctx.fill();
+      beam(ctx,178,58,626,58,'#a17d51',4);
+      for(let x=178;x<680;x+=48){beam(ctx,x,62,x+32,151,'#42545a',3);beam(ctx,x,151,x+32,62,'#34474f',2);}
+      for(const x of [115,400,725])beam(ctx,x,148,x,420,'#23333c',12);
+      S.circ(ctx,400,82,20,'#171e24');S.circ(ctx,400,82,16,'#b5a17b');
+      for(let i=0;i<12;i++){const a=i*TAU/12;S.circ(ctx,400+Math.cos(a)*13,82+Math.sin(a)*13,1,'#43392b');}
+      beam(ctx,400,82,400,71,'#483d2e',2);beam(ctx,400,82,408,87,'#483d2e',2);
+    }else if(n===2){
+      for(const x of [125,805]){ctx.fillStyle='#263b45';ctx.fillRect(x-16,35,32,445);
+        for(let y=42;y<430;y+=32){beam(ctx,x-13,y,x+13,y+28,'#52676c',2);beam(ctx,x+13,y,x-13,y+28,'#3b525a',2);}
+        beam(ctx,x-18,35,x+18,35,'#917752',5);}
+      ctx.strokeStyle='#41535a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(125,42);ctx.quadraticCurveTo(465,216,805,42);ctx.stroke();
+      for(let x=200;x<805;x+=75){const t=(x-125)/680;beam(ctx,x,42+348*t*(1-t),x,295,'#354a53',2);}
+    }else if(n===3){
+      for(const x of [110,650]){beam(ctx,x-45,420,x,52,'#393a3a',12);beam(ctx,x+45,420,x,52,'#393a3a',12);
+        for(let y=105;y<380;y+=55)beam(ctx,x-45*(y-52)/368,y,x+45*(y-52)/368,y,'#5d5144',4);
+        S.circ(ctx,x,58,26,'#302a27');S.circ(ctx,x,58,21,'#65503b');S.circ(ctx,x,58,7,'#302a27');beam(ctx,x+20,58,x+20,390,'#4a4138',2);}
+      beam(ctx,165,102,595,102,'#3c3431',12);beam(ctx,165,98,595,98,'#75563a',2);
+    }else{
+      for(const x of [110,415,710]){S.fillRR(ctx,x-34,56,68,160,18,'#28353a','#19252b');
+        beam(ctx,x-34,100,x+34,100,'#796044',3);beam(ctx,x-34,155,x+34,155,'#796044',3);
+        beam(ctx,x,56,x,22,'#2e3c42',12);beam(ctx,x,22,x+75,22,'#34444a',12);}
+    }
+    ctx.restore();
+  }
+  function drawFar(ctx, ext, map=M) {
     const w = ext.x1 - ext.x0 + 10, h = ext.y1 - ext.y0 + 10;
     const g = ctx.createLinearGradient(0, -80, 0, 480);
-    g.addColorStop(0, '#0b1a21'); g.addColorStop(0.45, '#20313a'); g.addColorStop(0.75, '#52402e'); g.addColorStop(1, '#94602f');
+    const theme=THEMES[sector(map)];
+    [0,0.45,0.75,1].forEach((stop,i)=>g.addColorStop(stop,theme.sky[i]));
     ctx.fillStyle = g; ctx.fillRect(ext.x0 - 5, ext.y0 - 5, w, h);
     const sun = ctx.createRadialGradient(720, 380, 10, 720, 380, 320);
-    sun.addColorStop(0, 'rgba(255,170,80,0.34)'); sun.addColorStop(1, 'rgba(255,170,80,0)');
+    sun.addColorStop(0,'rgba('+theme.glow+',0.34)');sun.addColorStop(1,'rgba('+theme.glow+',0)');
     ctx.fillStyle = sun; ctx.fillRect(ext.x0 - 5, ext.y0 - 5, w, h);
     for (let k = 0; k < 9; k++) S.ell(ctx, -100 + k * 160, 250 + (k % 3) * 45, 200, 13, 'rgba(180,125,70,0.09)');
     const r = SB.mulberry32(99);
-    for (const b of M.scenery.far) {
+    for (const b of map.scenery.far) {
       if (b.x + b.w < ext.x0 || b.x > ext.x1) continue;
       const top = 480 - b.h;
-      ctx.fillStyle = '#16252c'; ctx.fillRect(b.x, top, b.w, b.h + 40);
+      ctx.fillStyle = theme.far; ctx.fillRect(b.x, top, b.w, b.h + 40);
       if (b.roof === 0) { ctx.fillRect(b.x + b.w * 0.45, top - 22, 2, 22); }
       else if (b.roof === 1) { ctx.beginPath(); ctx.ellipse(b.x + b.w / 2, top, b.w / 2, 14, 0, Math.PI, 0); ctx.fill(); }
       else { for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(b.x + i * b.w / 3, top); ctx.lineTo(b.x + i * b.w / 3, top - 14); ctx.lineTo(b.x + (i + 1) * b.w / 3, top); ctx.fill(); } }
@@ -28,15 +68,17 @@
         if (r() < 0.16) { ctx.fillStyle = 'rgba(230,170,70,0.4)'; ctx.fillRect(x, y, 3.5, 4.5); }
       }
     }
+    skyline(ctx,map);
   }
 
-  function drawNear(ctx, ext, map) {
+  function drawNear(ctx, ext, map=M) {
+    const theme=THEMES[sector(map)];
     const r = SB.mulberry32(5);
     // prédios intermediários
-    for (const b of M.scenery.mid) {
+    for (const b of map.scenery.mid) {
       if (b.x + b.w < ext.x0 || b.x > ext.x1) continue;
       const top = 480 - b.h;
-      const g = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0); g.addColorStop(0, '#26383f'); g.addColorStop(1, '#1b2a30');
+      const g = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0); g.addColorStop(0,theme.mid[0]);g.addColorStop(1,theme.mid[1]);
       ctx.fillStyle = g; ctx.fillRect(b.x, top, b.w, b.h + 60);
       ctx.fillStyle = '#10191d'; ctx.fillRect(b.x - 2, top - 4, b.w + 4, 5);
       for (const c of b.chim) {
@@ -57,21 +99,34 @@
       S.fillRR(ctx, x + 10, 446, 46, 34, 8, '#2a3438', '#10181b'); S.fillRR(ctx, x + 70, 458, 34, 22, 6, '#232d31', '#10181b');
       ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, 462); ctx.lineTo(x + 120, 462); ctx.stroke();
     }
-    if (map && map.routes) {
-      if (map.automatic) {
-        ctx.strokeStyle = '#956c41'; ctx.lineWidth = 5; ctx.beginPath();
-        for (let x = 175; x < 800; x += 70) {
-          ctx.moveTo(x, 295); ctx.lineTo(x + 35, 350); ctx.lineTo(x + 70, 295);
+    if(map.routes){
+      ctx.save();
+      for(const path of Object.values(map.routes)){
+        for(let i=1;i<path.pts.length;i++){
+          const a=path.pts[i-1],b=path.pts[i];
+          if(a[1]===b[1]){
+            const l=Math.min(a[0],b[0]),r=Math.max(a[0],b[0]),y=a[1];
+            beam(ctx,l,y+12,r,y+12,'#1c2428',12);
+            for(let x=l+28;x<r-12;x+=92){beam(ctx,x,y+14,x,y+38,'#28353b',5);beam(ctx,x,y+38,Math.min(x+27,r),y+14,'#485253',2);}
+          }else{
+            const x=a[0],top=Math.min(a[1],b[1]),bottom=Math.max(a[1],b[1]);
+            for(const dx of [-16,16])beam(ctx,x+dx,top,x+dx,bottom,'#3d4648',4);
+            for(let y=top+14;y<bottom-5;y+=24)beam(ctx,x-16,y,x+16,Math.min(y+18,bottom),'#4f504a',2);
+          }
         }
-        ctx.stroke();
       }
-      for (const path of Object.values(map.routes)) {
-        track(ctx, path, '#4f3828', 15);
-        track(ctx, path, '#ae865a', 9);
-        track(ctx, path, '#373b37', 5);
+      for(const path of Object.values(map.routes)){
+        track(ctx,path,'#1b2022',27);track(ctx,path,'#66523b',21);track(ctx,path,'#393a36',15);
+        const p={};for(let d=12;d<path.length;d+=18){path.at(d,p);const nx=-Math.sin(p.ang)*9,ny=Math.cos(p.ang)*9;beam(ctx,p.x-nx,p.y-ny,p.x+nx,p.y+ny,'#897351',2);}
+        track(ctx,path,'#a3a29a',9);track(ctx,path,'#363b39',5);
       }
-      for (const slot of map.slots) S.fillRR(ctx, slot.x - 32, slot.y, 64, 10, 3, '#a27942', '#35261c');
-      return;
+      for(const slot of map.slots){
+        S.fillRR(ctx,slot.x-29,slot.y+4,58,16,3,'#3b4140','#1c2224');
+        for(const dx of [-19,19])beam(ctx,slot.x+dx,slot.y+18,slot.x+dx,slot.y+35,'#344047',5);
+        S.fillRR(ctx,slot.x-33,slot.y,66,10,3,'#a27942','#35261c');
+        for(const dx of [-25,-15,15,25])S.rivet(ctx,slot.x+dx,slot.y+5,1.3);
+      }
+      ctx.restore();return;
     }
     // estruturas de apoio
     for (let i = 0; i < TIERS.length; i++) {
@@ -149,11 +204,27 @@
   }
 
   /* ---------- animados ---------- */
-  function drawFarDynamic(ctx, time, ext, low) {
-    for (const g of M.gears) {
+  function drawFarDynamic(ctx, time, ext, low, map=M) {
+    for (const g of (map===M?M.gears:[])) {
       S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.95)', 'rgba(60,80,88,0.5)');
     }
-    if (low) return;
+    ctx.save();
+    const n=sector(map);
+    if(n===1){
+      for(const x of [115,400,725]){const p=0.5+0.5*Math.sin(time*1.8+x);S.circ(ctx,x,155,4,'rgba(255,193,100,'+(0.45+p*0.4)+')');}
+    }else if(n===2){
+      for(const x of [125,805]){const y=70+Math.sin(time*0.6+x)*18;beam(ctx,x,y-30,x,y+5,'#695d45',2);S.fillRR(ctx,x-12,y,24,23,3,'#64523c','#222c30');S.circ(ctx,x,y+10,3,'#cba15d');}
+    }else if(n===3){
+      for(const x of [110,650])S.gear(ctx,x,58,17,12,time*0.65,'#64513d','#302a27');
+    }
+    if(!low){
+      for(let i=0;i<Math.min(7,map.scenery.chimneys.length);i++){
+        const c=map.scenery.chimneys[i];for(let j=0;j<3;j++){const p=(time*0.19+j/3+i*0.13)%1;
+          S.ell(ctx,c.x+p*36,c.y-p*58,5+p*15,3+p*8,'rgba(160,172,170,'+((1-p)*0.12)+')');}
+      }
+    }
+    ctx.restore();
+    if(low||n===3)return;
     const ax = ((time * 8 + 300) % (ext.x1 - ext.x0 + 520)) + ext.x0 - 260, ay = 92 + Math.sin(time * 0.5) * 6;
     ctx.save(); ctx.translate(ax, ay);
     S.ell(ctx, 0, 0, 62, 20, '#1b2b33'); S.ell(ctx, -8, -5, 46, 7, 'rgba(120,160,170,0.22)');
@@ -174,12 +245,17 @@
     ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
   }
 
-  function drawStation(ctx, time, game) {
+  function drawStation(ctx, time, game, low) {
     const map = game.map;
     ctx.save();
     ctx.setLineDash([7, 14]); ctx.lineDashOffset = -time * 15;
     track(ctx, map.routes[game.gate], '#ffcf68', 3);
-    ctx.setLineDash([]);
+    ctx.setLineDash([]);ctx.lineDashOffset=0;
+    const active=map.routes[game.gate],p={};
+    for(let d=45+(time*32)%105;d<active.length-25;d+=105){
+      active.at(d,p);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);
+      beam(ctx,-5,-4,2,0,'#ffe09a',1.6);beam(ctx,2,0,-5,4,'#ffe09a',1.6);ctx.restore();
+    }
     for (const [gate, path] of Object.entries(map.routes)) {
       const y = path.pts[0][1];
       ctx.fillStyle = '#352a20'; ctx.fillRect(18, y - 36, 7, 36);
@@ -191,6 +267,12 @@
     S.fillRR(ctx, 12, -37, 30, 37, 3, '#604735', '#221c18');
     ctx.fillStyle = '#fad792'; ctx.fillRect(18, -32, 15, 12);
     ctx.fillStyle = '#332e27'; ctx.fillRect(-31, -39, 9, 18);
+    S.fillRR(ctx,-39,-23,55,18,7,'#a17b46','#332a20');
+    for(const x of [-29,-14,1]){beam(ctx,x,-22,x,-6,'#d0a867',2);S.rivet(ctx,x,-13,1.1);}
+    S.fillRR(ctx,9,-39,36,6,2,'#4b433b','#211d19');
+    S.circ(ctx,-38,-15,5,'#d9b46e');S.circ(ctx,-39,-15,2,'#fff0b6');
+    const rodY=1+Math.sin(departure/8)*3;beam(ctx,-28,rodY,22,rodY,'#c8a66a',2);
+    if(!low){for(let i=0;i<4;i++){const p=(time*0.46+i/4)%1;S.ell(ctx,-26-p*21,-40-p*27,3+p*8,3+p*5,'rgba(205,211,200,'+((1-p)*0.21)+')');}}
     for (const x of [-28, -4, 22]) {
       S.gear(ctx, x, 1, 8, 9, departure / 8, '#393a35', '#bc965c');
     }
@@ -198,7 +280,7 @@
   }
 
   function drawNearDynamic(ctx, time, game, low) {
-    if (game && game.map.routes) { drawStation(ctx, time, game); return; }
+    if (game && game.map.routes) { drawStation(ctx, time, game, low); return; }
     // luzes de alerta na entrada e elevadores
     const on = Math.sin(time * 5) > 0;
     S.circ(ctx, 52, 360, 3, on ? '#ff5a3c' : '#4a1a14');

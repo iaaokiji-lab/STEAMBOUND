@@ -42,8 +42,8 @@
   const AIR = [[-60, 330], [200, 215], [520, 255], [780, 175], [870, 128]];
 
   /* cenário determinístico: prédios distantes e médios, chaminés */
-  function genScenery() {
-    const r = mulberry32(1337);
+  function genScenery(seed = 1337) {
+    const r = mulberry32(seed);
     const far = [], mid = [], chimneys = [];
     for (let x = -480; x < 1450;) {
       const w = 38 + r() * 70;
@@ -93,7 +93,7 @@
     routes: { yard, corridor }, ground: yard,
     air: new Path([[-40, 180], [360, 105], [670, 175], [855, 145]]),
     slots: [{ id: 0, x: 402, y: 252 }, { id: 1, x: 610, y: 210 }, { id: 2, x: 735, y: 185 }],
-    base: { x: 870, y: 145 }, scenery: SB.MAP.scenery, vents: [{ x: 872, y: 100 }],
+    base: { x: 870, y: 145 }, scenery: genScenery(2417), vents: [{ x: 872, y: 100 }],
     waves: [
       { groups: [{ t: 'crawler', n: 7, gap: 1.4 }], ether: 1 },
       { groups: [{ t: 'crawler', n: 9, gap: 1.3 }], ether: 1 },
@@ -117,6 +117,7 @@
     return { groups, ether: 1 };
   }
   const bridge = railSector({
+    scenery: genScenery(3811),
     id: 'ponte-contrapesos-03', name: 'Ponte dos Contrapesos', subtitle: 'Setor Ferroviário 03',
     brief: 'O operador aponta a ponte usada pelo trem da mina. Enquanto a equipe trava os contrapesos, as duas galerias se abrem alternadamente. Veja o trilho aceso e construa onde os caminhos se encontram. Os vigias ouviram Sibilantes. O Condensador freia as arrancadas e o Farol marca alvos resistentes.',
     victory: 'A ponte suporta a locomotiva. Sob a placa do último contrapeso, o engenheiro encontra a cópia de uma ordem de retirada. O número do comboio coincide com o registro da estação.',
@@ -125,6 +126,7 @@
      [[0,390],[695,390],[695,270],[200,270],[200,145],[855,145]],
      [[394,254],[585,208],[735,185]]);
   const junction = railSector({
+    scenery: genScenery(4729),
     id: 'entroncamento-mina-04', name: 'Entroncamento da Mina', subtitle: 'Setor Ferroviário 04',
     brief: 'O último desvio leva ao abrigo da mina. Restam duas cargas de vapor para mudar o portão. Examine a previsão antes de cada onda. Rebitadores podem reparar a coluna. A carga só é usada quando você inicia a onda com uma rota diferente.',
     victory: 'O engenheiro traz o último grupo do abrigo para Ferrugem Alta. O operador enfim explica os onze minutos: abriu o desvio para buscar a equipe que ainda estava lá embaixo. No livro, o engenheiro acrescenta os nomes de quem voltou. A linha está segura. A causa do Grande Silêncio continua em aberto.',

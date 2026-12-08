@@ -387,10 +387,12 @@
     ell(ctx, 0, 0, 12.5, 7.5, '#7a2e24'); ell(ctx, -2, -2.5, 8.5, 3.6, '#a33f30');
     ctx.strokeStyle = '#4a1a14'; ctx.lineWidth = 1;
     for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-6 + k * 5, -6.5); ctx.lineTo(-6 + k * 5, 6.5); ctx.stroke(); }
+    for(let k=0;k<3;k++){ell(ctx,-7+k*5,-3,2.3,1.5,'#c06548');circ(ctx,-7+k*5,3,1.1,'#492018');}
     ell(ctx, 11, -0.5, 5.6, 5, '#8c3a2b');
     circ(ctx, 13.5, -2.2, 1.7, '#ffcf4a'); circ(ctx, 14, 1.3, 1.3, '#ffcf4a');
     ctx.strokeStyle = '#2e0f0b'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(16, 2.5); ctx.lineTo(19, 5); ctx.moveTo(16, 3.4); ctx.lineTo(17.5, 7); ctx.stroke();
+    const jaw=Math.sin(w*1.8)*1.1;
+    ctx.beginPath(); ctx.moveTo(16, 2.5); ctx.lineTo(19, 5+jaw); ctx.moveTo(16, 3.4); ctx.lineTo(17.5, 7-jaw); ctx.stroke();
   }
   function armored(ctx, e) {
     const w = e.walk;
@@ -405,6 +407,7 @@
     ell(ctx, 0, 0, 18, 11.5, '#43382f');
     for (let k = 0; k < 3; k++) {
       fillRR(ctx, -14 + k * 9.5, -11.5 + Math.abs(k - 1) * 1.8, 9, 17, 3.5, k === 1 ? '#9a8458' : '#85704a', '#3e301c');
+      fillRR(ctx,-13+k*9.5,-9+Math.abs(k-1)*1.8,6,2,1,'#c1a975');
       rivet(ctx, -11 + k * 9.5, -6, 1.1); rivet(ctx, -11 + k * 9.5, 1, 1.1);
     }
     ctx.strokeStyle = '#ff7a2a'; ctx.lineWidth = 1.1;
@@ -422,6 +425,8 @@
     for (let k = 0; k < 3; k++) ctx.fillRect(-11 + k * 4.5, -4.6 + Math.abs(k - 1) * 0.6, 2.2, 9.2 - Math.abs(k - 1) * 1.2);
     ctx.beginPath(); ctx.moveTo(-14, -1.5); ctx.lineTo(-20, 0); ctx.lineTo(-14, 1.5); ctx.fillStyle = '#ff7a2a'; ctx.fill();
     ell(ctx, 3, 0, 4.4, 4, '#3a2a10'); ell(ctx, 8, -0.5, 3.8, 3.6, '#c88f16');
+    ell(ctx,-7,-2.7,4,1.1,'#f0c75d');
+    ctx.strokeStyle='rgba(218,242,247,0.55)';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(2,-4);ctx.lineTo(-7,-10-fl*2);ctx.moveTo(4,-4);ctx.lineTo(9,-9+fl*2);ctx.stroke();
     circ(ctx, 9.5, -1.5, 1.5, '#ff3a2a');
     ctx.strokeStyle = '#2a1d08'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(-1, 7); ctx.moveTo(4, 3.5); ctx.lineTo(5, 7); ctx.stroke();
@@ -445,6 +450,7 @@
     for (const cx of [-26, -14]) {
       fillRR(ctx, cx - 4, -58, 8, 26, 2, '#3a4246', '#000'); fillRR(ctx, cx - 6, -61, 12, 5, 2, C.brassD);
     }
+    for(let i=0;i<3;i++){const p=(t*0.6+i/3)%1;ell(ctx,-26-p*8,-62-p*13,3+p*3,2+p*2,'rgba(127,143,145,'+((1-p)*0.26)+')');}
     // casco
     ctx.beginPath(); ctx.moveTo(-42, -4); ctx.lineTo(-44, -26); ctx.lineTo(-30, -36); ctx.lineTo(24, -36); ctx.lineTo(40, -22); ctx.lineTo(42, -2); ctx.lineTo(30, 10); ctx.lineTo(-34, 10); ctx.closePath();
     const g = ctx.createLinearGradient(0, -36, 0, 10); g.addColorStop(0, '#59646a'); g.addColorStop(0.5, '#3d474c'); g.addColorStop(1, '#262d31');
@@ -463,13 +469,16 @@
   function sprinter(ctx,e) {
     crawler(ctx,e);
     const phase = (e.abilityTime || 0) % 4;
-    const glow = phase > 3 ? '#fff3a1' : phase > 2.4 ? '#ffaf4e' : '#b79454';
+    const glow = e.slowT > 0 ? '#718e9d' : phase >= 3 ? '#fff3a1' : phase > 2.4 ? '#ffaf4e' : '#b79454';
     for (const x of [-9,-2,5]) fillRR(ctx,x,-13,3,9,1,glow,'#55492f');
+    if(phase>=3 && !(e.slowT>0)){for(let i=0;i<3;i++)ell(ctx,-14-i*4,1+i,3,0.8,'rgba(255,188,78,'+(0.45-i*0.12)+')');}
   }
   function riveter(ctx,e) {
     armored(ctx,e);
     gear(ctx,-6,-9,8,7,e.anim*2,'#8bbb99','#395446');
     fillRR(ctx,3,-14,14,5,2,'#bccbb5','#384e41');
+    const p=(e.abilityTime||0)/3;fillRR(ctx,5,-12,10,2,1,'#2c4038');
+    fillRR(ctx,5,-12,Math.max(0.5,10*Math.min(1,p)),2,1,'#92e4a5');
   }
   const ENEMY_DRAW = { crawler, armored, wasp, boss, sprinter, riveter };
 
