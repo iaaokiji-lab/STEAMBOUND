@@ -206,20 +206,141 @@
       ctx.globalAlpha = fl; circ(ctx, 0, sy, 7, '#fff'); ctx.globalAlpha = 1;
     }
   }
-  function condenser(ctx,t,time) {
-    fillRR(ctx,-23,-12,46,15,4,'#7a6642','#292827');
-    for (const x of [-14,0,14]) {
-      fillRR(ctx,x-6,-38,12,28,5,'#51817e','#282d29');
-      fillRR(ctx,x-7,-37 + Math.sin(time*4+x)*2,14,5,2,'#bcab76','#39352d');
+  // Ferragens e acabamento das novas máquinas: a mesma paleta e escala das torres originais.
+  function metal(ctx, x, w, dark, light) {
+    const g = ctx.createLinearGradient(x, 0, x+w, 0);
+    g.addColorStop(0,dark); g.addColorStop(0.38,light); g.addColorStop(0.65,light); g.addColorStop(1,dark);
+    return g;
+  }
+  function pipe(ctx,x1,y1,x2,y2,bx,by) {
+    for (const [w,c] of [[5.2,'#37271b'],[3.4,C.copper],[1,C.brassL]]) {
+      ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(bx,by,x2,y2); ctx.stroke();
     }
-    circ(ctx,0,-21,7,t.flash>0?'#edfff5':'#d3bb8a');
+  }
+  function dial(ctx,x,y,r,value) {
+    circ(ctx,x,y,r+1.3,'#352419'); circ(ctx,x,y,r+0.5,C.brassL); circ(ctx,x,y,r,'#f6e7c1');
+    for(let i=0;i<5;i++) {
+      const a=-2.1+i*1.05;
+      circ(ctx,x+Math.sin(a)*(r-0.7),y-Math.cos(a)*(r-0.7),0.38,'#7c6545');
+    }
+    const a=-1.7+value*3.4;
+    ctx.strokeStyle='#922e1c'; ctx.lineWidth=0.9; ctx.beginPath(); ctx.moveTo(x,y);
+    ctx.lineTo(x+Math.sin(a)*(r-1),y-Math.cos(a)*(r-1)); ctx.stroke(); circ(ctx,x,y,0.7,C.ironD);
+  }
+  function machineBase(ctx,w) {
+    ell(ctx,0,1,w/2+1,5,'rgba(0,0,0,0.35)');
+    fillRR(ctx,-w/2,-11,w,14,4,metal(ctx,-w/2,w,C.brassD,C.brassL),'#352419');
+    fillRR(ctx,-w/2+3,-9,w-6,7,2,C.ironD,'#171c1f');
+    for(const s of [-1,1]) { rivet(ctx,s*(w/2-3),0); rivet(ctx,s*(w/2-11),0); }
+  }
+  function condenser(ctx,t,time) {
+    const lv=t.level, stun=t.stun>0, low=isLow(t);
+    const ch=stun?0:Math.max(0,Math.min(1,t.charge||0)), fl=stun?0:Math.max(0,Math.min(1,(t.flash||0)/0.2));
+    const phase=stun?0:(t.ringAngle||0), color=lv>=3&&t.spec==='ballast'?'#a7dbed':'#bde7e2';
+    // Lastro rebitado, coletor e bocais de descarga.
+    machineBase(ctx,46);
+    for(const s of [-1,1]) {
+      fillRR(ctx,s*19-4,-17,8,13,2,C.iron,'#161d20');
+      pipe(ctx,s*19,-13,s*12,-35,s*26,-32);
+      ell(ctx,s*22,-13,3,4,C.brassD); ell(ctx,s*23,-13,1.5,2.7,'#252c2d');
+    }
+    // Três cilindros de pressão, conforme o diário, com pistões que respondem ao ciclo real.
+    for(const x of [-14,14,0]) {
+      const top=(x===0?-44:-38)-(lv>=4?2:0);
+      const lift=stun?0:Math.sin(phase*(lv>=3&&t.spec==='piston'?2.4:1.4)+x*0.15)*0.65+ch*3+fl*4;
+      fillRR(ctx,x-6.7,top,13.4,-10-top,5,metal(ctx,x-7,14,C.copperD,C.copper),'#39271d');
+      fillRR(ctx,x-4.5,top+4,9,-17-top,3,metal(ctx,x-5,10,'#29474a','#64928d'),'#263637');
+      fillRR(ctx,x-1.4,top+7,2.8,-22-top,1,stun?'#52605c':color);
+      if(!stun) {
+        ctx.save(); ctx.globalAlpha*=0.35+ch*0.55+fl*0.1;
+        fillRR(ctx,x-2.1,-20-ch*11,4.2,3+ch*11,1,'#e8fff8'); ctx.restore();
+      }
+      for(const y of [top+5,-16]) {
+        fillRR(ctx,x-7.6,y,15.2,3.5,1.4,C.brass,'#4a3010');
+        rivet(ctx,x-5.5,y+1.7,0.8); rivet(ctx,x+5.5,y+1.7,0.8);
+      }
+      fillRR(ctx,x-2,top-5-lift,4,8+lift,1,C.steel,'#303a3b');
+      fillRR(ctx,x-6,top-7-lift,12,4,1.4,C.brassL,'#4a3010');
+      rivet(ctx,x,top-5.2-lift,0.8);
+    }
+    fillRR(ctx,-10,-19,20,16,4,metal(ctx,-10,20,C.ironD,C.iron),'#141a1c');
+    dial(ctx,0,-13,4.2,Math.min(1,ch+fl));
+    for(const s of [-1,1]) rivet(ctx,s*7,-6,1);
+    gear(ctx,-15,-5,4.4,8,phase,C.brassL,'#4a3010');
+    gear(ctx,15,-5,4.4,8,-phase,C.brass,'#4a3010');
+    if(lv>=2) for(const s of [-1,1]) fillRR(ctx,s*17-3,-25,6,7,2,C.iron,'#222a2b');
+    if(lv>=3) {
+      if(t.spec==='piston') for(const s of [-1,1]) {
+        fillRR(ctx,s*10-2,-31-ch*2,4,13+ch*2,1,C.steel,'#323a3c');
+        fillRR(ctx,s*10-3,-33-ch*2,6,3,1,C.brassL,'#4a3010');
+      } else {
+        fillRR(ctx,-5,-34,10,3,1,color,'#29474a');
+        if(t.spec==='ballast') { circ(ctx,0,-28,3.5,C.brassD); circ(ctx,0,-28,2.1,color); }
+      }
+    }
+    if(lv>=4) { for(const x of [-18,18]) rivet(ctx,x,-9,1.7); fillRR(ctx,-8,-3,16,2,1,C.gold); }
+    // Vapor local somente no disparo; o anel de alcance existente permanece no FX.
+    if(fl>0) {
+      ctx.save(); ctx.globalAlpha*=fl*0.65;
+      for(const s of [-1,1]) for(let k=0;k<(low?2:4);k++) {
+        const p=1-fl,d=5+p*(8+k*4);
+        ell(ctx,s*(22+d),-13-k*1.4-p*5,4+p*4,2.2+p*3,'#e8f0f0');
+      }
+      ctx.restore();
+    }
   }
   function beacon(ctx,t,time) {
-    fillRR(ctx,-20,-9,40,12,4,'#8e7147','#332b24');
-    fillRR(ctx,-6,-45,12,37,2,'#867353','#353026');
-    ctx.save(); ctx.translate(0,-45); ctx.rotate(t.aim);
-    fillRR(ctx,-12,-9,28,18,5,'#805e38','#352b22');
-    ell(ctx,15,0,5,8,t.flash>0?'#fff':'#82e3ea'); ctx.restore();
+    const lv=t.level, stun=t.stun>0, low=isLow(t);
+    const ch=stun?0:Math.max(0,Math.min(1,t.charge||0)), fl=stun?0:Math.max(0,Math.min(1,(t.flash||0)/0.2));
+    const phase=stun?0:(t.ringAngle||0), aim=Number.isFinite(t.aim)?t.aim:-Math.PI/2;
+    const color=lv>=3&&t.spec==='lens'?'#a8edff':lv>=3&&t.spec==='shutter'?'#bce6e0':C.ether;
+    machineBase(ctx,42);
+    // Pedestal, contraventamentos, cabos e transmissão articulada.
+    for(const s of [-1,1]) {
+      pipe(ctx,s*13,-7,s*5,-35,s*19,-27);
+      ctx.strokeStyle=C.ironD; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(s*16,-9); ctx.lineTo(s*6,-34); ctx.stroke();
+      ctx.strokeStyle=C.steel; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(s*16,-9); ctx.lineTo(s*6,-34); ctx.stroke();
+      rivet(ctx,s*15,-10); rivet(ctx,s*7,-32);
+    }
+    fillRR(ctx,-7,-45,14,35,3,metal(ctx,-7,14,C.ironD,C.steel),'#22292a');
+    for(const y of [-36,-23,-13]) fillRR(ctx,-9,y,18,3.5,1,C.brass,'#4a3010');
+    fillRR(ctx,-3,-33,6,13,2,'#2d515e','#182a2d'); fillRR(ctx,-1.2,-32,2.4,11,1,stun?'#52666a':color);
+    dial(ctx,0,-12,3.4,Math.min(1,ch+fl));
+    gear(ctx,-10,-39,5,9,phase,C.brassL,'#4a3010'); gear(ctx,10,-39,5,9,-phase,C.brass,'#4a3010');
+    if(lv>=2) for(const s of [-1,1]) fillRR(ctx,s*10-2,-31,4,12,1,C.copper,'#4a3010');
+    if(lv>=4) fillRR(ctx,-10,-5,20,2,1,C.gold);
+    // Centro da lente em x=20, alinhado a beaconLens() em towers.js.
+    ctx.save(); ctx.translate(0,-48); ctx.rotate(aim);
+    if(Math.cos(aim)<0) ctx.scale(1,-1);
+    fillRR(ctx,-15,-8,25,16,4,metal(ctx,-15,25,C.ironD,C.iron),'#182021');
+    fillRR(ctx,-17,-5,7,10,2,C.copperD,'#39271d');
+    for(const y of [-5,5]) {
+      fillRR(ctx,-9,y-1,15,2,1,C.brassL,'#4a3010');
+      for(const x of [-9,2]) rivet(ctx,x,y,0.9);
+    }
+    fillRR(ctx,-7,-3.2,10,6.4,2,'#183640','#16282b');
+    fillRR(ctx,-6,-2.2,Math.max(1,8*(0.15+ch*0.85)),4.4,1,stun?'#4d6266':color);
+    fillRR(ctx,8,-10,8,20,3,metal(ctx,8,8,C.brassD,C.brassL),'#432b16');
+    fillRR(ctx,13,-11,5,22,2,C.brass,'#422a13');
+    ell(ctx,18,0,3.5,9.3,'#1a343f'); ell(ctx,19,0,2.5,7.6,stun?'#52666a':color); ell(ctx,19.4,-2,1,3,'#e4fbff');
+    if(lv>=3&&t.spec==='lens') {
+      ell(ctx,18.6,0,3,9.2,'rgba(145,226,255,0.45)');
+      ctx.strokeStyle=C.brassL; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(18,0,3.7,10,0,0,TAU); ctx.stroke();
+    } else if(lv>=3&&t.spec==='shutter') {
+      const opening=2.2+ch*2.3+fl*2.5;
+      for(const s of [-1,1]) fillRR(ctx,16,s*opening-(s<0?3:0),4,3,1,C.iron,'#1a2023');
+    } else if(lv>=3) { rivet(ctx,10,-8); rivet(ctx,10,8); }
+    if(!stun) {
+      const strength=Math.min(1,0.25+ch*0.55+fl*0.75);
+      if(!low) {
+        const r=12+ch*5+fl*8, rg=ctx.createRadialGradient(20,0,1,20,0,r);
+        rg.addColorStop(0,'rgba(160,230,255,'+strength+')'); rg.addColorStop(1,'rgba(95,208,255,0)');
+        circ(ctx,20,0,r,rg);
+      }
+      ctx.save(); ctx.globalAlpha*=strength; ell(ctx,20,0,1.5+fl*2,3+ch*2+fl*3,'#eafcff'); ctx.restore();
+      if(fl>0) { ctx.save(); ctx.globalAlpha*=fl; burst(ctx,20,0,4+fl*5,color,'#fff'); ctx.restore(); }
+    }
+    ctx.restore();
   }
   const TOWER_DRAW = { gatling, cannon, tesla, condenser, beacon };
 

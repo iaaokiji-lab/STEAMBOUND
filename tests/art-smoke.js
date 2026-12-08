@@ -18,6 +18,61 @@ for (const type of SB.TOWER_ORDER) {
   SB.Sprites.drawTower(ctx, tower, 0.25);
   assert(shapes > before, type);
 }
+// Estados visuais: traço instrumentado, sem depender de navegador ou bitmaps.
+const trace=[], stack=[];
+const detailed=new Proxy({globalAlpha:1},{
+  get(obj,key) {
+    if(key in obj) return obj[key];
+    return (...args)=>{
+      for(const a of args) if(typeof a==='number') assert(Number.isFinite(a),String(key));
+      if(key==='save') stack.push({...obj});
+      if(key==='restore') {
+        assert(stack.length>0);
+        const state=stack.pop(); for(const k of Object.keys(obj)) delete obj[k]; Object.assign(obj,state);
+      }
+      if(key==='drawImage') throw Error('Bitmap inesperado');
+      if(key==='createLinearGradient'||key==='createRadialGradient') return gradient;
+      trace.push([key,...args]);
+    };
+  },
+  set(obj,key,value) {
+    if(typeof value==='number') assert(Number.isFinite(value),String(key));
+    if(key==='globalAlpha') assert(value>=0&&value<=1);
+    obj[key]=value; trace.push([key,value]); return true;
+  }
+});
+let framesTested=0;
+for(const type of ['condenser','beacon']) {
+  for(const lv of [1,2,3,4]) {
+    const specs=lv>=3?[null,...Object.keys(SB.TOWERS[type].specs)]:[null];
+    for(const spec of specs) {
+      const t=new SB.Tower(game,game.map.slots[0],type,lv,spec);
+      for(const density of [0.5,1]) {
+        game.fx.density=density;
+        const frames=[];
+        for(const [charge,flash,stun,aim,phase] of [[0,0,0,0,0],[0.8,0,0,0.5,1],[0.8,0.15,0,Math.PI,2],[0.8,0.15,1,-2,3]]) {
+          Object.assign(t,{charge,flash,stun,aim,ringAngle:phase});
+          const snapshot=JSON.stringify([t.level,t.spec,t.charge,t.flash,t.stun,t.aim,t.ringAngle,t.stats]);
+          trace.length=0; SB.Sprites.drawTower(detailed,t,phase);
+          assert.equal(stack.length,0); assert.equal(detailed.globalAlpha,1);
+          assert.equal(JSON.stringify([t.level,t.spec,t.charge,t.flash,t.stun,t.aim,t.ringAngle,t.stats]),snapshot);
+          assert(trace.length>150,type);
+          frames.push(JSON.stringify(trace)); framesTested++;
+        }
+        assert.equal(new Set(frames).size,4,type);
+      }
+    }
+  }
+  SB.Sprites.towerIcon(detailed,type,64,1); assert.equal(stack.length,0);
+}
+game.fx.density=1;
+const lamp=new SB.Tower(game,game.map.slots[0],'beacon',1,null);
+lamp.aim=Math.PI/2;
+const target=new SB.Enemy(game,99,'crawler',0);
+lamp.fire(target);
+const origin=game.fx.arcs.at(-1).pts[0];
+assert(Math.abs(origin.x-lamp.x)<1e-8&&Math.abs(origin.y-(lamp.y-28))<1e-8);
+console.log(framesTested+' estados de desenho das novas torres validados.');
 for (const type of Object.keys(SB.ENEMIES)) {
   const enemy = new SB.Enemy(game, 1, type, 0);
   const before = shapes;
