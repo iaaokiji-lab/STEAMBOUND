@@ -58,6 +58,13 @@
       ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, 462); ctx.lineTo(x + 120, 462); ctx.stroke();
     }
     if (map && map.routes) {
+      if (map.automatic) {
+        ctx.strokeStyle = '#956c41'; ctx.lineWidth = 5; ctx.beginPath();
+        for (let x = 175; x < 800; x += 70) {
+          ctx.moveTo(x, 295); ctx.lineTo(x + 35, 350); ctx.lineTo(x + 70, 295);
+        }
+        ctx.stroke();
+      }
       for (const path of Object.values(map.routes)) {
         track(ctx, path, '#4f3828', 15);
         track(ctx, path, '#ae865a', 9);

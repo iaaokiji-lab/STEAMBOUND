@@ -64,7 +64,8 @@
       <p class="eyebrow">Fase 1</p>
       <h2 class="card-title" id="brief-name"></h2>
       <p class="muted" id="brief-sub"></p>
-      <button id="sector-switch" class="btn dark small" hidden></button>
+      <label for="sector-switch">Mundo 1 · Linha de Ferrugem</label>
+      <select id="sector-switch" class="btn dark small"></select>
       <p id="brief-text" class="brief-text">Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
       <div class="stars big-stars" id="brief-stars"></div>
       <p class="muted small" id="brief-best"></p>
@@ -154,6 +155,19 @@
         <textarea id="profile-backup" rows="3" maxlength="131072" spellcheck="false"></textarea>
         <div class="row"><button id="profile-export" class="btn dark">Gerar código</button><button id="profile-import" class="btn dark">Restaurar em novo perfil</button></div>
         <p id="profile-message" role="status"></p>
+        <fieldset id="cloud-fields" class="profile-fields">
+          <legend>Conta online</legend>
+          <p>Envie seu progresso quando quiser. Para recuperar em outro aparelho, informe um nome novo acima e cole sua chave abaixo.</p>
+          <label for="cloud-secret">Chave de recuperação</label>
+          <textarea id="cloud-secret" rows="2" autocomplete="off" spellcheck="false"></textarea>
+          <button class="btn" id="cloud-create">Criar conta com esta campanha</button>
+          <button class="btn" id="cloud-send">Salvar na nuvem</button>
+          <button class="btn dark" id="cloud-show">Mostrar chave</button>
+          <button class="btn dark" id="cloud-restore">Recuperar em novo perfil</button>
+          <button class="btn dark" id="cloud-unlink">Desvincular deste perfil</button>
+          <button class="btn danger small" id="cloud-remove">Excluir conta online</button>
+          <p id="cloud-status" role="status"></p>
+        </fieldset>
       </div>
     </div>
   </section>
@@ -270,6 +284,8 @@
 <script src="js/diary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/native.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/cloud-ui.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

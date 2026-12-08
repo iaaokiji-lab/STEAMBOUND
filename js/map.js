@@ -103,7 +103,41 @@
       { groups: [{ t: 'armored', n: 5, gap: 2.4 }, { t: 'wasp', n: 7, gap: 1.2, at: 8 }], ether: 0 }
     ]
   };
-  SB.mapFor = (id) => id === SB.STATION.id ? SB.STATION : SB.MAP;
+  // O trem percorre as três instalações da linha após a defesa de Ferrugem Alta.
+  function railSector(options, yardPoints, corridorPoints, slots) {
+    const routes = { yard: new Path(yardPoints), corridor: new Path(corridorPoints) };
+    return { ...SB.STATION, ...options, routes, ground: routes.yard,
+      slots: slots.map(([x, y], id) => ({ id, x, y })) };
+  }
+  function wave(crawlers, armored, wasps) {
+    const groups = [];
+    if (crawlers) groups.push({ t: 'crawler', n: crawlers, gap: 0.88 });
+    if (armored) groups.push({ t: 'armored', n: armored, gap: 2.7, at: crawlers ? 5 : 0 });
+    if (wasps) groups.push({ t: 'wasp', n: wasps, gap: 1.5, at: 7 });
+    return { groups, ether: 1 };
+  }
+  const bridge = railSector({
+    id: 'ponte-contrapesos-03', name: 'Ponte dos Contrapesos', subtitle: 'Setor Ferroviário 03',
+    brief: 'O operador aponta a ponte usada pelo trem da mina. Enquanto a equipe trava os contrapesos, as duas galerias se abrem alternadamente. Veja o trilho aceso e construa onde os caminhos se encontram.',
+    victory: 'A ponte suporta a locomotiva. Sob a placa do último contrapeso, o engenheiro encontra a cópia de uma ordem de retirada. O número do comboio coincide com o registro da estação.',
+    automatic: true, objective: 'Travessia', waves: [wave(8,0,0),wave(7,1,0),wave(5,0,4),wave(12,2,0),wave(9,2,4),wave(4,4,5),wave(19,7,10)]
+  }, [[0,320],[505,320],[505,225],[295,225],[295,145],[855,145]],
+     [[0,390],[695,390],[695,270],[200,270],[200,145],[855,145]],
+     [[394,254],[585,208],[735,185]]);
+  const junction = railSector({
+    id: 'entroncamento-mina-04', name: 'Entroncamento da Mina', subtitle: 'Setor Ferroviário 04',
+    brief: 'O último desvio leva ao abrigo da mina. Restam duas cargas de vapor para mudar o portão. Examine a previsão antes de cada onda. A carga só é usada quando você inicia a onda com uma rota diferente.',
+    victory: 'O engenheiro traz o último grupo do abrigo para Ferrugem Alta. O operador enfim explica os onze minutos: abriu o desvio para buscar a equipe que ainda estava lá embaixo. No livro, o engenheiro acrescenta os nomes de quem voltou. A linha está segura. A causa do Grande Silêncio continua em aberto.',
+    switches: 2, objective: 'Evacuação', waves: [wave(9,0,0),wave(9,1,0),wave(6,0,5),wave(12,2,2),wave(4,4,0),wave(13,1,6),wave(9,5,8),wave(18,10,15)]
+  }, [[0,330],[490,330],[490,215],[280,215],[280,145],[855,145]],
+     [[0,400],[710,400],[710,275],[215,275],[215,145],[855,145]],
+     [[420,275],[621,241],[755,217]]);
+  SB.WORLD_ONE = [SB.MAP, SB.STATION, bridge, junction];
+  SB.mapFor = id => SB.WORLD_ONE.find(map => map.id === id) || SB.MAP;
+  SB.availableSectors = () => {
+    const firstLocked = SB.WORLD_ONE.findIndex(map => !SB.Save.level(map.id).done);
+    return SB.WORLD_ONE.slice(0, firstLocked < 0 ? undefined : firstLocked + 1);
+  };
   SB.Path = Path;
   SB.mulberry32 = mulberry32;
 })();

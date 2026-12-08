@@ -62,6 +62,8 @@
     const maxIntegrity = Math.round(num(r.maxIntegrity, 1, 99, SB.CONFIG.baseIntegrity));
     return {
       mapId: map.id, gate: map.routes && r.gate === 'corridor' ? 'corridor' : 'yard',
+      committedGate: r.committedGate === 'corridor' ? 'corridor' : 'yard',
+      switchesLeft: map.switches ? Math.round(num(r.switchesLeft, 0, map.switches, map.switches)) : undefined,
       towers,
       scrap: Math.floor(num(r.scrap, 0, 999999, 0)),
       ether: Math.floor(num(r.ether, 0, 999, 0)),

@@ -23,8 +23,8 @@
       $('btn-continue').addEventListener('click', () => { SB.Audio.play('click'); SB.App.continueRun(); });
       $('story-next').addEventListener('click', () => this.storyNext());
       $('story-skip').addEventListener('click', () => this.storyDone());
-      $('sector-switch').onclick = () => this.showBrief(SB.App.levelId === SB.STATION.id ? SB.MAP.id : SB.STATION.id);
-      $('result-next').onclick = () => { SB.App.toMenu(); this.showBrief(SB.STATION.id); };
+      $('sector-switch').onchange = e => this.showBrief(e.target.value);
+      $('result-next').onclick = () => { const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1]; SB.App.toMenu(); if (next) this.showBrief(next.id); };
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
       $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); SB.App.startLevel(false); });
       $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
@@ -42,6 +42,7 @@
       $('set-updates').addEventListener('click', () => SB.Native.openUpdates());
       this.initSettings();
       this.initProfiles();
+      SB.CloudUI.init();
     },
 
     /* ---------- telas ---------- */
@@ -84,11 +85,17 @@
     storyDone() { SB.Save.markIntroSeen(); const cb = this.storyDone_; this.storyDone_ = null; if (cb) cb(); },
     starsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += ico('star', i < n ? 'on' : ''); return s; },
     showBrief(id) {
-      const unlocked = SB.Save.level(SB.MAP.id).done;
-      const map = unlocked ? SB.mapFor(id) : SB.MAP;
+      const available = SB.availableSectors();
+      const map = available.find(m => m.id === id) || available[available.length - 1];
       SB.App.levelId = map.id;
-      $('sector-switch').hidden = !unlocked;
-      $('sector-switch').textContent = map === SB.MAP ? 'Ver Setor 02 →' : '← Ver Setor 01';
+      const select = $('sector-switch');
+      select.replaceChildren(...SB.WORLD_ONE.map((sector, i) => {
+        const open = available.includes(sector);
+        const option = new Option((i + 1) + '/4 · ' + sector.name + (open ? '' : ' · Bloqueado'), sector.id);
+        option.disabled = !open;
+        return option;
+      }));
+      select.value = map.id;
       $('brief-text').textContent = map.brief;
       const lv = SB.Save.level(map.id);
       $('brief-name').textContent = map.name; $('brief-sub').textContent = map.subtitle;
@@ -140,6 +147,7 @@
 
     /* ---------- configurações ---------- */
     renderProfiles(message = '') {
+      SB.CloudUI.render();
       const { entries, active } = SB.Save.profiles;
       const list = $('profile-list');
       list.replaceChildren(new Option('Visitante', ''), ...entries.map(p => new Option(p.name, p.id)));
@@ -297,12 +305,12 @@
       $('station-controls').hidden = !game.map.routes;
       if (game.map.routes) {
         const gate = $('gate-switch');
-        gate.disabled = SB.App.paused || !game.canStartWave() || w.next === 0;
-        set('gate', 'gate-switch-label', game.gate === 'yard' ? 'Portão: pátio ⇄' : 'Portão: corredor ⇄');
+        gate.disabled = game.map.automatic || game.switchesLeft === 0 || SB.App.paused || !game.canStartWave() || w.next === 0;
+        set('gate', 'gate-switch-label', (game.gate === 'yard' ? 'Pátio' : 'Corredor') + (game.map.automatic ? ' · automático' : game.map.switches ? ' · cargas ' + game.switchesLeft : ' ⇄'));
         const cleared = w.cleared.filter(Boolean).length;
         const wave = game.map.waves[w.next];
         const preview = wave && game.canStartWave() ? ' · ' + wave.groups.map(g => g.n + '× ' + SB.ENEMIES[g.t].name).join(' + ') : '';
-        set('pressure', 'station-report', 'Pressão ' + Math.round(100 * cleared / w.total) + '%' + preview);
+        set('pressure', 'station-report', (game.map.objective || 'Pressão') + ' ' + Math.round(100 * cleared / w.total) + '%' + preview);
       }
       let label = 'Onda ' + (w.next + 1), dis = false;
       if (w.allStarted) { label = 'Última onda'; dis = true; }
@@ -337,7 +345,11 @@
       card.className = 'card result-card ' + (win ? 'win' : 'lose');
       $('result-title').textContent = win ? 'Vitória!' : 'Derrota';
       $('result-sub').textContent = win ? 'O Setor Industrial 01 está seguro. O Triturador caiu.' : 'A base caiu diante dos Devoradores.';
-      $('result-next').hidden = !win || this.game.map !== SB.MAP;
+      const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1];
+      $('result-next').hidden = !win || !next;
+      if (next) $('result-next').textContent = 'Avançar · ' + next.name;
+      if (win && this.game.map.victory) $('result-sub').textContent = this.game.map.victory;
+      if (win && !next) $('result-title').textContent = 'Mundo 1 concluído';
       if (win && this.game.map === SB.STATION) $('result-sub').textContent = 'Os mineiros chegam a Ferrugem Alta. No livro de circulação, uma composição recebeu ordem de entrar na mina onze minutos após a parada geral. O operador reconhece a assinatura. “É minha letra. Só me deixa tirar o pessoal do trem primeiro.”';
       $('result-stars').innerHTML = win ? this.starsHtml(res.stars) : '';
       const rows = win

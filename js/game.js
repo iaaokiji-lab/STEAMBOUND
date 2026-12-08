@@ -21,6 +21,8 @@
       const snapshot = opts.snapshot;
       this.map = SB.mapFor(snapshot ? snapshot.mapId : opts.mapId);
       this.gate = snapshot && snapshot.nextWave > 0 && snapshot.gate === 'corridor' ? 'corridor' : 'yard';
+      this.committedGate = snapshot?.committedGate || this.gate;
+      this.switchesLeft = snapshot?.switchesLeft ?? this.map.switches;
       const bonus = SB.Economy.workshopBonuses(opts.workshop);
       this.maxIntegrity = CFG.baseIntegrity + bonus.integrity;
       this.integrity = this.maxIntegrity;
@@ -58,7 +60,7 @@
 
     serialize() {
       return {
-        mapId: this.map.id, gate: this.gate,
+        mapId: this.map.id, gate: this.gate, committedGate: this.committedGate, switchesLeft: this.switchesLeft,
         towers: this.towers.map((t) => ({ slot: t.slot.id, type: t.type, level: t.level, spec: t.spec, invested: t.invested })),
         scrap: this.econ.scrap, ether: this.econ.ether,
         maxIntegrity: this.maxIntegrity, integrity: this.integrity,
@@ -74,7 +76,7 @@
       return !this.ended && this.waves.canStart() && (!this.map.routes || this.enemiesLeft === 0);
     }
     switchGate() {
-      if (!this.map.routes || this.wave === 0 || !this.canStartWave()) return false;
+      if (!this.map.routes || this.map.automatic || this.switchesLeft === 0 || this.wave === 0 || !this.canStartWave()) return false;
       this.gate = this.gate === 'yard' ? 'corridor' : 'yard';
       this.autosave();
       return true;
@@ -82,6 +84,8 @@
     startWave() {
       if (!this.canStartWave()) return false;
       this.state = 'playing';
+      if (this.map.switches && this.gate !== this.committedGate) this.switchesLeft--;
+      this.committedGate = this.gate;
       const i = this.waves.start();
       this.emit('wave', i);
       return true;
@@ -238,6 +242,7 @@
       for (let i = 0; i < w.next; i++) {
         if (w.cleared[i] || w.spawning(i) || w.alive[i] > 0) continue;
         w.cleared[i] = true;
+        if (this.map.automatic && !w.allStarted) this.gate = w.next % 2 ? 'corridor' : 'yard';
         const scrap = CFG.waveBonusScrap(i + 1), ether = this.map.waves[i].ether;
         this.econ.gain({ scrap, ether });
         this.emit('waveclear', { index: i, scrap, ether });

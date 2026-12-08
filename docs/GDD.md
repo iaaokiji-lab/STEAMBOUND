@@ -1,10 +1,19 @@
 ---
 title: 'STEAMBOUND'
-subtitle: 'The Industrial Defense | Game Design Document — revisão 2.0'
+subtitle: 'The Industrial Defense | Game Design Document — revisão 2.1'
 lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
+**Revisão 2.1 · Estado de desenvolvimento da v0.7.0**  
+O Mundo 1, Linha de Ferrugem, reúne Ferrugem Alta, Estação do Último Turno, Ponte dos Contrapesos e Entroncamento da Mina. São 31 ondas. A campanha combina a defesa clássica, escolha de portão, alternância obrigatória e um orçamento final de duas mudanças de rota. O Diário ilustrado, a Oficina e os perfis locais fazem parte do jogo. A conta online opcional salva e recupera campanhas por chave.
+
+O [relatório da v0.7.0](MUNDO-1-v0.7.0.md) integra este GDD e contém roteiro, regras por setor, evidências de teste, Supabase e fluxo de produção. A versão disponível para instalar é indicada nas [releases oficiais](https://github.com/iaaokiji-lab/STEAMBOUND/releases/latest).
+
+## Registro histórico da revisão 2.0
+
+Os capítulos abaixo descrevem seus respectivos marcos. Indicações de “atual”, “proposta” e “pendente” nesses capítulos devem ser lidas com a versão de referência correspondente.
+
 **Base do jogo:** v0.3.4 • **Próximo marco proposto:** v0.4.0  
 **Data de referência:** 6 de dezembro de 2026, horário do Brasil  
 **Repositório:** `iaaokiji-lab/STEAMBOUND` (privado)  

@@ -163,8 +163,8 @@ jobs:
         run: |
           (cd dist && sha256sum -c STEAMBOUND-v*.apk.sha256)
           mkdir -p dist/baseline
-          gh release download v0.5.0 --pattern STEAMBOUND-v0.5.0.apk --dir dist/baseline
-          (cd dist/baseline && printf '%s\n' 'cb4b7a76ac3437715cf5fd560f275a7e11c513af83d8ed4adb8e6f2c406cd87e  STEAMBOUND-v0.5.0.apk' | sha256sum -c)
+          gh release download v0.6.0 --pattern STEAMBOUND-v0.6.0.apk --dir dist/baseline
+          (cd dist/baseline && printf '%s\n' '1a38e982cdf42692604784620f72128c96aff4a727bf6c0353ee17dd227c5f14  STEAMBOUND-v0.6.0.apk' | sha256sum -c)
       - name: Liberar espaço e verificar recursos do emulador
         run: |
           set -eu
@@ -254,4 +254,4 @@ jobs:
               git push origin "refs/tags/$tag"
             fi
           fi
-          gh release create "$tag" "dist/$apk" "dist/$apk.sha256" --verify-tag --latest --title "STEAMBOUND $tag" --notes "APK com assinatura original verificada. Instalação e atualização a partir do APK 0.5.0 aprovadas em emulador Android."
+          gh release create "$tag" "dist/$apk" "dist/$apk.sha256" --verify-tag --latest --title "STEAMBOUND $tag" --notes "APK com assinatura original verificada. Instalação e atualização a partir do APK 0.6.0 aprovadas em emulador Android."
