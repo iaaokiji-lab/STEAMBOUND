@@ -85,7 +85,7 @@
       this.paused = p; SB.UI.setPausedView(p);
       SB.Audio.play('click');
     },
-    autoPause() { if (this.state === 'playing' && !this.paused && !this.game.ended) this.setPaused(true); },
+    autoPause() { SB.UI.pauseStory?.(); if (this.state === 'playing' && !this.paused && !this.game.ended) this.setPaused(true); },
     startWave() { if (this.state === 'playing' && !this.paused) this.game.startWave(); },
     cycleSpeed() { this.speedIdx = (this.speedIdx + 1) % SB.CONFIG.speeds.length; SB.Audio.play('click'); },
     speedLabel() { return SB.CONFIG.speeds[this.speedIdx] + 'x'; },
@@ -95,6 +95,7 @@
         if (e.key === 'Escape') { e.preventDefault(); SB.UI.closeModal(false); }
         return;
       }
+      if (!document.getElementById('screen-story').hidden && e.key === 'Escape') { e.preventDefault(); SB.UI.storyDone(); return; }
       if (this.state !== 'playing' || this.game.ended || portraitMQ?.matches) return;
       if (this.paused && !['p','P','Escape'].includes(e.key)) return;
       if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') this.setPaused(!this.paused);
