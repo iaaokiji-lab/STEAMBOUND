@@ -5,6 +5,8 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
+A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
+
 **Revisão 2.2 · v0.8.0**  
 A referência atual de conteúdo é [Linha de Ferrugem ampliada](RELATORIO-v0.8.0.md). Esse capítulo faz parte do GDD e registra os dois novos Devoradores, as duas torres, os testemunhos por setor e as regras da marca, reparo, arrancada e pulso de pressão. O [roadmap do projeto](ROADMAP.md) é a fonte para prioridades, dependências e critérios de conclusão. As notas abaixo mantêm o histórico de cada versão.
 

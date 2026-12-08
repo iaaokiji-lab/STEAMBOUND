@@ -33,6 +33,7 @@ jobs:
       - name: Validar jogo, assets e scripts de empacotamento
         run: npm test
       - name: Testar menus, gestos e layout no Chrome
+        timeout-minutes: 4
         run: |
           python3 -m venv "$RUNNER_TEMP/sb-qa"
           "$RUNNER_TEMP/sb-qa/bin/pip" install playwright==1.56.0

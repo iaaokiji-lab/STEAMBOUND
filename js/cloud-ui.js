@@ -16,11 +16,15 @@
     return entry;
   }
   const store = (id, entry) => localStorage.setItem(binding(id), JSON.stringify(entry));
-  let busy = false, view = 0;
+  let busy = false, view = 0, visibleProfile = null;
   function render(message) {
+    if (visibleProfile !== active()) { visibleProfile = active(); view++; }
     let linked, error;
     try { linked = load(active()); } catch (e) { error = e.message; }
-    el('cloud-status').textContent = error || message || (linked ? 'Conta vinculada · revisão ' + linked.revision : 'Perfil sem conta vinculada.');
+    let status = 'Perfil sem conta vinculada.';
+    if (linked) status = linked.revision > 0 ? 'Conta vinculada · revisão ' + linked.revision :
+      'Criação sem confirmação. Guarde a chave e toque em Salvar na nuvem para tentar novamente.';
+    el('cloud-status').textContent = error || message || status;
     el('cloud-create').hidden = !!linked || !!error;
     for (const id of ['cloud-send','cloud-show','cloud-unlink','cloud-remove']) el(id).hidden = !linked;
     el('cloud-unlink').hidden = !linked && !error;
@@ -33,7 +37,7 @@
     el('cloud-fields').disabled = true;
     try {
       const message = await action(id, action === restore ? null : load(id), started);
-      if (view === started && (active() === id || action === restore)) render(message);
+      if ((view === started && active() === id) || (action === restore && message)) render(message);
     } catch (e) { if (view === started && active() === id) el('cloud-status').textContent = e.message || 'Falha na conexão.'; }
     finally { busy = false; el('cloud-fields').disabled = false; }
   }

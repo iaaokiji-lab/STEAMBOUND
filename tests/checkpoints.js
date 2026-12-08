@@ -14,6 +14,10 @@ function atClear(nextWave, integrity) {
 }
 
 const total = SB.MAP.waves.length;
+for (const partial of [{ integrity: 0 }, { nextWave: total }]) {
+  assert.equal(SB.Save.validate({run: { towers: [], ...partial }}).run, null);
+}
+assert.equal(SB.Save.validate({run: { towers: [{slot: 0, type: 'beacon'}] }}).run.towers.length, 0);
 const lost = atClear(1, 0);
 assert.equal(lost.game.state, 'lost');
 assert(!lost.events.includes('waveclear'), 'Derrota concedeu bônus de onda');

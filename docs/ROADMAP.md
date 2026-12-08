@@ -6,6 +6,8 @@ Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento pa
 
 Mundo 1, Linha de Ferrugem: quatro setores, 31 ondas, cinco torres, seis Devoradores e 18 páginas de Diário. A campanha tem conclusão própria. O jogador pode repetir setores, evoluir a Oficina e recuperar uma campanha pelo backup local ou pela conta online por chave. O mistério do Coração de Vhaldria permanece aberto.
 
+A [revisão v0.8.1](REVISAO-v0.8.1.md) cobre a seleção de torres por toque em quatro dimensões de tela, a recuperação de perfil e os pontos de retomada. A validação com jogadores em aparelhos físicos segue aberta.
+
 ## Marcos e critérios de passagem
 
 | Ordem | Objetivo para o jogador | Trabalho e dependências | Evidência para encerrar |

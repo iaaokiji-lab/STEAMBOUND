@@ -74,10 +74,20 @@ def exercise(page, width, height):
     assert find("#cloud-create").is_hidden()
     tap("#cloud-unlink")
     tap("#modal-ok")
+    page.context.set_offline(True)
+    try:
+        tap("#cloud-create")
+        expect(find("#cloud-status")).to_contain_text("Sem conexão")
+        page.evaluate("SB.CloudUI.render()")
+        expect(find("#cloud-status")).to_contain_text("Criação sem confirmação")
+    finally:
+        page.context.set_offline(False)
+    tap("#cloud-unlink")
+    tap("#modal-ok")
     # Adia só a resposta da rede e sai enquanto a restauração está pendente.
-    page.evaluate("""SB.Cloud.read = () => new Promise(resolve => {
+    page.evaluate("""() => { SB.Cloud.read = () => new Promise(resolve => {
       window.finishRead = () => resolve({backup: SB.Save.exportProgress(), revision: 1});
-    })""")
+    }); }""")
     find("#profile-name").fill("Campanha recuperada")
     find("#cloud-secret").fill("SB1-" + "a" * 64)
     tap("#cloud-restore")
@@ -123,9 +133,14 @@ def exercise(page, width, height):
     expect(find("#brief-sector")).to_have_text("Setor 4 de 4")
     tap("#brief-start")
     expect(find("#station-controls")).to_be_visible()
+    assert find("#toast").inner_text() == ""
+    assert find("#tower-bar button:last-child").get_attribute("aria-label")
     assert find("#tower-bar button").count() == 5
     bar = find("#tower-bar")
-    if bar.evaluate("n => n.scrollWidth > n.clientWidth + 2"):
+    overflow = bar.evaluate("n => n.scrollWidth - n.clientWidth")
+    if width == 533:
+        assert overflow > 2, "O cenário estreito deve exercitar a rolagem por toque"
+    if overflow > 2:
         box = bar.bounding_box()
         drag(page, session, box["x"] + box["width"] * .85, box["y"] + box["height"] / 2,
              -box["width"] * .7, 0)
@@ -150,16 +165,28 @@ def exercise(page, width, height):
         else:
             expect(find("#result-title")).to_contain_text("Mundo 1 concluído")
             tap("#result-menu")
+    page.evaluate("async () => { await navigator.serviceWorker.ready; }")
+    page.reload()
+    page.wait_for_function("!!navigator.serviceWorker.controller")
+    page.context.set_offline(True)
+    try:
+        page.reload()
+        tap('[data-go="codex"]')
+        tap("#diary-towers")
+        expect(find("#diary-page img")).to_be_visible()
+        page.wait_for_function("document.querySelector('#diary-page img')?.naturalWidth > 0")
+    finally:
+        page.context.set_offline(False)
     assert not errors, errors
     print(f"{width}x{height} OK", flush=True)
 
 
-with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticFiles, directory="www")) as server:
+with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticFiles, directory=".")) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     URL = f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"), headless=True)
-        for w, h in [(640, 320), (800, 360), (1280, 720)]:
+        for w, h in [(533, 320), (640, 320), (800, 360), (1280, 720)]:
             context = browser.new_context(viewport={"width": w, "height": h}, has_touch=True,
                                           is_mobile=True, device_scale_factor=1)
             page = context.new_page()

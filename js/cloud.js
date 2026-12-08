@@ -28,6 +28,10 @@
         throw new Error('A conta não respondeu à operação. Confira a chave e a conexão.');
       }
       return await response.json();
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('O servidor demorou a responder. Confira a conexão e tente novamente.');
+      if (e instanceof TypeError) throw new Error('Sem conexão com a nuvem. Seu progresso continua neste aparelho.');
+      throw e;
     } finally { clearTimeout(timer); }
   }
   SB.Cloud = {

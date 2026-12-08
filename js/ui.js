@@ -62,6 +62,7 @@
       this.showScreen(name);
     },
     showMenu() {
+      $('toast').replaceChildren();
       this.showHud(false); this.showScreen('menu');
       $('btn-continue').hidden = !SB.Save.hasRun();
     },
@@ -226,6 +227,7 @@
 
     /* ---------- partida ---------- */
     enterGame(game) {
+      $('toast').replaceChildren();
       this.game = game; this.armed = null; this.cache = {}; this.panelSig = '';
       this.availableTowers = SB.towersFor(game.map);
       const bar = $('tower-bar'); bar.innerHTML = ''; this.cards = {};

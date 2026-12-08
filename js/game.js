@@ -241,7 +241,8 @@
       let cleared = false;
       for (let i = 0; i < w.next; i++) {
         if (w.cleared[i] || w.spawning(i) || w.alive[i] > 0) continue;
-        cleared = w.cleared[i] = true;
+        w.cleared[i] = true;
+        cleared = true;
         if (this.map.automatic && !w.allStarted) this.gate = w.next % 2 ? 'corridor' : 'yard';
         const scrap = CFG.waveBonusScrap(i + 1), ether = this.map.waves[i].ether;
         this.econ.gain({ scrap, ether });
