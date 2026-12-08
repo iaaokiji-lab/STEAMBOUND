@@ -106,9 +106,6 @@ def exercise(page, width, height):
     page.wait_for_function("SB.App.game.towers.length === 1")
     page.touchscreen.tap(slot["x"], slot["y"])
     expect(find("#tower-panel")).to_be_visible()
-    assert find("#hud-top .stat").first.evaluate("n => getComputedStyle(n).borderTopWidth === '0px'")
-    assert find("#hud-top .sb-icon").first.evaluate("n => getComputedStyle(n).backgroundImage.includes('clean-hud-2.svg') && n.clientWidth >= 23")
-    assert page.evaluate("""async () => { const img = new Image(); img.src='assets/images/clean-hud-2.svg'; await img.decode(); return img.naturalWidth===1024 && img.naturalHeight===768; }""")
     shot("torre")
     tap('[data-act="close"]')
     tap("#btn-wave")
@@ -136,8 +133,6 @@ def exercise(page, width, height):
     expect(find("#brief-sector")).to_have_text("Setor 4 de 4")
     tap("#brief-start")
     expect(find("#station-controls")).to_be_visible()
-    expect(find("#station-progress")).to_be_visible()
-    assert find("#gate-switch").get_attribute("data-route") in ("yard", "corridor")
     assert find("#toast").inner_text() == ""
     assert find("#tower-bar button:last-child").get_attribute("aria-label")
     assert find("#tower-bar button").count() == 5

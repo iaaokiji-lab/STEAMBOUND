@@ -18,13 +18,3 @@ assert.ok(ui.includes("ico('scrap') + ' ' + cost.scrap"));
 assert.ok(fs.readFileSync('service-worker.js','utf8').includes(path));
 assert.deepEqual(fs.readFileSync('www/'+path),b);
 console.log('Clean HUD: 32 icon cells, 1024×512, offline cache and Android staging checked.');
-
-const vectorPath='assets/images/clean-hud-2.svg';
-const vector=fs.readFileSync(vectorPath,'utf8');
-assert.ok(vector.includes('width="1024" height="768"'));
-for(const id of ["integrity","scrap","ether","wave","remaining","gear","star","pause","speed","gate","damage","rapid","range","splash","chain","pierce","burn","slow","upgrade","sell","gatling","cannon","tesla","stock","hull","powder","spec-pierce","spec-turbo","spec-wide","spec-fire","spec-chain","spec-static","condenser","beacon","spec-ballast","spec-piston","spec-lens","spec-shutter","book","next","prev","wrench","world","settings","profile","lock","play","info"]) { assert.ok(vector.includes('id="'+id+'"'),id); assert.ok(css.includes('.sb-i-'+id+' {'),id); }
-assert.ok(css.includes("url('../assets/images/clean-hud-2.svg')"));
-assert.ok(fs.readFileSync('service-worker.js','utf8').includes(vectorPath));
-assert.equal(fs.readFileSync('www/'+vectorPath,'utf8'),vector);
-assert.ok(html.includes('id="station-progress"'));
-console.log('Clean HUD 2.0: 48 transparent vector cells, five tower families, offline and Android staging.');

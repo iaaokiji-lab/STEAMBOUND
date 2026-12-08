@@ -68,31 +68,3 @@
 .tp-btn .sb-action-label { justify-content:center; }
 #tower-bar { min-width: 0; overflow-x: auto; touch-action: pan-x; }
 #tower-bar .tcard, #ctrl-bar { flex-shrink: 0; }
-
-/* Clean HUD 2.0 — uma única moldura estrutural. */
-#hud-top { height:calc(var(--st) + clamp(32px,8.2vh,42px)); gap:clamp(10px,3.2vw,30px); background:linear-gradient(#14242bf7,#101a20ed); }
-.stat { padding:0; gap:5px; border:0; border-radius:4px; background:none; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.stat .sb-icon,.stat.wide .sb-icon { width:clamp(23px,6.1vh,32px); height:clamp(23px,6.1vh,32px); }
-.stat.wide span:not(.sb-icon) { font-size:.75em; }
-#hud-bottom { background:linear-gradient(#152229e8,#15191ff7); }
-.tcard .tower-badge { width:clamp(34px,10.5vh,48px); height:clamp(34px,10.5vh,48px); }
-.tcard.poor { filter:none; border-color:#776958; background:linear-gradient(#302d28,#24221f); }
-.tcard.poor .tower-badge { filter:saturate(.6) brightness(.86); }
-.tcard.poor .ct { color:#ffb49e; }
-.tp-btn.poor { filter:none; background:linear-gradient(#665c4a,#514738); color:#f6e4c9; text-shadow:none; border-color:#776958; }
-.tp-cost .no { color:#ffb49e; }
-#tower-panel { width:min(276px,40vw); top:calc(var(--st) + clamp(37px,9vh,46px)); background:rgba(22,29,32,.97); }
-.tp-stats { grid-template-columns:minmax(0,1fr) auto; gap:4px 9px; }
-.tp-stats b { color:#f8ebd1; font-variant-numeric:tabular-nums; }
-.tp-stats .sb-stat-label { min-width:0; color:#d8c5a4; }
-.tp-btn .sb-action-label { white-space:normal; max-width:100%; overflow-wrap:anywhere; text-align:center; }
-#station-controls { top:calc(var(--st) + clamp(37px,9vh,46px)); border:1px solid #4f7980; background:#16262dee; padding:5px 7px; }
-#gate-switch[data-route] { border-color:#6cbfc6; color:#b8f6f7; background:linear-gradient(#28494e,#1d3439); }
-#gate-switch:disabled { box-shadow:none; }
-#station-report { color:#bdeef2; font-weight:700; }
-#station-progress { height:5px; width:100%; accent-color:#68dce6; border:0; border-radius:4px; overflow:hidden; background:#142028; }
-#station-progress::-webkit-progress-bar { background:#142028; }
-#station-progress::-webkit-progress-value { background:linear-gradient(90deg,#287e9d,#78e9df); }
-.stat.gain b { display:inline-block; animation:sb-gain .32s ease-out; }
-@keyframes sb-gain { 0%{color:#a1ffe9;transform:scale(1.12)} 100%{color:inherit;transform:none} }
-@media(prefers-reduced-motion:reduce){.stat.gain b,.stat.flash{animation:none!important;}}

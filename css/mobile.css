@@ -67,7 +67,3 @@
   opacity: 1; filter: none; color: #e4c58f; background: #302820;
   border-color: #716044; box-shadow: none;
 }
-
-@media(max-height:430px){#tower-panel{width:min(276px,40vw);font-size:11px;}.tp-stats{grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;}.tp-stats b{text-align:right;}.tp-specs .sb-action-label{flex-wrap:wrap;}.entry .tower-badge,.entry .workshop-badge{width:52px;height:52px;}}
-@media(max-height:340px){#tower-bar .tower-badge{width:23px;height:23px;}#tower-bar .tcard{min-width:64px;}.stat .sb-icon,.stat.wide .sb-icon{width:23px;height:23px;}}
-@media(max-width:640px){#hud-top{gap:clamp(6px,1.8vw,14px);padding-inline:8px;}.stat.wide span:not(.sb-icon){display:none;}.stat{gap:3px;}.tp-btn .sb-action-label{gap:2px;}}

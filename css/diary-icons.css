@@ -16,16 +16,3 @@
 .diary-index .btn {min-width:0;max-width:none;padding-inline:5px;letter-spacing:.02em;}
 @media(max-width:700px){.diary-index .btn{font-size:10px;}.diary-index .btn::before{width:1.15em;height:1.15em;margin-right:.18em;}}
 @media(max-width:520px){.diary-index .btn::before{display:none;}.menu-grid .btn::before{width:1.1em;height:1.1em;}}
-
-/* Preserve the original framed diary cover seal. */
-[data-go="codex"]::before,#diary-cover::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:85.714286% 80.000000%;border-radius:0;}
-#diary-enemies::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:57.142857% 0.000000%;border-radius:0;}
-#diary-towers::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:57.142857% 40.000000%;border-radius:0;}
-#diary-next::before,#story-next::before,#result-next::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:100.000000% 80.000000%;border-radius:0;}
-#btn-play::before,#btn-continue::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:85.714286% 100.000000%;border-radius:0;}
-#diary-prev::before,.panel-head [data-go="menu"]::before,.panel-head [data-go="settings"]::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:0.000000% 100.000000%;border-radius:0;}
-[data-go="workshop"]::before,#diary-workshop::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:14.285714% 100.000000%;border-radius:0;}
-#diary-world::before,#codex-story::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:28.571429% 100.000000%;border-radius:0;}
-[data-go="credits"]::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:100.000000% 100.000000%;border-radius:0;}
-[data-go="settings"]::before,#set-updates::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:42.857143% 100.000000%;border-radius:0;}
-[data-go="profiles"]::before,#profile-create::before {background-image:url('../assets/images/clean-hud-2.svg');background-size:800% 600%;background-position:57.142857% 100.000000%;border-radius:0;}
