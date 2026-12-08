@@ -38,3 +38,5 @@
 @media (max-width:520px) {.diary-index .btn{font-size:10px;padding:3px;} .diary-nav .btn{min-width:80px;} .diary-leaf{padding:6px 10px;} .diary-book{margin:1px 5px;}}
 @media (prefers-reduced-motion:reduce) {.diary-turn{animation:none!important;display:none;}}
 .diary-art .diary-sketch { width:min(65%,220px); height:100%; min-height:0; max-height:220px; object-fit:contain; display:block; margin:auto; }
+
+.diary-art .diary-sketch{width:min(80%,250px);max-height:250px;filter:drop-shadow(0 2px 3px #041b23);}

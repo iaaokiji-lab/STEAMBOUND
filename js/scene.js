@@ -151,7 +151,7 @@
   /* ---------- animados ---------- */
   function drawFarDynamic(ctx, time, ext, low) {
     for (const g of M.gears) {
-      S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.95)', 'rgba(60,80,88,0.5)');
+      S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.70)', 'rgba(60,80,88,0.30)');
     }
     if (low) return;
     const ax = ((time * 8 + 300) % (ext.x1 - ext.x0 + 520)) + ext.x0 - 260, ay = 92 + Math.sin(time * 0.5) * 6;
@@ -178,12 +178,12 @@
     const map = game.map;
     ctx.save();
     ctx.setLineDash([7, 14]); ctx.lineDashOffset = -time * 15;
-    track(ctx, map.routes[game.gate], '#ffcf68', 3);
+    track(ctx, map.routes[game.gate], '#7ee9ed', 3);
     ctx.setLineDash([]);
     for (const [gate, path] of Object.entries(map.routes)) {
       const y = path.pts[0][1];
       ctx.fillStyle = '#352a20'; ctx.fillRect(18, y - 36, 7, 36);
-      S.circ(ctx, 21, y - 36, 5, gate === game.gate ? '#a6f4a0' : '#ff6c57');
+      S.circ(ctx, 21, y - 36, 5, gate === game.gate ? '#8ef4fa' : '#bc7065');
     }
     const departure = game.state === 'won' ? Math.min(220, (time - game.departedAt) * 75) : 0;
     ctx.translate(map.base.x + departure, map.base.y - 10);

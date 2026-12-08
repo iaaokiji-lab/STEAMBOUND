@@ -3,7 +3,7 @@
   'use strict';
   const SB = window.SB;
   const $ = (id) => document.getElementById(id);
-  const HUD_ICONS = new Set(["integrity","scrap","ether","wave","remaining","gear","star","pause","speed","gate","damage","rapid","range","splash","chain","pierce","burn","slow","upgrade","sell","gatling","cannon","tesla","stock","hull","powder","spec-pierce","spec-turbo","spec-wide","spec-fire","spec-chain","spec-static"]);
+  const HUD_ICONS = new Set(["integrity","scrap","ether","wave","remaining","gear","star","pause","speed","gate","damage","rapid","range","splash","chain","pierce","burn","slow","upgrade","sell","gatling","cannon","tesla","stock","hull","powder","spec-pierce","spec-turbo","spec-wide","spec-fire","spec-chain","spec-static","condenser","beacon","spec-ballast","spec-piston","spec-lens","spec-shutter","play"]);
   const ico = (n, cls) => HUD_ICONS.has(n)
     ? '<span class="ico sb-icon sb-i-' + n + ' ' + (cls || '') + '" aria-hidden="true"></span>'
     : '<svg class="ico ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
@@ -124,10 +124,6 @@
 
     /* ---------- oficina ---------- */
     towerIconBadge(type) {
-      if (SB.TOWERS[type].sector) {
-        const cv = document.createElement('canvas'); cv.width = cv.height = 64;
-        cv.className = 'tower-badge'; SB.Sprites.towerIcon(cv.getContext('2d'),type,64); return cv;
-      }
       const el = document.createElement('span');
       el.className = 'ico sb-icon sb-i-' + type + ' tower-badge'; el.setAttribute('aria-hidden', 'true');
       return el;
@@ -323,8 +319,13 @@
     update(game, force) {
       const c = this.cache, e = game.econ;
       const set = (key, id, val) => { if (force || c[key] !== val) { c[key] = val; $(id).textContent = val; return true; } return false; };
-      if (set('int', 'hud-int', game.integrity + '/' + game.maxIntegrity) && !force) { const el = $('hud-int').parentNode; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-      set('scrap', 'hud-scrap', e.scrap); set('ether', 'hud-ether', e.ether);
+      const pulse = (id, cls) => { const el = $(id).parentNode; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+      const oldIntegrity = c.lastIntegrity;
+      if (set('int', 'hud-int', game.integrity + '/' + game.maxIntegrity) && !force && oldIntegrity > game.integrity) pulse('hud-int','flash');
+      c.lastIntegrity = game.integrity;
+      const oldScrap = c.scrap, oldEther = c.ether;
+      if (set('scrap','hud-scrap',e.scrap) && !force && e.scrap > oldScrap) pulse('hud-scrap','gain');
+      if (set('ether','hud-ether',e.ether) && !force && e.ether > oldEther) pulse('hud-ether','gain');
       set('wave', 'hud-wave', game.waves.next + '/' + game.waves.total); set('left', 'hud-left', game.enemiesLeft);
       const w = game.waves, wb = $('btn-wave');
       $('station-controls').hidden = !game.map.routes;
@@ -332,7 +333,11 @@
         const gate = $('gate-switch');
         gate.disabled = game.map.automatic || game.switchesLeft === 0 || SB.App.paused || !game.canStartWave() || w.next === 0;
         set('gate', 'gate-switch-label', (game.gate === 'yard' ? 'Pátio' : 'Corredor') + (game.map.automatic ? ' · automático' : game.map.switches ? ' · cargas ' + game.switchesLeft : ' ⇄'));
+        if (gate.dataset.route !== game.gate) gate.dataset.route = game.gate;
         const cleared = w.cleared.filter(Boolean).length;
+        const progress = $('station-progress');
+        if (progress.max !== w.total) progress.max = w.total;
+        if (progress.value !== cleared) progress.value = cleared;
         const wave = game.map.waves[w.next];
         const preview = wave && game.canStartWave() ? ' · ' + wave.groups.map(g => g.n + '× ' + SB.ENEMIES[g.t].name).join(' + ') : '';
         set('pressure', 'station-report', (game.map.objective || 'Pressão') + ' ' + Math.round(100 * cleared / w.total) + '%' + preview);

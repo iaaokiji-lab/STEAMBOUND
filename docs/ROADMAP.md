@@ -30,3 +30,7 @@ A [revisão v0.8.1](REVISAO-v0.8.1.md) cobre a seleção de torres por toque em 
 ## Perguntas que guiam o próximo mundo
 
 Quem recebeu a primeira mensagem da linha reaberta? Que parte do pedido o engenheiro consegue confirmar no terreno? Qual decisão durante a defesa muda o que pode ser resgatado? Responder a essas perguntas antes de fixar uma nova facção, chefe ou explicação para a origem dos Devoradores.
+
+
+## Ciclo visual 0.8.3
+Clean HUD 2.0 sobre v0.8.2: símbolos sem moldura, cinco torres/dez especializações, contraste de indisponibilidade, painel e barra responsivos, feedback de recursos, rotas ciano e progresso visível; revalidar Diário, perfis, campanha e atualização Android. Validar aparência em aparelho físico após CI. Pranchas originais preservadas.

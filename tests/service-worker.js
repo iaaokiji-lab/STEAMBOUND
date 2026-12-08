@@ -46,6 +46,7 @@ async function test() {
   assert.deepEqual(deleted, ['steambound:' + scope + ':v1']);
   assert.equal(await request(scope + 'js/main.js'), 'cache');
   assert.equal(await request(scope + 'assets/images/clean-hud.webp'), 'cache');
+  assert.equal(await request(scope + 'assets/images/clean-hud-2.svg'), 'cache');
   assert.equal(await request(scope + '?launch=pwa', 'navigate'), 'cache');
   await assert.rejects(request(scope + 'missing.js'), /offline/);
   assert.equal(request('https://example.test/other/data.json'), undefined);
