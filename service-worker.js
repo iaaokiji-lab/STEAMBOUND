@@ -1,15 +1,16 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.8.1';
+const CACHE_VERSION = 'steambound-v0.8.2';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + CACHE_VERSION + '-diary-1';
+const CACHE = CACHE_PREFIX + CACHE_VERSION + '-diary-icons-1';
 const FILES = [
   './', 'index.html', 'manifest.json',
-  'css/style.css', 'css/menu.css', 'css/game.css', 'css/mobile.css', 'css/diary.css',
+  'css/style.css', 'css/menu.css', 'css/game.css', 'css/mobile.css', 'css/diary.css', 'css/diary-icons.css',
   'js/data.js', 'js/map.js', 'js/save.js', 'js/economy.js', 'js/upgrades.js', 'js/effects.js', 'js/enemies.js',
   'js/projectiles.js', 'js/towers.js', 'js/waves.js', 'js/game.js', 'js/audio.js', 'js/sprites.js', 'js/scene.js',
   'js/renderer.js', 'js/input.js', 'js/diary.js', 'js/ui.js', 'js/native.js', 'js/cloud.js', 'js/cloud-ui.js', 'js/main.js',
   'assets/images/icon-192.png', 'assets/images/icon-512.png', 'assets/images/icon-maskable-512.png', 'assets/images/clean-hud.webp',
-  'assets/images/diary/crawler.webp', 'assets/images/diary/armored.webp', 'assets/images/diary/wasp.webp', 'assets/images/diary/boss.webp', 'assets/images/diary/gatling.webp', 'assets/images/diary/cannon.webp', 'assets/images/diary/tesla.webp', 'assets/images/diary/arsenal.webp'
+  'assets/images/diary/crawler.webp', 'assets/images/diary/armored.webp', 'assets/images/diary/wasp.webp', 'assets/images/diary/boss.webp', 'assets/images/diary/gatling.webp', 'assets/images/diary/cannon.webp', 'assets/images/diary/tesla.webp', 'assets/images/diary/arsenal.webp',
+  'assets/images/diary-icons.webp', 'assets/images/diary/work-stock.webp', 'assets/images/diary/work-hull.webp', 'assets/images/diary/work-powder.webp', 'assets/images/diary/work-overview.webp'
 ];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
