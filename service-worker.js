@@ -1,7 +1,7 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.8.5';
+const CACHE_VERSION = 'steambound-v0.8.6';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + CACHE_VERSION + '-diary-icons-1';
+const CACHE = CACHE_PREFIX + CACHE_VERSION + '-intro-v2';
 const FILES = [
   './', 'index.html', 'manifest.json',
   'css/style.css', 'css/menu.css', 'css/game.css', 'css/mobile.css', 'css/diary.css', 'css/diary-icons.css',
@@ -25,6 +25,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  if (request.headers.has('range') || new URL(request.url).pathname.endsWith('/cinematic-intro.mp4')) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);

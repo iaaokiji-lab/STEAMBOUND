@@ -65,6 +65,24 @@ def exercise(page, width, height):
       document.querySelector('#diary-next').click();
       return document.querySelector('.diary-turn canvas').toDataURL() === before;
     }""")
+    if width == 533:
+        tap("#codex-story")
+        page.wait_for_function("SB.UI.storyVideo?.currentTime > 0")
+        page.evaluate("SB.UI.storyVideo.playbackRate = 8")
+        expect(find("#screen-codex")).to_be_visible(timeout=30000)
+        assert page.evaluate("SB.UI.storyVideo == null")
+        # Restaurar o estado de primeira partida para testar o botão Jogar abaixo.
+        page.evaluate("SB.Save.data.seen.intro = false")
+        page.route("**/cinematic-intro.mp4", lambda route: route.abort())
+        try:
+            tap("#codex-story")
+            expect(find("#story-next")).to_have_text("Continuar")
+            assert page.evaluate("SB.UI.storyVideo == null")
+            tap("#story-skip")
+            expect(find("#screen-codex")).to_be_visible()
+        finally:
+            page.unroute("**/cinematic-intro.mp4")
+        page.evaluate("SB.Save.data.seen.intro = false")
     tap('#screen-codex [data-go="menu"]')
 
     tap('#screen-menu [data-go="settings"]')
@@ -94,7 +112,17 @@ def exercise(page, width, height):
     tap('#screen-profiles [data-go="settings"]')
     tap('#screen-settings [data-go="menu"]')
     tap("#btn-play")
+    expect(find("#screen-story")).to_be_visible()
+    page.wait_for_function("SB.UI.storyVideo?.currentTime > 0")
+    tap("#story-next")
+    expect(find("#story-next")).to_have_text("Retomar")
+    assert page.evaluate("SB.UI.storyVideo.paused")
+    tap("#story-next")
+    page.wait_for_function("!SB.UI.storyVideo.paused")
     tap("#story-skip")
+    assert page.evaluate("SB.UI.storyVideo == null")
+    assert page.evaluate("SB.Save.data.seen.intro")
+    expect(find("#screen-brief")).to_be_visible()
     tap("#brief-start")
     page.evaluate("window.finishRead()")
     page.wait_for_function("!document.querySelector('#cloud-fields').disabled")

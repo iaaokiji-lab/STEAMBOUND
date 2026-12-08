@@ -35,9 +35,9 @@ async function test() {
     listeners[name]({ waitUntil: (promise) => { result = promise; } });
     return result;
   }
-  function request(url, mode = 'cors') {
+  function request(url, mode = 'cors', headers = new Headers()) {
     let result;
-    listeners.fetch({ request: { url, method: 'GET', mode }, respondWith: (promise) => { result = promise; } });
+    listeners.fetch({ request: { url, method: 'GET', mode, headers }, respondWith: (promise) => { result = promise; } });
     return result;
   }
 
@@ -49,6 +49,8 @@ async function test() {
   assert.equal(await request(scope + '?launch=pwa', 'navigate'), 'cache');
   await assert.rejects(request(scope + 'missing.js'), /offline/);
   assert.equal(request('https://example.test/other/data.json'), undefined);
+  assert.equal(request(scope + 'assets/images/cinematic-intro.mp4'), undefined);
+  assert.equal(request(scope + 'index.html', 'cors', new Headers({Range: 'bytes=0-100'})), undefined);
   console.log('Cache PWA isolado, navegação offline e falha de asset verificados.');
 }
 

@@ -48,6 +48,7 @@
 
     /* ---------- telas ---------- */
     showScreen(name) {
+      if (name !== 'story' && this.storyVideo) { this.stopStoryVideo(); this.storyDone_ = null; }
       if (name !== 'profiles' && !$('screen-profiles').hidden) SB.CloudUI.leave();
       for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
       $('hud').inert = name !== null;
@@ -91,15 +92,69 @@
     },
 
     /* ---------- história e briefing ---------- */
-    startStory(done) { this.storyIdx = 0; this.storyDone_ = done; this.renderStory(); this.showScreen('story'); },
+    startStory(done) {
+      this.stopStoryVideo();
+      this.storyIdx = 0; this.storyDone_ = done; this.renderStory(); this.showScreen('story');
+      const screen = $('screen-story'), card = screen.querySelector('.story-card');
+      const video = document.createElement('video');
+      video.id = 'story-video'; video.playsInline = true; video.preload = 'auto';
+      video.setAttribute('aria-label', 'O Grande Silêncio — cinemática de abertura');
+      const settings = SB.Save.data.settings;
+      video.volume = Math.max(0, Math.min(1, Number(settings.volume) || 0));
+      video.muted = !!settings.muted;
+      this.storyVideo = video;
+      screen.classList.add('cinematic');
+      card.insertBefore(video, $('story-text'));
+      $('story-next').textContent = 'Pausar';
+      const fallback = () => {
+        if (this.storyVideo !== video) return;
+        this.stopStoryVideo(); this.renderStory();
+      };
+      video.onerror = fallback;
+      video.onloadeddata = () => { clearTimeout(this.storyTimer); };
+      video.onended = () => { if (this.storyVideo === video) this.storyDone(); };
+      video.onpause = () => { if (this.storyVideo === video) $('story-next').textContent = 'Retomar'; };
+      video.onplay = () => { if (this.storyVideo === video) $('story-next').textContent = 'Pausar'; };
+      video.onclick = () => this.storyNext();
+      this.storyTimer = setTimeout(fallback, 12000);
+      video.src = 'assets/images/cinematic-intro.mp4';
+      this.playStoryVideo();
+    },
+    playStoryVideo() {
+      const video = this.storyVideo;
+      if (!video) return;
+      const result = video.play();
+      if (result && result.catch) result.catch(() => {
+        if (this.storyVideo === video) $('story-next').textContent = 'Retomar';
+      });
+    },
+    pauseStory() { if (this.storyVideo) this.storyVideo.pause(); },
+    stopStoryVideo() {
+      clearTimeout(this.storyTimer);
+      const video = this.storyVideo; this.storyVideo = null;
+      if (video) {
+        video.onerror = video.onloadeddata = video.onended = video.onpause = video.onplay = video.onclick = null;
+        video.pause(); video.removeAttribute('src'); video.load(); video.remove();
+      }
+      $('screen-story').classList.remove('cinematic');
+    },
     renderStory() {
       $('story-text').textContent = SB.STORY[this.storyIdx];
       $('story-text').style.animation = 'none'; void $('story-text').offsetWidth; $('story-text').style.animation = '';
       $('story-dots').innerHTML = SB.STORY.map((_, i) => '<i class="' + (i === this.storyIdx ? 'on' : '') + '"></i>').join('');
       $('story-next').textContent = this.storyIdx === SB.STORY.length - 1 ? 'Começar' : 'Continuar';
     },
-    storyNext() { SB.Audio.play('click'); if (++this.storyIdx >= SB.STORY.length) this.storyDone(); else this.renderStory(); },
-    storyDone() { SB.Save.markIntroSeen(); const cb = this.storyDone_; this.storyDone_ = null; if (cb) cb(); },
+    storyNext() {
+      if (this.storyVideo) {
+        if (this.storyVideo.paused) this.playStoryVideo(); else this.pauseStory();
+        return;
+      }
+      SB.Audio.play('click'); if (++this.storyIdx >= SB.STORY.length) this.storyDone(); else this.renderStory();
+    },
+    storyDone() {
+      const cb = this.storyDone_; if (!cb) return;
+      this.storyDone_ = null; this.stopStoryVideo(); SB.Save.markIntroSeen(); cb();
+    },
     starsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += ico('star', i < n ? 'on' : ''); return s; },
     showBrief(id) {
       const available = SB.availableSectors();

@@ -54,3 +54,15 @@
 .profile-fields input, .profile-fields select, .profile-fields textarea { width: 100%; padding: 8px; font: inherit; background: #201810; color: var(--text); border: 1px solid var(--brass); border-radius: 5px; }
 .profile-fields textarea { user-select: text; }
 .profile-fields p { margin: 0; }
+
+/* Cinemática local: preserva o aspecto 16:9 e não cobre as legendas. */
+#screen-story.cinematic { background: #06131c; }
+#screen-story.cinematic .story-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  height: 100%; max-width: 1280px; max-height: 100%; min-height: 0;
+  padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden;
+}
+#screen-story.cinematic .card-title, #screen-story.cinematic .story-text, #screen-story.cinematic .dots { display: none; }
+#story-video { display: block; flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; background: #06131c; }
+#screen-story.cinematic .row { flex: 0 0 auto; width: 100%; justify-content: flex-end; gap: 8px; margin: 0; }
+#screen-story.cinematic .row .btn { min-height: 32px; padding: 4px 14px; }

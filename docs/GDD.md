@@ -7,6 +7,9 @@ lang: pt-BR
 **Documento mestre de design e produção**  
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
+**Abertura · v0.8.6 — O Grande Silêncio**  
+A primeira partida exibe a [cinemática V2](CINEMATICA-V2.md) antes do briefing. O jogador pode pausar, retomar ou pular a introdução e revê-la pelo Diário. O APK inclui o vídeo para reprodução offline. Se a mídia falhar, a história continua nos painéis ilustrados.
+
 **Direção visual · v0.8.5 — The Living Iron Update**  
 Cada setor tem identidade própria: fundição e reservatórios em Ferrugem Alta; cobertura e relógio na Estação; torres e contrapesos na Ponte; guinchos e estruturas de extração no Entroncamento. As rotas e os encaixes existentes guiam a representação das passarelas, galerias e apoios; setas douradas seguem a rota ativa. Fumaça, mecanismos e luzes são decorativos e determinísticos, com efeitos reduzidos no modo de baixa qualidade. Os sinais do Sibilante respeitam lentidão e fase de arrancada; o Rebitador indica o ciclo de habilidade, sem prometer que existe alvo válido. O refinamento não altera cânone, geometria de colisão, alcance, ondas, economia ou saves. O CI do candidato artístico aprovou a suíte automatizada, testes de interface Chrome e execução Android debug (run 48115196695). A inspeção humana das capturas, a validação em aparelho físico e a confirmação da distribuição assinada da v0.8.5 permanecem pendentes neste registro.
 

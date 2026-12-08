@@ -12,6 +12,13 @@ if (!/^\d+\.\d{1,2}\.\d{1,2}$/.test(pkg.version) || lock.version !== pkg.version
   throw new Error('Versões divergentes: package.json, lockfile, js/data.js ou cache.');
 }
 const ITEMS = ['index.html', 'manifest.json', 'css', 'js', 'assets/images'];
+// Bloqueia candidatos Android sem a cinemática original aprovada.
+const intro = path.join(root, 'assets/images/cinematic-intro.mp4');
+if (!fs.existsSync(intro) || fs.statSync(intro).size !== 18722389 ||
+    require('crypto').createHash('sha256').update(fs.readFileSync(intro)).digest('hex') !==
+      '47c5ad8a1a8e2b158d21791a5b25a6513803f7c56d2c3d916bdaacfccb0a981c') {
+  throw new Error('Cinemática ausente ou diferente da V2 aprovada: assets/images/cinematic-intro.mp4');
+}
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
