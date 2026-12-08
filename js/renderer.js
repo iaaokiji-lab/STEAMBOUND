@@ -60,7 +60,7 @@
       const px = Math.round(sx * k * d), py = Math.round(sy * k * d);
       ctx.drawImage(this.far, px, py);
       this.world(sx, sy);
-      SB.Scene.drawFarDynamic(ctx, time, this.ext, this.low);
+      SB.Scene.drawFarDynamic(ctx, time, this.ext, this.low, map);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(this.near, px, py);
       this.world(sx, sy);

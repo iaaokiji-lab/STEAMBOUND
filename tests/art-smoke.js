@@ -80,3 +80,32 @@ for (const type of Object.keys(SB.ENEMIES)) {
   assert(shapes > before, type);
 }
 console.log('Cinco torres e seis inimigos desenhados em Canvas 2D.');
+
+
+require('../js/scene');
+const ext={x0:-20,y0:-10,x1:980,y1:490};
+const scenes=new Set();
+function frame(map,gate,time,low){
+  const g=new SB.Game();g.newRun({mapId:map.id});g.gate=gate;
+  const snapshot=JSON.stringify(g.serialize());trace.length=0;
+  SB.Scene.drawFar(detailed,ext,map);SB.Scene.drawFarDynamic(detailed,time,ext,low,map);
+  SB.Scene.drawNear(detailed,ext,map);SB.Scene.drawNearDynamic(detailed,time,g,low);
+  assert.equal(stack.length,0);assert.equal(detailed.globalAlpha,1);assert.equal(JSON.stringify(g.serialize()),snapshot);
+  return JSON.stringify(trace);
+}
+for(const map of SB.WORLD_ONE){
+  const full=frame(map,'yard',1,false);
+  assert.equal(full,frame(map,'yard',1,false));
+  assert.notEqual(full,frame(map,'yard',2,false));assert.notEqual(full,frame(map,'yard',1,true));
+  if(map.routes)assert.notEqual(full,frame(map,'corridor',1,false));scenes.add(full);
+}
+assert.equal(scenes.size,4);
+for(const type of Object.keys(SB.ENEMIES)){
+  const e=new SB.Enemy(game,1,type,0);
+  for(const angle of [0,Math.PI/2,Math.PI,-Math.PI/2])for(const t of [0,2.8,3.1]){
+    e.ang=angle;e.abilityTime=t;e.anim=t;e.walk=t;SB.Sprites.drawEnemy(detailed,e,1);
+    assert.equal(stack.length,0);assert.equal(detailed.globalAlpha,1);
+  }
+}
+
+console.log('Quatro cenários e 72 estados de inimigos verificados.');
