@@ -757,3 +757,13 @@ Rótulos dos desenhos devem identificar somente estruturas externas observáveis
 **D-013 — expansão visual solicitada:** partindo da v0.8.1 (cinco torres, seis inimigos e quatro registros de setor), o Diário passa de 18 a 22 páginas com quatro pranchas da Oficina: Oficina central, Estoque de Sucata, Casco Reforçado e Pólvora Refinada. Arte conceitual, não novas construções ou mecânicas. Os dados, custos e limites são lidos de `SB.WORKSHOP`. Anotações: “Engrenagens bem investidas definem o rumo da campanha”, “Mais sucata no início significa defesas erguidas mais cedo”, “Cada camada extra me compra tempo quando a linha falha”, “Pouco a pouco, toda torre bate mais forte”. A prancha antiga do Arsenal representa as três primeiras máquinas; o texto lista as cinco atuais. As pranchas definitivas do Condensador, Farol, Sibilante e Rebitador permanecem pendentes, com desenhos procedurais como alternativa.
 
 **Atlas complementar:** `assets/images/diary-icons.webp` (4×4, 384×384), recortado do atlas visual aprovado, com molduras externas retiradas; aplicado ao menu, aos capítulos, às setas, aos registros bloqueados, à Oficina, à história, às configurações e aos perfis. Imagens redundantes e a cidade flutuante não são vinculadas a mecânicas inexistentes. As quatro especializações novas reutilizam símbolos existentes de lentidão, cadência e dano. Clean HUD, desenhos de combate, desbloqueios, saves, nuvem e assinatura permanecem intactos. Assets incluídos no cache PWA e empacotamento Android. Testes de catálogo e integridade ampliados. A versão publicada só é confirmada após CI de distribuição.
+
+
+## 17.6 — v0.8.4: refinamento das torres de expansão (08/12/2026)
+
+**Estado:** candidato de código para integração e publicação via CI; não constitui confirmação de APK publicado. A versão v0.8.3 já consta em Releases e não será sobrescrita.
+
+- Condensador de Lastro: três cilindros, latão e cobre, rebites, manômetro, pistões e vapor sincronizados com carga/pulso. Níveis e especializações têm diferenciação visual.
+- Farol de Inspeção: base reforçada, transmissão, lente de Éter articulada, carga e descarga alinhada à lente, diferenciação de lente e obturador.
+- Arte procedural Canvas 2D, sem bitmaps novos; qualidade reduzida limita efeitos. Torres originais, regras de combate, progressão, saves e assinatura permanecem intactos.
+- Teste instrumentado: 128 estados de desenho e regressão de expansão aprovados no runtime JS. CI completo, emulador e APK oficial aguardam validação.

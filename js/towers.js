@@ -41,6 +41,8 @@
       const back = this.recoil * 4;
       return { x: this.x + Math.cos(this.aim) * (len - back), y: py + Math.sin(this.aim) * (len - back) };
     }
+    /** Centro visual da lente: mesma posição do desenho, sem alterar alcance. */
+    beaconLens() { return { x: this.x + Math.cos(this.aim) * 20, y: this.y - 48 + Math.sin(this.aim) * 20 }; }
     /** alvo: o inimigo válido dentro do alcance mais adiantado na rota */
     findTarget(enemies) {
       const def = this.def, range = this.stats.range;
@@ -72,7 +74,7 @@
       const target = this.findTarget(this.game.enemies);
       if (target) {
         const p = this.pivot();
-        this.aim = Math.atan2(target.y - p.y, target.x - p.x);
+        this.aim = Math.atan2(target.y - (this.type === 'beacon' ? this.y - 48 : p.y), target.x - p.x);
       }
       this.animate(dt, !!target);
       if (this.cd <= 0 && target) {
@@ -106,7 +108,7 @@
         const want = active ? Math.max(0, Math.min(1, 1 - this.cd / 0.45)) : 0;
         this.charge += (want - this.charge) * Math.min(1, dt * (want > this.charge ? 14 : 6));
         this.ringAngle += dt * (0.9 + this.charge * 5 + (this.flash > 0 ? 6 : 0));
-        if (this.charge > 0.6 && (this.fxT -= dt) <= 0) { this.fxT = 0.16; fx.sparks(this.x, this.y - 55, 1, '#8fe0ff'); }
+        if (this.type === 'tesla' && this.charge > 0.6 && (this.fxT -= dt) <= 0) { this.fxT = 0.16; fx.sparks(this.x, this.y - 55, 1, '#8fe0ff'); }
       }
     }
     fire(target) {
@@ -124,7 +126,7 @@
       }
       if (this.type === 'beacon') {
         target.damage(this.stats.dmg, 'electric'); target.markTime = 2;
-        g.fx.arc([{x:this.x,y:this.y-48},{x:target.x,y:target.y}]);
+        g.fx.arc([this.beaconLens(),{x:target.x,y:target.y}]);
         this.flash = 0.2; g.emit('shot',{type:'tesla',tower:this}); return;
       }
       if (this.type === 'gatling') {
