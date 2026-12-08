@@ -68,7 +68,7 @@
         kills: this.kills, dmgBonus: this.dmgBonus
       };
     }
-    canSnapshot() { return !this.ended && this.waves.pending === 0 && this.enemies.length === 0; }
+    canSnapshot() { return !this.ended && this.integrity > 0 && !this.waves.allStarted && this.waves.pending === 0 && this.enemies.length === 0; }
     autosave() { if (this.canSnapshot()) this.emit('autosave', this.serialize()); }
 
     /* ---------- ondas ---------- */
@@ -119,14 +119,13 @@
       if (!t || this.ended) return { ok: false, reason: 'invalid' };
       if (t.level >= 4) return { ok: false, reason: 'max' };
       const cost = SB.Upgrades.nextCost(t);
-      if (SB.Upgrades.needsSpec(t)) {
-        if (!specId || !t.def.specs[specId]) return { ok: false, reason: 'spec' };
-      }
+      const choosingSpec = SB.Upgrades.needsSpec(t);
+      if (choosingSpec && !Object.prototype.hasOwnProperty.call(t.def.specs, specId)) return { ok: false, reason: 'spec' };
       if (!this.econ.can(cost)) return { ok: false, reason: this.econ.scrap < cost.scrap ? 'scrap' : 'ether' };
       this.econ.spend(cost);
       t.level++;
       t.invested += cost.scrap;
-      if (specId) t.spec = specId;
+      if (choosingSpec) t.spec = specId;
       t.recalc();
       this.fx.ring(t.x, t.y - 20, 50, '#7fd0ff', 0.45);
       this.fx.sparks(t.x, t.y - 26, 16, '#8fe0ff');
@@ -227,7 +226,7 @@
       this.projectiles.update(dt);
       if (this.enemies.some((e) => !e.alive)) this.enemies = this.enemies.filter((e) => e.alive);
       if (this.selectedEnemy && !this.enemyById(this.selectedEnemy)) this.selectedEnemy = null;
-      this.checkWaveClears();
+      if (this.integrity > 0) this.checkWaveClears();
       this.checkEnd();
     }
     ambient(dt) {
@@ -239,15 +238,16 @@
     }
     checkWaveClears() {
       const w = this.waves;
+      let cleared = false;
       for (let i = 0; i < w.next; i++) {
         if (w.cleared[i] || w.spawning(i) || w.alive[i] > 0) continue;
-        w.cleared[i] = true;
+        cleared = w.cleared[i] = true;
         if (this.map.automatic && !w.allStarted) this.gate = w.next % 2 ? 'corridor' : 'yard';
         const scrap = CFG.waveBonusScrap(i + 1), ether = this.map.waves[i].ether;
         this.econ.gain({ scrap, ether });
         this.emit('waveclear', { index: i, scrap, ether });
-        this.autosave();
       }
+      if (cleared) this.autosave();
     }
     checkEnd() {
       if (this.integrity <= 0) return this.finish(false);

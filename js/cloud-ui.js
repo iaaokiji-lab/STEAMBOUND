@@ -4,39 +4,51 @@
   const el = id => document.getElementById(id);
   const active = () => Save.profiles.active || 'guest';
   const binding = id => 'steambound.cloud.' + id;
-  const load = id => JSON.parse(localStorage.getItem(binding(id)) || 'null');
+  function load(id) {
+    const raw = localStorage.getItem(binding(id));
+    if (raw === null) return null;
+    let entry;
+    try { entry = JSON.parse(raw); } catch (_) { /* mensagem de recuperação abaixo */ }
+    if (!entry || !/^SB1-[a-f0-9]{64}$/.test(entry.secret) ||
+        !Number.isSafeInteger(entry.revision) || entry.revision < 0) {
+      throw new Error('Vínculo local ilegível. Use sua chave para recuperar a campanha ou desvincule este perfil.');
+    }
+    return entry;
+  }
   const store = (id, entry) => localStorage.setItem(binding(id), JSON.stringify(entry));
-  let busy = false;
+  let busy = false, view = 0;
   function render(message) {
-    const linked = load(active());
-    el('cloud-status').textContent = message || (linked ? 'Conta vinculada · revisão ' + linked.revision : 'Perfil sem conta vinculada.');
-    el('cloud-create').hidden = !!linked;
+    let linked, error;
+    try { linked = load(active()); } catch (e) { error = e.message; }
+    el('cloud-status').textContent = error || message || (linked ? 'Conta vinculada · revisão ' + linked.revision : 'Perfil sem conta vinculada.');
+    el('cloud-create').hidden = !!linked || !!error;
     for (const id of ['cloud-send','cloud-show','cloud-unlink','cloud-remove']) el(id).hidden = !linked;
+    el('cloud-unlink').hidden = !linked && !error;
     el('cloud-secret').value = '';
   }
   async function act(action) {
     if (busy) return;
-    const id = active();
+    const id = active(), started = view;
     busy = true;
     el('cloud-fields').disabled = true;
     try {
-      const message = await action(id, load(id));
-      render(active() === id || action === restore ? message : undefined);
-    } catch (e) { el('cloud-status').textContent = e.message || 'Falha na conexão.'; }
+      const message = await action(id, action === restore ? null : load(id), started);
+      if (view === started && (active() === id || action === restore)) render(message);
+    } catch (e) { if (view === started && active() === id) el('cloud-status').textContent = e.message || 'Falha na conexão.'; }
     finally { busy = false; el('cloud-fields').disabled = false; }
   }
-  async function restore(id) {
+  async function restore(id, entry, started) {
     const name = el('profile-name').value.trim();
     if (!name) throw new Error('Informe acima um nome novo para o perfil recuperado.');
     const secret = el('cloud-secret').value.trim();
     const row = await Cloud.read(secret);
-    if (active() !== id) throw new Error('Selecione novamente o perfil antes de recuperar.');
+    if (view !== started || active() !== id || el('screen-profiles').hidden) throw new Error('Selecione novamente o perfil antes de recuperar.');
     Save.createProfile(name, Save.readBackup(row.backup));
     store(active(), { secret, revision: row.revision });
     window.SB.App.applySettings(); window.SB.UI.renderProfiles();
     return 'Campanha recuperada em ' + name + '.';
   }
-  SB.CloudUI = { render, init() {
+  SB.CloudUI = { render, leave() { view++; el('cloud-secret').value = ''; }, init() {
     el('cloud-create').onclick = () => act(async id => {
       const secret = Cloud.newKey();
       // Guarde a chave antes da rede para permitir recuperação após resposta interrompida.
@@ -59,7 +71,8 @@
     el('cloud-unlink').onclick = () => {
       const id = active();
       SB.UI.confirm('Desvincular a conta?', 'Guarde a chave para recuperar a cópia online. O progresso local será mantido.', 'Desvincular', () => {
-        localStorage.removeItem(binding(id)); render('Conta desvinculada deste perfil.');
+        try { localStorage.removeItem(binding(id)); render('Conta desvinculada deste perfil.'); }
+        catch (_) { render('O aparelho não permitiu alterar o vínculo.'); }
       });
     };
     el('cloud-remove').onclick = () => {

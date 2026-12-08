@@ -90,7 +90,13 @@
     cycleSpeed() { this.speedIdx = (this.speedIdx + 1) % SB.CONFIG.speeds.length; SB.Audio.play('click'); },
     speedLabel() { return SB.CONFIG.speeds[this.speedIdx] + 'x'; },
     onKey(e) {
-      if (this.state !== 'playing') return;
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (!document.getElementById('modal').hidden) {
+        if (e.key === 'Escape') { e.preventDefault(); SB.UI.closeModal(false); }
+        return;
+      }
+      if (this.state !== 'playing' || this.game.ended || portraitMQ?.matches) return;
+      if (this.paused && !['p','P','Escape'].includes(e.key)) return;
       if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') this.setPaused(!this.paused);
       else if (e.key === 'n' || e.key === 'N') this.startWave();
       else if (e.key >= '1' && e.key <= '3') this.speedIdx = Number(e.key) - 1;

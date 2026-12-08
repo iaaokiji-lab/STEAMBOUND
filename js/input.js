@@ -24,7 +24,7 @@
       document.addEventListener('dblclick', (e) => e.preventDefault());
       // evita zoom por pinça e rolagem acidental fora das listas
       document.addEventListener('touchmove', (e) => {
-        if (!e.target.closest || !e.target.closest('.scroll, #tower-panel, .card')) e.preventDefault();
+        if (!e.target.closest || !e.target.closest('.scroll, #tower-panel, #tower-bar, .diary-book, .card')) e.preventDefault();
       }, { passive: false });
     }
   };

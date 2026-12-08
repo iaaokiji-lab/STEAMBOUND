@@ -32,6 +32,17 @@ jobs:
         with: { node-version: 20 }
       - name: Validar jogo, assets e scripts de empacotamento
         run: npm test
+      - name: Testar menus, gestos e layout no Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/sb-qa"
+          "$RUNNER_TEMP/sb-qa/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/sb-qa/bin/python" tests/browser-ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas-do-jogo
+          path: browser-out/
+          if-no-files-found: warn
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -163,8 +174,8 @@ jobs:
         run: |
           (cd dist && sha256sum -c STEAMBOUND-v*.apk.sha256)
           mkdir -p dist/baseline
-          gh release download v0.7.0 --pattern STEAMBOUND-v0.7.0.apk --dir dist/baseline
-          (cd dist/baseline && printf '%s\n' '9fa982993ab7c11c9a08111ccc5d0b39ae60e04304fb450073147299a9d25d23  STEAMBOUND-v0.7.0.apk' | sha256sum -c)
+          gh release download v0.8.0 --pattern STEAMBOUND-v0.8.0.apk --dir dist/baseline
+          (cd dist/baseline && printf '%s\n' 'cc0c638ca21e0f22d13ba9a163102b2ff560b020eec743b3eca994622a4d5e9e  STEAMBOUND-v0.8.0.apk' | sha256sum -c)
       - name: Liberar espaço e verificar recursos do emulador
         run: |
           set -eu
@@ -254,4 +265,4 @@ jobs:
               git push origin "refs/tags/$tag"
             fi
           fi
-          gh release create "$tag" "dist/$apk" "dist/$apk.sha256" --verify-tag --latest --title "STEAMBOUND $tag" --notes "APK com assinatura original verificada. Instalação e atualização a partir do APK 0.7.0 aprovadas em emulador Android."
+          gh release create "$tag" "dist/$apk" "dist/$apk.sha256" --verify-tag --latest --title "STEAMBOUND $tag" --notes "APK com assinatura original verificada. Instalação e atualização a partir do APK 0.8.0 aprovadas em emulador Android."
