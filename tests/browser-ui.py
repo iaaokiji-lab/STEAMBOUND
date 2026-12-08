@@ -1,0 +1,201 @@
+"""Regressão por toque no Chrome. Executar na raiz após npm run www."""
+import functools
+import shutil
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class StaticFiles(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+OUT = Path("browser-out")
+OUT.mkdir(exist_ok=True)
+
+
+def drag(page, session, x, y, dx, dy):
+    def send(kind, points):
+        session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+    send("touchStart", [{"x": x, "y": y}])
+    for step in range(1, 11):
+        send("touchMove", [{"x": x + dx * step / 10, "y": y + dy * step / 10}])
+        page.wait_for_timeout(24)
+    send("touchEnd", [])
+
+
+def exercise(page, width, height):
+    session = page.context.new_cdp_session(page)
+    find = page.locator
+    tap = lambda css: find(css).tap()
+    shot = lambda name: page.screenshot(path=OUT / f"{width}x{height}-{name}.png")
+    page.set_default_timeout(6500)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(URL)
+    expect(find("#btn-play")).to_be_visible()
+    shot("menu")
+
+    tap('[data-go="workshop"]')
+    assert find("#ws-towers .entry").count() == 5
+    tap('#screen-workshop [data-go="menu"]')
+    tap('[data-go="credits"]')
+    tap('#screen-credits [data-go="menu"]')
+    tap('[data-go="codex"]')
+    tap("#diary-towers")
+    page.wait_for_timeout(500)
+    paper = find("#diary-page .diary-paper")
+    if paper.evaluate("n => n.scrollHeight > n.clientHeight + 20"):
+        box = paper.bounding_box()
+        drag(page, session, box["x"] + box["width"] / 2, box["y"] + box["height"] * .83,
+             0, -box["height"] * .6)
+        page.wait_for_function("document.querySelector('#diary-page .diary-paper').scrollTop > 0")
+    for _ in range(3):
+        tap("#diary-next")
+    expect(find("#diary-page canvas")).to_be_visible()
+    page.wait_for_timeout(500)
+    shot("diario")
+    # Mesmo bitmap durante a virada, inclusive nas ilustrações em Canvas.
+    assert page.evaluate("""() => {
+      const canvas = document.querySelector('#diary-page canvas');
+      const before = canvas.toDataURL();
+      document.querySelector('#diary-next').click();
+      return document.querySelector('.diary-turn canvas').toDataURL() === before;
+    }""")
+    tap('#screen-codex [data-go="menu"]')
+
+    tap('#screen-menu [data-go="settings"]')
+    tap('[data-go="profiles"]')
+    page.evaluate("localStorage.setItem('steambound.cloud.guest', '{'); SB.CloudUI.render()")
+    expect(find("#cloud-status")).to_contain_text("ilegível")
+    assert find("#cloud-create").is_hidden()
+    tap("#cloud-unlink")
+    tap("#modal-ok")
+    page.context.set_offline(True)
+    try:
+        tap("#cloud-create")
+        expect(find("#cloud-status")).to_contain_text("Sem conexão")
+        page.evaluate("SB.CloudUI.render()")
+        expect(find("#cloud-status")).to_contain_text("Criação sem confirmação")
+    finally:
+        page.context.set_offline(False)
+    tap("#cloud-unlink")
+    tap("#modal-ok")
+    # Adia só a resposta da rede e sai enquanto a restauração está pendente.
+    page.evaluate("""() => { SB.Cloud.read = () => new Promise(resolve => {
+      window.finishRead = () => resolve({backup: SB.Save.exportProgress(), revision: 1});
+    }); }""")
+    find("#profile-name").fill("Campanha recuperada")
+    find("#cloud-secret").fill("SB1-" + "a" * 64)
+    tap("#cloud-restore")
+    tap('#screen-profiles [data-go="settings"]')
+    tap('#screen-settings [data-go="menu"]')
+    tap("#btn-play")
+    tap("#story-skip")
+    tap("#brief-start")
+    page.evaluate("window.finishRead()")
+    page.wait_for_function("!document.querySelector('#cloud-fields').disabled")
+    assert page.evaluate("SB.Save.profiles.entries.length") == 0
+    tap("#tower-bar button:first-child")
+    slot = page.evaluate("""() => { const s = SB.App.game.map.slots[0];
+      return SB.App.renderer.toScreen(s.x, s.y - 15); }""")
+    page.touchscreen.tap(slot["x"], slot["y"])
+    page.wait_for_function("SB.App.game.towers.length === 1")
+    page.touchscreen.tap(slot["x"], slot["y"])
+    expect(find("#tower-panel")).to_be_visible()
+    shot("torre")
+    tap('[data-act="close"]')
+    tap("#btn-wave")
+    page.wait_for_function("SB.App.game.enemies.length > 0")
+    tap("#btn-speed")
+    tap("#btn-pause")
+    tap("#pause-menu")
+    page.keyboard.press("p")
+    assert page.evaluate("SB.App.paused")
+    page.keyboard.press("Escape")
+    assert find("#modal").is_hidden() and page.evaluate("SB.App.paused")
+    tap("#pause-menu")
+    tap("#modal-ok")
+    tap("#btn-continue")
+    assert page.evaluate("SB.App.game.towers.length === 1 && SB.App.game.wave === 0")
+    tap("#btn-pause")
+    tap("#pause-menu")
+
+    # Perfil de teste já avançado para percorrer a interface dos setores tardios.
+    page.evaluate("""() => {
+      for (const m of SB.WORLD_ONE.slice(0,3)) SB.Save.data.levels[m.id] = {done:true,stars:2};
+      SB.Save.clearRun(); SB.UI.showMenu();
+    }""")
+    tap("#btn-play")
+    expect(find("#brief-sector")).to_have_text("Setor 4 de 4")
+    tap("#brief-start")
+    expect(find("#station-controls")).to_be_visible()
+    assert find("#toast").inner_text() == ""
+    assert find("#tower-bar button:last-child").get_attribute("aria-label")
+    assert find("#tower-bar button").count() == 5
+    bar = find("#tower-bar")
+    overflow = bar.evaluate("n => n.scrollWidth - n.clientWidth")
+    if width == 533:
+        assert overflow > 2, "O cenário estreito deve exercitar a rolagem por toque"
+    if overflow > 2:
+        box = bar.bounding_box()
+        drag(page, session, box["x"] + box["width"] * .85, box["y"] + box["height"] / 2,
+             -box["width"] * .7, 0)
+        page.wait_for_function("document.querySelector('#tower-bar').scrollLeft > 0")
+    tap("#tower-bar button:last-child")
+    assert page.evaluate("SB.UI.armed") == "beacon"
+    expect(find("#btn-pause")).to_be_in_viewport()
+    shot("combate")
+    page.set_viewport_size({"width": height, "height": width})
+    expect(find("#orient")).to_be_visible()
+    page.keyboard.press("n")
+    assert page.evaluate("SB.App.game.wave") == 0
+    page.set_viewport_size({"width": width, "height": height})
+    expect(find("#orient")).to_be_hidden()
+    tap("#btn-wave")
+    for label in ("lost", "won"):
+        # Exercita os controles após ambos os resultados sem esperar 31 ondas nesta suíte.
+        page.evaluate(f"SB.App.game.finish({str(label == 'won').lower()})")
+        expect(find("#screen-result")).to_be_visible()
+        if label == "lost":
+            tap("#result-again")
+        else:
+            expect(find("#result-title")).to_contain_text("Mundo 1 concluído")
+            tap("#result-menu")
+    page.evaluate("async () => { await navigator.serviceWorker.ready; }")
+    page.reload()
+    page.wait_for_function("!!navigator.serviceWorker.controller")
+    page.context.set_offline(True)
+    try:
+        page.reload()
+        tap('[data-go="codex"]')
+        tap("#diary-towers")
+        expect(find("#diary-page img")).to_be_visible()
+        page.wait_for_function("document.querySelector('#diary-page img')?.naturalWidth > 0")
+    finally:
+        page.context.set_offline(False)
+    assert not errors, errors
+    print(f"{width}x{height} OK", flush=True)
+
+
+with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticFiles, directory=".")) as server:
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    URL = f"http://127.0.0.1:{server.server_port}/"
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"), headless=True)
+        for w, h in [(533, 320), (640, 320), (800, 360), (1280, 720)]:
+            context = browser.new_context(viewport={"width": w, "height": h}, has_touch=True,
+                                          is_mobile=True, device_scale_factor=1)
+            page = context.new_page()
+            try:
+                exercise(page, w, h)
+            except Exception:
+                page.screenshot(path=OUT / f"{w}x{h}-falha.png")
+                raise
+            finally:
+                context.close()
+        browser.close()
+    server.shutdown()

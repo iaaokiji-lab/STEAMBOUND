@@ -46,3 +46,24 @@
 }
 @media (max-height: 430px) { #tower-panel { max-height: calc(100% - 80px); } }
 #native-status .chip { font-size: 11px; font-weight: 600; max-width: 62%; text-align: right; white-space: normal; }
+
+/* Em paisagem baixa, nome, ícone e custo cabem no cartão sem cobrir o botão de pausa. */
+@media (max-height: 340px) {
+  #tower-bar { gap: 4px; }
+  #tower-bar .tcard {
+    display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto;
+    align-content: center; justify-content: center; gap: 0 4px; padding: 1px 6px;
+    min-width: 56px;
+  }
+  .tcard > div { display: contents; }
+  #tower-bar .tcard .nm {
+    display: block; grid-column: 1 / -1; grid-row: 1; text-align: center;
+    font-size: 10px; line-height: 12px;
+  }
+  #tower-bar .tower-badge { grid-column: 1; grid-row: 2; width: 19px; height: 19px; }
+  #tower-bar .ct { grid-column: 2; grid-row: 2; }
+}
+#gate-switch:disabled {
+  opacity: 1; filter: none; color: #e4c58f; background: #302820;
+  border-color: #716044; box-shadow: none;
+}

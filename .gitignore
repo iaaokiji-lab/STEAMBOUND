@@ -6,3 +6,4 @@ dist/
 *.keystore
 .DS_Store
 *.p12
+/browser-out/

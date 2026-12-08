@@ -47,10 +47,12 @@
   function validateRun(r) {
     if (!r || typeof r !== 'object' || !Array.isArray(r.towers)) return null;
     const map = SB.mapFor(r.mapId);
+    if (num(r.integrity, 0, 99, 1) === 0 || num(r.nextWave, 0, map.waves.length, 0) === map.waves.length) return null;
+    const allowedTowers = SB.towersFor(map);
     const towers = [];
     const used = new Set();
     for (const t of r.towers) {
-      if (!t || typeof t.type !== 'string' || !hasOwn(SB.TOWERS, t.type) || used.has(t.slot)) continue;
+      if (!t || !allowedTowers.includes(t.type) || used.has(t.slot)) continue;
       if (!map.slots.some((s) => s.id === t.slot)) continue;
       const def = SB.TOWERS[t.type];
       const level = Math.round(num(t.level, 1, 4, 1));

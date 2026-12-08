@@ -82,7 +82,9 @@
     if(target===old&&animate)return;
     clearTurn();
     if(animate&&target!==old&&page.children.length&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      turn=page.cloneNode(true);turn.removeAttribute('id');turn.setAttribute('aria-hidden','true');turn.classList.add('diary-turn',target>old?'forward':'backward');book.append(turn);
+      turn=page.cloneNode(false);
+      turn.append(...page.children);
+      turn.removeAttribute('id');turn.setAttribute('aria-hidden','true');turn.classList.add('diary-turn',target>old?'forward':'backward');book.append(turn);
       const snapshot=turn;timer=setTimeout(()=>{if(turn===snapshot)clearTurn();},480);
     }
     index=target;const m=describe(entries[index],SB.Save.data.seen.enemies,SB.Save.data.levels);fill(page,m);

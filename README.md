@@ -1,9 +1,9 @@
-# STEAMBOUND — v0.8.0 · Linha de Ferrugem
+# STEAMBOUND — v0.8.1 · Linha de Ferrugem
 
 Tower Defense 2D Steampunk em **HTML5 + CSS3 + JavaScript nativo + Canvas 2D**. Campanha offline e salvamento online opcional no Supabase.
 Feito para o navegador do celular Android, em **paisagem**, com controles por toque.
 
-[Roadmap oficial](docs/ROADMAP.md) · [Relatório da expansão](docs/RELATORIO-v0.8.0.md)
+[Relatório da revisão v0.8.1](docs/REVISAO-v0.8.1.md) · [Roadmap oficial](docs/ROADMAP.md) · [Relatório da expansão](docs/RELATORIO-v0.8.0.md)
 
 [Relatório da campanha, testes e contas online](docs/MUNDO-1-v0.7.0.md)
 

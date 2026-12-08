@@ -37,4 +37,4 @@
 @media (max-height:430px) {.diary-index,.diary-nav{padding:3px 8px;gap:5px;} .diary-index .btn,.diary-nav .btn{font-size:12px; min-height:36px;} .diary-shell .panel-head{padding:4px 8px;} .diary-book{margin:1px 8px;} .diary-leaf{padding:6px 12px;} .diary-art{padding:4px 12px 4px 4px;} .diary-paper{font-size:12px;} .diary-paper h3{font-size:19px;}}
 @media (max-width:520px) {.diary-index .btn{font-size:10px;padding:3px;} .diary-nav .btn{min-width:80px;} .diary-leaf{padding:6px 10px;} .diary-book{margin:1px 5px;}}
 @media (prefers-reduced-motion:reduce) {.diary-turn{animation:none!important;display:none;}}
-.diary-art .diary-sketch { width:min(65%,220px); height:auto; display:block; margin:auto; }
+.diary-art .diary-sketch { width:min(65%,220px); height:100%; min-height:0; max-height:220px; object-fit:contain; display:block; margin:auto; }

@@ -46,7 +46,11 @@
     },
 
     /* ---------- telas ---------- */
-    showScreen(name) { for (const s of SCREENS) $('screen-' + s).hidden = s !== name; },
+    showScreen(name) {
+      if (name !== 'profiles' && !$('screen-profiles').hidden) SB.CloudUI.leave();
+      for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
+      $('hud').inert = name !== null;
+    },
     showHud(on) { $('hud').hidden = !on; if (!on) { $('tower-panel').hidden = true; $('hud-hint').hidden = true; } },
     go(name) {
       SB.Audio.play('click');
@@ -58,6 +62,7 @@
       this.showScreen(name);
     },
     showMenu() {
+      $('toast').replaceChildren();
       this.showHud(false); this.showScreen('menu');
       $('btn-continue').hidden = !SB.Save.hasRun();
     },
@@ -69,9 +74,20 @@
     },
     confirm(title, text, okLabel, cb) {
       $('modal-title').textContent = title; $('modal-text').textContent = text; $('modal-ok').textContent = okLabel || 'Confirmar';
-      this.modalCb = cb; $('modal').hidden = false;
+      this.modalCb = cb;
+      this.modalFocus = document.activeElement;
+      for (const name of SCREENS) $('screen-' + name).inert = true;
+      $('modal').hidden = false;
+      $('modal-cancel').focus();
     },
-    closeModal(ok) { $('modal').hidden = true; const cb = this.modalCb; this.modalCb = null; if (ok && cb) cb(); },
+    closeModal(ok) {
+      if ($('modal').hidden) return;
+      $('modal').hidden = true;
+      for (const name of SCREENS) $('screen-' + name).inert = false;
+      const cb = this.modalCb; this.modalCb = null;
+      this.modalFocus?.focus(); this.modalFocus = null;
+      if (ok && cb) cb();
+    },
 
     /* ---------- história e briefing ---------- */
     startStory(done) { this.storyIdx = 0; this.storyDone_ = done; this.renderStory(); this.showScreen('story'); },
@@ -96,6 +112,7 @@
         return option;
       }));
       select.value = map.id;
+      $('brief-sector').textContent = 'Setor ' + (SB.WORLD_ONE.indexOf(map) + 1) + ' de ' + SB.WORLD_ONE.length;
       $('brief-text').textContent = map.brief;
       const lv = SB.Save.level(map.id);
       $('brief-name').textContent = map.name; $('brief-sub').textContent = map.subtitle;
@@ -210,11 +227,13 @@
 
     /* ---------- partida ---------- */
     enterGame(game) {
+      $('toast').replaceChildren();
       this.game = game; this.armed = null; this.cache = {}; this.panelSig = '';
       this.availableTowers = SB.towersFor(game.map);
       const bar = $('tower-bar'); bar.innerHTML = ''; this.cards = {};
       for (const id of this.availableTowers) {
         const def = SB.TOWERS[id], b = document.createElement('button'); b.className = 'tcard';
+        b.setAttribute('aria-label', def.name + ', ' + def.cost + ' sucata');
         b.appendChild(this.towerIconBadge(id));
         const t = document.createElement('div');
         t.innerHTML = '<span class="nm">' + def.short + '</span><span class="ct">' + ico('scrap') + def.cost + '</span>';
