@@ -1,0 +1,18 @@
+/* Atlas secundário, sem substituir o Clean HUD nem os ícones de combate. */
+:where([data-go="codex"],#diary-cover,#diary-enemies,#diary-towers,#diary-next,#story-next,#result-next,#btn-play,#btn-continue,#diary-prev,.panel-head [data-go="menu"],.panel-head [data-go="settings"],[data-go="workshop"],#diary-workshop,#diary-world,#codex-story,[data-go="credits"],[data-go="settings"],#set-updates,[data-go="profiles"],#profile-create)::before,.diary-emblem-icon {content:"";display:inline-block;vertical-align:middle;flex:none;width:1.45em;height:1.45em;background:url('../assets/images/diary-icons.webp') no-repeat;background-size:400% 400%;border-radius:3px;margin-right:.35em;}
+[data-go="codex"]::before,#diary-cover::before {background-position:0% 0%;}
+#diary-enemies::before {background-position:33.333333333333336% 0%;}
+#diary-towers::before {background-position:66.66666666666667% 0%;}
+#diary-next::before,#story-next::before,#result-next::before,#btn-play::before,#btn-continue::before {background-position:66.66666666666667% 33.333333333333336%;}
+#diary-prev::before,.panel-head [data-go="menu"]::before,.panel-head [data-go="settings"]::before {background-position:100% 33.333333333333336%;}
+[data-go="workshop"]::before,#diary-workshop::before {background-position:0% 100%;}
+#diary-world::before,#codex-story::before,[data-go="credits"]::before {background-position:66.66666666666667% 100%;}
+[data-go="settings"]::before,#set-updates::before {background-position:100% 100%;}
+[data-go="profiles"]::before,#profile-create::before {background-position:33.333333333333336% 100%;}
+.diary-cover-art .diary-emblem-icon {display:block;width:clamp(42px,12vh,100px);height:clamp(42px,12vh,100px);margin:0 auto 5px;}
+.diary-emblem-icon.cover {background-position:0% 0%;}
+.diary-emblem-icon.locked {background-position:0% 66.66666666666667%;}
+.diary-emblem-icon.world,.diary-emblem-icon.dispatch {background-position:66.66666666666667% 100%;}
+.diary-index .btn {min-width:0;max-width:none;padding-inline:5px;letter-spacing:.02em;}
+@media(max-width:700px){.diary-index .btn{font-size:10px;}.diary-index .btn::before{width:1.15em;height:1.15em;margin-right:.18em;}}
+@media(max-width:520px){.diary-index .btn::before{display:none;}.menu-grid .btn::before{width:1.1em;height:1.1em;}}

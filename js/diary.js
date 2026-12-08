@@ -27,11 +27,18 @@
   const ASSET='assets/images/diary/';
   const number=n=>String(n).replace('.',',');
   function pages(){
-    return [{kind:'cover',id:'cover'},...SB.TOWER_ORDER.map(id=>({kind:'tower',id})),{kind:'arsenal',id:'arsenal'},...Object.keys(SB.ENEMIES).map(id=>({kind:'enemy',id})),{kind:'world',id:'world'},...RECORDS.map(([sector])=>({kind:'dispatch',id:sector}))];
+    return [{kind:'cover',id:'cover'},...SB.TOWER_ORDER.map(id=>({kind:'tower',id})),{kind:'arsenal',id:'arsenal'},...Object.keys(SB.ENEMIES).map(id=>({kind:'enemy',id})),{kind:'workshop-overview',id:'work-overview'},...SB.WORKSHOP.map(up=>({kind:'workshop',id:up.id})),{kind:'world',id:'world'},...RECORDS.map(([sector])=>({kind:'dispatch',id:sector}))];
   }
   // Função pura: nenhuma entrada oculta expõe nome, arte ou estatísticas.
   function describe(page,seen,levels = {}){
     const {kind,id}=page;
+    if(kind==='workshop-overview')return {kind,chapter:'Oficina',title:'Oficina central',art:'work-overview',note:'Engrenagens bem investidas definem o rumo da campanha.',description:'Melhorias permanentes, pagas com Engrenagens na Oficina.',heading:'Melhorias disponíveis',items:SB.WORKSHOP.map(up=>up.name+' — '+up.desc)};
+    if(kind==='workshop'){
+      const up=SB.WORKSHOP.find(u=>u.id===id);
+      const art={scrap:'work-stock',integrity:'work-hull',damage:'work-powder'};
+      const notes={scrap:'Mais sucata no início significa defesas erguidas mais cedo.',integrity:'Cada camada extra me compra tempo quando a linha falha.',damage:'Pouco a pouco, toda torre bate mais forte.'};
+      return {kind,chapter:'Oficina',title:up.name,art:art[id],note:notes[id],description:up.desc,stats:[['Nível máximo',up.max],['Moeda','Engrenagens']],heading:'Custos por nível',items:up.costs.map((cost,i)=>'Nível '+(i+1)+': '+cost+' Engrenagens')};
+    }
     if(kind==='dispatch'){
       if(!levels[id]?.done)return {kind:'dispatch',chapter:'Caderno da linha',title:'Folha por preencher',description:'Conclua este setor para registrar o testemunho.'};
       const record = RECORDS.find(row=>row[0]===id);
@@ -49,16 +56,16 @@
       if(d.slowResist)res.push('Resistência à lentidão: '+Math.round(d.slowResist*100)+'%.');
       return {kind,chapter:'Devoradores',title:d.name,art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:d.lore,tactic:TACTICS[id],stats:[['Vida',d.hp],['Velocidade',d.speed],['Rota',d.flying?'Voadora':'Terrestre'],['Dano à base',d.baseDamage],['Recompensa',d.reward.scrap+' Sucata'+(d.reward.ether?' + '+d.reward.ether+' Éter':'')]],heading:'Resistências e fraquezas',items:res.length?res:['Sem resistências especiais.']};
     }
-    if(kind==='arsenal')return {kind,chapter:'Arsenal • Estratégia',title:'Arsenal de defesa',art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:'Cinco famílias de torres, quatro níveis e dois caminhos de especialização por família.',heading:'Caminhos de especialização',items:SB.TOWER_ORDER.map(t=>SB.TOWERS[t].short+' — '+Object.values(SB.TOWERS[t].specs).map(s=>s.name).join(' / '))};
+    if(kind==='arsenal')return {kind,chapter:'Arsenal • Estratégia',title:'Arsenal de defesa',art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:'Cinco famílias de torres, quatro níveis e dois caminhos de especialização por família. A prancha original registra as três primeiras máquinas do arsenal.',heading:'Caminhos de especialização',items:SB.TOWER_ORDER.map(t=>SB.TOWERS[t].short+' — '+Object.values(SB.TOWERS[t].specs).map(s=>s.name).join(' / '))};
     if(kind==='world')return {kind,chapter:'Vhaldria',title:'O mundo após o Silêncio',description:'Éter — energia extraída das profundezas, combustível de cidades, trens e autômatos.',items:['O Grande Silêncio — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.','Cidades-fortaleza — em Ferrugem Alta, a troca de turno começa quando o aro de uma roda bate no portão. O telégrafo e as fichas de ponto voltaram ao serviço antes dos relógios da praça.',
       'Oficina — na bancada há três gavetas. A Sucata volta à fundição para a defesa desta operação. Os recipientes de Éter ficam lacrados até uma especialização. As Engrenagens pagam ajustes que ficam na bancada para o turno seguinte.',
       'Linha de Ferrugem — o engenheiro guarda depoimentos na ordem em que consegue verificá-los. As quatro folhas seguintes se completam quando cada setor é salvo.']};
-    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — cinco torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
+    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — cinco torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Oficina — três melhorias permanentes.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
   }
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function fill(root,model){
     const art=el('div','diary-leaf diary-art'), paper=el('article','diary-leaf diary-paper');
-    const emblem=()=>{const a=el('div','diary-cover-art');a.append(el('div','diary-seal',model.kind==='locked'?'?':'⚙'),el('strong','',model.kind==='locked'?'Não catalogado':'STEAMBOUND'),el('span','',model.kind==='locked'?'Aguardando descoberta':model.kind==='world'?'VHALDRIA':'DIÁRIO DE CAMPO'));art.replaceChildren(a);};
+    const emblem=()=>{const a=el('div','diary-cover-art');const seal=el('span','diary-emblem-icon '+(model.kind==='locked'?'locked':model.kind==='world'?'world':model.kind==='dispatch'?'dispatch':'cover'));seal.setAttribute('aria-hidden','true');a.append(seal,el('strong','',model.kind==='locked'?'Não catalogado':'STEAMBOUND'),el('span','',model.kind==='locked'?'Aguardando descoberta':model.kind==='world'?'VHALDRIA':'DIÁRIO DE CAMPO'));art.replaceChildren(a);};
     if(model.art){const img=el('img');img.alt='Prancha ilustrada: '+model.title;img.src=ASSET+model.art+'.webp';img.addEventListener('error',emblem,{once:true});art.append(img);}else if(model.sketch){
       const cv=el('canvas','diary-sketch'); cv.width=cv.height=220;
       cv.setAttribute('role','img'); cv.setAttribute('aria-label',model.title);
@@ -90,15 +97,15 @@
     index=target;const m=describe(entries[index],SB.Save.data.seen.enemies,SB.Save.data.levels);fill(page,m);
     $('diary-count').textContent=(index+1)+' / '+entries.length+' · '+m.chapter;
     $('diary-prev').disabled=index===0;$('diary-next').disabled=index===entries.length-1;
-    const chapter=m.kind==='tower'||m.kind==='arsenal'?'towers':m.kind==='enemy'||m.kind==='locked'?'enemies':m.kind==='dispatch'?'world':m.kind;
-    for(const c of ['cover','towers','enemies','world'])$('diary-'+c).setAttribute('aria-pressed',String(c===chapter));
+    const chapter=m.kind==='tower'||m.kind==='arsenal'?'towers':m.kind==='enemy'||m.kind==='locked'?'enemies':m.kind==='dispatch'?'world':m.kind==='workshop-overview'?'workshop':m.kind;
+    for(const c of ['cover','towers','enemies','workshop','world'])$('diary-'+c).setAttribute('aria-pressed',String(c===chapter));
   }
   function navigate(n){if(n<0||n>=entries.length||n===index)return;SB.Audio.play('click');render(n,true);}
   function init(){
     if(bound)return;bound=true;
     $('diary-prev').addEventListener('click',()=>navigate(index-1));
     $('diary-next').addEventListener('click',()=>navigate(index+1));
-    for(const [c,k] of [['cover','cover'],['towers','tower'],['enemies','enemy'],['world','world']])$('diary-'+c).addEventListener('click',()=>navigate(entries.findIndex(p=>p.kind===k)));
+    for(const [c,k] of [['cover','cover'],['towers','tower'],['enemies','enemy'],['workshop','workshop-overview'],['world','world']])$('diary-'+c).addEventListener('click',()=>navigate(entries.findIndex(p=>p.kind===k)));
     const book=$('diary-book');
     book.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)start={x:e.clientX,y:e.clientY,id:e.pointerId};});
     book.addEventListener('pointercancel',()=>{start=null;});

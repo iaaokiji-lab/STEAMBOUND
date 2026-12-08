@@ -8,6 +8,7 @@
     ? '<span class="ico sb-icon sb-i-' + n + ' ' + (cls || '') + '" aria-hidden="true"></span>'
     : '<svg class="ico ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
   const WORKSHOP_ICONS = { scrap: 'stock', integrity: 'hull', damage: 'powder' };
+  const SPEC_ICONS = { ballast:'slow', piston:'rapid', lens:'damage', shutter:'rapid' };
   const STAT_ICONS = { Dano: 'damage', Alcance: 'range', 'Cadência': 'rapid', 'Explosão': 'splash', Cadeia: 'chain', Perfura: 'pierce', Queimadura: 'burn', Lentidão: 'slow' };
   const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'profiles', 'credits', 'pause', 'result'];
   const fmt = (n) => (Math.round(n * 10) / 10).toString();
@@ -307,7 +308,7 @@
         const cost = SB.Upgrades.nextCost(t);
         h += '<div class="tp-specs">';
         for (const s of SB.Upgrades.specList(t.type)) {
-          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span class="sb-action-label">' + ico(HUD_ICONS.has('spec-' + s.id) ? 'spec-' + s.id : 'upgrade') + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
+          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span class="sb-action-label">' + ico(HUD_ICONS.has('spec-' + s.id) ? 'spec-' + s.id : (SPEC_ICONS[s.id] || 'upgrade')) + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + s.desc + '</small></button>';
         }
         h += '</div>';
       } else if (t.level < 4) {
