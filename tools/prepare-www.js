@@ -11,6 +11,16 @@ if (!/^\d+\.\d{1,2}\.\d{1,2}$/.test(pkg.version) || lock.version !== pkg.version
     !sw.includes("const CACHE_VERSION = 'steambound-v" + pkg.version + "'")) {
   throw new Error('Versões divergentes: package.json, lockfile, js/data.js ou cache.');
 }
+// Never produce the OST candidate APK with missing or truncated assets.
+const musicFiles = ["01-last-engine.mp3","02-great-silence.mp3","03-engineers-workshop.mp3","08-devourers-march.mp3","09-the-crusher.mp3"];
+const approvedMusic = {"01-last-engine.mp3":"bb7e448798b885fbc61be0db22e67b972ca89cbd51c06270d4980d7175bd2dea","02-great-silence.mp3":"89135f54d661df542d3b80d2bbee2e7273986b5fdcb188741cb7e64d90f3e378","03-engineers-workshop.mp3":"03914536313476df266d4588c728dbbcddb4f67b73736e13b095de6ac3900d82"};
+for (const name of musicFiles) {
+  const file = path.join(root, 'assets/audio/music', name);
+  if (!fs.existsSync(file) || fs.statSync(file).size < 100000) throw new Error('OST ausente ou incompleta: ' + name);
+  const bytes = fs.readFileSync(file);
+  if (bytes.subarray(0,3).toString() !== 'ID3' && !(bytes[0] === 255 && (bytes[1] & 224) === 224)) throw new Error('OST não é MP3: ' + name);
+  if (approvedMusic[name] && require('crypto').createHash('sha256').update(bytes).digest('hex') !== approvedMusic[name]) throw new Error('OST diferente da amostra preparada: ' + name);
+}
 const ITEMS = ['index.html', 'manifest.json', 'css', 'js', 'assets/images', 'assets/audio'];
 // Bloqueia candidatos Android sem a cinemática original aprovada.
 const intro = path.join(root, 'assets/images/cinematic-intro.mp4');
