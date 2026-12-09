@@ -8,7 +8,6 @@
     ['ponte-contrapesos-03','Duas marcas de giz','Os guardas desenham um risco branco no peso que sobe e um preto no que desce. Basta olhar da outra margem para saber qual galeria abriu. Copiei o sinal no meu mapa. O giz passa da mão de um turno para o outro, junto com a chave da ponte.'],
     ['entroncamento-mina-04','A última ficha','Uma mulher que voltou do abrigo pediu a ficha de serviço do pai. Estava há dez anos no quadro dos atrasados. Ela virou a ficha para o lado de quem saiu do poço. Foi o primeiro nome que o operador me pediu para corrigir.']
   ];
-  const FIELD_SPRITES = new Set(['condenser','beacon','sprinter','riveter']);
   const NOTES={
     condenser:'A primeira válvula ficava sob um banco da plataforma. O maquinista usava o sopro para soltar freios presos. Montei três no mesmo lastro: agora seguram um trecho inteiro da via.',
     beacon:'Peguei emprestada a lanterna usada para ler trincas nos contrapesos. Sob sua luz, a equipe inteira enxerga onde a chapa cede.',
@@ -17,7 +16,7 @@
     gatling:'O eixo veio do enrolador de cabos do portão. Enquanto ele gira, o vigia consegue ouvir o sino entre duas rajadas. Segura enxames e ajuda contra alvos aéreos.',
     cannon:'O primeiro teste arrancou quatro rebites da plataforma. Desenhamos a marca do recuo no piso; ninguém mais fica atrás da culatra. Ideal para Blindados e grupos compactos.',
     tesla:'À noite os mineiros contam os saltos da descarga para saber quantos ainda cruzam a galeria. Excelente contra Vespas e para controle.',
-    arsenal:'Uso as três máquinas em conjunto: a Metralhadora contém o enxame, o Canhão elimina as maiores ameaças e a Tesla controla o campo com descargas em cadeia.',
+    arsenal:'Uso as cinco máquinas em conjunto: a Metralhadora contém enxames, o Canhão concentra impacto, a Tesla encadeia descargas, o Condensador freia a coluna e o Farol aponta o alvo prioritário.',
     crawler:'Encontrei rastros sob os dormentes antes de ver o primeiro. Sozinho, é frágil. Em enxame, sobrecarrega minhas defesas lentas.',
     armored:'As placas que recolhi esfriaram em camadas, como escória no fundo de uma panela de fundição. Os tiros rápidos pouco fazem contra a carapaça de escória. As explosões são mais eficazes.',
     wasp:'Perdi o primeiro sinal quando olhei só para os trilhos. A sombra chega às janelas antes do enxame. Passa por cima das rotas. Meu canhão não a alcança; as descargas elétricas a derrubam.',
@@ -42,31 +41,31 @@
     if(kind==='dispatch'){
       if(!levels[id]?.done)return {kind:'dispatch',chapter:'Caderno da linha',title:'Folha por preencher',description:'Conclua este setor para registrar o testemunho.'};
       const record = RECORDS.find(row=>row[0]===id);
-      return {kind,chapter:'Caderno da linha',title:record[1],description:record[2]};
+      return {kind,chapter:'Caderno da linha',title:record[1],art:id,description:record[2]};
     }
     if(kind==='enemy'&&!(seen&&seen[id]))return {kind:'locked',chapter:'Devoradores',title:'Registro desconhecido',description:'Enfrente esta criatura em batalha para registrá-la no diário.'};
     if(kind==='tower'){
       const d=SB.TOWERS[id], l=d.levels[0];
-      return {kind,chapter:'Arsenal • Torres',title:d.name,art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:d.desc,stats:[['Custo',d.cost+' Sucata'],['Dano I',l.dmg],['Recarga I',number(l.cd)+' s'],['Alcance I',l.range],['Alvos',d.air?'Solo e ar':'Solo'],['Dano',d.damageLabel]],heading:'Especializações • nível III',items:Object.values(d.specs).map(s=>s.name)};
+      return {kind,chapter:'Arsenal • Torres',title:d.name,art:id,sketch:kind==='tower'||kind==='enemy'?id:null,note:NOTES[id],description:d.desc,stats:[['Custo',d.cost+' Sucata'],['Dano I',l.dmg],['Recarga I',number(l.cd)+' s'],['Alcance I',l.range],['Alvos',d.air?'Solo e ar':'Solo'],['Dano',d.damageLabel]],heading:'Especializações • nível III',items:Object.values(d.specs).map(s=>s.name)};
     }
     if(kind==='enemy'){
       const d=SB.ENEMIES[id], names={bullet:'Cinético',explosive:'Explosivo',electric:'Elétrico'};
       const res=Object.entries(d.res).filter(([k,v])=>v!==0&&!(d.flying&&k==='explosive')).map(([k,v])=>names[k]+': '+(v>0?'resiste a ':'recebe +')+Math.round(Math.abs(v)*100)+'%'+(v<0?' de dano':''));
       if(d.flying)res.push('Canhão não atinge alvos aéreos.');
       if(d.slowResist)res.push('Resistência à lentidão: '+Math.round(d.slowResist*100)+'%.');
-      return {kind,chapter:'Devoradores',title:d.name,art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:d.lore,tactic:TACTICS[id],stats:[['Vida',d.hp],['Velocidade',d.speed],['Rota',d.flying?'Voadora':'Terrestre'],['Dano à base',d.baseDamage],['Recompensa',d.reward.scrap+' Sucata'+(d.reward.ether?' + '+d.reward.ether+' Éter':'')]],heading:'Resistências e fraquezas',items:res.length?res:['Sem resistências especiais.']};
+      return {kind,chapter:'Devoradores',title:d.name,art:id,sketch:kind==='tower'||kind==='enemy'?id:null,note:NOTES[id],description:d.lore,tactic:TACTICS[id],stats:[['Vida',d.hp],['Velocidade',d.speed],['Rota',d.flying?'Voadora':'Terrestre'],['Dano à base',d.baseDamage],['Recompensa',d.reward.scrap+' Sucata'+(d.reward.ether?' + '+d.reward.ether+' Éter':'')]],heading:'Resistências e fraquezas',items:res.length?res:['Sem resistências especiais.']};
     }
-    if(kind==='arsenal')return {kind,chapter:'Arsenal • Estratégia',title:'Arsenal de defesa',art:FIELD_SPRITES.has(id)?null:id,sketch:FIELD_SPRITES.has(id)?id:null,note:NOTES[id],description:'Cinco famílias de torres, quatro níveis e dois caminhos de especialização por família. A prancha original registra as três primeiras máquinas do arsenal.',heading:'Caminhos de especialização',items:SB.TOWER_ORDER.map(t=>SB.TOWERS[t].short+' — '+Object.values(SB.TOWERS[t].specs).map(s=>s.name).join(' / '))};
-    if(kind==='world')return {kind,chapter:'Vhaldria',title:'O mundo após o Silêncio',description:'Éter — energia extraída das profundezas, combustível de cidades, trens e autômatos.',items:['O Grande Silêncio — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.','Cidades-fortaleza — em Ferrugem Alta, a troca de turno começa quando o aro de uma roda bate no portão. O telégrafo e as fichas de ponto voltaram ao serviço antes dos relógios da praça.',
+    if(kind==='arsenal')return {kind,chapter:'Arsenal • Estratégia',title:'Arsenal de defesa',art:id,sketch:kind==='tower'||kind==='enemy'?id:null,note:NOTES[id],description:'Cinco famílias de torres, quatro níveis e dois caminhos de especialização por família. A prancha reúne as cinco famílias atuais.',heading:'Caminhos de especialização',items:SB.TOWER_ORDER.map(t=>SB.TOWERS[t].short+' — '+Object.values(SB.TOWERS[t].specs).map(s=>s.name).join(' / '))};
+    if(kind==='world')return {kind,chapter:'Vhaldria',title:'O mundo após o Silêncio',art:'world',description:'Éter — energia extraída das profundezas, combustível de cidades, trens e autômatos.',items:['O Grande Silêncio — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.','Cidades-fortaleza — em Ferrugem Alta, a troca de turno começa quando o aro de uma roda bate no portão. O telégrafo e as fichas de ponto voltaram ao serviço antes dos relógios da praça.',
       'Oficina — na bancada há três gavetas. A Sucata volta à fundição para a defesa desta operação. Os recipientes de Éter ficam lacrados até uma especialização. As Engrenagens pagam ajustes que ficam na bancada para o turno seguinte.',
       'Linha de Ferrugem — o engenheiro guarda depoimentos na ordem em que consegue verificá-los. As quatro folhas seguintes se completam quando cada setor é salvo.']};
-    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — cinco torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Oficina — três melhorias permanentes.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
+    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',art:'cover',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — cinco torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Oficina — três melhorias permanentes.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
   }
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function fill(root,model){
     const art=el('div','diary-leaf diary-art'), paper=el('article','diary-leaf diary-paper');
     const emblem=()=>{const a=el('div','diary-cover-art');const seal=el('span','diary-emblem-icon '+(model.kind==='locked'?'locked':model.kind==='world'?'world':model.kind==='dispatch'?'dispatch':'cover'));seal.setAttribute('aria-hidden','true');a.append(seal,el('strong','',model.kind==='locked'?'Não catalogado':'STEAMBOUND'),el('span','',model.kind==='locked'?'Aguardando descoberta':model.kind==='world'?'VHALDRIA':'DIÁRIO DE CAMPO'));art.replaceChildren(a);};
-    if(model.art){const img=el('img');img.alt='Prancha ilustrada: '+model.title;img.src=ASSET+model.art+'.webp';img.addEventListener('error',emblem,{once:true});art.append(img);}else if(model.sketch){
+    if(model.art){const img=el('img');img.alt='Prancha ilustrada: '+model.title;img.src=ASSET+model.art+'.webp';img.addEventListener('error',()=>{if(model.sketch){const cv=el('canvas','diary-sketch');cv.width=cv.height=220;cv.setAttribute('role','img');cv.setAttribute('aria-label',model.title);const draw=model.kind==='tower'?SB.Sprites.towerIcon:SB.Sprites.enemyIcon;draw(cv.getContext('2d'),model.sketch,220);art.replaceChildren(cv);}else emblem();},{once:true});art.append(img);}else if(model.sketch){
       const cv=el('canvas','diary-sketch'); cv.width=cv.height=220;
       cv.setAttribute('role','img'); cv.setAttribute('aria-label',model.title);
       const draw=model.kind==='tower'?SB.Sprites.towerIcon:SB.Sprites.enemyIcon;
@@ -76,41 +75,99 @@
     if(model.note)paper.append(el('p','diary-note','“'+model.note+'”'));
     paper.append(el('p','',model.description));
     if(model.stats){const grid=el('div','diary-stats');for(const [key,value] of model.stats){const stat=el('div');stat.append(el('small','',key),el('b','',String(value)));grid.append(stat);}paper.append(grid);}
+    if(model.kind==='world')paper.append(el('p','diary-note','Mapa de campo esquemático; não estabelece fronteiras ou distâncias canônicas.'));
     if(model.heading)paper.append(el('h4','',model.heading));
     if(model.items){const list=el('ul');for(const value of model.items)list.append(el('li','',value));paper.append(list);}
     if(model.tactic)paper.append(el('p','diary-note',model.tactic));
     root.replaceChildren(art,paper);
   }
-  let index=0, entries=[], bound=false, turn=null, timer=null, start=null;
-  function clearTurn(){if(timer!==null){clearTimeout(timer);timer=null;}if(turn){turn.remove();turn=null;}}
-  function render(target,animate){
-    if(target<0||target>=entries.length||(!entries.length))return;
-    const page=$('diary-page'), book=$('diary-book'), old=index;
-    if(target===old&&animate)return;
-    clearTurn();
-    if(animate&&target!==old&&page.children.length&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      turn=page.cloneNode(false);
-      turn.append(...page.children);
-      turn.removeAttribute('id');turn.setAttribute('aria-hidden','true');turn.classList.add('diary-turn',target>old?'forward':'backward');book.append(turn);
-      const snapshot=turn;timer=setTimeout(()=>{if(turn===snapshot)clearTurn();},480);
-    }
-    index=target;const m=describe(entries[index],SB.Save.data.seen.enemies,SB.Save.data.levels);fill(page,m);
-    $('diary-count').textContent=(index+1)+' / '+entries.length+' · '+m.chapter;
-    $('diary-prev').disabled=index===0;$('diary-next').disabled=index===entries.length-1;
-    const chapter=m.kind==='tower'||m.kind==='arsenal'?'towers':m.kind==='enemy'||m.kind==='locked'?'enemies':m.kind==='dispatch'?'world':m.kind==='workshop-overview'?'workshop':m.kind;
-    for(const c of ['cover','towers','enemies','workshop','world'])$('diary-'+c).setAttribute('aria-pressed',String(c===chapter));
+  let index=0, entries=[], bound=false, active=null, timer=null, start=null;
+  const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const modelAt=n=>describe(entries[n],SB.Save.data.seen.enemies,SB.Save.data.levels);
+  function removeTurn(){if(timer!==null){clearTimeout(timer);timer=null;}if(active){active.layer.remove();active=null;}}
+  function controls(model){
+    $('diary-count').textContent=(index+1)+' / '+entries.length+' · '+model.chapter;
+    $('diary-prev').disabled=!!active||index===0;$('diary-next').disabled=!!active||index===entries.length-1;
+    const chapter=model.kind==='tower'||model.kind==='arsenal'?'towers':model.kind==='enemy'||model.kind==='locked'?'enemies':model.kind==='dispatch'?'world':model.kind==='workshop-overview'?'workshop':model.kind;
+    for(const c of ['cover','towers','enemies','workshop','world']){const b=$('diary-'+c);b.setAttribute('aria-pressed',String(c===chapter));b.disabled=!!active;}
   }
-  function navigate(n){if(n<0||n>=entries.length||n===index)return;SB.Audio.play('click');render(n,true);}
+  function render(target){
+    removeTurn();index=target;const m=modelAt(index);fill($('diary-page'),m);controls(m);
+  }
+  function copyLeaf(leaf){
+    const clone=leaf.cloneNode(true);
+    // O fallback procedural também precisa preservar o bitmap.
+    const source=leaf.querySelector('canvas'), dest=clone.querySelector('canvas');
+    if(source&&dest)dest.getContext('2d').drawImage(source,0,0);
+    return clone;
+  }
+  function begin(target){
+    if(active||target<0||target>=entries.length||target===index)return false;
+    const page=$('diary-page'),book=$('diary-book'),forward=target>index;
+    const old=Array.from(page.children);if(old.length!==2)return false;
+    const next=el('div');fill(next,modelAt(target));
+    const incoming=Array.from(next.children),layer=el('div','diary-turn '+(forward?'forward':'backward'));
+    layer.setAttribute('aria-hidden','true');layer.inert=true;
+    const held=el('div','diary-held '+(forward?'left':'right'));
+    const stationary=old[forward?0:1];held.append(copyLeaf(stationary));
+    const sheet=el('div','diary-sheet'),front=el('div','diary-face diary-front'),back=el('div','diary-face diary-back');
+    const turning=old[forward?1:0];front.append(copyLeaf(turning));back.append(copyLeaf(incoming[forward?0:1]));
+    sheet.append(front,back);layer.append(held,sheet);
+    page.replaceChildren(...incoming);book.append(layer);
+    held.firstChild.scrollTop=stationary.scrollTop;front.firstChild.scrollTop=turning.scrollTop;
+    active={target,layer,sheet,forward,progress:0,settling:false,oldScroll:old.map(n=>n.scrollTop)};
+    controls(modelAt(index));setProgress(0);return true;
+  }
+  function setProgress(p){
+    if(!active)return;
+    p=Math.max(0,Math.min(1,p));active.progress=p;
+    const angle=(active.forward?-1:1)*180*p;
+    active.sheet.style.transform='rotateY('+angle+'deg)';
+    active.layer.style.setProperty('--shade',String(Math.sin(Math.PI*p)*0.72));
+  }
+  function settle(commit){
+    const a=active;if(!a||a.settling)return;a.settling=true;
+    if(commit)SB.Audio.play('click');
+    a.layer.classList.add('settling');const duration=Math.max(130,Math.round(620*Math.abs((commit?1:0)-a.progress)));
+    a.layer.style.setProperty('--turn-duration',duration+'ms');
+    // Force layout so the browser animates from the actual drag position.
+    void a.sheet.offsetWidth;setProgress(commit?1:0);
+    timer=setTimeout(()=>{
+      if(active!==a)return;
+      if(commit){index=a.target;removeTurn();controls(modelAt(index));}
+      else{const scroll=a.oldScroll;render(index);Array.from($('diary-page').children).forEach((n,i)=>n.scrollTop=scroll[i]);}
+    },duration+45);
+  }
+  function navigate(n){
+    if(active||n<0||n>=entries.length||n===index)return;
+    if(reduce()){SB.Audio.play('click');render(n);return;}
+    if(begin(n))settle(true);
+  }
   function init(){
     if(bound)return;bound=true;
     $('diary-prev').addEventListener('click',()=>navigate(index-1));
     $('diary-next').addEventListener('click',()=>navigate(index+1));
     for(const [c,k] of [['cover','cover'],['towers','tower'],['enemies','enemy'],['workshop','workshop-overview'],['world','world']])$('diary-'+c).addEventListener('click',()=>navigate(entries.findIndex(p=>p.kind===k)));
     const book=$('diary-book');
-    book.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)start={x:e.clientX,y:e.clientY,id:e.pointerId};});
-    book.addEventListener('pointercancel',()=>{start=null;});
-    book.addEventListener('pointerup',e=>{if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)navigate(index+(dx<0?1:-1));});
+    book.addEventListener('pointerdown',e=>{if(!active&&e.isPrimary&&e.button===0)start={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false};});
+    book.addEventListener('pointermove',e=>{
+      if(!start||start.id!==e.pointerId)return;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      if(!start.drag&&!reduce()&&Math.abs(dx)>15&&Math.abs(dx)>Math.abs(dy)*1.5){
+        const n=index+(dx<0?1:-1);
+        if(!begin(n)){start=null;return;}
+        start.drag=true;try{book.setPointerCapture(e.pointerId);}catch(_){}
+      }
+      if(start.drag&&active&&!active.settling){e.preventDefault();setProgress((active.forward?-dx:dx)/Math.max(100,book.clientWidth*.48));}
+    },{passive:false});
+    book.addEventListener('pointercancel',()=>{if(start?.drag)settle(false);start=null;});
+    book.addEventListener('pointerup',e=>{
+      if(!start||start.id!==e.pointerId)return;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y,drag=start.drag;start=null;
+      if(drag&&active){settle(active.progress>.20);return;}
+      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)navigate(index+(dx<0?1:-1));
+    });
     document.addEventListener('keydown',e=>{if($('screen-codex').hidden||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();navigate(index+(e.key==='ArrowLeft'?-1:1));}});
   }
-  SB.Diary={pages,describe,open(){init();clearTurn();entries=pages();index=0;render(0,false);}};
+  SB.Diary={pages,describe,open(){init();removeTurn();start=null;entries=pages();render(0);}};
 })();

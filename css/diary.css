@@ -29,11 +29,25 @@
 .diary-nav {justify-content:space-between;}
 .diary-nav .btn {min-width:110px;}
 #diary-count {font-size:12px;color:#e7cda0; text-align:center; font-variant-numeric:tabular-nums;}
-.diary-turn {position:absolute; inset:4px; z-index:3; pointer-events:none; backface-visibility:hidden; will-change:transform,opacity;}
-.diary-turn.forward {transform-origin:left center;animation:diary-forward .44s ease-in-out forwards;}
-.diary-turn.backward {transform-origin:right center;animation:diary-backward .44s ease-in-out forwards;}
-@keyframes diary-forward {0%{transform:rotateY(0);opacity:1;}70%{opacity:1;}100%{transform:rotateY(-100deg);opacity:0;}}
-@keyframes diary-backward {0%{transform:rotateY(0);opacity:1;}70%{opacity:1;}100%{transform:rotateY(100deg);opacity:0;}}
+/* One leaf only: the facing page stays fixed until the turn lands. */
+.diary-turn {position:absolute; inset:4px; z-index:4; pointer-events:none; perspective:1100px; transform-style:preserve-3d; --shade:0; --turn-duration:620ms;}
+.diary-held,.diary-sheet {position:absolute; top:0; bottom:0; width:50%;}
+.diary-held {z-index:1;}
+.diary-held.left {left:0;} .diary-held.right {right:0;}
+.diary-held>.diary-leaf,.diary-face>.diary-leaf {height:100%;width:100%;box-sizing:border-box;}
+.diary-sheet {z-index:2;transform-style:preserve-3d;will-change:transform;}
+.diary-turn.forward .diary-sheet {left:50%;transform-origin:left center;}
+.diary-turn.backward .diary-sheet {left:0;transform-origin:right center;}
+.diary-face {position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;background:#e5c99a;border-radius:3px;box-shadow:0 0 2px #634320;}
+.diary-front {transform:translateZ(.4px);}
+.diary-back {transform:rotateY(180deg) translateZ(.4px);}
+.diary-face::after {content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--shade);background:linear-gradient(90deg,#29160e99,transparent 25%,#fff3c533 72%,#36201188);}
+.diary-turn.backward .diary-face::after {transform:scaleX(-1);}
+.diary-turn.settling .diary-sheet {transition:transform var(--turn-duration) cubic-bezier(.22,.66,.35,1);}
+.diary-turn.settling .diary-face::after {transition:opacity var(--turn-duration) ease-out;}
+.diary-book {box-shadow:0 2px 0 #d0b481,0 4px 0 #49301d,0 6px 0 #b79a69,0 8px 0 #49301d,0 10px 0 #9a7950,0 15px 22px #0009;}
+.diary-art img {object-fit:contain;max-width:100%;max-height:100%;}
+.diary-paper {background:linear-gradient(90deg,#a47f4b55,transparent 9%,transparent 94%,#9a753c25),radial-gradient(ellipse at center,#f4e5c6,#d9bd8a);}
 @media (max-height:430px) {.diary-index,.diary-nav{padding:3px 8px;gap:5px;} .diary-index .btn,.diary-nav .btn{font-size:12px; min-height:36px;} .diary-shell .panel-head{padding:4px 8px;} .diary-book{margin:1px 8px;} .diary-leaf{padding:6px 12px;} .diary-art{padding:4px 12px 4px 4px;} .diary-paper{font-size:12px;} .diary-paper h3{font-size:19px;}}
 @media (max-width:520px) {.diary-index .btn{font-size:10px;padding:3px;} .diary-nav .btn{min-width:80px;} .diary-leaf{padding:6px 10px;} .diary-book{margin:1px 5px;}}
 @media (prefers-reduced-motion:reduce) {.diary-turn{animation:none!important;display:none;}}

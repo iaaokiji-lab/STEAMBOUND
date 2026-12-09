@@ -46,7 +46,7 @@ def exercise(page, width, height):
     tap('#screen-credits [data-go="menu"]')
     tap('[data-go="codex"]')
     tap("#diary-towers")
-    page.wait_for_timeout(500)
+    page.wait_for_function("!document.querySelector('.diary-turn')")
     paper = find("#diary-page .diary-paper")
     if paper.evaluate("n => n.scrollHeight > n.clientHeight + 20"):
         box = paper.bounding_box()
@@ -55,16 +55,22 @@ def exercise(page, width, height):
         page.wait_for_function("document.querySelector('#diary-page .diary-paper').scrollTop > 0")
     for _ in range(3):
         tap("#diary-next")
-    expect(find("#diary-page canvas")).to_be_visible()
-    page.wait_for_timeout(500)
+        page.wait_for_function("!document.querySelector('.diary-turn')")
+    expect(find("#diary-page img")).to_be_visible()
+    page.wait_for_function("document.querySelector('#diary-page img')?.naturalWidth > 0")
+    assert "condenser.webp" in find("#diary-page img").get_attribute("src")
     shot("diario")
-    # Mesmo bitmap durante a virada, inclusive nas ilustrações em Canvas.
     assert page.evaluate("""() => {
-      const canvas = document.querySelector('#diary-page canvas');
-      const before = canvas.toDataURL();
       document.querySelector('#diary-next').click();
-      return document.querySelector('.diary-turn canvas').toDataURL() === before;
+      return document.querySelectorAll('.diary-turn .diary-sheet').length === 1 &&
+             document.querySelectorAll('.diary-turn .diary-face').length === 2 &&
+             document.querySelector('#diary-next').disabled;
     }""")
+    page.wait_for_function("!document.querySelector('.diary-turn')")
+    assert "beacon.webp" in find("#diary-page img").get_attribute("src")
+    tap("#diary-prev")
+    page.wait_for_function("!document.querySelector('.diary-turn')")
+    assert "condenser.webp" in find("#diary-page img").get_attribute("src")
     if width == 533:
         tap("#codex-story")
         page.wait_for_function("SB.UI.storyVideo?.currentTime > 0")
