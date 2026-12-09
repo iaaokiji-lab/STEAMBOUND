@@ -1,8 +1,36 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.8.6';
+const CACHE_VERSION = 'steambound-v0.8.7';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
 const CACHE = CACHE_PREFIX + CACHE_VERSION + '-intro-v2';
 const FILES = [
+  'assets/audio/sfx/gatling_01.ogg',
+  'assets/audio/sfx/gatling_02.ogg',
+  'assets/audio/sfx/gatling_03.ogg',
+  'assets/audio/sfx/gatling_04.ogg',
+  'assets/audio/sfx/cannon_01.ogg',
+  'assets/audio/sfx/cannon_02.ogg',
+  'assets/audio/sfx/cannon_03.ogg',
+  'assets/audio/sfx/cannon_04.ogg',
+  'assets/audio/sfx/tesla_01.ogg',
+  'assets/audio/sfx/tesla_02.ogg',
+  'assets/audio/sfx/tesla_03.ogg',
+  'assets/audio/sfx/tesla_04.ogg',
+  'assets/audio/sfx/condenser_01.ogg',
+  'assets/audio/sfx/condenser_02.ogg',
+  'assets/audio/sfx/condenser_03.ogg',
+  'assets/audio/sfx/condenser_04.ogg',
+  'assets/audio/sfx/beacon_01.ogg',
+  'assets/audio/sfx/beacon_02.ogg',
+  'assets/audio/sfx/beacon_03.ogg',
+  'assets/audio/sfx/beacon_04.ogg',
+  'assets/audio/sfx/crawler_move_01.ogg',
+  'assets/audio/sfx/crawler_move_02.ogg',
+  'assets/audio/sfx/crawler_move_03.ogg',
+  'assets/audio/sfx/crawler_move_04.ogg',
+  'assets/audio/sfx/crawler_death_01.ogg',
+  'assets/audio/sfx/crawler_death_02.ogg',
+  'assets/audio/sfx/crawler_death_03.ogg',
+  'assets/audio/sfx/crawler_death_04.ogg',
   './', 'index.html', 'manifest.json',
   'css/style.css', 'css/menu.css', 'css/game.css', 'css/mobile.css', 'css/diary.css', 'css/diary-icons.css',
   'js/data.js', 'js/map.js', 'js/save.js', 'js/economy.js', 'js/upgrades.js', 'js/effects.js', 'js/enemies.js',

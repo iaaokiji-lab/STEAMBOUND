@@ -76,5 +76,87 @@
       clear() { this.tone('triangle', 523, 523, 0.14, 0.2); this.tone('triangle', 784, 784, 0.22, 0.2, 0.1); }
     }
   };
+
+  // v0.8.7: samples locais. Os efeitos procedurais continuam como fallback.
+  const policies = {
+    gatling: [0.24, 0.40, 2, 'gatling'],
+    cannon: [0.36, 0.56, 2, 'cannon'],
+    tesla: [0.24, 0.48, 2, 'zap'],
+    condenser: [0.32, 0.49, 2, 'cannon'],
+    beacon: [0.26, 0.46, 2, 'zap'],
+    crawler_move: [1.25, 0.26, 1, null],
+    crawler_death: [0.20, 0.36, 2, 'die']
+  };
+  const originalPlay = A.play, originalUnlock = A.unlock, originalApply = A.apply;
+  const buffers = Object.create(null), previous = Object.create(null), times = Object.create(null);
+  const active = new Set();
+  let loading = null;
+  A.preloadSamples = function () {
+    if (!this.ctx) return Promise.resolve();
+    if (loading) return loading;
+    const context = this.ctx;
+    loading = Promise.all(Object.keys(policies).flatMap(group => {
+      buffers[group] = [];
+      return [1, 2, 3, 4].map(async i => {
+        try {
+          const r = await fetch('assets/audio/sfx/' + group + '_0' + i + '.ogg');
+          if (!r.ok) throw new Error('sample indisponível');
+          const decoded = await context.decodeAudioData(await r.arrayBuffer());
+          if (decoded && context === this.ctx) buffers[group].push(decoded);
+        } catch (_) { /* falha de arquivo/codec: preserva o áudio procedural */ }
+      });
+    }));
+    return loading;
+  };
+  A.unlock = function () {
+    originalUnlock.call(this);
+    if (this.ctx) this.preloadSamples();
+  };
+  A.stopSamples = function () {
+    for (const entry of [...active]) {
+      active.delete(entry);
+      try { entry.source.stop(); } catch (_) {}
+      try { entry.source.disconnect(); entry.gain.disconnect(); } catch (_) {}
+    }
+    for (const key of Object.keys(times)) delete times[key];
+  };
+  A.apply = function () {
+    originalApply.call(this);
+    if (this.muted) this.stopSamples();
+  };
+  A.play = function (name) {
+    const p = policies[name];
+    if (!p) return originalPlay.call(this, name);
+    if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+    const pool = buffers[name];
+    if (!pool || !pool.length) {
+      if (p[3]) return originalPlay.call(this, p[3]);
+      return;
+    }
+    const now = this.ctx.currentTime;
+    if (now - (times[name] ?? -Infinity) < p[0]) return;
+    let count = 0;
+    for (const entry of active) if (entry.name === name) count++;
+    if (active.size >= 8 || count >= p[2]) return;
+    let idx = Math.floor(Math.random() * pool.length);
+    if (pool.length > 1 && idx === previous[name]) idx = (idx + 1) % pool.length;
+    const source = this.ctx.createBufferSource(), gain = this.ctx.createGain();
+    source.buffer = pool[idx]; gain.gain.value = p[1];
+    const entry = { name, source, gain };
+    source.onended = () => {
+      active.delete(entry);
+      try { source.disconnect(); gain.disconnect(); } catch (_) {}
+    };
+    try {
+      source.connect(gain); gain.connect(this.master);
+      active.add(entry); source.start();
+      times[name] = now; previous[name] = idx;
+    } catch (_) {
+      active.delete(entry);
+      try { source.disconnect(); gain.disconnect(); } catch (_) {}
+      if (p[3]) originalPlay.call(this, p[3]);
+    }
+  };
+
   SB.Audio = A;
 })();

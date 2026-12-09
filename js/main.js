@@ -68,6 +68,7 @@
       this.game.autosave();
     },
     toMenu() {
+      SB.Audio.stopSamples();
       const g = this.game;
       if (this.state === 'playing' && g && !g.ended && g.canSnapshot()) SB.Save.setRun(g.serialize());
       this.state = 'menu'; this.paused = false;
@@ -83,6 +84,7 @@
     setPaused(p) {
       if (this.state !== 'playing' || this.game.ended) return;
       this.paused = p; SB.UI.setPausedView(p);
+      if (p) SB.Audio.stopSamples();
       SB.Audio.play('click');
     },
     autoPause() { SB.UI.pauseStory?.(); if (this.state === 'playing' && !this.paused && !this.game.ended) this.setPaused(true); },
@@ -123,9 +125,9 @@
     onEvent(name, d) {
       const A = SB.Audio, UI = SB.UI;
       switch (name) {
-        case 'shot': A.play(d.type === 'gatling' ? 'gatling' : d.type === 'cannon' ? 'cannon' : 'zap'); break;
+        case 'shot': A.play(d.tower?.type || d.type); break;
         case 'boom': A.play('boom'); break;
-        case 'kill': A.play('die'); break;
+        case 'kill': A.play(d.type === 'crawler' ? 'crawler_death' : 'die'); break;
         case 'build': A.play('build'); break;
         case 'upgrade': A.play('upgrade'); break;
         case 'sell': A.play('sell'); UI.toast('Torre vendida: +' + d.value + ' sucata'); break;
@@ -143,6 +145,7 @@
         case 'end': {
           const gears = SB.Save.recordResult(this.game.map.id, d);
           this.paused = false;
+          A.stopSamples();
           A.play(d.won ? 'win' : 'lose');
           UI.showResult(d, gears);
           break;
@@ -162,6 +165,7 @@
           let n = 0;
           while (this.acc >= STEP && n < MAXSTEPS) { g.update(STEP); this.acc -= STEP; n++; }
           if (n >= MAXSTEPS) this.acc = 0;
+          if (!g.ended && g.enemies.some(e => e.alive && e.type === 'crawler')) SB.Audio.play('crawler_move');
           this.watchPerformance(dt);
         }
         this.renderer.drawGame(g, SB.UI);

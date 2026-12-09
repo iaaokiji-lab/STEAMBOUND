@@ -45,6 +45,7 @@ async function test() {
   await lifetime('activate');
   assert.deepEqual(deleted, ['steambound:' + scope + ':v1']);
   assert.equal(await request(scope + 'js/main.js'), 'cache');
+  assert.equal(await request(scope + 'assets/audio/sfx/gatling_01.ogg'), 'cache');
   assert.equal(await request(scope + 'assets/images/clean-hud.webp'), 'cache');
   assert.equal(await request(scope + '?launch=pwa', 'navigate'), 'cache');
   await assert.rejects(request(scope + 'missing.js'), /offline/);

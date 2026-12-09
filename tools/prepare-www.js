@@ -11,7 +11,7 @@ if (!/^\d+\.\d{1,2}\.\d{1,2}$/.test(pkg.version) || lock.version !== pkg.version
     !sw.includes("const CACHE_VERSION = 'steambound-v" + pkg.version + "'")) {
   throw new Error('Versões divergentes: package.json, lockfile, js/data.js ou cache.');
 }
-const ITEMS = ['index.html', 'manifest.json', 'css', 'js', 'assets/images'];
+const ITEMS = ['index.html', 'manifest.json', 'css', 'js', 'assets/images', 'assets/audio'];
 // Bloqueia candidatos Android sem a cinemática original aprovada.
 const intro = path.join(root, 'assets/images/cinematic-intro.mp4');
 if (!fs.existsSync(intro) || fs.statSync(intro).size !== 18722389 ||
@@ -29,6 +29,10 @@ for (const it of ITEMS) {
     recursive: true,
     filter: (file) => !['.gitkeep', '.DS_Store', 'Thumbs.db'].includes(path.basename(file))
   });
+}
+for (const name of ["assets/audio/sfx/gatling_01.ogg","assets/audio/sfx/gatling_02.ogg","assets/audio/sfx/gatling_03.ogg","assets/audio/sfx/gatling_04.ogg","assets/audio/sfx/cannon_01.ogg","assets/audio/sfx/cannon_02.ogg","assets/audio/sfx/cannon_03.ogg","assets/audio/sfx/cannon_04.ogg","assets/audio/sfx/tesla_01.ogg","assets/audio/sfx/tesla_02.ogg","assets/audio/sfx/tesla_03.ogg","assets/audio/sfx/tesla_04.ogg","assets/audio/sfx/condenser_01.ogg","assets/audio/sfx/condenser_02.ogg","assets/audio/sfx/condenser_03.ogg","assets/audio/sfx/condenser_04.ogg","assets/audio/sfx/beacon_01.ogg","assets/audio/sfx/beacon_02.ogg","assets/audio/sfx/beacon_03.ogg","assets/audio/sfx/beacon_04.ogg","assets/audio/sfx/crawler_move_01.ogg","assets/audio/sfx/crawler_move_02.ogg","assets/audio/sfx/crawler_move_03.ogg","assets/audio/sfx/crawler_move_04.ogg","assets/audio/sfx/crawler_death_01.ogg","assets/audio/sfx/crawler_death_02.ogg","assets/audio/sfx/crawler_death_03.ogg","assets/audio/sfx/crawler_death_04.ogg"]) {
+  const file = path.join(out, name);
+  if (!fs.existsSync(file) || fs.statSync(file).size < 1000 || fs.readFileSync(file).subarray(0,4).toString() !== 'OggS') throw new Error('SFX inválido: ' + name);
 }
 // confere se todo css/js referenciado pelo index.html foi copiado
 const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');

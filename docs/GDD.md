@@ -7,6 +7,9 @@ lang: pt-BR
 **Documento mestre de design e produção**  
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
+**Áudio · v0.8.7 — primeira integração de SFX**  
+28 amostras recebidas do responsável: quatro por ataque das cinco torres, quatro de movimento e quatro de destruição do Rastejante. OGG mono 24 kHz, cortes e ajuste de ganho, cache offline, controle de simultaneidade e fallback procedural. Não altera cadência, combate ou saves. Trilha musical e demais criaturas ainda pendentes; aprovação auditiva em aparelho físico necessária. Ver [relatório de áudio](AUDIO-v0.8.7.md).
+
 **Abertura · v0.8.6 — O Grande Silêncio**  
 A primeira partida exibe a [cinemática V2](CINEMATICA-V2.md) antes do briefing. O jogador pode pausar, retomar ou pular a introdução e revê-la pelo Diário. O APK inclui o vídeo para reprodução offline. Se a mídia falhar, a história continua nos painéis ilustrados.
 
