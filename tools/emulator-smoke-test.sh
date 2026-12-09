@@ -86,6 +86,15 @@ else
 fi
 pass 'paisagem, Voltar, Home e retomada da pausa verificados'
 
+# O candidato tem de executar a ponte nativa e consultar a release real.
+update_check_ok() {
+  local logs
+  logs=$(timeout 15 adb logcat -d -s 'SBUpdates:I') || return 1
+  grep -Fq 'check-ok available=' <<< "$logs"
+}
+wait_for 45 update_check_ok || fail 'AutoUpdate: consulta nativa não confirmada no emulador'
+pass 'AutoUpdate: ponte nativa e consulta de release real confirmadas'
+
 timeout 15 adb logcat -d -s 'AndroidRuntime:E' 'Capacitor/Console:E' > "$OUT/errors.txt"
 if grep -Eq 'Process: com\.steambound\.game,|https://localhost/.*(Uncaught|TypeError|ReferenceError)' "$OUT/errors.txt"; then
   fail 'exceção fatal do app ou erro JavaScript não tratado'

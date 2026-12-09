@@ -120,8 +120,14 @@ public class MainActivity extends BridgeActivity {
                     com.getcapacitor.JSObject result=new com.getcapacitor.JSObject();
                     result.put("available",v!=null);
                     if(v!=null){ result.put("version",v.version); result.put("size",v.size); }
+                    android.util.Log.i("SBUpdates", "check-ok available=" + (v!=null));
                     call.resolve(result);
-                } catch(Exception e){ pending=null; call.reject("Não foi possível verificar atualizações."); }
+                } catch(Exception e){
+                    pending=null;
+                    android.util.Log.w("SBUpdates", "check-failed " + e.getClass().getSimpleName(), e);
+                    String reason = e instanceof java.io.IOException && e.getMessage()!=null ? e.getMessage() : e.getClass().getSimpleName();
+                    call.reject("Consulta indisponível: " + reason);
+                }
             },"sb-update-check").start();
         }
         private static String hex(byte[] bytes) {

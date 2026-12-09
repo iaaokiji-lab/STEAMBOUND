@@ -27,7 +27,7 @@
       st.platform = (C.getPlatform && C.getPlatform()) || 'native';
       document.documentElement.classList.add('native');
       document.addEventListener('contextmenu', (e) => e.preventDefault());
-      if (C.registerPlugin) this.checkUpdates(false);
+      this.checkUpdates(false);
       const found = findAppPlugin();
       if (!found) {
         st.plugin = 'ausente'; st.back = 'proteção por histórico'; this.installHistoryGuard();
@@ -109,6 +109,12 @@
       if (this.plugin && this.plugin.exitApp) this.plugin.exitApp();
     },
     updateChecking: false,
+    updateApi() {
+      const injected = C.Plugins && C.Plugins.SteamBoundUpdates;
+      if (injected && typeof injected.check === 'function' && typeof injected.install === 'function') return injected;
+      if (typeof C.registerPlugin === 'function') return C.registerPlugin('SteamBoundUpdates');
+      throw new Error('Plugin nativo de atualização indisponível');
+    },
     async openUpdates() {
       if (!isNative) { window.open('https://github.com/iaaokiji-lab/STEAMBOUND/releases/latest', '_blank', 'noopener,noreferrer'); return; }
       await this.checkUpdates(true);
@@ -117,7 +123,7 @@
       if (this.updateChecking) return;
       this.updateChecking = true;
       try {
-        const api = C.registerPlugin('SteamBoundUpdates');
+        const api = this.updateApi();
         if (manual) SB.UI.toast('Verificando atualizações…');
         const result = await api.check();
         if (!result.available) { if (manual) SB.UI.toast('Você já está na versão mais recente.', 'good'); return; }
@@ -129,7 +135,11 @@
             if (response && response.permissionRequired) SB.UI.toast('Permita instalar apps desta fonte, volte e toque em Buscar atualizações novamente.', 'warn');
           } catch(e) { SB.UI.toast(e.message || 'Não foi possível instalar a atualização.', 'warn'); }
         });
-      } catch(e) { if (manual) SB.UI.toast('Não foi possível verificar atualizações. Tente novamente com internet.', 'warn'); }
+      } catch(e) {
+        const reason = e && e.message ? e.message : 'Falha desconhecida';
+        log('update-check-error: ' + reason);
+        if (manual) SB.UI.toast('Falha na consulta: ' + reason, 'warn');
+      }
       finally { this.updateChecking = false; }
     },
     /** texto para a tela de Configurações (diagnóstico) */
