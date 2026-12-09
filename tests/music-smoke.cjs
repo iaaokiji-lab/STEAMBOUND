@@ -7,6 +7,7 @@ const UI={update(){},showScreen(){},startStory(){this.storyVideo=new Media();thi
 const Native={onAppState(){}};window.SB={Audio:A,UI,Native};require('../js/music.js');
 UI.showScreen('menu');assert(p.paused);A.unlock();assert(!p.paused);assert(p.src.endsWith('01-last-engine.mp3'));
 UI.showScreen('workshop');assert(p.src.endsWith('03-engineers-workshop.mp3'));
+UI.showScreen('codex');assert(p.src.endsWith('04-engineers-journal.mp3'));UI.showScreen('workshop');
 A.muted=true;A.apply();assert(p.paused);A.muted=false;A.apply();assert(!p.paused);
 Native.onAppState(false);assert(p.paused);Native.onAppState(true);assert(!p.paused);
 UI.game={enemies:[],ended:false};UI.showScreen(null);assert(!p.paused);assert(p.src.endsWith('08-devourers-march.mp3'));

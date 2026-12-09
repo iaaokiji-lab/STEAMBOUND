@@ -7,6 +7,7 @@ const FILES = [
   'assets/audio/music/01-last-engine.mp3',
   'assets/audio/music/02-great-silence.mp3',
   'assets/audio/music/03-engineers-workshop.mp3',
+  'assets/audio/music/04-engineers-journal.mp3',
   'assets/audio/music/08-devourers-march.mp3',
   'assets/audio/music/09-the-crusher.mp3',
   'assets/audio/sfx/gatling_01.ogg',
