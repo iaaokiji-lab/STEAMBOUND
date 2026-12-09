@@ -165,7 +165,7 @@
           let n = 0;
           while (this.acc >= STEP && n < MAXSTEPS) { g.update(STEP); this.acc -= STEP; n++; }
           if (n >= MAXSTEPS) this.acc = 0;
-          if (!g.ended && g.enemies.some(e => e.alive && e.type === 'crawler')) SB.Audio.play('crawler_move');
+          // Passos contínuos desativados até aprovação de novos sons isolados.
           this.watchPerformance(dt);
         }
         this.renderer.drawGame(g, SB.UI);

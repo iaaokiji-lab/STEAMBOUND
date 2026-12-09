@@ -79,7 +79,7 @@
 
   // v0.8.7: samples locais. Os efeitos procedurais continuam como fallback.
   const policies = {
-    gatling: [0.24, 0.40, 2, 'gatling'],
+    gatling: [0, 0.34, 8, 'gatling'],
     cannon: [0.36, 0.56, 2, 'cannon'],
     tesla: [0.24, 0.48, 2, 'zap'],
     condenser: [0.32, 0.49, 2, 'cannon'],
@@ -91,6 +91,16 @@
   const buffers = Object.create(null), previous = Object.create(null), times = Object.create(null);
   const active = new Set();
   let loading = null;
+  function singleShot(ctx, input) {
+    const sr = input.sampleRate, n = Math.min(input.length, Math.round(sr * 0.045));
+    const x = input.getChannelData(0);
+    let peak = 0; for (let i=0;i<x.length;i++) peak=Math.max(peak,Math.abs(x[i]));
+    let onset=0; while(onset<x.length-1 && Math.abs(x[onset])<peak*0.12) onset++;
+    onset=Math.max(0,onset-Math.round(sr*0.001));
+    const out=ctx.createBuffer(1,n,sr), y=out.getChannelData(0);
+    for(let i=0;i<n;i++) y[i]=(x[onset+i]||0)*Math.min(1,i/Math.max(1,sr*0.001),(n-i-1)/Math.max(1,sr*0.008));
+    return out;
+  }
   A.preloadSamples = function () {
     if (!this.ctx) return Promise.resolve();
     if (loading) return loading;
@@ -101,7 +111,9 @@
         try {
           const r = await fetch('assets/audio/sfx/' + group + '_0' + i + '.ogg');
           if (!r.ok) throw new Error('sample indisponível');
-          const decoded = await context.decodeAudioData(await r.arrayBuffer());
+          let decoded = await context.decodeAudioData(await r.arrayBuffer());
+          // Isola um único transiente da rajada existente, sem reproduzir tiros extras.
+          if (group === 'gatling') decoded = singleShot(context, decoded);
           if (decoded && context === this.ctx) buffers[group].push(decoded);
         } catch (_) { /* falha de arquivo/codec: preserva o áudio procedural */ }
       });
@@ -130,6 +142,7 @@
     if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
     const pool = buffers[name];
     if (!pool || !pool.length) {
+      if (name === 'gatling') return this.sounds.gatling.call(this);
       if (p[3]) return originalPlay.call(this, p[3]);
       return;
     }

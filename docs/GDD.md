@@ -7,6 +7,9 @@ lang: pt-BR
 **Documento mestre de design e produção**  
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
+**Áudio · v0.8.9 — correção experimental**  
+Metralhadora: recorte de 45 ms dos samples existentes em memória, disparado pelo evento real sem intervalo artificial, respeitando teto global de vozes. Passos contínuos do Rastejante desativados provisoriamente; destruição e Tesla preservadas. Novas gerações ElevenLabs ainda não incorporadas. Autoupdate v0.8.8 preservado. Aprovação auditiva em dispositivo físico pendente.
+
 **Áudio · v0.8.7 — primeira integração de SFX**  
 28 amostras recebidas do responsável: quatro por ataque das cinco torres, quatro de movimento e quatro de destruição do Rastejante. OGG mono 24 kHz, cortes e ajuste de ganho, cache offline, controle de simultaneidade e fallback procedural. Não altera cadência, combate ou saves. Trilha musical e demais criaturas ainda pendentes; aprovação auditiva em aparelho físico necessária. Ver [relatório de áudio](AUDIO-v0.8.7.md).
 

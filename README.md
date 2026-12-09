@@ -1,4 +1,4 @@
-# STEAMBOUND — v0.8.7 · Linha de Ferrugem
+# STEAMBOUND — v0.8.9 · Linha de Ferrugem
 
 [Integração inicial de áudio v0.8.7](docs/AUDIO-v0.8.7.md)
 
