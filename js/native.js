@@ -27,6 +27,7 @@
       st.platform = (C.getPlatform && C.getPlatform()) || 'native';
       document.documentElement.classList.add('native');
       document.addEventListener('contextmenu', (e) => e.preventDefault());
+      if (C.registerPlugin) this.checkUpdates(false);
       const found = findAppPlugin();
       if (!found) {
         st.plugin = 'ausente'; st.back = 'proteção por histórico'; this.installHistoryGuard();
@@ -107,15 +108,29 @@
     exit() {
       if (this.plugin && this.plugin.exitApp) this.plugin.exitApp();
     },
+    updateChecking: false,
     async openUpdates() {
-      const url = 'https://github.com/iaaokiji-lab/STEAMBOUND/releases/latest';
-      if (!isNative) { window.open(url, '_blank', 'noopener,noreferrer'); return; }
+      if (!isNative) { window.open('https://github.com/iaaokiji-lab/STEAMBOUND/releases/latest', '_blank', 'noopener,noreferrer'); return; }
+      await this.checkUpdates(true);
+    },
+    async checkUpdates(manual) {
+      if (this.updateChecking) return;
+      this.updateChecking = true;
       try {
-        if (!C.registerPlugin) throw new Error('Plugin indisponível');
-        await C.registerPlugin('SteamBoundUpdates').open();
-      } catch (e) {
-        SB.UI.toast('Abra o GitHub no navegador e consulte as Releases do STEAMBOUND.', 'warn');
-      }
+        const api = C.registerPlugin('SteamBoundUpdates');
+        if (manual) SB.UI.toast('Verificando atualizações…');
+        const result = await api.check();
+        if (!result.available) { if (manual) SB.UI.toast('Você já está na versão mais recente.', 'good'); return; }
+        if (document.hidden || !document.getElementById('modal').hidden || SB.App.state !== 'menu' ||
+            (!manual && document.getElementById('screen-menu').hidden)) return;
+        SB.UI.confirm('Atualização disponível', 'STEAMBOUND '+result.version+' · '+Math.ceil(result.size/1048576)+' MB. Seu progresso será preservado. O Android solicitará confirmação.', 'Atualizar agora', async () => {
+          try {
+            const response = await api.install({version:result.version});
+            if (response && response.permissionRequired) SB.UI.toast('Permita instalar apps desta fonte, volte e toque em Buscar atualizações novamente.', 'warn');
+          } catch(e) { SB.UI.toast(e.message || 'Não foi possível instalar a atualização.', 'warn'); }
+        });
+      } catch(e) { if (manual) SB.UI.toast('Não foi possível verificar atualizações. Tente novamente com internet.', 'warn'); }
+      finally { this.updateChecking = false; }
     },
     /** texto para a tela de Configurações (diagnóstico) */
     describe() {
