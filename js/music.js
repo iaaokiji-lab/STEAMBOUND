@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const SB = window.SB, A = SB.Audio, UI = SB.UI;
-  const tracks = {menu:'01-last-engine.mp3', story:'02-great-silence.mp3', workshop:'03-engineers-workshop.mp3', diary:'04-engineers-journal.mp3', battle:'08-devourers-march.mp3', boss:'09-the-crusher.mp3'};
+  const tracks = {menu:'01-last-engine.mp3', story:'02-great-silence.mp3', workshop:'03-engineers-workshop.mp3', diary:'04-engineers-journal.mp3', boss:'09-the-crusher.mp3'};
   const player = new Audio(); player.preload = 'metadata';
   let screen = 'menu', unlocked = false, nativeActive = true, track = '', serial = 0, failed = '', observed = null;
   function apply() {
@@ -27,7 +27,7 @@
     if (screen === null || screen === 'pause') {
       const g = UI.game;
       if (!g || g.ended) return '';
-      return g.enemies.some(e => e.type === 'boss' && e.alive !== false) ? 'boss' : 'battle';
+      return g.enemies.some(e => e.type === 'boss' && e.alive !== false) ? 'boss' : '';
     }
     return screen === 'story' ? 'story' : screen === 'workshop' ? 'workshop' : screen === 'codex' ? 'diary' : ['menu','brief','settings','profiles','credits'].includes(screen) ? 'menu' : '';
   }

@@ -12,7 +12,7 @@ if (!/^\d+\.\d{1,2}\.\d{1,2}$/.test(pkg.version) || lock.version !== pkg.version
   throw new Error('Versões divergentes: package.json, lockfile, js/data.js ou cache.');
 }
 // Never produce the OST candidate APK with missing or truncated assets.
-const musicFiles = ["01-last-engine.mp3","02-great-silence.mp3","03-engineers-workshop.mp3","04-engineers-journal.mp3","08-devourers-march.mp3","09-the-crusher.mp3"];
+const musicFiles = ["01-last-engine.mp3","02-great-silence.mp3","03-engineers-workshop.mp3","04-engineers-journal.mp3","09-the-crusher.mp3"];
 const approvedMusic = {"01-last-engine.mp3":"bb7e448798b885fbc61be0db22e67b972ca89cbd51c06270d4980d7175bd2dea","02-great-silence.mp3":"89135f54d661df542d3b80d2bbee2e7273986b5fdcb188741cb7e64d90f3e378","03-engineers-workshop.mp3":"03914536313476df266d4588c728dbbcddb4f67b73736e13b095de6ac3900d82","04-engineers-journal.mp3":"c2842877440c9ba510258d5276e42fac1053f772658399a66e8a6be76f2e3643","09-the-crusher.mp3":"a9d675232ab06f8a420ee4583a2058c6e8c08f874bc5d697d77b2bccd15c1f8b"};
 for (const name of musicFiles) {
   const file = path.join(root, 'assets/audio/music', name);

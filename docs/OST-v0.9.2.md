@@ -1,13 +1,4 @@
-# v0.9.2 — The Sound of Vhaldria (candidato, NÃO publicado)
-Base v0.9.1. Módulo musical e teste simulado. Os arquivos de mídia ainda precisam ser enviados à branch. Não fazer merge/tag/release antes da validação completa.
-
-| Asset em assets/audio/music/ | Uso | Estado local |
-|---|---|---|
-| 01-last-engine.mp3 | Menu | Preparado |
-| 02-great-silence.mp3 | Cinemática | Preparado |
-| 03-engineers-workshop.mp3 | Oficina | Preparado |
-| 04-engineers-journal.mp3 | Diário (codex) | Recebido em WAV, convertido em MP3 |
-| 08-devourers-march.mp3 | Combate | Falta arquivo |
-| 09-the-crusher.mp3 | Triturador | MP3 recebido, otimizado |
-
-Os cinco MP3s preparados são verificados por SHA-256 em prepare-www. OST 08: versão candidata Suno 0f52adc1-1d3b-4dcb-9412-e76741ed1087. Download autorizado anteriormente, arquivo ainda indisponível localmente. Não usar substitutos fictícios. Executar npm test, validar reprodução e transições no Android, testar atualização preservando assinatura original e saves. Aprovação de direitos comerciais pendente.
+# v0.9.2 — The Sound of Vhaldria (candidato de teste; NÃO publicado)
+Base v0.9.1. Inclui cinco OSTs no escopo de teste: 01 (menu), 02 (cinemática), 03 (oficina), 04 (Diário), 09 (Triturador). OST 08 adiada; ondas comuns mantêm SFX existentes sem música de fundo. Não exige arquivo 08 no build nem no cache.
+Os cinco arquivos MP3 do ZIP `STEAMBOUND-v0.9.2-cinco-MP3-para-upload.zip` devem ser enviados a `assets/audio/music/` na branch feature/ost-v0.9.2. SHA-256 e decodificação dos cinco arquivos verificados localmente, teste simulado do módulo atualizado aprovado. Ainda falta upload binário, suíte completa, build assinado e validação Android. Não publicar antes de passar os testes. Assinatura e saves preservados no código; atualização real ainda não testada. Direitos comerciais pendentes.
+Para build privado, execute o workflow Build Android APK na branch com validate_signed=true. Não é necessário mudar main nem publicar tag para testar.
