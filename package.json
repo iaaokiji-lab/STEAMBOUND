@@ -1,6 +1,6 @@
 {
   "name": "steambound",
-  "version": "0.8.9",
+  "version": "0.9.0",
   "private": true,
   "description": "STEAMBOUND — Tower Defense Steampunk (HTML5 Canvas) empacotado para Android com Capacitor.",
   "scripts": {
