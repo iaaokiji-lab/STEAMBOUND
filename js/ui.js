@@ -218,6 +218,7 @@
       select.value = map.id;
       $('brief-sector').textContent = 'Setor ' + (SB.WORLD_ONE.indexOf(map) + 1) + ' de ' + SB.WORLD_ONE.length;
       $('brief-text').textContent = map.brief;
+      $('brief-scroll').scrollTop = 0;
       const lv = SB.Save.level(map.id);
       $('brief-name').textContent = map.name; $('brief-sub').textContent = map.subtitle;
       $('brief-stars').innerHTML = this.starsHtml(lv.stars);

@@ -101,3 +101,34 @@
 @media(max-height:430px) { .atlas-map { padding:6px; gap:4px; } .atlas-chart { min-height:175px; } .atlas-layout .brief-card { padding:8px; } .atlas-layout .big-stars .ico { width:22px; height:22px; } }
 @media(max-width:620px) { .atlas-layout { grid-template-columns:minmax(0,1.45fr) minmax(185px,1fr); gap:5px; } .atlas-node-label { font-size:10px; } .atlas-node small { font-size:9px; } }
 @media(prefers-reduced-motion:no-preference) { .atlas-node.selected .atlas-medallion { animation:atlas-glow 2.4s ease-in-out infinite alternate; } @keyframes atlas-glow { to { box-shadow:0 0 5px 2px #d58a29; } } }
+
+/* Atlas v0.9.3: correção do teste físico. A área externa nunca rola.
+   Os comandos são fixos; somente o conteúdo do briefing pode rolar. */
+#screen-brief .atlas-layout { height:100%; min-height:0; grid-template-rows:minmax(0,1fr); overflow:hidden; touch-action:auto; }
+#screen-brief .atlas-map { min-height:0; overflow:hidden; }
+#screen-brief .atlas-head, #screen-brief .atlas-footer { flex:0 0 auto; }
+#screen-brief .atlas-chart { min-height:0; flex:1 1 0; }
+#screen-brief .atlas-nodes { grid-template-rows:minmax(0,1fr); }
+#screen-brief .atlas-layout .brief-card { display:flex; flex-direction:column; align-self:stretch; height:100%; min-height:0; overflow:hidden; gap:6px; }
+.brief-heading { flex:0 0 auto; }
+.brief-heading #brief-name { margin:3px 0; overflow-wrap:anywhere; font-size:clamp(15px,3.8vh,24px); line-height:1.12; }
+.brief-heading #brief-sub { margin:3px 0; font-size:12px; }
+.brief-scroll { flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin; scrollbar-color:#a67b44 #24170d; padding:0 3px; }
+.brief-scroll .brief-text { text-align:left; margin:8px 0; }
+.brief-scroll #brief-best { margin:4px 0; }
+#screen-brief .brief-actions { flex:0 0 auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.65fr); gap:6px; margin:0; padding:5px 0 4px; border-top:1px solid #79562d; }
+#screen-brief .brief-actions .btn { min-width:0; min-height:44px; padding:4px 3px; font-size:clamp(10px,1.7vw,14px); line-height:1.15; letter-spacing:.02em; white-space:normal; }
+@media(max-height:430px) {
+  #screen-brief .atlas-layout .brief-card { padding:7px; gap:3px; }
+  #screen-brief .atlas-head .btn { min-height:44px; }
+  #screen-brief .atlas-footer { font-size:10px; line-height:1.15; }
+  #screen-brief .atlas-node { top:calc(34% - 22px); }
+  #screen-brief .atlas-node:nth-child(even) { top:calc(46% - 22px); }
+  #screen-brief .atlas-medallion { flex:none; }
+  #screen-brief .atlas-node-label { font-size:10px; }
+  #screen-brief .atlas-node small { font-size:9px; }
+  /* Mesma transformação dos marcadores e trilhos, sem deslocar a cartografia. */
+  #screen-brief .atlas-rail, #screen-brief .atlas-world-land { transform:translateY(-32px); }
+}
+
+#screen-brief .atlas-head .btn { min-height:44px; }

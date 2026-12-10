@@ -27,6 +27,31 @@ def drag(page, session, x, y, dx, dy):
     send("touchEnd", [])
 
 
+def assert_atlas_layout(page):
+    # to_be_visible() sozinho permite controles parcialmente cortados ou fora da tela.
+    page.evaluate("""() => {
+      const layout = document.querySelector('.atlas-layout');
+      const card = document.querySelector('.atlas-layout .brief-card');
+      const scroll = document.querySelector('#brief-scroll');
+      if (layout.scrollHeight > layout.clientHeight + 1 || card.scrollHeight > card.clientHeight + 1)
+        throw Error('Atlas/briefing externo com overflow');
+      if (scroll.clientHeight < 30) throw Error('Descrição sem área de leitura');
+      const chart = document.querySelector('#atlas-chart').getBoundingClientRect();
+      for (const n of document.querySelectorAll('#atlas-nodes button')) {
+        const r = n.getBoundingClientRect();
+        if (r.left < chart.left - 1 || r.right > chart.right + 1 ||
+            r.top < chart.top - 1 || r.bottom > chart.bottom + 1)
+          throw Error('Marcador cortado: ' + n.textContent);
+      }
+      for (const n of document.querySelectorAll('#brief-start, .brief-actions [data-go="menu"], #atlas-toggle')) {
+        const r = n.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth || r.height < 44)
+          throw Error('Controle fora da tela ou alvo pequeno: ' + n.textContent);
+        if (!n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+          throw Error('Controle encoberto: ' + n.textContent);
+      }
+    }""")
+
 def exercise(page, width, height):
     session = page.context.new_cdp_session(page)
     find = page.locator
@@ -129,12 +154,14 @@ def exercise(page, width, height):
     assert page.evaluate("SB.UI.storyVideo == null")
     assert page.evaluate("SB.Save.data.seen.intro")
     expect(find("#screen-brief")).to_be_visible()
+    assert_atlas_layout(page)
     expect(find("#atlas-nodes button")).to_have_count(4)
     expect(find("#atlas-nodes button").nth(0)).to_be_enabled()
     for i in range(1, 4):
         expect(find("#atlas-nodes button").nth(i)).to_be_disabled()
     tap("#atlas-toggle")
     expect(find("#atlas-title")).to_have_text("Vhaldria")
+    assert_atlas_layout(page)
     expect(find("#atlas-nodes button").nth(1)).to_be_disabled()
     tap("#atlas-nodes button:first-child")
     expect(find("#atlas-title")).to_have_text("Mundo 1 · Linha de Ferrugem")
@@ -177,7 +204,21 @@ def exercise(page, width, height):
     expect(find("#brief-sector")).to_have_text("Setor 4 de 4")
     expect(find("#atlas-nodes button.done")).to_have_count(3)
     expect(find("#atlas-progress")).to_have_text("3/4 setores · 6/12 estrelas")
+    for i in range(4):
+        find("#atlas-nodes button").nth(i).tap()
+        assert_atlas_layout(page)
+    # Força texto longo e confirma que a rolagem não move o mapa nem os botões.
+    before = find("#brief-start").bounding_box()
+    chart_before = find("#atlas-chart").bounding_box()
+    page.evaluate("""() => { const p=document.querySelector("#brief-text"); p.textContent=p.textContent.repeat(12); }""")
+    assert_atlas_layout(page)
+    page.evaluate("""() => { const s=document.querySelector("#brief-scroll"); s.scrollTop=s.scrollHeight; }""")
+    assert find("#brief-scroll").evaluate("n => n.scrollTop") > 0
+    assert before == find("#brief-start").bounding_box()
+    assert chart_before == find("#atlas-chart").bounding_box()
+    shot("atlas-scroll")
     tap("#atlas-nodes button:first-child")
+    assert find("#brief-scroll").evaluate("n => n.scrollTop") == 0
     expect(find("#brief-sector")).to_have_text("Setor 1 de 4")
     tap("#atlas-nodes button:last-child")
     expect(find("#brief-sector")).to_have_text("Setor 4 de 4")

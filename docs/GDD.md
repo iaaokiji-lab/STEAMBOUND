@@ -791,3 +791,8 @@ Rótulos dos desenhos devem identificar somente estruturas externas observáveis
 ## Candidato — Atlas de Vhaldria
 
 A seleção de campanha integra cartografia vetorial interativa ao briefing existente. O primeiro mapa regional apresenta os quatro setores reais, 31 ondas, até 12 estrelas, desbloqueio sequencial e repetição de fases. O mapa geral apresenta a Linha de Ferrugem e três pontos de planejamento, não jogáveis: Destino da Ferrovia, Regiões desconhecidas e Coração de Vhaldria. A posição cartográfica e os rótulos dos pontos futuros são provisórios, não estabelecem geografia canônica. A seleção usa `SB.availableSectors()` e `SB.Save.level()`, sem migração de saves, mudanças em IDs, ondas, balanceamento ou assinatura. O candidato v0.9.2 aguarda a validação Android e a publicação oficial; não é uma release disponível até concluir o CI. Testes de interface devem verificar seleção, bloqueios, estrelas, mapa geral, retorno e início da missão em paisagem estreita.
+
+
+## v0.9.3 — Atlas: correção de interface física
+
+Primeira etapa após vídeo de teste no aparelho: layout de altura limitada à área segura, ações fixas de 44 px, somente o conteúdo do briefing rolável, retorno ao topo ao selecionar outro setor, trilhos e marcadores ajustados em telas baixas. Seletor redundante mantido temporariamente para isolar a mudança; remoção e arte em etapas posteriores. Testes Chrome verificam limites de todos os marcadores e controles, hit-test, quatro setores e mapa geral, texto longo e posição invariável dos botões. Sem alteração de regras, saves, assinatura ou conteúdo. Validação física desta versão pendente.

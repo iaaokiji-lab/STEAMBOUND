@@ -78,15 +78,19 @@
         <footer class="atlas-footer"><span id="atlas-progress"></span><span id="atlas-legend">★ Concluída · ● Disponível · 🔒 Bloqueada</span></footer>
       </div>
       <div class="card brief-card">
+      <header class="brief-heading">
       <p class="eyebrow" id="brief-sector"></p>
       <h2 class="card-title" id="brief-name"></h2>
       <p class="muted" id="brief-sub"></p>
+      </header>
+      <div class="brief-scroll" id="brief-scroll" tabindex="0" aria-label="Informações da missão">
       <label class="atlas-select-label" for="sector-switch">Seleção de fase</label>
       <select id="sector-switch" class="btn dark small atlas-select"></select>
       <p id="brief-text" class="brief-text">Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
       <div class="stars big-stars" id="brief-stars"></div>
       <p class="muted small" id="brief-best"></p>
-      <div class="row">
+      </div>
+      <div class="row brief-actions">
         <button class="btn dark" data-go="menu">Voltar</button>
         <button id="brief-start" class="btn">Iniciar Defesa</button>
       </div>
