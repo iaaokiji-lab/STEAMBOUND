@@ -801,3 +801,8 @@ Primeira etapa após vídeo de teste no aparelho: layout de altura limitada à �
 ## v0.9.4 — Atlas: navegação simplificada
 
 O teste físico da v0.9.3 mostrou botões visíveis, quatro setores selecionáveis e progresso 4/4, 8/12; início de batalha não demonstrado. Nesta etapa: retirada do seletor redundante, progresso fixo abaixo da descrição, mapa geral com painel próprio e ação Abrir mundo (nunca inicia batalha diretamente), retorno Android do mapa geral ao regional. Testes verificam ausência do seletor, ação de navegação, estabilidade das estrelas durante rolagem e preservação dos testes anteriores. Arte, combate e saves inalterados. Publicação e validação física desta etapa pendentes.
+
+
+## Candidato v0.9.5 — Atlas de Vhaldria V2
+
+Escopo: mapa geral ilustrado (regional mantém v0.9.4), camadas WebP 1280×720, veículos recortados e independentes, neblina suave, luz decorativa e movimento CSS reduzível/desativado fora da tela. Rótulos e bloqueios continuam DOM e baseados no progresso; os trilhos luminosos na arte são decorativos, não indicam desbloqueio. O movimento da locomotiva é preliminar, sujeito a ajuste visual. Orçamento de 1,2 MB para as oito camadas/sprites; validação de decodificação, proporção, acessibilidade e toque no Chrome, cache offline, APK assinado e teste Android antes da publicação. Branch de integração aguarda upload das imagens WebP; não publicar enquanto faltar asset ou falhar CI. O teste físico de v0.9.4 aprovou a jogabilidade e atualização, com alerta Play Protect ainda não esclarecido. Não desativar proteções; auditar distribuição separadamente.

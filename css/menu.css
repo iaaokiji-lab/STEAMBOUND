@@ -139,3 +139,34 @@
 .brief-progress #brief-best { margin:3px 0; font-size:11px; line-height:1.18; }
 #screen-brief .brief-progress .ico { width:24px; height:24px; }
 @media(max-height:430px) { #screen-brief .brief-progress .ico { width:20px; height:20px; } .brief-progress #brief-best { font-size:10px; } }
+
+/* v0.9.5: arte mundial com camadas registradas em coordenadas 1280×720.
+   A vista regional permanece igual à v0.9.4. Os controles são DOM, não pixels. */
+.atlas-scene { display:none; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#screen-brief .atlas-chart.worlds { background:#17212a; }
+#screen-brief .atlas-chart.worlds .atlas-terrain { display:none; }
+#screen-brief .atlas-chart.worlds .atlas-scene { display:block; }
+#screen-brief .atlas-chart.worlds .atlas-nodes { inset:auto 0 0; height:auto; grid-template-rows:auto; align-items:end; padding:4px 2px; background:linear-gradient(transparent,#120d08eb 35%); }
+#screen-brief .atlas-chart.worlds .atlas-node { top:auto; gap:2px; }
+#screen-brief .atlas-chart.worlds .atlas-node:disabled { opacity:.87; }
+#screen-brief .atlas-chart.worlds .atlas-node-label,#screen-brief .atlas-chart.worlds .atlas-node small { background:#f1dfb6; }
+#screen-brief .atlas-chart.worlds .atlas-node small { font-size:9px; }
+.atlas-cloud { opacity:.52; animation:atlas-cloud-drift 24s ease-in-out infinite alternate; }
+.cloud-two { animation-delay:-12s; opacity:.35; }
+.atlas-fly { animation:atlas-fly 19s ease-in-out infinite alternate; }
+.fly-small { animation-duration:26s; animation-delay:-6s; }
+.atlas-balloon { animation:atlas-balloon 6s ease-in-out infinite alternate; }
+.atlas-train { animation:atlas-train 16s linear infinite; }
+.atlas-lights { opacity:.15; animation:atlas-light 3s ease-in-out infinite alternate; }
+@keyframes atlas-cloud-drift { to { transform:translate(64px,-12px); } }
+@keyframes atlas-fly { to { transform:translate(-90px,12px); } }
+@keyframes atlas-balloon { to { transform:translate(13px,-18px); } }
+@keyframes atlas-light { to { opacity:.58; } }
+@keyframes atlas-train {
+  0% { transform:translate(-120px,-35px); opacity:0; }
+  15% { opacity:1; }
+  75% { opacity:1; }
+  100% { transform:translate(176px,83px); opacity:0; }
+}
+#screen-brief[hidden] .atlas-scene *, .atlas-chart:not(.worlds) .atlas-scene *, .atlas-motion-paused .atlas-scene * { animation-play-state:paused !important; }
+@media(prefers-reduced-motion:reduce) { .atlas-scene * { animation:none !important; } }

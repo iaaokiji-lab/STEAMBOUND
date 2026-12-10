@@ -1,5 +1,5 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.9.4';
+const CACHE_VERSION = 'steambound-v0.9.5';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
 const CACHE = CACHE_PREFIX + CACHE_VERSION + '-campaign-atlas';
 const FILES = [
@@ -32,6 +32,7 @@ const FILES = [
   'assets/audio/sfx/crawler_death_03.ogg',
   'assets/audio/sfx/crawler_death_04.ogg',
   './', 'index.html', 'manifest.json',
+  'assets/images/atlas/base.webp', 'assets/images/atlas/terrain.webp', 'assets/images/atlas/structures.webp', 'assets/images/atlas/airship-small.webp', 'assets/images/atlas/airship-large.webp', 'assets/images/atlas/balloon.webp', 'assets/images/atlas/train.webp', 'assets/images/atlas/cloud.webp',
   'css/style.css', 'css/menu.css', 'css/game.css', 'css/mobile.css', 'css/diary.css', 'css/diary-icons.css',
   'js/data.js', 'js/map.js', 'js/save.js', 'js/economy.js', 'js/upgrades.js', 'js/effects.js', 'js/enemies.js',
   'js/projectiles.js', 'js/towers.js', 'js/waves.js', 'js/game.js', 'js/audio.js', 'js/sprites.js', 'js/scene.js',

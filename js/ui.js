@@ -25,6 +25,9 @@
       $('story-next').addEventListener('click', () => this.storyNext());
       $('story-skip').addEventListener('click', () => this.storyDone());
       $('atlas-toggle').onclick = () => { SB.Audio.play('click'); this.renderAtlas(SB.App.levelId, !this.atlasWorlds); };
+      const syncAtlasMotion = () => document.documentElement.classList.toggle('atlas-motion-paused', document.hidden);
+      document.addEventListener('visibilitychange', syncAtlasMotion);
+      syncAtlasMotion();
       $('result-next').onclick = () => { const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1]; SB.App.toMenu(); if (next) this.showBrief(next.id); };
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
       $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.startLevel(false); });

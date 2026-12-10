@@ -34,6 +34,16 @@ for (const name of ["assets/audio/sfx/gatling_01.ogg","assets/audio/sfx/gatling_
   const file = path.join(out, name);
   if (!fs.existsSync(file) || fs.statSync(file).size < 1000 || fs.readFileSync(file).subarray(0,4).toString() !== 'OggS') throw new Error('SFX inválido: ' + name);
 }
+// Arte aprovada deve existir localmente, ser WebP e caber no orçamento móvel.
+const atlasFiles = ["base","terrain","structures","airship-small","airship-large","balloon","train","cloud"].map(n => path.join(out, 'assets/images/atlas', n + '.webp'));
+let atlasBytes = 0;
+for (const file of atlasFiles) {
+  if (!fs.existsSync(file)) throw new Error('Camada Atlas ausente: ' + file);
+  const b = fs.readFileSync(file);
+  if (b.length < 1000 || b.subarray(0,4).toString() !== 'RIFF' || b.subarray(8,12).toString() !== 'WEBP') throw new Error('Camada Atlas inválida: ' + file);
+  atlasBytes += b.length;
+}
+if (atlasBytes > 1200000) throw new Error('Atlas excede orçamento de 1,2 MB');
 // confere se todo css/js referenciado pelo index.html foi copiado
 const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const refs = [...html.matchAll(/(?:src|href)="((?:css|js|assets)\/[^"]+)"/g)].map((m) => m[1]);

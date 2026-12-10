@@ -4,3 +4,6 @@ A consulta é realizada no menu inicial e em Configurações. Usa a última rele
 
 ## 0.9.1 — Correção da ponte nativa
 O Capacitor 6.2.4 injeta os métodos no objeto Capacitor.Plugins.SteamBoundUpdates. O jogo sem bundler deve priorizar este objeto e usar registerPlugin apenas como alternativa. A consulta inicial não depende mais da presença desse helper. O teste JS reproduz o formato nativo e o emulador exige o marcador SBUpdates/check-ok de uma consulta real; a instalação por dentro do jogo entre duas releases ainda requer teste específico. Erros de consulta agora exibem o motivo e são registrados no logcat. A correção de um APK já instalado exige atualização manual uma vez.
+
+## Pendência do teste físico v0.9.4
+O vídeo registrou alerta Play Protect durante instalação, seguida de abertura da versão atualizada. O motivo exato não foi identificado; a assinatura original e os testes de CI não provam ausência de risco ou falso positivo. A permissão REQUEST_INSTALL_PACKAGES é usada pelo atualizador nativo e merece revisão específica, sem desativar verificações. Preservar evidências, conferir APK/certificado e avaliar procedimento oficial de contestação caso se confirme classificação incorreta. Nenhuma alteração do instalador nesta etapa artística.
