@@ -1,7 +1,7 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.9.1';
+const CACHE_VERSION = 'steambound-v0.9.2';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + CACHE_VERSION + '-diary-complete';
+const CACHE = CACHE_PREFIX + CACHE_VERSION + '-campaign-atlas';
 const FILES = [
   'assets/audio/sfx/gatling_01.ogg',
   'assets/audio/sfx/gatling_02.ogg',

@@ -61,18 +61,35 @@
 
   <!-- BRIEFING DA FASE -->
   <section id="screen-brief" class="screen dim" hidden>
-    <div class="card brief-card">
+    <div class="atlas-layout">
+      <div class="atlas-map" aria-label="Atlas da campanha">
+        <header class="atlas-head"><div><p class="eyebrow">Atlas de Vhaldria</p><h2 id="atlas-title">Linha de Ferrugem</h2></div><button id="atlas-toggle" class="btn dark small" type="button">Ver mundos</button></header>
+        <div class="atlas-chart" id="atlas-chart">
+          <svg class="atlas-terrain" viewBox="0 0 800 360" preserveAspectRatio="none" aria-hidden="true">
+            <defs><pattern id="atlas-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#684d32" stroke-opacity=".24"/></pattern><pattern id="atlas-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V9" stroke="#6d5035" stroke-opacity=".24" stroke-width="2"/></pattern></defs>
+            <rect width="800" height="360" fill="url(#atlas-grid)"/>
+            <path d="M0 82L90 45 160 67 231 34 320 75 390 38 461 83 550 51 610 90 710 40 800 70V0H0Z M0 300L105 270 180 305 267 245 350 282 432 247 515 285 620 228 720 280 800 241V360H0Z" fill="url(#atlas-hatch)" stroke="#765638" stroke-width="2"/>
+            <g fill="none" stroke="#7b6143" stroke-width="1.5" opacity=".65"><path d="M0 98L95 61 164 84 238 53 321 92 391 55 464 100 550 70 613 107 710 57 800 88"/><path d="M0 318L105 288 180 322 267 266 350 300 432 263 515 303 620 247 720 296 800 261"/><path d="M360 0Q290 90 385 143T415 260Q390 310 450 360" stroke="#66756c" stroke-width="13" opacity=".6"/><circle cx="745" cy="48" r="25"/><path d="M745 16V80M713 48H777M745 20L751 48 745 58 739 48Z" fill="#927044"/></g>
+            <g class="atlas-rail" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M100 151L182 151 242 202 300 202 385 151 500 151 585 202 700 202" stroke="#62482d" stroke-width="13"/><path d="M100 151L182 151 242 202 300 202 385 151 500 151 585 202 700 202" stroke="#d4b17a" stroke-width="8" stroke-dasharray="2 11"/><path d="M100 151L182 151 242 202 300 202 385 151 500 151 585 202 700 202" stroke="#3e3426" stroke-width="3"/></g>
+            <g class="atlas-world-land" fill="none" stroke="#876742" stroke-width="3" stroke-dasharray="7 7"><path d="M100 151Q200 90 300 202T500 151T700 202"/></g>
+          </svg>
+          <div id="atlas-nodes" class="atlas-nodes"></div>
+        </div>
+        <footer class="atlas-footer"><span id="atlas-progress"></span><span id="atlas-legend">★ Concluída · ● Disponível · 🔒 Bloqueada</span></footer>
+      </div>
+      <div class="card brief-card">
       <p class="eyebrow" id="brief-sector"></p>
       <h2 class="card-title" id="brief-name"></h2>
       <p class="muted" id="brief-sub"></p>
-      <label for="sector-switch">Mundo 1 · Linha de Ferrugem</label>
-      <select id="sector-switch" class="btn dark small"></select>
+      <label class="atlas-select-label" for="sector-switch">Seleção de fase</label>
+      <select id="sector-switch" class="btn dark small atlas-select"></select>
       <p id="brief-text" class="brief-text">Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
       <div class="stars big-stars" id="brief-stars"></div>
       <p class="muted small" id="brief-best"></p>
       <div class="row">
         <button class="btn dark" data-go="menu">Voltar</button>
         <button id="brief-start" class="btn">Iniciar Defesa</button>
+      </div>
       </div>
     </div>
   </section>
