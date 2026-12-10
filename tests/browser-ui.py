@@ -163,11 +163,21 @@ def exercise(page, width, height):
     tap("#atlas-toggle")
     expect(find("#atlas-title")).to_have_text("Vhaldria")
     expect(find("#brief-name")).to_have_text("Vhaldria")
+    expect(find(".atlas-scene")).to_be_visible()
+    assert find(".atlas-scene image").count() == 9
+    page.evaluate("""async () => { await Promise.all([...document.querySelectorAll(".atlas-scene image")].map(async n => { const img = new Image(); img.src = n.getAttribute("href"); await img.decode(); if (!img.naturalWidth) throw Error("Imagem do atlas inválida"); })); }""")
+    assert find(".atlas-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
+    page.emulate_media(reduced_motion="reduce")
+    assert find(".atlas-balloon").evaluate("n => getComputedStyle(n).animationName") == "none"
+    page.emulate_media(reduced_motion="no-preference")
+    assert find(".atlas-balloon").evaluate("n => getComputedStyle(n).animationName") != "none"
+    shot("atlas-mundos-v2")
     expect(find("#brief-start")).to_have_text("Abrir mundo")
     assert_atlas_layout(page)
     expect(find("#atlas-nodes button").nth(1)).to_be_disabled()
     tap("#atlas-nodes button:first-child")
     expect(find("#atlas-title")).to_have_text("Mundo 1 · Linha de Ferrugem")
+    expect(find(".atlas-scene")).to_be_hidden()
     tap("#atlas-toggle")
     tap("#brief-start")
     expect(find("#atlas-title")).to_have_text("Mundo 1 · Linha de Ferrugem")
