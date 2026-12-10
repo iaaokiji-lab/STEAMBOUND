@@ -5,6 +5,8 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
+**Planejamento futuro — Grande Atualização (10/12/2026):** consultar [capítulo 18](#18-grande-atualização--planejamento-vivo-da-entrevista-de-game-design), etapas 1–3 consolidadas, etapa 4 aberta. Não representa conteúdo entregue no APK.
+
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
 **Áudio · v0.8.9 — correção experimental**  
@@ -806,3 +808,122 @@ O teste físico da v0.9.3 mostrou botões visíveis, quatro setores selecionáve
 ## Candidato v0.9.5 — Atlas de Vhaldria V2
 
 Escopo: mapa geral ilustrado (regional mantém v0.9.4), camadas WebP 1280×720, veículos recortados e independentes, neblina suave, luz decorativa e movimento CSS reduzível/desativado fora da tela. Rótulos e bloqueios continuam DOM e baseados no progresso; os trilhos luminosos na arte são decorativos, não indicam desbloqueio. O movimento da locomotiva é preliminar, sujeito a ajuste visual. Orçamento de 1,2 MB para as oito camadas/sprites; validação de decodificação, proporção, acessibilidade e toque no Chrome, cache offline, APK assinado e teste Android antes da publicação. Os oito WebP enviados pelo usuário foram conferidos contra os bytes extraídos do ZIP (CRC32, cabeçalho RIFF/WEBP e SHA Git idênticos); validação de interface e Android pendente. Não publicar se o CI falhar. O teste físico de v0.9.4 aprovou a jogabilidade e atualização, com alerta Play Protect ainda não esclarecido. Não desativar proteções; auditar distribuição separadamente.
+
+
+# 18. Grande Atualização — planejamento vivo da entrevista de Game Design
+
+**Registro: 10/12/2026. Etapas 1–3 respondidas; etapa 4 aberta, sem respostas.** Este capítulo é planejamento futuro, não descrição do APK nem substituição automática do cânone implementado. Aprovado = escolha explícita do responsável; proposta = elaboração de design ainda sujeita a revisão; delegado = decisão de elaboração confiada ao designer. O código, os saves e as releases permanecem intactos.
+
+## 18.1 — Escopo e identidade (Etapa 1: decisões aprovadas)
+
+- Combinar engenharia, história, estratégia, liberdade de composição, gerenciamento e sobrevivência. Sensação: comandar uma grande resistência e ser um engenheiro genial.
+- Tower Defense acessível, fácil de aprender e difícil de dominar; ritmo variável conforme a missão. Fantasia steampunk misteriosa e terror industrial com criaturas desconhecidas.
+- Campanha linear de 16 missões, quatro regiões de planejamento; sessões normalmente de 3–5 minutos, variáveis conforme importância narrativa. Cinemáticas, personagens e diálogos.
+- Engenheiro exclusivamente comandante das torres, sem combate direto. Alterações de cenário apenas em mecanismos específicos; reação ambiental pequena e contextual (ex.: portão danificado por criatura).
+- Progressão com melhorias permanentes de torres, árvore de habilidades e tecnologias pesquisáveis. Derrota reinicia a missão e oferece recompensas de aprendizado.
+- Inspirações: Kingdom Rush, Bloons TD 6, Factorio e Mindustry, sem copiar identidade ou conteúdo. Público casual mobile com profundidade opcional, Android e PC; universo expansível por anos.
+
+**Propostas de refinamento:** engenharia contextual (comportas, válvulas, passarelas, plataformas, cisternas, antenas, plataformas móveis; rotas alternativas controladas); prévia e desfazer na preparação, interface blueprint; estruturas com estados intacto/danificado/destruído onde justificado, sem física de destruição geral. Loop preparação → engenharia → construção → especialização → combate → reorganização. Árvore passiva do Engenheiro, pesquisa para desbloqueios e melhorias permanentes/temporárias das torres; aprendizado registrado no Diário após derrota, sem incentivar farm de derrotas. Introdução gradual de mecânicas. Diálogos antes/depois, rádio breve em batalha, cinemáticas puláveis e revisitáveis. Duração de combate proposta por missão: 3,4,4,7 / 4,4,5,8 / 4,5,5,9 / 5,5,6,12 min (90 min totais; 2–3 h com história e preparação, a validar).
+
+## 18.2 — Universo e lore (Etapa 2: decisões aprovadas)
+
+Vhaldria é uma nação dividida em regiões, outrora em era dourada de engenharia avançada e arrogante. Combina fontes de energia; magia estudada como ciência, descoberta gradualmente. Hoje facções disputam territórios e a sociedade tenta reconstruir-se.
+
+Grande Silêncio: engenheiros antigos realizaram escavações que despertaram algo, um experimento industrial saiu do controle e houve invasão de origem desconhecida. Máquinas pararam simultaneamente, comunicações desapareceram e criaturas surgiram durante silêncio sobrenatural. O evento ocorreu há 10–30 anos; causa inicialmente misteriosa, parcialmente revelada no final, aprofundada em expansões. Alguns responsáveis sobreviveram, desapareceram ou foram alterados pelo Éter (Etapa 3).
+
+Devoradores: organismos subterrâneos antigos, organismos alterados pelo Éter e máquinas tornadas organismos; consomem energia, metais e máquinas; inteligência coletiva com hierarquia de comandantes. Aparências variam por região, incluindo fusões orgânico-metálicas e máquinas corrompidas. Há famílias distintas, criaturas independentes, outras facções inimigas e seres não necessariamente hostis.
+
+Resistência: engenheiros, trabalhadores e remanescentes do governo; sobreviver, reconstruir e eliminar Devoradores. Outras facções: sobreviventes independentes, mercadores, saqueadores, cientistas, militares rivais e cultistas. Humanos poderão ser adversários em circunstâncias específicas. Base combina trem industrial móvel, oficina fortificada e rede de bases regionais.
+
+Temas: preço do progresso, esperança, conhecimento contra o desconhecido, sacrifício e responsabilidade, natureza versus tecnologia. Diálogo sério, militar, técnico, sombrio e humano. História por cinemáticas, rádio, Diário, documentos, memórias e registros. Final de vitória parcial com mistérios e nova região. Expansões: novas cidades/continentes, protagonistas, espécies, guerras de facções, passado de Vhaldria e continuação direta.
+
+### Propostas de cânone e reconciliação
+
+- Cronologia revisada: ano 0 Grande Silêncio, 1–5 Queda, 6–15 Fragmentação, 16–22 Reconstrução inicial, 23–29 consolidação da Resistência, ano 30 início da campanha. A proposta anterior de 23 anos foi substituída no planejamento pela de 30 para compatibilizar protagonista de 28 anos nascido após o evento. O cânone histórico de dez anos e a abertura existente precisam ser reconciliados explicitamente antes da implementação; não foram modificados aqui.
+- Preservar o Coração de Vhaldria como reator associado ao colapso histórico. Hipótese: escavações e experimentos precederam a reação em cadeia; natureza do agente invasor permanece em segredo. Éter com propriedades energética, biológica e anômala; vapor e eletricidade também relevantes.
+- Famílias propostas: Primordial (antigos subterrâneos), Alterada (mutação pelo Éter), Simbiótica (incorpora metais), Corrompida (máquinas vivas). Hierarquia: consciência desconhecida (não confirmada) → comandantes de colmeia → predadores/guardiões/especialistas → enxames e criaturas comuns. Interações de proteção, coordenação, consumo de estruturas e energia.
+- Facções propostas: Resistência (reconstrução), Legião de Ferro (ordem autoritária), Instituto do Éter (controle científico), Guilda dos Trilhos (comércio e transporte), Filhos do Silêncio (culto aos Devoradores), Saqueadores da Ferrugem (recursos), Comunidades Livres (autonomia). Não exigir todas na campanha inicial.
+- Projeto STEAMBOUND: trem **O Último Motor**, base móvel com sala do motor, oficina, laboratório, comando/mapa, arquivo/Diário, armazém e alojamentos. Menus animados em HTML5/Canvas 2D inicialmente, sem exigir exploração complexa.
+- Final proposto: reativação da rede energética, vitória da Resistência e transmissão de rádio externa às fronteiras, abrindo nova região. Revelar responsabilidade dos engenheiros, não toda a natureza do Éter, da consciência coletiva ou do desastre.
+
+## 18.3 — Protagonista e personagens (Etapa 3: decisões aprovadas)
+
+Nome e gênero escolhidos pelo jogador, idade 26–35, especialista recrutado para o Projeto STEAMBOUND. Aparência industrial com sobretudo, óculos, ferramentas, prótese mecânica, evolução visual e cosméticos (roupas, retratos, uniformes, equipamentos). Personalidade calma, calculista, curiosa, inteligente, séria e disciplinada; desconfiança, culpa, medo de fracassar, teimosia e dificuldade emocional. Motivações: evitar repetição dos erros, reconstruir, investigar o Silêncio e recuperar a terra natal. Nasceu após o desastre, descendente de engenheiro responsável, perdeu pessoas importantes, esconde vínculo anterior com facção rival. Origem específica delegada. Mentor antigo pesquisador desaparecido. Arco de solitário/cientista obcecado para líder responsável que confia na equipe.
+
+Participa frequentemente de diálogos; sprite na base, retratos e cinemáticas ilustradas tradicionais. Conhecimento por experiência, pesquisas, Diário, especialistas e documentos. História principal fixa, pequenas escolhas com consequências e grandes decisões em expansões. Núcleo de 3–4 companheiros, tripulação cresce por resgates, missões e aliados. Renomear Operador, Iara Vilar, Bento Leme e Ada Ferrol. Acrescentar médico, maquinista, pesquisador de criaturas, intendente e mecânico de torres. Funções: tecnologias, passivas, setores do trem, informações de combate e equipamentos. Histórias próprias na campanha, Diário e expansões. Relações delegadas; romance secundário, perdas, ferimentos, desaparecimentos e traições por motivos pessoais/ideológicos ou convicção. Emoção por conversas, cartas, registros, cinemáticas, rádio e comunidades.
+
+Antagonista inicial: ameaça coletiva e comandante de colmeia; humanos moralmente complexos, cientistas obsessivos e figuras cruéis. Criaturas nomeadas, recorrentes e algumas capazes de comunicação. Criaturas não hostis: estudo, confiança e auxílio; interpretação proposta de reservar interação plena para expansões, com indícios na campanha. No final, Engenheiro vira símbolo da Resistência, percebe ameaça maior e recebe nova missão; futuros protagonistas poderão dividir protagonismo.
+
+### Ficha proposta do Engenheiro (origem delegada)
+
+28 anos, vhaldriano, engenharia defensiva; nascido dois anos após o desastre em comunidade industrial sobre ruínas. Família ligada aos responsáveis. Ex-integrante do Instituto do Éter, treinado por pesquisador veterano; acidente posterior provocou perda parcial do braço esquerdo, mortes e desaparecimento do mentor. Abandonou Instituto, trabalhou isolado e foi recrutado. Prótese exclusivamente cosmética (improvisada, industrial, reforçada, avançada). Arco por mundo: solitário → especialista que reconhece outros saberes → comandante confrontado com passado → líder responsável. Ficha de recrutamento com nome, gênero, retrato, uniforme e prótese; nenhuma diferença de poder por cosmético.
+
+### Elenco proposto — quatro companheiros principais e cinco especialistas
+
+| Nome | Idade | Cargo, personalidade, história e função |
+|---|---:|---|
+| Elias Voss (Operador) | 31 | Oficial de operações; comunicativo, leal, pragmático, empático; perdeu comunidade em ataque; rádio, reconhecimento, alertas, primeira confiança e contraponto humano. |
+| Lyra Valen (Iara Vilar) | 29 | Engenheira hidráulica; determinada, prática, corajosa, provocadora; cresceu na Bacia; comportas, pressão, Canhão e Condensador; rivalidade profissional saudável. |
+| Dorian Krell (Bento Leme) | 43 | Engenheiro elétrico; reservado, sarcástico, cauteloso; presenciou Silêncio na adolescência; eletricidade, rádio, Tesla; conhece passado dos engenheiros. |
+| Selene Aster (Ada Ferrol) | 48 | Pesquisadora energética; analítica, enigmática, disciplinada, ambiciosa; antiga pesquisadora, tecnologias experimentais e dilemas éticos do Éter. |
+| Dra. Helena Rook | 37 | Médica; reservada, compassiva, rigorosa; feridos, recuperação e emergência; proposta de benefícios de recuperação estrutural a especificar. |
+| Magnus Ferren | 57 | Maquinista; experiente, protetor, bem-humorado; ferrovias, rotas e infraestrutura. |
+| Silas Wren | 25 | Pesquisador de criaturas; curioso, idealista, imprudente; bestiário e descobertas biológicas. |
+| Nora Flint | 34 | Intendente; independente, organizada, negociadora; suprimentos, comércio e sucata. |
+| Viktor Hale | 23 | Mecânico; criativo, inquieto, admira protagonista; peças, armamentos e melhorias permanentes. |
+
+Ajuste de coerência pendente: Selene tinha 18 anos no Grande Silêncio se cronologia de 30 anos for aprovada; sua atividade anterior deve ser definida como estágio/assistência ou idade revisada, não presumir carreira longa.
+
+**Figuras misteriosas propostas:** Dr. Alaric Veyne (67, estimado), mentor desaparecido e pesquisador do Instituto; Dr. Cassian Mordren (56), sobrevivente que defende continuar experimentos; NEXAR — O Regente, comandante de colmeia, manifestação da ameaça coletiva e não necessariamente origem de todos os Devoradores.
+
+**Relações e recrutamento propostos:** equipe inicialmente profissional torna-se comunidade; Elias/Helena romance discreto; Dorian desconfia, Selene debate ética, Lyra rivaliza, Viktor admira. Prólogo: Elias, Magnus, Viktor; Mundo 1: Helena, Nora, Silas; Mundo 2: Lyra; Mundo 3: Dorian; Mundo 4: Selene. Ferimento afasta temporariamente; desaparecimento abre investigação; morte tem impacto narrativo sem retirar tecnologias já conquistadas; traição muda relações/eventos; resgate desbloqueia especialidade. Traidores e mortes ainda não definidos. Pequenas escolhas desbloqueiam diálogos sem alterar ordem das 16 missões.
+
+## 18.4 — Campanha, mecânicas e conteúdo de base (planejamento anterior preservado)
+
+| Mundo | Missões | Identidade / mecânicas propostas |
+|---|---|---|
+| Linha de Ferrugem | 01 Ferrugem Alta; 02 Estação do Último Turno; 03 Ponte dos Contrapesos; 04 Entroncamento da Mina | Fábricas, minas, ferrovias, sobreviventes, sucata, fundamentos e portões. |
+| Bacia das Caldeiras | 05 Estação de Bombeamento; 06 Casas das Palafitas; 07 Pátio das Cisternas; 08 Dique das Três Bocas | Água, pressão, cidades inundadas, bombas, comportas, criaturas anfíbias. |
+| Serra dos Cabos | 09 Funicular do Sal; 10 Jardim das Antenas; 11 Arquivo Suspenso; 12 Torre do Vendaval | Altura, montanhas, pontes, eletricidade, transmissão, criaturas voadoras. |
+| Distrito do Coração | 13 Bairro dos Medidores; 14 Galeria de Alívio; 15 Coração de Vhaldria; 16 O Primeiro Turno | Ciência proibida, reatores, laboratórios, Éter, colmeias e confronto final. |
+
+Quatro regiões e nomes das futuras missões continuam propostas; preservar IDs e missões existentes do Mundo 1. Torres base: Metralhadora a Vapor, Canhão de Pressão, Bobina Tesla, Condensador de Lastro, Farol de Inspeção. Especializações discutidas: Explosão Ampliada, Projétil Incendiário, Munição de Fragmentação, Disparos Perfurantes; atribuição e números ainda por definir, conferir especializações já implementadas. Economia de Sucata e Éter, integrar Engrenagens e Oficina existentes sem duplicar sistemas. Diário expandido com personagens, regiões, inimigos, pesquisas, documentos e especializações; número final de páginas aberto.
+
+Novas criaturas propostas: Craca de Caldeira (placas fecham em água rasa e abrem em seco); Draga Cega (emerge em pontos sinalizados, empurra Rastejantes); Fiandeira (fios aceleram Vespas); Rainha de Fuligem (reconhecimento e revoadas); Carregador de Escória (placas atraem Rebitadores). Nenhuma substitui automaticamente as criaturas atuais. Balanceamento, sinais de habilidade e assets a produzir e validar.
+
+Roadmap proposto: validar Linha de Ferrugem → prototipar Estação de Bombeamento → completar Bacia → Serra → Distrito. Produzir arte/animações coerentes, retratos, sprites, cenários, UI, áudio e registros; testar cada mecânica, balancear, validar no Android físico e PC, manter offline, saves e assinatura original. Nenhum APK novo decorre desta alteração documental.
+
+## 18.5 — Etapa 4 aberta: mundos e exploração
+
+Proposta em discussão: trem percorre ferrovias antigas e recupera estações, pontes, energia e comunidades. Mapa geográfico ilustrado e animado com quatro regiões, 16 pontos sequenciais e áreas futuras; esboço cartográfico não canônico. Referências visuais e diagramas dos chats são conceituais, não assets aprovados nem incorporados.
+
+Questões ainda sem resposta: manter nomes/regiões; dimensão da nação; transições; natureza e biomas; áreas inacessíveis; estilo e navegação do mapa; animações; evolução visual após conquista; briefing de missão; desbloqueio e revisita; pontos opcionais; exploração; viagens do trem; identidade de cada região; mecânicas regionais; clima e horário; sobreviventes; reconstrução; facções no mapa; objetivos e conquista; segredos; futuras regiões; desempenho mobile/PC. Não consolidar respostas inexistentes.
+
+## 18.6 — Protocolo obrigatório de continuidade da entrevista
+
+Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa de perguntas, salvar no GDD tudo que foi criado e melhorado antes de avançar para a próxima etapa.** Em cada rodada: (1) registrar escolhas explícitas e delegações; (2) analisar conflitos e propor refinamentos; (3) distinguir aprovação, proposta, pendência e implementação com evidência; (4) atualizar este capítulo ou anexos vinculados, sem apagar histórico; (5) salvar em `docs/GDD.md` no repositório e verificar a gravação/commit; (6) informar o resultado e só então avançar. Se não houver acesso de escrita, declarar o bloqueio e fornecer o texto de atualização, sem alegar gravação. Não confundir revisão documental com versão do APK.
+
+| Etapa | Estado em 10/12/2026 |
+|---|---|
+| 1. Identidade e filosofia | Respondida e consolidada |
+| 2. Universo, história e lore | Respondida e consolidada |
+| 3. Personagens e protagonista | Respondida e consolidada |
+| 4. Mundos e exploração | Questionário aberto |
+| 5. Design das fases | Pendente |
+| 6. Combate e ondas | Pendente |
+| 7. Torres e especializações | Pendente |
+| 8. Inimigos e ecossistema | Pendente |
+| 9. Chefes e batalhas especiais | Pendente |
+| 10. Engenharia e modificação de terreno | Pendente |
+| 11. Economia e gerenciamento | Pendente |
+| 12. Progressão e habilidades | Pendente |
+| 13. Diário e colecionáveis | Pendente |
+| 14. Modos de jogo e rejogabilidade | Pendente |
+| 15. Direção artística e animações | Pendente |
+| 16. Trilha sonora e ambientação | Pendente |
+| 17. Interface e experiência do jogador | Pendente |
+| 18. Dificuldade e balanceamento | Pendente |
+| 19. Conquistas e recompensas | Pendente |
+| 20. Futuro e expansões | Pendente |
+
+Fontes internas: entrevista de Game Design da Grande Atualização, respostas do responsável às etapas 1–3 e análises subsequentes, 10/12/2026; planejamento inicial da campanha discutido em 08/12/2026. Progresso da entrevista: 3/20 (15%), não progresso de implementação.
