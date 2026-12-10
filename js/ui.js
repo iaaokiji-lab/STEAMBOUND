@@ -25,6 +25,7 @@
       $('story-next').addEventListener('click', () => this.storyNext());
       $('story-skip').addEventListener('click', () => this.storyDone());
       $('sector-switch').onchange = e => this.showBrief(e.target.value);
+      $('atlas-toggle').onclick = () => { SB.Audio.play('click'); this.renderAtlas(SB.App.levelId, !this.atlasWorlds); };
       $('result-next').onclick = () => { const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1]; SB.App.toMenu(); if (next) this.showBrief(next.id); };
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
       $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); SB.App.startLevel(false); });
@@ -156,6 +157,53 @@
       this.storyDone_ = null; this.stopStoryVideo(); SB.Save.markIntroSeen(); cb();
     },
     starsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += ico('star', i < n ? 'on' : ''); return s; },
+    // O atlas é apenas uma visão do progresso real; não cria nem altera saves.
+    renderAtlas(selected, worlds = false) {
+      this.atlasWorlds = worlds;
+      const chart = $('atlas-chart');
+      chart.classList.toggle('worlds', worlds);
+      $('atlas-title').textContent = worlds ? 'Vhaldria' : 'Mundo 1 · Linha de Ferrugem';
+      $('atlas-toggle').textContent = worlds ? 'Ver fases' : 'Ver mundos';
+      $('atlas-toggle').setAttribute('aria-pressed', String(worlds));
+      const available = SB.availableSectors();
+      const completed = SB.WORLD_ONE.filter(m => SB.Save.level(m.id).done).length;
+      const stars = SB.WORLD_ONE.reduce((sum, m) => sum + (SB.Save.level(m.id).stars || 0), 0);
+      $('atlas-progress').textContent = completed + '/' + SB.WORLD_ONE.length + ' setores · ' + stars + '/' + (3 * SB.WORLD_ONE.length) + ' estrelas';
+      $('atlas-legend').textContent = worlds ? 'Regiões futuras: em planejamento' : '★ Concluída · ● Disponível · 🔒 Bloqueada';
+      const icons = ['<path d="M5 27V14L13 18V11L21 16V8H27V27Z M24 8V3H29V27" />','<path d="M5 26V12L16 4 27 12V26 M10 26V16H22V26 M16 8V12 M3 28H29" />','<path d="M3 24H29 M6 24V7H10V24 M22 24V7H26V24 M6 10L16 19 26 10 M3 28H29" />','<path d="M4 27V20L16 5 28 20V27 M11 27V18H21V27 M4 27H28 M16 5V2" />'];
+      const regions = [
+        {name:'Linha de Ferrugem', info:completed + '/' + SB.WORLD_ONE.length + ' fases', open:true},
+        {name:'Destino da Ferrovia', info:'Em planejamento'},
+        {name:'Regiões desconhecidas', info:'Em planejamento'},
+        {name:'Coração de Vhaldria', info:'Em planejamento'}
+      ];
+      const nodes = worlds ? regions : SB.WORLD_ONE.map((sector, i) => {
+        const lv = SB.Save.level(sector.id);
+        return {name:sector.name, id:sector.id, open:available.includes(sector), done:lv.done, stars:lv.stars || 0, info:sector.waves.length + ' ondas', number:'1-' + (i+1)};
+      });
+      $('atlas-nodes').replaceChildren(...nodes.map((n, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'atlas-node' + (n.done ? ' done' : '') + (n.open ? ' open' : ' locked') + (!worlds && n.id === selected ? ' selected' : '');
+        button.dataset.atlasIndex = String(i);
+        if (!worlds) button.dataset.sector = n.id;
+        button.disabled = !n.open;
+        const status = worlds ? (n.open ? 'Disponível' : 'Em planejamento') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
+        button.setAttribute('aria-label', n.name + ' · ' + status + ' · ' + n.info + (!worlds && n.done ? ' · ' + n.stars + ' estrelas' : ''));
+        if (!worlds && n.id === selected) button.setAttribute('aria-current','true');
+        const medallion = document.createElement('span');
+        medallion.className = 'atlas-medallion';
+        medallion.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' + icons[i] + '</svg>';
+        const label = document.createElement('span');
+        label.className = 'atlas-node-label';
+        label.textContent = (worlds ? (i === 0 ? 'M1 · ' : '') : n.number + ' · ') + n.name;
+        const detail = document.createElement('small');
+        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
+        button.append(medallion,label,detail);
+        if (n.open) button.onclick = () => { SB.Audio.play('click'); if (worlds) this.renderAtlas(selected,false); else this.showBrief(n.id); };
+        return button;
+      }));
+    },
     showBrief(id) {
       const available = SB.availableSectors();
       const map = available.find(m => m.id === id) || available[available.length - 1];
@@ -174,6 +222,7 @@
       $('brief-name').textContent = map.name; $('brief-sub').textContent = map.subtitle;
       $('brief-stars').innerHTML = this.starsHtml(lv.stars);
       $('brief-best').textContent = lv.done ? 'Melhor resultado: ' + lv.stars + ' estrela(s), integridade ' + lv.bestIntegrity + '.' : (lv.bestWave ? 'Maior onda alcançada: ' + lv.bestWave + '.' : 'Fase ainda não concluída.');
+      this.renderAtlas(map.id);
       this.showScreen('brief');
     },
 

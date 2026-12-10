@@ -66,3 +66,38 @@
 #story-video { display: block; flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; background: #06131c; }
 #screen-story.cinematic .row { flex: 0 0 auto; width: 100%; justify-content: flex-end; gap: 8px; margin: 0; }
 #screen-story.cinematic .row .btn { min-height: 32px; padding: 4px 14px; }
+
+/* Atlas da campanha: cartografia vetorial, trilhos e controles nativos de toque. */
+.atlas-layout { width:100%; max-width:1120px; max-height:100%; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr); gap:10px; align-items:stretch; overflow-y:auto; touch-action:pan-y; }
+.atlas-layout .brief-card { max-width:none; min-width:0; align-self:center; padding:12px; }
+.atlas-layout .brief-card .row { flex-wrap:wrap; justify-content:center; }
+.atlas-select-label,.atlas-select { font-size:12px; }
+.atlas-select { max-width:100%; min-height:34px; }
+.atlas-map { min-width:0; padding:10px; background:linear-gradient(145deg,#3b2919,#1e140c); border:2px solid var(--brass-d); border-radius:14px; box-shadow:inset 0 0 0 3px #120b06,0 14px 40px #0009; display:flex; flex-direction:column; gap:7px; }
+.atlas-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.atlas-head h2 { margin:2px 0; font-family:var(--serif); font-size:clamp(15px,3.6vh,25px); color:#f5d699; }
+.atlas-head .eyebrow { margin:0; font-size:10px; }
+.atlas-head .btn { flex-shrink:0; padding:5px 8px; font-size:12px; }
+.atlas-chart { position:relative; flex:1; min-height:190px; overflow:hidden; border:2px solid #a67b44; border-radius:6px; background:radial-gradient(ellipse at 46% 45%,#e0c89c,#b89a68 78%,#8b693e); box-shadow:inset 0 0 25px #59381766; }
+.atlas-terrain,.atlas-nodes { position:absolute; inset:0; width:100%; height:100%; }
+.atlas-world-land { display:none; }
+.worlds .atlas-world-land { display:block; }
+.worlds .atlas-rail { display:none; }
+.atlas-nodes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; }
+.atlas-node { position:relative; z-index:1; display:flex; align-items:center; flex-direction:column; justify-content:flex-start; gap:3px; min-width:0; width:100%; padding:0 2px; margin-top:0; top:calc(42% - 22px); color:#342417; background:none; border:0; font:inherit; cursor:pointer; touch-action:manipulation; }
+.atlas-node:nth-child(even) { top:calc(56% - 22px); }
+.atlas-medallion { display:grid; place-items:center; width:44px; height:44px; border:2px solid #745033; border-radius:50%; background:radial-gradient(#6a4c2b,#362416); color:#f9d695; box-shadow:0 2px 4px #3c241888; }
+.atlas-medallion svg { width:27px; height:27px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.atlas-node.open .atlas-medallion { border-color:#e8bc6c; }
+.atlas-node.done .atlas-medallion { color:#e4ffdf; background:#425c3e; }
+.atlas-node.selected .atlas-medallion { outline:3px solid #fff1b3; box-shadow:0 0 13px 4px #d58a29; }
+.atlas-node:focus-visible { outline:2px solid #38230d; outline-offset:2px; }
+.atlas-node:disabled { cursor:default; opacity:.76; }
+.atlas-node.locked .atlas-medallion { background:#6b6254; color:#e0d4be; }
+.atlas-node-label,.atlas-node small { display:block; max-width:100%; overflow-wrap:anywhere; background:#eddbb6e8; padding:2px 3px; border-radius:3px; line-height:1.13; }
+.atlas-node-label { font-weight:800; font-size:clamp(10px,1.4vw,14px); }
+.atlas-node small { font-size:10px; font-weight:700; }
+.atlas-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:3px 8px; color:#e9ce9f; font-size:11px; }
+@media(max-height:430px) { .atlas-map { padding:6px; gap:4px; } .atlas-chart { min-height:175px; } .atlas-layout .brief-card { padding:8px; } .atlas-layout .big-stars .ico { width:22px; height:22px; } }
+@media(max-width:620px) { .atlas-layout { grid-template-columns:minmax(0,1.45fr) minmax(185px,1fr); gap:5px; } .atlas-node-label { font-size:10px; } .atlas-node small { font-size:9px; } }
+@media(prefers-reduced-motion:no-preference) { .atlas-node.selected .atlas-medallion { animation:atlas-glow 2.4s ease-in-out infinite alternate; } @keyframes atlas-glow { to { box-shadow:0 0 5px 2px #d58a29; } } }
