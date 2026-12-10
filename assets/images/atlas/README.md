@@ -1,3 +1,3 @@
-# Atlas v0.9.5
+# Atlas V2 — assets
 
-Copiar os oito WebP do pacote de arte nesta pasta: base, terrain, structures, airship-small, airship-large, balloon, train, cloud. Total validado localmente: 878828 bytes. O CI bloqueia build com arquivos ausentes. Não usar a arte com texto/cadeados fixos. A v0.9.4 continua a release estável enquanto a integração não for concluída.
+Oito WebP enviados pelo usuário, conferidos contra ZIP original por CRC32 e SHA Git. Total 878828 bytes. O ZIP redundante foi retirado da árvore para não duplicar o tamanho do APK; preservado no histórico. Rótulos e cadeados são renderizados pela interface dinâmica.
