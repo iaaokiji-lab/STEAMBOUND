@@ -98,6 +98,7 @@
         if (UI.armed || g.selectedSlot != null || g.selectedEnemy != null) { UI.armed = null; g.deselect(); return 'deselect'; }
         App.setPaused(true); return 'pause';
       }
+      if (!el('screen-brief').hidden && UI.atlasWorlds) { UI.showBrief(App.levelId); return 'atlas-region'; }
       if (!el('screen-menu').hidden) {
         const now = Date.now();
         if (now - this.lastBack < this.exitWindowMs) { this.exit(); return 'exit'; }

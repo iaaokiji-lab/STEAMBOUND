@@ -156,15 +156,23 @@ def exercise(page, width, height):
     expect(find("#screen-brief")).to_be_visible()
     assert_atlas_layout(page)
     expect(find("#atlas-nodes button")).to_have_count(4)
+    expect(find("#sector-switch")).to_have_count(0)
     expect(find("#atlas-nodes button").nth(0)).to_be_enabled()
     for i in range(1, 4):
         expect(find("#atlas-nodes button").nth(i)).to_be_disabled()
     tap("#atlas-toggle")
     expect(find("#atlas-title")).to_have_text("Vhaldria")
+    expect(find("#brief-name")).to_have_text("Vhaldria")
+    expect(find("#brief-start")).to_have_text("Abrir mundo")
     assert_atlas_layout(page)
     expect(find("#atlas-nodes button").nth(1)).to_be_disabled()
     tap("#atlas-nodes button:first-child")
     expect(find("#atlas-title")).to_have_text("Mundo 1 · Linha de Ferrugem")
+    tap("#atlas-toggle")
+    tap("#brief-start")
+    expect(find("#atlas-title")).to_have_text("Mundo 1 · Linha de Ferrugem")
+    expect(find("#brief-start")).to_have_text("Iniciar Defesa")
+    assert_atlas_layout(page)
     shot("atlas")
     tap("#brief-start")
     page.evaluate("window.finishRead()")
@@ -210,12 +218,16 @@ def exercise(page, width, height):
     # Força texto longo e confirma que a rolagem não move o mapa nem os botões.
     before = find("#brief-start").bounding_box()
     chart_before = find("#atlas-chart").bounding_box()
+    stars_before = find("#brief-stars").bounding_box()
+    assert stars_before["height"] > 0
+    assert stars_before["y"] + stars_before["height"] <= before["y"]
     page.evaluate("""() => { const p=document.querySelector("#brief-text"); p.textContent=p.textContent.repeat(12); }""")
     assert_atlas_layout(page)
     page.evaluate("""() => { const s=document.querySelector("#brief-scroll"); s.scrollTop=s.scrollHeight; }""")
     assert find("#brief-scroll").evaluate("n => n.scrollTop") > 0
     assert before == find("#brief-start").bounding_box()
     assert chart_before == find("#atlas-chart").bounding_box()
+    assert stars_before == find("#brief-stars").bounding_box()
     shot("atlas-scroll")
     tap("#atlas-nodes button:first-child")
     assert find("#brief-scroll").evaluate("n => n.scrollTop") == 0

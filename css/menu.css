@@ -132,3 +132,10 @@
 }
 
 #screen-brief .atlas-head .btn { min-height:44px; }
+
+/* v0.9.4: seleção exclusivamente pelos marcadores; progresso sempre visível. */
+.brief-progress { flex:0 0 auto; border-top:1px solid #79562d; padding:3px 0 0; }
+.brief-progress #brief-stars { gap:4px; }
+.brief-progress #brief-best { margin:3px 0; font-size:11px; line-height:1.18; }
+#screen-brief .brief-progress .ico { width:24px; height:24px; }
+@media(max-height:430px) { #screen-brief .brief-progress .ico { width:20px; height:20px; } .brief-progress #brief-best { font-size:10px; } }

@@ -24,11 +24,10 @@
       $('btn-continue').addEventListener('click', () => { SB.Audio.play('click'); SB.App.continueRun(); });
       $('story-next').addEventListener('click', () => this.storyNext());
       $('story-skip').addEventListener('click', () => this.storyDone());
-      $('sector-switch').onchange = e => this.showBrief(e.target.value);
       $('atlas-toggle').onclick = () => { SB.Audio.play('click'); this.renderAtlas(SB.App.levelId, !this.atlasWorlds); };
       $('result-next').onclick = () => { const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1]; SB.App.toMenu(); if (next) this.showBrief(next.id); };
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
-      $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); SB.App.startLevel(false); });
+      $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.startLevel(false); });
       $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
       $('btn-wave').addEventListener('click', () => SB.App.startWave());
       $('btn-speed').addEventListener('click', () => SB.App.cycleSpeed());
@@ -159,6 +158,7 @@
     starsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += ico('star', i < n ? 'on' : ''); return s; },
     // O atlas é apenas uma visão do progresso real; não cria nem altera saves.
     renderAtlas(selected, worlds = false) {
+      if (!worlds && this.atlasWorlds) { this.atlasWorlds = false; return this.showBrief(selected); }
       this.atlasWorlds = worlds;
       const chart = $('atlas-chart');
       chart.classList.toggle('worlds', worlds);
@@ -168,6 +168,15 @@
       const available = SB.availableSectors();
       const completed = SB.WORLD_ONE.filter(m => SB.Save.level(m.id).done).length;
       const stars = SB.WORLD_ONE.reduce((sum, m) => sum + (SB.Save.level(m.id).stars || 0), 0);
+      $('brief-start').textContent = worlds ? 'Abrir mundo' : 'Iniciar Defesa';
+      $('brief-progress').hidden = worlds;
+      if (worlds) {
+        $('brief-sector').textContent = 'Mapa geral';
+        $('brief-name').textContent = 'Vhaldria';
+        $('brief-sub').textContent = '1 mundo jogável';
+        $('brief-text').textContent = 'Linha de Ferrugem: ' + completed + '/' + SB.WORLD_ONE.length + ' fases concluídas e ' + stars + '/12 estrelas. Toque no mundo ou em Abrir mundo para escolher uma fase. As demais regiões ainda estão em planejamento.';
+        $('brief-scroll').scrollTop = 0;
+      }
       $('atlas-progress').textContent = completed + '/' + SB.WORLD_ONE.length + ' setores · ' + stars + '/' + (3 * SB.WORLD_ONE.length) + ' estrelas';
       $('atlas-legend').textContent = worlds ? 'Regiões futuras: em planejamento' : '★ Concluída · ● Disponível · 🔒 Bloqueada';
       const icons = ['<path d="M5 27V14L13 18V11L21 16V8H27V27Z M24 8V3H29V27" />','<path d="M5 26V12L16 4 27 12V26 M10 26V16H22V26 M16 8V12 M3 28H29" />','<path d="M3 24H29 M6 24V7H10V24 M22 24V7H26V24 M6 10L16 19 26 10 M3 28H29" />','<path d="M4 27V20L16 5 28 20V27 M11 27V18H21V27 M4 27H28 M16 5V2" />'];
@@ -208,20 +217,14 @@
       const available = SB.availableSectors();
       const map = available.find(m => m.id === id) || available[available.length - 1];
       SB.App.levelId = map.id;
-      const select = $('sector-switch');
-      select.replaceChildren(...SB.WORLD_ONE.map((sector, i) => {
-        const open = available.includes(sector);
-        const option = new Option((i + 1) + '/4 · ' + sector.name + (open ? '' : ' · Bloqueado'), sector.id);
-        option.disabled = !open;
-        return option;
-      }));
-      select.value = map.id;
+      this.atlasWorlds = false;
       $('brief-sector').textContent = 'Setor ' + (SB.WORLD_ONE.indexOf(map) + 1) + ' de ' + SB.WORLD_ONE.length;
       $('brief-text').textContent = map.brief;
       $('brief-scroll').scrollTop = 0;
       const lv = SB.Save.level(map.id);
       $('brief-name').textContent = map.name; $('brief-sub').textContent = map.subtitle;
       $('brief-stars').innerHTML = this.starsHtml(lv.stars);
+      $('brief-stars').setAttribute('aria-label', (lv.stars || 0) + ' de 3 estrelas');
       $('brief-best').textContent = lv.done ? 'Melhor resultado: ' + lv.stars + ' estrela(s), integridade ' + lv.bestIntegrity + '.' : (lv.bestWave ? 'Maior onda alcançada: ' + lv.bestWave + '.' : 'Fase ainda não concluída.');
       this.renderAtlas(map.id);
       this.showScreen('brief');

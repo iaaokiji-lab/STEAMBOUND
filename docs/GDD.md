@@ -796,3 +796,8 @@ A seleção de campanha integra cartografia vetorial interativa ao briefing exis
 ## v0.9.3 — Atlas: correção de interface física
 
 Primeira etapa após vídeo de teste no aparelho: layout de altura limitada à área segura, ações fixas de 44 px, somente o conteúdo do briefing rolável, retorno ao topo ao selecionar outro setor, trilhos e marcadores ajustados em telas baixas. Seletor redundante mantido temporariamente para isolar a mudança; remoção e arte em etapas posteriores. Testes Chrome verificam limites de todos os marcadores e controles, hit-test, quatro setores e mapa geral, texto longo e posição invariável dos botões. Sem alteração de regras, saves, assinatura ou conteúdo. Validação física desta versão pendente.
+
+
+## v0.9.4 — Atlas: navegação simplificada
+
+O teste físico da v0.9.3 mostrou botões visíveis, quatro setores selecionáveis e progresso 4/4, 8/12; início de batalha não demonstrado. Nesta etapa: retirada do seletor redundante, progresso fixo abaixo da descrição, mapa geral com painel próprio e ação Abrir mundo (nunca inicia batalha diretamente), retorno Android do mapa geral ao regional. Testes verificam ausência do seletor, ação de navegação, estabilidade das estrelas durante rolagem e preservação dos testes anteriores. Arte, combate e saves inalterados. Publicação e validação física desta etapa pendentes.
