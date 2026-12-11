@@ -201,6 +201,11 @@
         pin.classList.toggle('selected', Boolean(n && n.id === selected));
         pin.onclick = n && n.open ? () => { SB.Audio.play('click'); this.showBrief(n.id); } : null;
       });
+      chart.querySelectorAll('[data-world-pin]').forEach((pin, i) => {
+        const n = worlds && nodes[i];
+        pin.dataset.state = n && n.open ? 'open' : 'locked';
+        pin.onclick = n && n.open ? () => { SB.Audio.play('click'); this.renderAtlas(selected,false); } : null;
+      });
       $('atlas-nodes').replaceChildren(...nodes.map((n, i) => {
         const button = document.createElement('button');
         button.type = 'button';

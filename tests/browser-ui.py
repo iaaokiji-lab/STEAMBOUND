@@ -165,7 +165,16 @@ def exercise(page, width, height):
     find(".region-pin").nth(1).dispatch_event("click")
     assert page.evaluate("SB.App.levelId") == initial
     expect(find(".region-pin.selected")).to_have_count(1)
-    shot("atlas-regional-v3")
+    expect(find(".regional-fx")).to_have_count(11)
+    assert find(".regional-train").evaluate("n => getComputedStyle(n).animationName") == "regional-rail"
+    assert find(".regional-balloon").evaluate("n => getComputedStyle(n).animationPlayState") == "running"
+    page.evaluate("document.documentElement.classList.add('atlas-motion-paused')")
+    assert find(".regional-train").evaluate("n => getComputedStyle(n).animationPlayState") == "paused"
+    page.evaluate("document.documentElement.classList.remove('atlas-motion-paused')")
+    page.emulate_media(reduced_motion="reduce")
+    assert find(".regional-train").evaluate("n => getComputedStyle(n).animationName") == "none"
+    page.emulate_media(reduced_motion="no-preference")
+    shot("atlas-regional-v4")
     expect(find("#atlas-nodes button").nth(0)).to_be_enabled()
     for i in range(1, 4):
         expect(find("#atlas-nodes button").nth(i)).to_be_disabled()
@@ -174,6 +183,10 @@ def exercise(page, width, height):
     expect(find("#brief-name")).to_have_text("Vhaldria")
     expect(find(".atlas-scene")).to_be_visible()
     expect(find(".atlas-regional-scene")).to_be_hidden()
+    assert find(".regional-train").evaluate("n => getComputedStyle(n).animationPlayState") == "paused"
+    expect(find(".world-pin[data-state=locked]")).to_have_count(3)
+    find(".world-pin").nth(1).dispatch_event("click")
+    expect(find("#atlas-title")).to_have_text("Vhaldria")
     assert find(".atlas-scene image").count() == 9
     page.evaluate("""async () => { await Promise.all([...document.querySelectorAll(".atlas-scene image")].map(async n => { const img = new Image(); img.src = n.getAttribute("href"); await img.decode(); if (!img.naturalWidth) throw Error("Imagem do atlas inválida"); })); }""")
     assert find(".atlas-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
@@ -185,7 +198,7 @@ def exercise(page, width, height):
     expect(find("#brief-start")).to_have_text("Abrir mundo")
     assert_atlas_layout(page)
     expect(find("#atlas-nodes button").nth(1)).to_be_disabled()
-    tap("#atlas-nodes button:first-child")
+    tap("[data-world-pin='0'] .pin-hit")
     expect(find("#atlas-title")).to_have_text("Mundo 1 · Linha de Ferrugem")
     expect(find(".atlas-scene")).to_be_hidden()
     expect(find(".atlas-regional-scene")).to_be_visible()

@@ -191,3 +191,32 @@
 .region-pin.selected .pin-ring { stroke:#fff1b2; stroke-width:7; }
 .region-pin[data-state="open"] .pin-hit,.region-pin[data-state="done"] .pin-hit { pointer-events:all; cursor:pointer; }
 #screen-brief .atlas-chart:not(.worlds) .atlas-node:disabled { opacity:.8; }
+
+/* v0.9.7 — Atlas Vivo. Arte registrada no mesmo espaço SVG; controles fora da imagem. */
+#screen-brief .atlas-chart.worlds { display:grid; grid-template-rows:minmax(0,1fr) auto; }
+#screen-brief .atlas-chart.worlds .atlas-scene { position:relative; grid-row:1; min-width:0; min-height:0; }
+#screen-brief .atlas-chart.worlds .atlas-nodes { position:relative; grid-row:2; inset:auto; height:auto; grid-template-rows:auto; padding:4px 2px; align-items:start; background:linear-gradient(#35251a,#18100b); border-top:1px solid #a67b44; }
+#screen-brief .atlas-chart.worlds .atlas-node { min-height:44px; }
+.world-pin[data-state="open"] .pin-hit { pointer-events:all; cursor:pointer; }
+.regional-decor,.regional-decor * { pointer-events:none; }
+.regional-mist { opacity:.34; animation:regional-drift 23s ease-in-out infinite alternate; }
+.mist-two { animation-delay:-11s; opacity:.25; }
+.chimney-smoke { opacity:.55; animation:regional-steam 6s linear infinite; }
+.smoke-two { animation-delay:-2s; }
+.smoke-three { animation-delay:-4s; }
+.regional-airship { animation:regional-fly 22s ease-in-out infinite alternate; }
+.regional-balloon { animation:regional-float 7s ease-in-out infinite alternate; }
+.regional-train { animation:regional-rail 18s linear infinite; }
+.regional-glow { opacity:.28; animation:regional-lamps 3.8s ease-in-out infinite alternate; }
+.water-shimmer { animation:regional-water 1.5s linear infinite; }
+.bridge-glint { transform-origin:0 0; animation:regional-gear 8s linear infinite; }
+@keyframes regional-drift { to { transform:translate(55px,-9px); } }
+@keyframes regional-steam { 0% { transform:translate(0,0);opacity:.05; } 18% {opacity:.58;} 100% { transform:translate(-38px,-50px);opacity:0; } }
+@keyframes regional-fly { to { transform:translate(125px,9px); } }
+@keyframes regional-float { to { transform:translate(14px,-17px); } }
+@keyframes regional-rail { 0% { transform:translate(0,0);opacity:0; } 18% { opacity:1; } 72% {opacity:1;} 100% { transform:translate(290px,111px);opacity:0; } }
+@keyframes regional-lamps { to { opacity:.65; } }
+@keyframes regional-water { to { stroke-dashoffset:-25; } }
+@keyframes regional-gear { to { transform:rotate(360deg); } }
+#screen-brief[hidden] .regional-fx,.atlas-chart.worlds .regional-fx,.atlas-motion-paused .regional-fx { animation-play-state:paused !important; }
+@media(prefers-reduced-motion:reduce) { .regional-fx { animation:none !important; } .regional-train { opacity:0; } }
