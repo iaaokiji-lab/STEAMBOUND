@@ -927,3 +927,8 @@ Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa
 | 20. Futuro e expansões | Pendente |
 
 Fontes internas: entrevista de Game Design da Grande Atualização, respostas do responsável às etapas 1–3 e análises subsequentes, 10/12/2026; planejamento inicial da campanha discutido em 08/12/2026. Progresso da entrevista: 3/20 (15%), não progresso de implementação.
+
+
+## 19 — Candidato v0.9.6: mapa regional Linha de Ferrugem
+
+A v0.9.5 foi oficialmente publicada após nova execução bem-sucedida do CI. A v0.9.6 reutiliza os três WebP já validados (base, terreno, estruturas) com enquadramento regional SVG 0 225 1280 425 e proporção preservada, sem adicionar imagens ou aumentar significativamente o APK. As quatro fases existentes têm marcas numeradas sobre a ferrovia, com estado visual real de disponibilidade, conclusão e seleção; marcas abertas acionam a mesma seleção do briefing. A faixa de botões mantém os nomes, estrelas, bloqueios e alvos de toque acessíveis. A rota luminosa da ilustração é decorativa. O mapa geral e seus efeitos permanecem como na v0.9.5; novas animações regionais ficam para v0.9.7. Sem mudanças em combate, IDs, saves, atualizador, assinatura ou regiões futuras ainda em discussão na seção 18. Testes acrescentados: enquadramento, marcas bloqueadas/abertas, seleção por toque na arte, sincronização de estados, cache offline, além das regressões anteriores. Validação do candidato e teste físico pendentes. O commit documental anterior gerou CI com nova falha de consulta AutoUpdate, sem confirmação da causa; manter a validação real obrigatória e não contornar proteção Android.

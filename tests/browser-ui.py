@@ -157,6 +157,15 @@ def exercise(page, width, height):
     assert_atlas_layout(page)
     expect(find("#atlas-nodes button")).to_have_count(4)
     expect(find("#sector-switch")).to_have_count(0)
+    expect(find(".atlas-regional-scene")).to_be_visible()
+    assert find(".atlas-regional-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
+    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 225 1280 425"
+    expect(find(".region-pin[data-state=locked]")).to_have_count(3)
+    initial = page.evaluate("SB.App.levelId")
+    find(".region-pin").nth(1).dispatch_event("click")
+    assert page.evaluate("SB.App.levelId") == initial
+    expect(find(".region-pin.selected")).to_have_count(1)
+    shot("atlas-regional-v3")
     expect(find("#atlas-nodes button").nth(0)).to_be_enabled()
     for i in range(1, 4):
         expect(find("#atlas-nodes button").nth(i)).to_be_disabled()
@@ -164,6 +173,7 @@ def exercise(page, width, height):
     expect(find("#atlas-title")).to_have_text("Vhaldria")
     expect(find("#brief-name")).to_have_text("Vhaldria")
     expect(find(".atlas-scene")).to_be_visible()
+    expect(find(".atlas-regional-scene")).to_be_hidden()
     assert find(".atlas-scene image").count() == 9
     page.evaluate("""async () => { await Promise.all([...document.querySelectorAll(".atlas-scene image")].map(async n => { const img = new Image(); img.src = n.getAttribute("href"); await img.decode(); if (!img.naturalWidth) throw Error("Imagem do atlas inválida"); })); }""")
     assert find(".atlas-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
@@ -178,6 +188,7 @@ def exercise(page, width, height):
     tap("#atlas-nodes button:first-child")
     expect(find("#atlas-title")).to_have_text("Mundo 1 · Linha de Ferrugem")
     expect(find(".atlas-scene")).to_be_hidden()
+    expect(find(".atlas-regional-scene")).to_be_visible()
     tap("#atlas-toggle")
     tap("#brief-start")
     expect(find("#atlas-title")).to_have_text("Mundo 1 · Linha de Ferrugem")
@@ -222,6 +233,11 @@ def exercise(page, width, height):
     expect(find("#brief-sector")).to_have_text("Setor 4 de 4")
     expect(find("#atlas-nodes button.done")).to_have_count(3)
     expect(find("#atlas-progress")).to_have_text("3/4 setores · 6/12 estrelas")
+    expect(find(".region-pin[data-state=done]")).to_have_count(3)
+    expect(find(".region-pin[data-state=open]")).to_have_count(1)
+    tap("[data-region-pin=\"0\"] .pin-hit")
+    expect(find("#brief-sector")).to_have_text("Setor 1 de 4")
+    expect(find("[data-region-pin=\"0\"]")).to_have_class("region-pin selected")
     for i in range(4):
         find("#atlas-nodes button").nth(i).tap()
         assert_atlas_layout(page)
@@ -284,6 +300,7 @@ def exercise(page, width, height):
     page.context.set_offline(True)
     try:
         page.reload()
+        assert page.evaluate("""async () => { const r = await fetch("assets/images/atlas/structures.webp"); return r.ok && (await r.arrayBuffer()).byteLength > 1000; }""")
         tap('[data-go="codex"]')
         tap("#diary-towers")
         expect(find("#diary-page img")).to_be_visible()

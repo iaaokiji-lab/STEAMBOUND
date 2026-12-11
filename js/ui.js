@@ -193,6 +193,14 @@
         const lv = SB.Save.level(sector.id);
         return {name:sector.name, id:sector.id, open:available.includes(sector), done:lv.done, stars:lv.stars || 0, info:sector.waves.length + ' ondas', number:'1-' + (i+1)};
       });
+      // As quatro marcas da ilustração são atalhos de toque; os botões DOM
+      // continuam como controles acessíveis com nomes, estrelas e estados reais.
+      chart.querySelectorAll('[data-region-pin]').forEach((pin, i) => {
+        const n = !worlds && nodes[i];
+        pin.dataset.state = n && n.done ? 'done' : n && n.open ? 'open' : 'locked';
+        pin.classList.toggle('selected', Boolean(n && n.id === selected));
+        pin.onclick = n && n.open ? () => { SB.Audio.play('click'); this.showBrief(n.id); } : null;
+      });
       $('atlas-nodes').replaceChildren(...nodes.map((n, i) => {
         const button = document.createElement('button');
         button.type = 'button';

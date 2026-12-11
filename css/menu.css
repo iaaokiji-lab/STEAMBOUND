@@ -170,3 +170,24 @@
 }
 #screen-brief[hidden] .atlas-scene *, .atlas-chart:not(.worlds) .atlas-scene *, .atlas-motion-paused .atlas-scene * { animation-play-state:paused !important; }
 @media(prefers-reduced-motion:reduce) { .atlas-scene * { animation:none !important; } }
+
+/* v0.9.6 — enquadramento regional sem esticar as camadas da arte.
+   Marcadores em coordenadas da ilustração; faixa de seleção acessível separada. */
+.atlas-regional-scene { display:none; min-width:0; min-height:0; width:100%; height:100%; pointer-events:none; }
+#screen-brief .atlas-chart:not(.worlds) { display:grid; grid-template-rows:minmax(0,1fr) auto; background:#19140f; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-terrain { display:none; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-regional-scene { display:block; grid-row:1; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-nodes { position:relative; grid-row:2; inset:auto; height:auto; grid-template-rows:auto; align-items:start; padding:5px 2px 4px; gap:1px; background:linear-gradient(#35251a,#18100b); border-top:1px solid #a67b44; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-node { top:auto; gap:2px; min-height:44px; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-node-label { background:none; color:#f7e0b5; line-height:1.12; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-node small { background:#e9d6ae; color:#302318; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-node.selected .atlas-node-label { color:#fff3c3; text-shadow:0 0 8px #d58a29; }
+.region-pin { --pin-fill:#34251b; --pin-edge:#d8aa5b; --pin-text:#ffedc7; }
+.region-pin[data-state="done"] { --pin-fill:#344a33; --pin-edge:#a9db8d; }
+.region-pin[data-state="locked"] { --pin-fill:#45403a; --pin-edge:#9b9180; --pin-text:#ded6c5; }
+.region-pin .pin-ring { fill:#18130dda; stroke:var(--pin-edge); }
+.region-pin .pin-core { fill:var(--pin-fill); stroke:var(--pin-edge); }
+.region-pin .pin-number { font: bold 25px Georgia,serif; fill:var(--pin-text); pointer-events:none; }
+.region-pin.selected .pin-ring { stroke:#fff1b2; stroke-width:7; }
+.region-pin[data-state="open"] .pin-hit,.region-pin[data-state="done"] .pin-hit { pointer-events:all; cursor:pointer; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-node:disabled { opacity:.8; }
