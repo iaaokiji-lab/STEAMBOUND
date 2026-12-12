@@ -160,11 +160,14 @@ def exercise(page, width, height):
     expect(find(".atlas-regional-scene")).to_be_visible()
     assert find(".atlas-regional-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
     assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 225 1280 425"
-    expect(find(".region-pin[data-state=locked]")).to_have_count(3)
+    expect(find("[data-region-pin]")).to_have_count(4)
+    expect(find("[data-world-pin]")).to_have_count(4)
+    expect(find("[data-world-pin][data-state=locked]")).to_have_count(4)
+    expect(find("[data-region-pin][data-state=locked]")).to_have_count(3)
     initial = page.evaluate("SB.App.levelId")
-    find(".region-pin").nth(1).dispatch_event("click")
+    find("[data-region-pin]").nth(1).dispatch_event("click")
     assert page.evaluate("SB.App.levelId") == initial
-    expect(find(".region-pin.selected")).to_have_count(1)
+    expect(find("[data-region-pin].selected")).to_have_count(1)
     expect(find(".regional-fx")).to_have_count(11)
     assert find(".regional-train").evaluate("n => getComputedStyle(n).animationName") == "regional-rail"
     assert find(".regional-balloon").evaluate("n => getComputedStyle(n).animationPlayState") == "running"
@@ -246,8 +249,8 @@ def exercise(page, width, height):
     expect(find("#brief-sector")).to_have_text("Setor 4 de 4")
     expect(find("#atlas-nodes button.done")).to_have_count(3)
     expect(find("#atlas-progress")).to_have_text("3/4 setores · 6/12 estrelas")
-    expect(find(".region-pin[data-state=done]")).to_have_count(3)
-    expect(find(".region-pin[data-state=open]")).to_have_count(1)
+    expect(find("[data-region-pin][data-state=done]")).to_have_count(3)
+    expect(find("[data-region-pin][data-state=open]")).to_have_count(1)
     tap("[data-region-pin=\"0\"] .pin-hit")
     expect(find("#brief-sector")).to_have_text("Setor 1 de 4")
     expect(find("[data-region-pin=\"0\"]")).to_have_class("region-pin selected")
