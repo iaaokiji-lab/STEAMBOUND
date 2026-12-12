@@ -192,9 +192,11 @@
         train.dataset.distance = String(distance);
         // Um relógio de sessão para todos os quadros; seleção não troca a fase.
         const clock = this.regionalArtClock || 0;
-        const indices = {train: Math.floor(clock / 150)%4, smoke:Math.floor(clock/450)%4, water:Math.floor(clock/200)%4};
+        const indices = {train: Math.floor(clock / 150)%4, water:Math.floor(clock/200)%4};
+        const smokePhase = (clock/450)%4;
         for (const image of document.querySelectorAll('[data-atlas-frame]')) {
-          const opacity = Number(image.dataset.frame) === indices[image.dataset.atlasFrame] ? '1' : '0';
+          const frame = Number(image.dataset.frame);
+          const opacity = image.dataset.atlasFrame === 'smoke' ? String(Math.max(0,1-Math.min(Math.abs(frame-smokePhase),4-Math.abs(frame-smokePhase))).toFixed(3)) : (frame === indices[image.dataset.atlasFrame] ? '1' : '0');
           if (image.getAttribute('opacity') !== opacity) image.setAttribute('opacity',opacity);
         }
       };
