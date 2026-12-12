@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Planejamento futuro — Grande Atualização (10/12/2026):** consultar [capítulo 18](#18-grande-atualização--planejamento-vivo-da-entrevista-de-game-design), etapas 1–3 consolidadas, etapa 4 aberta. Não representa conteúdo entregue no APK.
+**Planejamento futuro — Grande Atualização (12/12/2026):** consultar [capítulo 18](#18-grande-atualização--planejamento-vivo-da-entrevista-de-game-design), etapas 1–4 consolidadas, etapa 5 aberta. Não representa conteúdo entregue no APK.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -903,13 +903,13 @@ Questões ainda sem resposta: manter nomes/regiões; dimensão da nação; trans
 
 Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa de perguntas, salvar no GDD tudo que foi criado e melhorado antes de avançar para a próxima etapa.** Em cada rodada: (1) registrar escolhas explícitas e delegações; (2) analisar conflitos e propor refinamentos; (3) distinguir aprovação, proposta, pendência e implementação com evidência; (4) atualizar este capítulo ou anexos vinculados, sem apagar histórico; (5) salvar em `docs/GDD.md` no repositório e verificar a gravação/commit; (6) informar o resultado e só então avançar. Se não houver acesso de escrita, declarar o bloqueio e fornecer o texto de atualização, sem alegar gravação. Não confundir revisão documental com versão do APK.
 
-| Etapa | Estado em 10/12/2026 |
+| Etapa | Estado em 12/12/2026 |
 |---|---|
 | 1. Identidade e filosofia | Respondida e consolidada |
 | 2. Universo, história e lore | Respondida e consolidada |
 | 3. Personagens e protagonista | Respondida e consolidada |
-| 4. Mundos e exploração | Questionário aberto |
-| 5. Design das fases | Pendente |
+| 4. Mundos e exploração | Respondida e consolidada (18.7) |
+| 5. Design das fases | Questionário aberto |
 | 6. Combate e ondas | Pendente |
 | 7. Torres e especializações | Pendente |
 | 8. Inimigos e ecossistema | Pendente |
@@ -926,7 +926,83 @@ Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa
 | 19. Conquistas e recompensas | Pendente |
 | 20. Futuro e expansões | Pendente |
 
-Fontes internas: entrevista de Game Design da Grande Atualização, respostas do responsável às etapas 1–3 e análises subsequentes, 10/12/2026; planejamento inicial da campanha discutido em 08/12/2026. Progresso da entrevista: 3/20 (15%), não progresso de implementação.
+Fontes internas: entrevista de Game Design da Grande Atualização, respostas do responsável às etapas 1–3 e análises subsequentes, 10/12/2026; planejamento inicial da campanha discutido em 08/12/2026. Progresso histórico em 10/12: 3/20 (15%); atualizado em 12/12 para 4/20 (20%), ver 18.7. Não é progresso de implementação.
+
+
+## 18.7 — Etapa 4 consolidada: mundos e exploração (12/12/2026)
+
+**Estado:** planejamento futuro, não implementação. A seção 18.5 permanece como histórico do questionário aberto; esta seção a sucede. Respostas explícitas do responsável e decisões delegadas abaixo. As fichas regionais, objetivos individuais e detalhes técnicos são especificações de planejamento, sujeitos a protótipo e validação. Preservar as etapas 1–3 e o histórico técnico das seções 19–23.
+
+### Registro das 40 respostas (aprovadas e delegações)
+
+1. Reservar regiões adicionais para expansões; interpretação: conservar quatro mundos iniciais conforme etapa 1, não substituir sem decisão explícita.
+2. Vhaldria é antiga potência extensa, com diferentes biomas e antigos territórios além das fronteiras atuais.
+3. Transições naturais de geografia, clima e vegetação, viagens de trem, cinemáticas e acesso direto pelo mapa.
+4. Montanhas, florestas, planícies, vegetação alterada pelo Éter; predominância industrial.
+5. Territórios desconhecidos, fronteiras bloqueadas, áreas para expansões.
+6. Cartografia desenhada à mão, panorâmica em camadas, interface blueprint.
+7. Seleção regional e de pontos de missão, navegação livre, acompanhamento do trem nos trilhos.
+8. Animações delegadas: vapor, fumaça, névoa, nuvens, luzes, mecanismos, água onde pertinente, aeronaves distantes e trem em geometria calibrada.
+9. Progressão visual delegada: luzes, ferrovias, máquinas, habitantes e postos reativados por conquista; névoa diminui apenas em áreas recuperadas.
+10. Briefing delegado: objetivo, ameaça conhecida (não revelar segredos), recompensas, dificuldade, duração estimada, mecânica especial, introdução narrativa e miniatura; apresentação compacta com detalhes expansíveis.
+11. Marcadores industriais, miniaturas de instalações, bandeiras, estações, estrelas e ícones conforme objetivo.
+12. Mapa nacional e quatro mapas regionais distintos.
+13. Desbloqueio delegado: vencer missão anterior e cumprir objetivos obrigatórios dentro dela; recrutar especialistas e restaurar ferrovia como eventos narrativos garantidos, sem grind obrigatório ou bloqueio por colecionáveis.
+14. Revisitar para rejogar, completar desafios e observar reconstrução.
+15. Pontos opcionais: documentos, comércio, comunidades, ruínas, pesquisas e locais narrativos; delegada distribuição.
+16. Exploração narrativa pelo mapa; ampliação em expansões.
+17. Viagens curtas animadas, seleção direta e opção de pular; não reiniciar trem ao selecionar fase.
+18. Pequena sucata, documentos, blueprints, recursos de pesquisa e cosméticos.
+19. Linha de Ferrugem: fábricas, minas, depósitos e ruínas urbanas.
+20. Bacia das Caldeiras: cidades inundadas, barragens, bombas, pântanos industriais, canais e criaturas aquáticas/anfíbias.
+21. Serra dos Cabos: montanhas, precipícios, pontes suspensas, torres, teleféricos, tempestades elétricas, instalações elevadas e criaturas voadoras.
+22. Distrito do Coração: capital destruída, reatores, colmeias, máquinas alteradas e anomalias.
+23. Mecânicas especiais apenas em algumas fases; delegada distribuição, reutilização contextual posterior.
+24. Espécies regionais, variantes visuais/comportamentais e inimigos comuns combinados.
+25. OST delegada: tema por região, variações ambiente/combate, temas de chefes e transições suaves; reaproveitar faixas existentes após inventário, sem substituir OST aprovada automaticamente.
+26. Clima delegado: predominantemente visual, efeitos mecânicos somente em missão especial, sinalizados e testados; sem penalidades aleatórias.
+27. Horários determinados pela história, sem ciclo obrigatório.
+28. Sobreviventes em diálogos/cinemáticas e pequenos grupos animados trabalhando nas bases/cenários; não exigem IA de combate.
+29. Reconstrução visual e narrativa: prédios, moradores, iluminação, máquinas, bases e ferrovias operacionais.
+30. Facções por símbolos de território, bases, comércio e eventos; maior presença em expansões.
+31. Versão reconstruída, pequenas alterações, cinemática de recuperação e observação segura.
+32. Terror psicológico pela lore, crescente entre mundos, sombrio sem violência explícita, criaturas perturbadoras.
+33. Restaurar energia, resgatar sobreviventes, recuperar instalações, proteger trem e reconectar comunidades.
+34. Conquista: chefe, reativação central e encerramento cinematográfico integrados à história linear; delegada composição.
+35. Segredos: documentos, criaturas raras, blueprints, estações desconhecidas, pistas de expansões e cosméticos.
+36. Conquista permanente; ataques opcionais após campanha, sem perda territorial.
+37. Redesenhar cenários e ondas das quatro missões existentes mantendo nomes e essência narrativa, com melhoria de jogabilidade; preservar IDs/saves como requisito de compatibilidade.
+38. Novas áreas de Vhaldria, mapa por nação, mapa-múndi expansível, rotas marítimas/ferroviárias e expedições.
+39. PC com maior riqueza visual, animações ajustáveis, equilíbrio beleza/desempenho; mobile permanece acessível.
+40. Finalizar um mundo por vez; validar mecânicas antes da arte final; APKs intermediários de teste; Grande Atualização oficial após validar toda a campanha.
+
+### Fichas regionais e objetivos preliminares (propostas, detalhamento na etapa 5)
+
+| Mundo | Identidade e paleta | Objetivos preliminares | Mecânicas, elenco, criaturas e reconstrução |
+|---|---|---|---|
+| 1 Linha de Ferrugem | Metalurgia, minas, ruínas; ferrugem, bronze, vegetação, fuligem | 01 Ferrugem Alta: instalação defensiva; 02 Estação do Último Turno: recuperar estação e proteger sobreviventes; 03 Ponte dos Contrapesos: reconectar ferrovia; 04 Entroncamento da Mina: acesso a minerais | Fundamentos, torres, portões e rotas; introdução ao Engenheiro, Elias, Magnus, Viktor; Helena, Nora e Silas conforme proposta anterior; estações iluminadas, trilhos e guindastes reativados, trabalhadores. Preservar história já existente, inclusive evacuação e decisão do Operador; conferir roteiro no código antes de alterar. |
+| 2 Bacia das Caldeiras | Abastecimento hidráulico interrompido, cidades inundadas; água profunda, musgo, cobre, névoa | 05 Estação de Bombeamento: reativar bombas; 06 Casas das Palafitas: defender comunidade; 07 Pátio das Cisternas: recuperar armazenamento; 08 Dique das Três Bocas: controle das águas | Comportas, pressão, rotas inundadas; Lyra Valen; Craca de Caldeira, Draga Cega, variantes anfíbias; redução localizada de inundação, bombas e canais recuperados, embarcações. |
+| 3 Serra dos Cabos | Redes elétricas e de comunicação, precipícios; aço azulado, nuvens, latão, eletricidade | 09 Funicular do Sal: ligação ferroviária; 10 Jardim das Antenas: comunicação; 11 Arquivo Suspenso: registros antigos; 12 Torre do Vendaval: transmissão regional | Ameaças aéreas, plataformas, gargalos e mecanismos elétricos; Dorian Krell; Fiandeira, Rainha de Fuligem, Vespas; antenas, teleféricos, comunidades reconectadas. |
+| 4 Distrito do Coração | Capital e reatores, organismos fundidos a máquinas; ferro escuro, Éter, corrosão, anomalias | 13 Bairro dos Medidores: distribuição; 14 Galeria de Alívio: estabilizar sistemas; 15 Coração de Vhaldria: investigar/recuperar reator; 16 O Primeiro Turno: ameaça final | Combinações complexas, Éter e mecanismos avançados; Selene Aster; Carregador de Escória, simbióticos, corrompidos, comandantes; NEXAR proposto; vitória parcial, energia restaurada sem apagar cicatrizes, nova rota. Cronologia de 30 anos permanece proposta. |
+
+Geografia: ferrovias, comércio e energia conectam biomas; natureza recupera ruínas. Esboços cartográficos e paletas conceituais não estabelecem fronteiras/distâncias canônicas nem constituem assets finais.
+
+### Atlas, reconstrução e exploração — especificação delegada
+
+- Hierarquia: mapa-múndi futuro → mapa nacional → regional → briefing → combate. Mapa nacional mostra fronteiras/rotas e estado regional; regional usa arte exclusiva, instalações e quatro marcadores; nunca simplesmente recortar/reutilizar o nacional como regional. Navegação por toque, mouse, zoom/pan com limites, botão voltar e lista acessível alternativa. Marcadores exibem bloqueado/disponível/concluído, estrelas e seleção por forma/texto além de cor.
+- Trem: caminho ferroviário e posição/tangente compartilham geometria; rodas ancoradas, escala coerente; uma animação por viagem, continuidade de posição ao selecionar, pausa fora da tela, opção pular e seleção direta; sem teletransporte visível, sem reinício ao abrir briefing. Separar localização narrativa persistida da animação decorativa; revisitar missão não retrocede história. Reaproveitar correções das seções 22–23 após verificar código. Não declarar implementado.
+- Estados de mapa: desconhecido/bloqueado → disponível → em recuperação (missões concluídas) → reconquistado. A quarta missão integra chefe/objetivo central/encerramento (forma específica etapa 5/9). Vitória permanente. Visita segura reconstrói cenário apenas visualmente, separada da versão de combate original para repetir missões; nenhum dano cosmético altera colisões.
+- Pontos opcionais: documentos e ruínas, estações comerciais, comunidades e laboratórios; descoberta por toque após desbloqueio regional, sem exploração livre com avatar nesta campanha. Recompensas pequenas e únicas por ID; revisitar não gera recursos infinitos. Sucata de exploração exige definição de integração à economia de partida/Oficina na etapa 11, sem criar moeda redundante. Segredos não bloqueiam campanha. Comércio, pesquisa e cosméticos sem vantagens obrigatórias; conteúdo raro não deve exigir cliques cegos. Ataques pós-campanha opcionais, sem perda de conquista.
+- Clima e ambiente: efeitos decorativos por região, horário narrativo, pouca destruição contextual como portão danificado; efeitos mecânicos raros, previsíveis, sinalizados no briefing e com contraste acessível. Terror aumenta de abandono industrial a anomalias e ameaça coletiva, sem violência explícita.
+- Áudio: quatro identidades musicais; Ferrugem percussão industrial e melancolia, Bacia texturas aquáticas e pressão, Serra tensão elétrica e vento, Distrito dissonância/Éter; variantes e chefes conforme catálogo de OST existente e etapa 16; não gerar ou trocar arquivos nesta revisão.
+- Pipeline: protótipo jogável sem arte definitiva → testes de regras, rota, ondas e legibilidade → arte/animação/áudio → QA mobile/PC → APK intermediário assinado e teste físico → próximo mundo → regressão integral e publicação oficial. Canvas 2D para efeitos/cenários, preservar controles acessíveis DOM quando adequados, qualidade ajustável, movimento reduzido, pause fora da vista, proporções sem esticar, orçamento de memória/frames definido por medição. PC ganha detalhes não mecânicos; paridade estratégica. Validar offline, toque, zoom, marcadores, trem alinhado em todos os aspect ratios, seleção sem reinício, transições e migração de saves; manter assinatura e atualizador. Não publicar APK a partir de design documental.
+
+### Pendências e conflitos
+
+- Etapa 5 define objetivos exatos, ondas, layouts, duração, recompensas, briefings, chefes e roteiro por missão; não tratar sugestões de objetivos como implementação. Preservar IDs e histórico das quatro missões; comparar com regras atuais antes de redesenhar.
+- Manter distinção entre mapa de navegação e arena de combate, entre versão reconstruída e repetição jogável. Reconciliar cronologia de 30 anos proposta com introdução histórica de dez anos, e biografias anteriores, antes de produção narrativa.
+- Definir orçamento de arte e desempenho, inventário de OST, economia de exploração, escala de territórios, nomes de futuras regiões, quantidade de pontos opcionais e mecânicas especiais em etapas próprias.
+- Etapa 4 respondida e consolidada; etapa 5 aberta após verificação do registro. Progresso de entrevista 4/20 (20%), não de implementação.
 
 
 ## 19 — Candidato v0.9.6: mapa regional Linha de Ferrugem
