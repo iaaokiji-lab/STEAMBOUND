@@ -31,7 +31,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Validar jogo, assets e scripts de empacotamento
-        run: npm test
+        run: |
+          npm test
+          bash -n tools/emulator-smoke-test.sh tools/autoupdate-retry-delay.sh
+          bash tools/test-autoupdate-retry-delay.sh
       - name: Testar menus, gestos e layout no Chrome
         timeout-minutes: 4
         run: |
@@ -155,7 +158,8 @@ jobs:
     needs: [build, distribution]
     if: ${{ !cancelled() && needs.build.result == 'success' && (needs.distribution.result == 'success' || needs.distribution.result == 'skipped') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # Inclui até 15 minutos de espera pelo reset real da cota da API.
+    timeout-minutes: 45
     env:
       SIGNED: ${{ needs.distribution.result == 'success' }}
     steps:

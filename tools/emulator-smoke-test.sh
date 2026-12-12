@@ -140,8 +140,10 @@ if ! wait_for 45 update_check_ok; then
   # Só repetir se a ponte realmente tentou consultar o servidor; ausência
   # da ponte ou exceção de JS não deve ser mascarada por novas tentativas.
   grep -Eq 'check-failed' "$OUT/autoupdate-first.txt" || fail 'AutoUpdate: ponte sem resultado nativo'
-  echo "AutoUpdate: nova abertura do candidato após intervalo de 30 segundos"
-  sleep 30
+  delay=$(bash tools/autoupdate-retry-delay.sh "$OUT/autoupdate-first.txt") \
+    || fail 'AutoUpdate: restrição da API sem retry seguro dentro do orçamento'
+  echo "AutoUpdate: nova abertura do candidato após intervalo de ${delay}s (respeitando a cota da API)"
+  sleep "$delay"
   timeout 15 adb shell am force-stop "$PKG"
   launch
   if ! wait_for 65 update_check_ok; then

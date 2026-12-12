@@ -10,3 +10,7 @@ O vídeo registrou alerta Play Protect durante instalação, seguida de abertura
 
 ## Candidato v0.9.7 — diagnóstico de indisponibilidade
 Logcat do emulador (CI 48919175864, tentativa 2): HTTP 403 na consulta de release, apesar de instalação assinada e retomada da partida aprovadas. O plugin registra somente cabeçalhos numéricos de limite e retry para distinguir restrição de rede/limite de requisições; nenhuma credencial é adicionada. O smoke test conserva o requisito de consulta real bem-sucedida e tenta reabrir o app uma vez após falha nativa registrada. Sem ignorar falhas ou substituir a consulta por uma resposta simulada. A confirmação da causa exata permanece pendente.
+
+## v0.9.8 — limite de requisições confirmado no CI
+
+CI 48926763218: `http-status=403 host=api.github.com remaining=0 reset=1797047882 retry-after=unknown` em ambas as consultas. O smoke test passa a respeitar o reset informado e Retry-After numérico, com margem, espera máxima de 900 s e nova consulta real obrigatória. Cota longa ou restrição não classificada bloqueia publicação. Sem token no APK, sem mudar destino, sem simular sucesso. A correção é da validação de CI, não uma garantia de disponibilidade permanente do atualizador em dispositivos físicos.
