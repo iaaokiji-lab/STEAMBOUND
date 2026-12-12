@@ -37,7 +37,9 @@ wait_for() {
 }
 boot_ready() { [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; }
 current_focus() {
-  timeout 15 adb shell dumpsys window windows | tr -d '\r' | grep -m1 'mCurrentFocus='
+  local windows
+  windows=$(timeout 15 adb shell dumpsys window) || return 1
+  grep -m1 '^[[:space:]]*mCurrentFocus=' <<< "$windows"
 }
 game_focused() {
   local focus
