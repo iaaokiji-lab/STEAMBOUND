@@ -77,13 +77,16 @@
             <image href="assets/images/atlas/base.webp" width="1280" height="720"/>
             <image href="assets/images/atlas/terrain.webp" width="1280" height="720"/>
             <image href="assets/images/atlas/structures.webp" width="1280" height="720"/>
+            <defs><clipPath id="atlas-world-art-clip" clipPathUnits="userSpaceOnUse"><rect width="1280" height="720"/></clipPath></defs>
+            <g class="atlas-world-decor" clip-path="url(#atlas-world-art-clip)" pointer-events="none">
             <image class="atlas-cloud" href="assets/images/atlas/cloud.webp" x="70" y="155" width="440" height="135"/>
             <image class="atlas-cloud cloud-two" href="assets/images/atlas/cloud.webp" x="760" y="285" width="380" height="117"/>
             <image class="atlas-fly fly-small" href="assets/images/atlas/airship-small.webp" x="330" y="75" width="74" height="37"/>
             <image class="atlas-fly fly-large" href="assets/images/atlas/airship-large.webp" x="1050" y="36" width="164" height="86"/>
             <image class="atlas-balloon" href="assets/images/atlas/balloon.webp" x="682" y="225" width="43" height="61"/>
-            <image class="atlas-train" href="assets/images/atlas/train.webp" x="8" y="480" width="212" height="79"/>
+            <image class="atlas-train" href="assets/images/atlas/train.webp" x="-150" y="463" width="170" height="63"/>
             <g class="atlas-lights" fill="#ffd38a"><circle cx="121" cy="306" r="7"/><circle cx="495" cy="356" r="6"/><circle cx="812" cy="462" r="6"/><circle cx="1150" cy="417" r="9"/></g>
+            </g>
             <g class="region-pin world-pin" data-world-pin="0" data-state="open" transform="translate(190 405)">
               <circle class="pin-ring" r="26" stroke-width="4"/>
               <circle class="pin-core" r="17" stroke-width="2"/>
@@ -116,9 +119,10 @@
             <!-- Efeitos em coordenadas do mapa; nenhum recebe eventos de toque. -->
             <defs>
               <radialGradient id="atlas-glow-gradient"><stop stop-color="#ffdc8c" stop-opacity=".9"/><stop offset="1" stop-color="#ffad39" stop-opacity="0"/></radialGradient>
+              <clipPath id="atlas-region-art-clip" clipPathUnits="userSpaceOnUse"><rect width="1280" height="720"/></clipPath>
               <clipPath id="atlas-water-clip"><path d="M765 536L792 536 786 565 760 565Z M666 577L691 577 680 625 653 625Z M833 561L855 561 847 609 824 609Z"/></clipPath>
             </defs>
-            <g class="regional-decor" pointer-events="none">
+            <g class="regional-decor" clip-path="url(#atlas-region-art-clip)" pointer-events="none">
               <image class="regional-fx regional-mist" href="assets/images/atlas/cloud.webp" x="590" y="546" width="260" height="80"/>
               <image class="regional-fx regional-mist mist-two" href="assets/images/atlas/cloud.webp" x="1010" y="574" width="220" height="68"/>
               <g transform="translate(120 248)"><image class="regional-fx chimney-smoke" href="assets/images/atlas/cloud.webp" x="-26" y="-38" width="80" height="37"/></g>
@@ -127,8 +131,8 @@
               <image class="regional-fx regional-airship" href="assets/images/atlas/airship-small.webp" x="340" y="239" width="89" height="44"/>
               <image class="regional-fx regional-balloon" href="assets/images/atlas/balloon.webp" x="690" y="263" width="39" height="55"/>
               <g class="regional-fx regional-train">
-                <image href="assets/images/atlas/train.webp" x="-105" y="480" width="124" height="46"/>
-                <image href="assets/images/atlas/cloud.webp" x="-65" y="457" width="55" height="25" opacity=".55"/>
+                <image href="assets/images/atlas/train.webp" x="-150" y="463" width="170" height="63"/>
+                <image href="assets/images/atlas/cloud.webp" x="-61" y="441" width="67" height="29" opacity=".45"/>
               </g>
               <g class="regional-fx regional-glow" fill="url(#atlas-glow-gradient)"><circle cx="121" cy="306" r="32"/><circle cx="501" cy="348" r="38"/><circle cx="812" cy="462" r="23"/><circle cx="1170" cy="419" r="38"/></g>
               <g clip-path="url(#atlas-water-clip)" opacity=".55"><path class="regional-fx water-shimmer" d="M656 515l-12 155 M670 515l-12 155 M685 515l-12 155 M773 515l-12 155 M785 515l-12 155 M838 515l-12 155 M850 515l-12 155" fill="none" stroke="#c9eff9" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 16"/></g>

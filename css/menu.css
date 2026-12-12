@@ -162,11 +162,14 @@
 @keyframes atlas-fly { to { transform:translate(-90px,12px); } }
 @keyframes atlas-balloon { to { transform:translate(13px,-18px); } }
 @keyframes atlas-light { to { opacity:.58; } }
+/* Coordenadas estimadas pelo trilho frontal da ilustração (1280 × 720).
+   O sprite já possui inclinação própria: não rotacionar novamente. */
 @keyframes atlas-train {
-  0% { transform:translate(-120px,-35px); opacity:0; }
-  15% { opacity:1; }
-  75% { opacity:1; }
-  100% { transform:translate(176px,83px); opacity:0; }
+  0% { transform:translate(0,0); opacity:0; }
+  12% { opacity:1; }
+  50% { transform:translate(205px,75px); }
+  82% { opacity:1; }
+  100% { transform:translate(420px,160px); opacity:0; }
 }
 #screen-brief[hidden] .atlas-scene *, .atlas-chart:not(.worlds) .atlas-scene *, .atlas-motion-paused .atlas-scene * { animation-play-state:paused !important; }
 @media(prefers-reduced-motion:reduce) { .atlas-scene * { animation:none !important; } }
@@ -214,9 +217,21 @@
 @keyframes regional-steam { 0% { transform:translate(0,0);opacity:.05; } 18% {opacity:.58;} 100% { transform:translate(-38px,-50px);opacity:0; } }
 @keyframes regional-fly { to { transform:translate(125px,9px); } }
 @keyframes regional-float { to { transform:translate(14px,-17px); } }
-@keyframes regional-rail { 0% { transform:translate(0,0);opacity:0; } 18% { opacity:1; } 72% {opacity:1;} 100% { transform:translate(290px,111px);opacity:0; } }
+@keyframes regional-rail {
+  0% { transform:translate(0,0); opacity:0; }
+  12% { opacity:1; }
+  50% { transform:translate(205px,75px); }
+  82% { opacity:1; }
+  100% { transform:translate(420px,160px); opacity:0; }
+}
 @keyframes regional-lamps { to { opacity:.65; } }
 @keyframes regional-water { to { stroke-dashoffset:-25; } }
 @keyframes regional-gear { to { transform:rotate(360deg); } }
 #screen-brief[hidden] .regional-fx,.atlas-chart.worlds .regional-fx,.atlas-motion-paused .regional-fx { animation-play-state:paused !important; }
 @media(prefers-reduced-motion:reduce) { .regional-fx { animation:none !important; } .regional-train { opacity:0; } }
+
+/* Acabamento pós-teste físico v0.9.7: manter proporção e recortar efeitos no
+   retângulo real da arte, não apenas na viewport maior que o viewBox. */
+#screen-brief .atlas-chart.worlds { background:radial-gradient(ellipse at center,#352b20,#20170f 85%); }
+.atlas-world-decor,.atlas-world-decor * { pointer-events:none; }
+@media(prefers-reduced-motion:reduce) { .atlas-train { opacity:0; } }

@@ -169,6 +169,17 @@ def exercise(page, width, height):
     assert page.evaluate("SB.App.levelId") == initial
     expect(find("[data-region-pin].selected")).to_have_count(1)
     expect(find(".regional-fx")).to_have_count(11)
+    assert find(".regional-decor").get_attribute("clip-path") == "url(#atlas-region-art-clip)"
+    assert find(".atlas-world-decor").get_attribute("clip-path") == "url(#atlas-world-art-clip)"
+    for clip_id in ("atlas-world-art-clip", "atlas-region-art-clip"):
+        rect = find("#" + clip_id + " rect")
+        assert rect.get_attribute("width") == "1280"
+        assert rect.get_attribute("height") == "720"
+    regional_sprite = find(".regional-train image").first
+    world_sprite = find(".atlas-train")
+    for attr in ("x", "y", "width", "height"):
+        assert regional_sprite.get_attribute(attr) == world_sprite.get_attribute(attr)
+    assert find(".regional-decor").evaluate("n => getComputedStyle(n).pointerEvents") == "none"
     assert find(".regional-train").evaluate("n => getComputedStyle(n).animationName") == "regional-rail"
     assert find(".regional-balloon").evaluate("n => getComputedStyle(n).animationPlayState") == "running"
     page.evaluate("document.documentElement.classList.add('atlas-motion-paused')")
@@ -195,6 +206,7 @@ def exercise(page, width, height):
     assert find(".atlas-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
     page.emulate_media(reduced_motion="reduce")
     assert find(".atlas-balloon").evaluate("n => getComputedStyle(n).animationName") == "none"
+    assert find(".atlas-train").evaluate("n => getComputedStyle(n).opacity") == "0"
     page.emulate_media(reduced_motion="no-preference")
     assert find(".atlas-balloon").evaluate("n => getComputedStyle(n).animationName") != "none"
     shot("atlas-mundos-v2")
