@@ -190,12 +190,20 @@
         // Espelha somente o eixo longitudinal: rodas permanecem abaixo da cabine.
         train.setAttribute('transform', 'translate('+p.x+' '+p.y+') rotate('+angle+') scale('+(reverse?-1:1)+' 1)');
         train.dataset.distance = String(distance);
+        // Um relógio de sessão para todos os quadros; seleção não troca a fase.
+        const clock = this.regionalArtClock || 0;
+        const indices = {train: Math.floor(clock / 150)%4, smoke:Math.floor(clock/450)%4, water:Math.floor(clock/200)%4};
+        for (const image of document.querySelectorAll('[data-atlas-frame]')) {
+          const opacity = Number(image.dataset.frame) === indices[image.dataset.atlasFrame] ? '1' : '0';
+          if (image.getAttribute('opacity') !== opacity) image.setAttribute('opacity',opacity);
+        }
       };
       place();
       const tick = now => {
         if (this.atlasWorlds || $('screen-brief').hidden) { this.railFrame = null; return; }
         if (!document.hidden && !document.documentElement.classList.contains('atlas-motion-paused') &&
             !reduced.matches && last !== null) {
+          this.regionalArtClock = (this.regionalArtClock || 0) + Math.min(now-last,50);
           this.railTravel = (this.railTravel + Math.min(now-last,50)*.055) % (2 * span);
           place();
         }

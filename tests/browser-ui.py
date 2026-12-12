@@ -159,7 +159,7 @@ def exercise(page, width, height):
     expect(find("#sector-switch")).to_have_count(0)
     expect(find(".atlas-regional-scene")).to_be_visible()
     assert find(".atlas-regional-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
-    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 0 1280 540"
+    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 0 1894 800"
     expect(find("[data-region-pin]")).to_have_count(4)
     expect(find("[data-world-pin]")).to_have_count(4)
     expect(find("[data-world-pin][data-state=locked]")).to_have_count(4)
@@ -168,11 +168,13 @@ def exercise(page, width, height):
     find("[data-region-pin]").nth(1).dispatch_event("click")
     assert page.evaluate("SB.App.levelId") == initial
     expect(find("[data-region-pin].selected")).to_have_count(1)
-    expect(find(".regional-fx")).to_have_count(5)
-    assert find(".atlas-regional-scene image").first.get_attribute("href").endswith("rustline.svg")
+    expect(find(".regional-fx")).to_have_count(2)
+    assert find(".atlas-regional-scene image").first.get_attribute("href").endswith("regional-bg.webp")
     assert find(".regional-decor").get_attribute("clip-path") == "url(#atlas-region-art-clip)"
-    assert find(".regional-decor use").count() == 4
-    assert page.evaluate("""() => [...document.querySelectorAll('.regional-decor use')].every(n => n.getAttribute('href') === '#regional-rail-route')""")
+    assert find(".regional-train image").count() == 4
+    assert find('[data-atlas-frame="smoke"]').count() == 12
+    assert find('[data-atlas-frame="water"]').count() == 4
+    page.evaluate("""async () => { await Promise.all([...document.querySelectorAll('.atlas-regional-scene image')].map(async n => { const img = new Image(); img.src = n.getAttribute('href'); await img.decode(); if (!img.naturalWidth) throw Error('Asset regional inválido'); })); }""")
     page.wait_for_function("Number(document.querySelector('.regional-train').dataset.distance) > 65")
     assert page.evaluate("""() => {
       const t = document.querySelector('.regional-train');
