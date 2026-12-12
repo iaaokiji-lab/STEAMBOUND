@@ -92,7 +92,27 @@ update_check_ok() {
   logs=$(timeout 15 adb logcat -d -s 'SBUpdates:I') || return 1
   grep -Fq 'check-ok available=' <<< "$logs"
 }
-wait_for 45 update_check_ok || fail 'AutoUpdate: consulta nativa não confirmada no emulador'
+# Uma consulta de rede pode falhar antes do fim do teste de ciclo de vida,
+# que encerra o aplicativo. Uma nova abertura real permite recuperar uma
+# indisponibilidade transitória, sem simular resposta ou ignorar a validação.
+if ! wait_for 45 update_check_ok; then
+  timeout 15 adb logcat -d -s 'SBUpdates:I' > "$OUT/autoupdate-first.txt" 2>/dev/null || true
+  echo "AutoUpdate: primeira consulta não confirmada; diagnóstico:"
+  cat "$OUT/autoupdate-first.txt"
+  # Só repetir se a ponte realmente tentou consultar o servidor; ausência
+  # da ponte ou exceção de JS não deve ser mascarada por novas tentativas.
+  grep -Eq 'check-failed' "$OUT/autoupdate-first.txt" || fail 'AutoUpdate: ponte sem resultado nativo'
+  echo "AutoUpdate: nova abertura do candidato após intervalo de 30 segundos"
+  sleep 30
+  timeout 15 adb shell am force-stop "$PKG"
+  launch
+  if ! wait_for 65 update_check_ok; then
+    timeout 15 adb logcat -d -s 'SBUpdates:I' > "$OUT/autoupdate-retry.txt" 2>/dev/null || true
+    cat "$OUT/autoupdate-retry.txt"
+    fail 'AutoUpdate: consulta real não confirmada após duas tentativas'
+  fi
+fi
+timeout 15 adb logcat -d -s 'SBUpdates:I' > "$OUT/autoupdate-final.txt" 2>/dev/null || true
 pass 'AutoUpdate: ponte nativa e consulta de release real confirmadas'
 
 timeout 15 adb logcat -d -s 'AndroidRuntime:E' 'Capacitor/Console:E' > "$OUT/errors.txt"

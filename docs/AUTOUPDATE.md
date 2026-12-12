@@ -7,3 +7,6 @@ O Capacitor 6.2.4 injeta os métodos no objeto Capacitor.Plugins.SteamBoundUpdat
 
 ## Pendência do teste físico v0.9.4
 O vídeo registrou alerta Play Protect durante instalação, seguida de abertura da versão atualizada. O motivo exato não foi identificado; a assinatura original e os testes de CI não provam ausência de risco ou falso positivo. A permissão REQUEST_INSTALL_PACKAGES é usada pelo atualizador nativo e merece revisão específica, sem desativar verificações. Preservar evidências, conferir APK/certificado e avaliar procedimento oficial de contestação caso se confirme classificação incorreta. Nenhuma alteração do instalador nesta etapa artística.
+
+## Candidato v0.9.7 — diagnóstico de indisponibilidade
+Logcat do emulador (CI 48919175864, tentativa 2): HTTP 403 na consulta de release, apesar de instalação assinada e retomada da partida aprovadas. O plugin registra somente cabeçalhos numéricos de limite e retry para distinguir restrição de rede/limite de requisições; nenhuma credencial é adicionada. O smoke test conserva o requisito de consulta real bem-sucedida e tenta reabrir o app uma vez após falha nativa registrada. Sem ignorar falhas ou substituir a consulta por uma resposta simulada. A confirmação da causa exata permanece pendente.

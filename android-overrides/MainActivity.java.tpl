@@ -60,6 +60,10 @@ public class MainActivity extends BridgeActivity {
             android.content.pm.PackageInfo p = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
             return android.os.Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode;
         }
+        private static String numericHeader(java.net.HttpURLConnection c, String name) {
+            String value = c.getHeaderField(name);
+            return value != null && value.matches("[0-9]{1,15}") ? value : "unknown";
+        }
         private static java.net.HttpURLConnection connect(String address) throws Exception {
             java.net.URL url = new java.net.URL(address);
             for (int i=0; i<6; i++) {
@@ -77,7 +81,15 @@ public class MainActivity extends BridgeActivity {
                 c.setRequestProperty("Accept-Encoding", "identity");
                 int status = c.getResponseCode();
                 if (status == 200) return c;
-                String location = c.getHeaderField("Location"); c.disconnect();
+                String location = c.getHeaderField("Location");
+                if (status == 403 || status == 429) {
+                    // Somente metadados numéricos de diagnóstico; sem tokens ou corpo da resposta.
+                    android.util.Log.w("SBUpdates", "http-status=" + status +
+                        " host=" + h + " remaining=" + numericHeader(c, "X-RateLimit-Remaining") +
+                        " reset=" + numericHeader(c, "X-RateLimit-Reset") +
+                        " retry-after=" + numericHeader(c, "Retry-After"));
+                }
+                c.disconnect();
                 if (status < 300 || status >= 400 || location == null) throw new java.io.IOException("Servidor indisponível: " + status);
                 url = new java.net.URL(url, location);
             }
