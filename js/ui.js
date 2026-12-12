@@ -55,6 +55,7 @@
       if (name !== 'profiles' && !$('screen-profiles').hidden) SB.CloudUI.leave();
       for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
       $('hud').inert = name !== null;
+      if (name === 'brief') this.syncRegionalRail(); else this.stopRegionalRail();
     },
     showHud(on) { $('hud').hidden = !on; if (!on) { $('tower-panel').hidden = true; $('hud-hint').hidden = true; } },
     go(name) {
@@ -161,27 +162,41 @@
     starsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += ico('star', i < n ? 'on' : ''); return s; },
     // O centro das rodas é o ponto de apoio em uma única geometria SVG.
     // Trilhos desenhados por <use> e movimento consultam o mesmo path.
+    stopRegionalRail() {
+      if (this.railFrame != null) cancelAnimationFrame(this.railFrame);
+      this.railFrame = null;
+    },
     syncRegionalRail() {
-      if (this.railFrame) cancelAnimationFrame(this.railFrame);
+      if (this.atlasWorlds || $('screen-brief').hidden) { this.stopRegionalRail(); return; }
+      if (this.railFrame != null) return; // seleção de fase não recria o relógio
       const path = $('regional-rail-route');
       const train = document.querySelector('.regional-train');
-      if (!path || !train || this.atlasWorlds) return;
+      if (!path || !train) return;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       const length = path.getTotalLength();
-      let distance = 65, last = null;
+      const span = length - 130;
+      if (!(span > 0)) return;
+      // Fase de percurso persistente durante a sessão, inclusive entre telas.
+      if (!Number.isFinite(this.railTravel)) this.railTravel = 0;
+      let last = null;
       const place = () => {
+        const travel = this.railTravel % (2 * span);
+        const reverse = travel > span;
+        const distance = 65 + (reverse ? 2 * span - travel : travel);
         const p = path.getPointAtLength(distance);
         const a = path.getPointAtLength(Math.max(0,distance-2));
         const b = path.getPointAtLength(Math.min(length,distance+2));
         const angle = Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-        train.setAttribute('transform', 'translate('+p.x+' '+p.y+') rotate('+angle+')');
+        // Espelha somente o eixo longitudinal: rodas permanecem abaixo da cabine.
+        train.setAttribute('transform', 'translate('+p.x+' '+p.y+') rotate('+angle+') scale('+(reverse?-1:1)+' 1)');
         train.dataset.distance = String(distance);
       };
       place();
       const tick = now => {
         if (this.atlasWorlds || $('screen-brief').hidden) { this.railFrame = null; return; }
-        if (!document.hidden && !reduced.matches && last !== null) {
-          distance = 65 + (distance-65 + Math.min(now-last,50)*.055) % (length-130);
+        if (!document.hidden && !document.documentElement.classList.contains('atlas-motion-paused') &&
+            !reduced.matches && last !== null) {
+          this.railTravel = (this.railTravel + Math.min(now-last,50)*.055) % (2 * span);
           place();
         }
         last = now;

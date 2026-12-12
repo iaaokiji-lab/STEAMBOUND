@@ -266,9 +266,32 @@ def exercise(page, width, height):
     tap("[data-region-pin=\"0\"] .pin-hit")
     expect(find("#brief-sector")).to_have_text("Setor 1 de 4")
     expect(find("[data-region-pin=\"0\"]")).to_have_class("region-pin selected")
+    # Congela o relógio, alterna setores e vistas, e exige continuidade exata.
+    page.wait_for_function("Number(document.querySelector('.regional-train').dataset.distance) > 70")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_timeout(100)
+    rail_position = find(".regional-train").get_attribute("transform")
     for i in range(4):
         find("#atlas-nodes button").nth(i).tap()
         assert_atlas_layout(page)
+        assert find(".regional-train").get_attribute("transform") == rail_position
+    tap("#atlas-toggle")
+    assert page.evaluate("SB.UI.railFrame == null")
+    tap("#atlas-toggle")
+    assert find(".regional-train").get_attribute("transform") == rail_position
+    # Exercita o retorno sem teletransporte nas extremidades.
+    assert page.evaluate("""() => {
+      const span = document.querySelector('#regional-rail-route').getTotalLength()-130;
+      SB.UI.stopRegionalRail();
+      SB.UI.railTravel = span-1; SB.UI.syncRegionalRail();
+      const before = Number(document.querySelector('.regional-train').dataset.distance);
+      SB.UI.stopRegionalRail();
+      SB.UI.railTravel = span+1; SB.UI.syncRegionalRail();
+      const train = document.querySelector('.regional-train');
+      return Math.abs(before-Number(train.dataset.distance)) < .01 &&
+             train.getAttribute('transform').endsWith('scale(-1 1)');
+    }""")
+    page.emulate_media(reduced_motion="no-preference")
     # Força texto longo e confirma que a rolagem não move o mapa nem os botões.
     before = find("#brief-start").bounding_box()
     chart_before = find("#atlas-chart").bounding_box()
