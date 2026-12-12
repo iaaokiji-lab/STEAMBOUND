@@ -36,7 +36,43 @@ wait_for() {
   done
 }
 boot_ready() { [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; }
-launch() { timeout 45 adb shell am start -W -n "$ACT"; }
+current_focus() {
+  timeout 15 adb shell dumpsys window windows | tr -d '\r' | grep -m1 'mCurrentFocus='
+}
+game_focused() {
+  local focus
+  focus=$(current_focus) || return 1
+  [[ "$focus" == *"$PKG/"* ]]
+}
+launch() {
+  timeout 45 adb shell am start -W -n "$ACT"
+  if [[ "${STEAMBOUND_CI_EMULATOR:-0}" == 1 ]]; then
+    local focus attempt
+    # Apenas o emulador descartável confirmado no início do script.
+    # O Quickstep pode exibir ANR sobre o jogo mesmo após am start retornar OK.
+    # Não ignorar ANR do jogo, nem dispensar o teste de controles.
+    for attempt in {1..20}; do
+      focus=$(current_focus) || focus=''
+      if [[ "$focus" == *"Application Not Responding: com.android.launcher3}"* ]]; then
+        echo "CI: Quickstep ANR confirmado; recuperando apenas o launcher"
+        timeout 15 adb shell dumpsys window > "$OUT/quickstep-before-recovery.txt"
+        timeout 15 adb exec-out screencap -p > "$OUT/quickstep-before-recovery.png" || true
+        timeout 15 adb shell am force-stop --user 0 com.android.launcher3
+        timeout 45 adb shell am start -W -n "$ACT"
+        wait_for 20 game_focused || fail 'Quickstep recuperado, mas jogo não recebeu foco'
+        sleep 2
+        game_focused || fail 'Jogo perdeu foco após recuperação do Quickstep'
+        return 0
+      fi
+      if game_focused; then
+        sleep 2
+        if game_focused; then return 0; fi
+      fi
+      sleep 1
+    done
+    fail 'Jogo não recebeu foco estável no emulador'
+  fi
+}
 instrument() {
   local phase=$1 log="$OUT/instrumentation-$1.txt"
   if ! timeout 240 adb shell am instrument -w -r -e phase "$phase" "$DRIVER/.SmokeDriver" | tee "$log"; then
