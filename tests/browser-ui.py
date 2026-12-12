@@ -159,7 +159,7 @@ def exercise(page, width, height):
     expect(find("#sector-switch")).to_have_count(0)
     expect(find(".atlas-regional-scene")).to_be_visible()
     assert find(".atlas-regional-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
-    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 225 1280 425"
+    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 0 1280 540"
     expect(find("[data-region-pin]")).to_have_count(4)
     expect(find("[data-world-pin]")).to_have_count(4)
     expect(find("[data-world-pin][data-state=locked]")).to_have_count(4)
@@ -168,26 +168,25 @@ def exercise(page, width, height):
     find("[data-region-pin]").nth(1).dispatch_event("click")
     assert page.evaluate("SB.App.levelId") == initial
     expect(find("[data-region-pin].selected")).to_have_count(1)
-    expect(find(".regional-fx")).to_have_count(11)
+    expect(find(".regional-fx")).to_have_count(5)
+    assert find(".atlas-regional-scene image").first.get_attribute("href").endswith("rustline.svg")
     assert find(".regional-decor").get_attribute("clip-path") == "url(#atlas-region-art-clip)"
-    assert find(".atlas-world-decor").get_attribute("clip-path") == "url(#atlas-world-art-clip)"
-    for clip_id in ("atlas-world-art-clip", "atlas-region-art-clip"):
-        rect = find("#" + clip_id + " rect")
-        assert rect.get_attribute("width") == "1280"
-        assert rect.get_attribute("height") == "720"
-    regional_sprite = find(".regional-train image").first
-    world_sprite = find(".atlas-train")
-    for attr in ("x", "y", "width", "height"):
-        assert regional_sprite.get_attribute(attr) == world_sprite.get_attribute(attr)
-    assert find(".regional-decor").evaluate("n => getComputedStyle(n).pointerEvents") == "none"
-    assert find(".regional-train").evaluate("n => getComputedStyle(n).animationName") == "regional-rail"
-    assert find(".regional-balloon").evaluate("n => getComputedStyle(n).animationPlayState") == "running"
-    page.evaluate("document.documentElement.classList.add('atlas-motion-paused')")
-    assert find(".regional-train").evaluate("n => getComputedStyle(n).animationPlayState") == "paused"
-    page.evaluate("document.documentElement.classList.remove('atlas-motion-paused')")
+    assert find(".regional-decor use").count() == 4
+    assert page.evaluate("""() => [...document.querySelectorAll('.regional-decor use')].every(n => n.getAttribute('href') === '#regional-rail-route')""")
+    page.wait_for_function("Number(document.querySelector('.regional-train').dataset.distance) > 65")
+    assert page.evaluate("""() => {
+      const t = document.querySelector('.regional-train');
+      const p = document.querySelector('#regional-rail-route').getPointAtLength(Number(t.dataset.distance));
+      const m = t.transform.baseVal.consolidate().matrix;
+      return Math.hypot(m.e-p.x,m.f-p.y) < 0.01;
+    }""")
     page.emulate_media(reduced_motion="reduce")
-    assert find(".regional-train").evaluate("n => getComputedStyle(n).animationName") == "none"
+    page.wait_for_timeout(100)
+    stopped = find(".regional-train").get_attribute("transform")
+    page.wait_for_timeout(150)
+    assert find(".regional-train").get_attribute("transform") == stopped
     page.emulate_media(reduced_motion="no-preference")
+    regional_width = find(".atlas-regional-scene").bounding_box()["width"]
     shot("atlas-regional-v4")
     expect(find("#atlas-nodes button").nth(0)).to_be_enabled()
     for i in range(1, 4):
@@ -197,16 +196,17 @@ def exercise(page, width, height):
     expect(find("#brief-name")).to_have_text("Vhaldria")
     expect(find(".atlas-scene")).to_be_visible()
     expect(find(".atlas-regional-scene")).to_be_hidden()
-    assert find(".regional-train").evaluate("n => getComputedStyle(n).animationPlayState") == "paused"
+    assert find(".atlas-scene").bounding_box()["width"] > regional_width
+    assert find(".atlas-scene image").count() == 8
     expect(find(".world-pin[data-state=locked]")).to_have_count(3)
     find(".world-pin").nth(1).dispatch_event("click")
     expect(find("#atlas-title")).to_have_text("Vhaldria")
-    assert find(".atlas-scene image").count() == 9
+    assert find(".atlas-scene image").count() == 8
     page.evaluate("""async () => { await Promise.all([...document.querySelectorAll(".atlas-scene image")].map(async n => { const img = new Image(); img.src = n.getAttribute("href"); await img.decode(); if (!img.naturalWidth) throw Error("Imagem do atlas inválida"); })); }""")
     assert find(".atlas-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
     page.emulate_media(reduced_motion="reduce")
     assert find(".atlas-balloon").evaluate("n => getComputedStyle(n).animationName") == "none"
-    assert find(".atlas-train").evaluate("n => getComputedStyle(n).opacity") == "0"
+    assert find(".atlas-train").count() == 0
     page.emulate_media(reduced_motion="no-preference")
     assert find(".atlas-balloon").evaluate("n => getComputedStyle(n).animationName") != "none"
     shot("atlas-mundos-v2")

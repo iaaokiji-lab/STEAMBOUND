@@ -235,3 +235,20 @@
 #screen-brief .atlas-chart.worlds { background:radial-gradient(ellipse at center,#352b20,#20170f 85%); }
 .atlas-world-decor,.atlas-world-decor * { pointer-events:none; }
 @media(prefers-reduced-motion:reduce) { .atlas-train { opacity:0; } }
+
+/* v0.9.9 — vistas independentes. O mundo usa toda a área da carta; a faixa
+   acessível vira uma linha compacta sobre a margem inferior da moldura. */
+#screen-brief .atlas-layout:has(.worlds) { grid-template-columns:minmax(0,2.5fr) minmax(175px,1fr); max-width:1440px; }
+#screen-brief .atlas-chart.worlds { display:block; }
+#screen-brief .atlas-chart.worlds .atlas-scene { position:absolute; inset:0; width:100%; height:100%; }
+#screen-brief .atlas-chart.worlds .atlas-nodes { position:absolute; inset:auto 0 0; height:auto; padding:2px; gap:2px; background:#20180de8; border-top:1px solid #a67b44; }
+#screen-brief .atlas-chart.worlds .atlas-node { justify-content:center; min-height:44px; gap:1px; }
+#screen-brief .atlas-chart.worlds .atlas-medallion { display:none; }
+#screen-brief .atlas-chart.worlds .atlas-node-label { background:none; color:#f4dfb7; font-size:clamp(10px,1.2vw,13px); }
+#screen-brief .atlas-chart.worlds .atlas-node small { background:none; color:#d4bb90; }
+#screen-brief .atlas-chart:not(.worlds) { background:#39392f; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-medallion { width:30px; height:30px; }
+#screen-brief .atlas-chart:not(.worlds) .atlas-medallion svg { width:20px; height:20px; }
+.regional-train { animation:none; opacity:1; }
+@media(prefers-reduced-motion:reduce) { .regional-train { opacity:1; } }
+@media(max-width:620px) { #screen-brief .atlas-layout:has(.worlds) { grid-template-columns:minmax(0,1.9fr) minmax(175px,1fr); } }

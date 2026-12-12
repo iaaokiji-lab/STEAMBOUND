@@ -159,12 +159,45 @@
       this.storyDone_ = null; this.stopStoryVideo(); SB.Save.markIntroSeen(); cb();
     },
     starsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += ico('star', i < n ? 'on' : ''); return s; },
+    // O centro das rodas é o ponto de apoio em uma única geometria SVG.
+    // Trilhos desenhados por <use> e movimento consultam o mesmo path.
+    syncRegionalRail() {
+      if (this.railFrame) cancelAnimationFrame(this.railFrame);
+      const path = $('regional-rail-route');
+      const train = document.querySelector('.regional-train');
+      if (!path || !train || this.atlasWorlds) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const length = path.getTotalLength();
+      let distance = 65, last = null;
+      const place = () => {
+        const p = path.getPointAtLength(distance);
+        const a = path.getPointAtLength(Math.max(0,distance-2));
+        const b = path.getPointAtLength(Math.min(length,distance+2));
+        const angle = Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+        train.setAttribute('transform', 'translate('+p.x+' '+p.y+') rotate('+angle+')');
+        train.dataset.distance = String(distance);
+      };
+      place();
+      const tick = now => {
+        if (this.atlasWorlds || $('screen-brief').hidden) { this.railFrame = null; return; }
+        if (!document.hidden && !reduced.matches && last !== null) {
+          distance = 65 + (distance-65 + Math.min(now-last,50)*.055) % (length-130);
+          place();
+        }
+        last = now;
+        this.railFrame = requestAnimationFrame(tick);
+      };
+      this.railFrame = requestAnimationFrame(tick);
+    },
+
     // O atlas é apenas uma visão do progresso real; não cria nem altera saves.
     renderAtlas(selected, worlds = false) {
       if (!worlds && this.atlasWorlds) { this.atlasWorlds = false; return this.showBrief(selected); }
       this.atlasWorlds = worlds;
       const chart = $('atlas-chart');
       chart.classList.toggle('worlds', worlds);
+      this.syncRegionalRail();
+
       $('atlas-title').textContent = worlds ? 'Vhaldria' : 'Mundo 1 · Linha de Ferrugem';
       $('atlas-toggle').textContent = worlds ? 'Ver fases' : 'Ver mundos';
       $('atlas-toggle').setAttribute('aria-pressed', String(worlds));

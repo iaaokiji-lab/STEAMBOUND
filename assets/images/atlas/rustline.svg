@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#253339"/><stop offset="1" stop-color="#b18b60"/></linearGradient>
+<linearGradient id="earth" x2="0" y2="1"><stop stop-color="#75634c"/><stop offset="1" stop-color="#302d28"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#789a9a"/><stop offset="1" stop-color="#354c55"/></linearGradient>
+<pattern id="hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V18" stroke="#ccb38b" stroke-opacity=".12" stroke-width="2"/></pattern>
+<g id="factory"><path d="M0 105V32L35 51V24L70 43V14L110 34V105Z" fill="#674735" stroke="#c19c66" stroke-width="3"/><path d="M88 29V-28H106V35" fill="#493d35" stroke="#a5835b" stroke-width="3"/><path d="M87 -28H108" stroke="#d3a568" stroke-width="5"/><path d="M9 66H26V87H9ZM42 66H59V87H42ZM76 66H94V87H76Z" fill="#e8b65d"/><path d="M0 100H110" stroke="#231e1a" stroke-width="8"/></g>
+<g id="warehouse"><path d="M0 72V25L60 -8 120 25V72Z" fill="#6a5040" stroke="#c4a17c" stroke-width="3"/><path d="M-8 26L60 -14 128 26" stroke="#322a28" stroke-width="10" fill="none"/><path d="M44 72V33H76V72" fill="#2a2624"/><path d="M8 38H32V55H8ZM88 38H112V55H88Z" fill="#d8a45c"/></g>
+<g id="tower"><path d="M0 100L17 0H38L56 100M8 60H48M12 36H44M5 82H52M17 0L48 60M38 0L8 60" fill="none" stroke="#c19a6c" stroke-width="5"/><path d="M8 0H48V-20H8Z" fill="#443a35" stroke="#a68967" stroke-width="3"/></g></defs>
+<rect width="1280" height="540" fill="url(#sky)"/>
+<path d="M0 188L75 127 129 155 203 83 261 144 338 104 430 168 501 79 568 137 666 91 740 159 818 64 901 133 976 84 1040 157 1123 80 1220 138 1280 109V540H0Z" fill="#505a53"/>
+<path d="M0 228L88 192 184 214 284 157 361 201 461 155 563 223 657 175 735 212 823 165 920 222 1036 152 1125 205 1280 166V540H0Z" fill="#656250"/>
+<path d="M0 249L180 230 330 254 485 228 630 251 820 224 1010 244 1280 224V540H0Z" fill="url(#earth)"/>
+<path d="M0 249L180 230 330 254 485 228 630 251 820 224 1010 244 1280 224V540H0Z" fill="url(#hatch)"/>
+<g fill="none" stroke="#b09973" opacity=".3" stroke-width="2"><path d="M0 390 Q180 365 310 416T620 393T935 418T1280 390"/><path d="M0 407 Q180 382 310 433T620 410T935 435T1280 407"/><path d="M0 424 Q180 399 310 450T620 427T935 452T1280 424"/><path d="M0 441 Q180 416 310 467T620 444T935 469T1280 441"/><path d="M0 458 Q180 433 310 484T620 461T935 486T1280 458"/><path d="M0 475 Q180 450 310 501T620 478T935 503T1280 475"/><path d="M0 492 Q180 467 310 518T620 495T935 520T1280 492"/><path d="M0 509 Q180 484 310 535T620 512T935 537T1280 509"/><path d="M0 526 Q180 501 310 552T620 529T935 554T1280 526"/></g>
+<path d="M720 170C650 245 790 310 711 385S675 484 774 540H932C820 477 812 439 846 375S803 261 866 171Z" fill="url(#water)" stroke="#9f9d80" stroke-width="5"/>
+<g stroke="#b8cebc" opacity=".3" stroke-width="3" fill="none"><path d="M742 190Q710 252 758 286M796 190Q760 252 804 295M740 420Q718 475 797 520M804 424Q790 467 862 512"/></g>
+<g transform="translate(45 145)"><use href="#factory"/><use href="#factory" x="115" y="25"/><path d="M-15 115H245V132H-15Z" fill="#40352c" stroke="#9c7951"/></g>
+<g transform="translate(376 220)"><use href="#warehouse"/><use href="#warehouse" x="125" y="-12"/><path d="M-20 81H260V94H-20Z" fill="#44382e" stroke="#b79766"/></g>
+<g transform="translate(740 170)"><use href="#tower"/><use href="#tower" x="108"/><path d="M28 4Q80 62 136 4M28 100H136" stroke="#d4ac71" stroke-width="4" fill="none"/></g>
+<g transform="translate(1014 156)"><path d="M-60 110L45 -25 173 110Z" fill="#4b4940" stroke="#9a8a70" stroke-width="4"/><path d="M20 110V58Q55 10 90 58V110Z" fill="#201e1b" stroke="#b48a55" stroke-width="6"/><use href="#tower" x="115" y="15"/><path d="M-45 120H180" stroke="#362f26" stroke-width="12"/></g>
+<g fill="#c4a579" font-family="Georgia,serif" font-size="18" letter-spacing="3" opacity=".85"><text x="38" y="45">LINHA DE FERRUGEM</text><text x="38" y="70" font-size="12">CORREDOR INDUSTRIAL · CARTA FERROVIÁRIA</text></g>
+<rect x="9" y="9" width="1262" height="522" rx="9" fill="none" stroke="#b48b57" stroke-width="3"/>
+</svg>

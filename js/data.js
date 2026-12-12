@@ -4,7 +4,7 @@
   'use strict';
   const SB = (window.SB = window.SB || {});
 
-  SB.VERSION = '0.9.8';
+  SB.VERSION = '0.9.9';
   SB.WORLD = { w: 960, h: 480 };
 
   SB.CONFIG = {
