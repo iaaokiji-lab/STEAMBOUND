@@ -39,7 +39,22 @@ run('node', ['tools/patch-android.js']); // o sync pode regravar arquivos; reapl
 
 step('7/7', 'Compilando o APK ' + variant + ' (Gradle)');
 const androidDir = path.join(root, 'android');
-run(win ? 'gradlew.bat' : './gradlew', [release ? 'assembleRelease' : 'assembleDebug'], androidDir);
+const gradle = win ? 'gradlew.bat' : './gradlew';
+const tasks = [release ? 'assembleRelease' : 'assembleDebug'];
+if (process.env.GITHUB_ACTIONS === 'true' && !win) {
+  // Gradle stops on HTTP 429 instead of consulting the next repository.
+  const result = cp.spawnSync(gradle, tasks, {
+    cwd: androidDir, stdio: ['ignore', 'inherit', 'pipe'], encoding: 'utf8', maxBuffer: 16*1024*1024
+  });
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.status !== 0) {
+    if (!/repo[.]maven[.]apache[.]org[^\n]*Received status code 429/.test(result.stderr || '')) {
+      die(result.error?.message || 'Gradle falhou na compilação ' + variant);
+    }
+    console.warn('Maven Central HTTP 429. Nova tentativa pelo espelho do Google.');
+    run(gradle, ['--init-script', path.join(root,'tools','central-mirror.gradle'), ...tasks], androidDir);
+  }
+} else run(gradle, tasks, androidDir);
 
 const apk = path.join(androidDir, 'app', 'build', 'outputs', 'apk', variant, release ? 'app-release-unsigned.apk' : 'app-debug.apk');
 if (!fs.existsSync(apk)) die('o Gradle terminou, mas o APK não foi encontrado em ' + apk);

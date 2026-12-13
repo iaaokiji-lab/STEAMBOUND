@@ -1,0 +1,10 @@
+// Used only on a rate-limited CI retry. Keep Google Maven and local repos intact.
+gradle.beforeProject { project ->
+    [project.buildscript.repositories, project.repositories].each { repos ->
+        repos.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+            if (repo.url?.host == 'repo.maven.apache.org' && repo.url.path in ['/maven2', '/maven2/']) {
+                repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
+            }
+        }
+    }
+}
