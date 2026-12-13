@@ -219,7 +219,7 @@
       if (this.shake > 0) this.shake = Math.max(0, this.shake - 28 * dt);
       if (this.baseHit > 0) this.baseHit -= dt;
       this.fx.update(dt);
-      if (this.map === SB.WORLD_ONE[3]) this.ambient(dt);
+      if (this.map.routes && !this.ended) this.ambient(dt);
       if (this.ended) return;
       this.waves.update(dt);
       for (const e of this.enemies) e.update(dt);
@@ -234,8 +234,8 @@
       this.ambientT -= dt;
       if (this.ambientT > 0) return;
       this.ambientT = 0.45;
-      for (const c of this.map.scenery.chimneys) this.fx.smoke(c.x, c.y, 6);
-      for (const v of this.map.vents) this.fx.steam(v.x, v.y, 0, -26);
+      // Only the locomotive vents remain in the painted rail sectors.
+      this.fx.steam(this.map.base.x + 28, this.map.base.y - 41, 0, -26);
     }
     checkWaveClears() {
       const w = this.waves;

@@ -1128,3 +1128,11 @@ A regressão no Chrome compara a borda renderizada sob o arco com três pontos d
 **Correções** — A vitória de Ferrugem Alta distingue o abate da passagem do Triturador. Conta e backup limitam a largura dos campos, usam a área visível do teclado e selecionam os códigos gerados em modo de leitura. Há mensagens próprias para falta de rede e indisponibilidade do servidor.
 
 **Em revisão** — Validar em Android físico a seleção dos códigos e a leitura das unidades. Faltam o cenário do Entroncamento, a Metralhadora e o Canhão.
+
+## 31. Versão 0.9.18 — Estrutura da Ponte e Entroncamento da Mina
+
+**Decisão artística** — A pedido do jogador, as cinco torres e os seis inimigos voltam aos desenhos animados em Canvas 2D da 0.9.16. Os cenários continuam pintados. Essa decisão substitui a direção de unidades da seção 30. As pranchas do Diário permanecem iguais.
+
+**Implementado** — A Ponte recebeu pilares, travessas e escoras sob os trilhos e pontos de construção. A galeria subterrânea do Entroncamento recebeu arcos, fundações, duas entradas e a locomotiva. As estruturas são compostas a partir das coordenadas das rotas e ficam em cache. O vapor acompanha a posição da chaminé durante a defesa. A fase 3 conserva sete ondas e alternância automática. A fase 4 conserva oito ondas e duas trocas de portão. Não há migração de progresso.
+
+**Validação em aparelho pendente** — Conferir a leitura das duas galerias quando muitos inimigos se cruzam e os toques no desvio do último setor.

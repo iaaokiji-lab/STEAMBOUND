@@ -21,6 +21,7 @@
       this.valley = document.getElementById('valley');
       this.yard = document.getElementById('yard-art');
       this.kit = document.getElementById('rail-kit');
+      this.junction = document.getElementById('junction-art');
       this.bridge = document.getElementById('bridge-art');
       this.hall = document.getElementById('station-art');
       this.yard.addEventListener('load', () => { this.dirty = true; });
@@ -44,7 +45,7 @@
       const floor = inGame ? document.getElementById('hud-bottom').getBoundingClientRect().top : h;
       const low = inGame ? 44 : 0, high = inGame ? 458 : H;
       // Include the entire arch left of the spawn point in the touch transform.
-      const left = inGame && [SB.MAP,SB.STATION,SB.WORLD_ONE[2]].includes(SB.App.game.map) ? -64 : 0;
+      const left = inGame && SB.WORLD_ONE.includes(SB.App.game.map) ? -64 : 0;
       this.k = Math.min(w / (W-left), Math.max(1, floor - top) / (high - low));
       this.ox = (w - (W+left) * this.k) / 2;
       this.oy = (top + floor - (low + high) * this.k) / 2;
@@ -67,6 +68,47 @@
         c.drawImage(this.yard,555,550,width*1.4,48,start,y-3,width+.4,33);
       }
     }
+    // Steelwork is cached with the scenery. The web and flanges come from
+    // the painted iron pier in the mine, including its riveted splice.
+    trestles(c, ext) {
+      const steel = (a,b,x,y,width) => {
+        const len = Math.hypot(x-a,y-b);
+        c.save();
+        c.translate(a,b);
+        c.rotate(Math.atan2(a-x,y-b));
+        const count = Math.ceil(len / (width*4.5));
+        for(let n=0;n<count;n++)
+          c.drawImage(this.junction,405,182,67,202,-width/2,n*len/count,width,len/count+1);
+        c.restore();
+      };
+      const {yard, corridor} = this.map.routes;
+      const lower = corridor.pts[0][1]+25;
+      const left = corridor.pts[3][0];
+      const end = corridor.pts[1][0];
+      const shaft = yard.pts[1][0];
+      const top = 166;
+      const bottom = Math.max(520,ext.y1+5);
+      // Short braces transfer each deck to its pier. Leave the centre
+      // open so moving enemies remain legible against the ravine.
+      for (const x of [left,shaft,end,868]) {
+        const foot = x===868 ? top : lower;
+        for (const dir of [-1,1]) {
+          if (x!==left || dir===1) steel(x,top+64,x+dir*58,top,13);
+          if(x!==868 && !(x===end && dir===1)) steel(x,lower+56,x+dir*51,lower,17);
+        }
+        steel(x,foot,x,bottom,54);
+        steel(x,top,x,foot+8,32);
+      }
+      steel(0, yard.pts[0][1],0,bottom,60);
+      steel(0,lower,end,lower,22);
+      for (const {x,y} of this.map.slots) {
+        steel(x,top,x,y+10,21);
+        if (x <= end) steel(x,y,x,lower,21);
+        else steel(x,y+29,end,y+83,22);
+        steel(x-32,y+3,x,y+36,10);
+        steel(x+32,y+3,x,y+36,10);
+      }
+    }
     drawHall(c, ext) {
       const w = Math.max(1120,ext.x1-ext.x0+8);
       const x = (ext.x0+ext.x1-w)/2;
@@ -74,12 +116,21 @@
       c.fillRect(x,ext.y0-4,w,ext.y1-ext.y0+8);
       const roof = Math.min(15,ext.y0);
       const bridge = this.map === SB.WORLD_ONE[2];
-      if (bridge) c.drawImage(this.bridge,x,ext.y0-4,w,ext.y1-ext.y0+8);
+      const mine = this.map === SB.WORLD_ONE[3];
+      const supported = bridge || mine;
+      if (supported) {
+        // Align the masonry with the lower rails even on ultrawide screens.
+        const floor = this.map.routes.corridor.pts[0][1]+20;
+        const y = Math.min(10, ext.y0-4);
+        if (mine) c.drawImage(this.junction,x,y,w,(floor-y)*809/580);
+        else c.drawImage(this.bridge,x,y,w,Math.max(540,ext.y1+5)-y);
+        this.trestles(c,ext);
+      }
       else c.drawImage(this.hall,x,roof,w,485-roof);
       c.fillStyle='rgba(6,14,22,.32)';
-      c.fillRect(x,bridge ? ext.y0-4 : roof,w,bridge ? ext.y1-ext.y0+8 : 485-roof);
+      c.fillRect(x,supported ? ext.y0-4 : roof,w,supported ? ext.y1-ext.y0+8 : 485-roof);
       // Brick plinth below the lower freight line.
-      if (!bridge) for(let i=x;i<ext.x1;i+=230) c.drawImage(this.yard,590,596,320,175,i,413,231,126);
+      if (!supported) for(let i=x;i<ext.x1;i+=230) c.drawImage(this.yard,590,596,320,175,i,413,231,126);
       const routes = Object.values(this.map.routes);
       for (const {pts} of routes) {
         for (let i=1; i<pts.length; i++) {
@@ -92,7 +143,7 @@
       this.platform(c,173,ext.x1+5,145);
       for (const {x,y} of this.map.slots) {
         c.save();
-        const depth = bridge ? 26 : Math.min(37, 265-y);
+        const depth = supported ? 26 : Math.min(37, 265-y);
         c.beginPath(); c.moveTo(x-40,y); c.lineTo(x-9,y+depth); c.lineTo(x+9,y+depth); c.lineTo(x+40,y); c.clip();
         c.drawImage(this.yard,586,306,128,60,x-40,y,80,depth);
         c.restore();
@@ -182,7 +233,8 @@
       const artReady = !!game && this.yard.naturalWidth > 0 && this.kit.naturalWidth > 0;
       const useYard = artReady && map === SB.MAP;
       const useHall = artReady && ((map === SB.STATION && this.hall.naturalWidth > 0) ||
-        (map === SB.WORLD_ONE[2] && this.bridge.naturalWidth > 0));
+        (this.junction.naturalWidth > 0 && (map === SB.WORLD_ONE[3] ||
+          (map === SB.WORLD_ONE[2] && this.bridge.naturalWidth > 0))));
       if (this.playing !== !!game || useYard !== this.useYard || useHall !== this.useHall) {
         this.useHall = useHall;
         this.playing = !!game;

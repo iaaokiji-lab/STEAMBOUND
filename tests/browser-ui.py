@@ -461,8 +461,18 @@ def exercise(page, width, height):
       ['condenser','tesla','beacon'].forEach((type,i)=>g.build(i,type));
       g.startWave();
     }""")
-    page.wait_for_function("SB.App.renderer.useHall && document.getElementById('units-art').naturalWidth && SB.App.game.enemies.some(e=>e.d>=70)")
+    page.wait_for_function("SB.App.renderer.useHall && document.getElementById('junction-art').naturalWidth && SB.App.game.enemies.some(e=>e.d>=70)")
     shot("ponte")
+    page.evaluate("""() => {
+      SB.App.levelId=SB.WORLD_ONE[3].id;
+      SB.App.startLevel();
+      const g=SB.App.game;
+      g.econ.scrap=900;
+      ['gatling','cannon','tesla'].forEach((type,i)=>g.build(i,type));
+      g.startWave();
+    }""")
+    page.wait_for_function("SB.App.renderer.useHall && SB.App.renderer.map===SB.WORLD_ONE[3] && SB.App.game.enemies.some(e=>e.d>=70)")
+    shot("entroncamento")
     for killed in [False, True]:
         page.evaluate("""killed => {
           SB.App.levelId=SB.MAP.id;
