@@ -1096,3 +1096,13 @@ O HTML de teste gerado por tools/portable-web.py a partir de www inclui os recur
 - As cinco gravações originais do pacote 0.9.2 foram conferidas por SHA-256. OST 01 no menu, cabine e Atlas, 02 na história, 03 na Oficina, 04 no Diário e 09 no chefe. Controle de música independente e pausa ao sair do aplicativo. A edição HTML portátil contém as músicas e mantém o espaço de salvamento separado do APK.
 
 **Provisório** — A OST 01 também toca no combate comum até a integração da OST 08. Validar em aparelho físico o enquadramento do teclado, o áudio e a leitura da primeira onda. A validação de atualização com a assinatura original e a publicação são etapas separadas.
+
+## 27. Ferrugem Alta — candidato 0.9.14
+
+**Implementado na branch de teste**
+
+- O menu mantém a paisagem do vale. O dirigível geométrico saiu do menu e das batalhas. A camada de trilhos da partida não aparece durante o carregamento do menu.
+- Na primeira defesa, o pátio pintado integra três pisos, paredes, elevadores de corrente, suportes, túnel e gerador. A iluminação do núcleo pulsa em condição normal e muda de cor com até cinco pontos de integridade. Efeitos reduzidos desligam essa pulsação.
+- O enquadramento reserva mais chão abaixo da rota. Foram retirados os emissores de fumaça ambiente sem correspondência na pintura. A simulação, as posições de construção e o salvamento permanecem compatíveis.
+
+**Escopo e validação pendente** — Os outros três setores conservam a arte anterior. O desenho de unidades, a interface e os efeitos de jogo continuam em Canvas. Conferir leitura das unidades e precisão de toque no aparelho físico antes de aprovar a direção visual para os demais setores.

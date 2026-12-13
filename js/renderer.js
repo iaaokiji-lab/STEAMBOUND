@@ -14,6 +14,8 @@
       this.low = false;
       this.maxDpr = 2; // teto de resolução interna; a adaptação automática pode reduzi-lo em aparelhos lentos
       this.valley = document.getElementById('valley');
+      this.yard = document.getElementById('yard-art');
+      this.yard.addEventListener('load', () => { this.dirty = true; });
       this.valley.addEventListener('load', () => { this.dirty = true; });
       this.resize();
     }
@@ -32,7 +34,7 @@
       const inGame = !hud.hidden;
       const top = inGame ? document.getElementById('hud-top').getBoundingClientRect().bottom : 0;
       const floor = inGame ? document.getElementById('hud-bottom').getBoundingClientRect().top : h;
-      const low = inGame ? 48 : 0, high = inGame ? 440 : H;
+      const low = inGame ? 44 : 0, high = inGame ? 458 : H;
       this.k = Math.min(w / W, Math.max(1, floor - top) / (high - low));
       this.ox = (w - W * this.k) / 2;
       this.oy = (top + floor - (low + high) * this.k) / 2;
@@ -42,6 +44,22 @@
     toWorld(cx, cy) { return { x: (cx - this.ox) / this.k, y: (cy - this.oy) / this.k }; }
     toScreen(wx, wy) { return { x: this.ox + wx * this.k, y: this.oy + wy * this.k }; }
 
+    drawYard(c, ext) {
+      // Art pixels aligned to the two chain shafts and three mounting plates.
+      // Only the outer scenery expands on ultrawide devices.
+      const src = [0, 467, 650, 988, 1278, 1510, 2010];
+      const dst = [Math.min(-190,ext.x0-4), 140, 250, 480, 690, 820, Math.max(1175,ext.x1+4)];
+      c.fillStyle = '#241c19';
+      c.fillRect(ext.x0-4,ext.y0-4,ext.x1-ext.x0+8,ext.y1-ext.y0+8);
+      const pixel = 1/(this.dpr*this.k);
+      for (let i=0; i<src.length-1; i++) {
+        c.drawImage(this.yard,src[i],0,src[i+1]-src[i],this.yard.naturalHeight,
+          dst[i],-9,dst[i+1]-dst[i]+pixel,563);
+      }
+      // Dim the masonry slightly behind moving units.
+      c.fillStyle = 'rgba(13,21,31,.21)';
+      c.fillRect(ext.x0-4,ext.y0-4,ext.x1-ext.x0+8,ext.y1-ext.y0+8);
+    }
     rebuild() {
       const d = this.dpr, k = this.k;
       const ext = { x0: -this.ox / k, x1: (this.cssW - this.ox) / k, y0: -this.oy / k, y1: (this.cssH - this.oy) / k };
@@ -52,7 +70,11 @@
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
         c.setTransform(d * k, 0, 0, d * k, d * this.ox, d * this.oy);
         const painted = this.map === SB.MAP && this.valley.naturalWidth > 0;
-        if (painted && cv === this.far) {
+        if (this.useYard) {
+          if (cv === this.far) this.drawYard(c, ext);
+        } else if (!this.playing && cv === this.near) {
+          continue;
+        } else if (painted && cv === this.far) {
           const w = ext.x1 - ext.x0 + 8, h = ext.y1 - ext.y0 + 8;
           const scale = Math.max(w / this.valley.naturalWidth, h / this.valley.naturalHeight);
           const iw = this.valley.naturalWidth * scale, ih = this.valley.naturalHeight * scale;
@@ -73,6 +95,12 @@
     }
     background(time, game, shake) {
       const map = game ? game.map : SB.MAP;
+      const useYard = !!game && map === SB.MAP && this.yard.naturalWidth > 0;
+      if (this.playing !== !!game || useYard !== this.useYard) {
+        this.playing = !!game;
+        this.useYard = useYard;
+        this.dirty = true;
+      }
       if (this.map !== map) { this.map = map; this.dirty = true; }
       if (this.dirty) this.rebuild();
       const ctx = this.ctx, d = this.dpr, k = this.k;
@@ -83,8 +111,22 @@
       ctx.drawImage(this.far, px, py);
       this.world(sx, sy);
       const painted = map === SB.MAP && this.valley.naturalWidth > 0;
+      if (this.useYard) {
+        if (!this.low) {
+          const glow = ctx.createRadialGradient(897,95,1,897,95,42);
+          glow.addColorStop(0,game.integrity <= 5 ? '#ff5019' : '#56ffff');
+          glow.addColorStop(1,'transparent');
+          ctx.save();
+          ctx.globalAlpha = .32 + .17*Math.sin(time*3);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = glow;
+          ctx.fillRect(855,53,84,84);
+          ctx.restore();
+        }
+        return { sx, sy };
+      }
       SB.Scene.drawFarDynamic(ctx, time, this.ext, this.low, map, painted);
-      if (!game && painted) return { sx, sy };
+      if (!game) return { sx, sy };
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(this.near, px, py);
       this.world(sx, sy);
@@ -132,7 +174,10 @@
         ctx.strokeStyle = hot ? 'rgba(255,214,110,' + (0.65 + pulse * 0.35) + ')' : 'rgba(255,214,110,0.4)';
         ctx.lineWidth = hot ? 2.6 : 1.8;
         ctx.beginPath();
-        for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * 25, Math.sin(a) * 6.5 - 1); }
+        if (this.useYard) {
+          ctx.ellipse(0,-2,41,7,0,0,TAU);
+          if (!hot) ctx.strokeStyle = 'transparent';
+        } else for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * 25, Math.sin(a) * 6.5 - 1); }
         ctx.closePath(); ctx.stroke();
         if (hot) { ctx.fillStyle = 'rgba(255,214,110,' + (0.12 + pulse * 0.1) + ')'; ctx.fill(); }
         const by = -20 + Math.sin(time * 3 + s.id) * 2;

@@ -19,7 +19,7 @@
       $('leave-command').onclick = () => SB.App.toMenu();
       $('menu-full').onclick = () => $('set-fullscreen').click();
       document.addEventListener('fullscreenchange', () => {
-        $('menu-full').textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+        $('menu-full').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
       });
       const fitKeyboard = () => {
         const v = window.visualViewport;

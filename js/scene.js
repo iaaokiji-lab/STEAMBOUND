@@ -235,16 +235,6 @@
       }
     }
     ctx.restore();
-    if(low||n===3)return;
-    const ax = ((time * 8 + 300) % (ext.x1 - ext.x0 + 520)) + ext.x0 - 260, ay = 92 + Math.sin(time * 0.5) * 6;
-    ctx.save(); ctx.translate(ax, ay);
-    S.ell(ctx, 0, 0, 62, 20, '#1b2b33'); S.ell(ctx, -8, -5, 46, 7, 'rgba(120,160,170,0.22)');
-    ctx.fillStyle = '#12202a'; ctx.beginPath(); ctx.moveTo(-58, 0); ctx.lineTo(-76, -16); ctx.lineTo(-70, 8); ctx.fill();
-    S.fillRR(ctx, -16, 18, 32, 10, 3, '#3a2a1a', '#0b0a08');
-    ctx.strokeStyle = '#0d1418'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-10, 17); ctx.lineTo(-8, 19); ctx.moveTo(10, 17); ctx.lineTo(8, 19); ctx.stroke();
-    const pa = time * 30; ctx.strokeStyle = '#8a989c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-78, Math.sin(pa) * 9); ctx.lineTo(-78, -Math.sin(pa) * 9); ctx.stroke();
-    S.circ(ctx, 52, 4, 2, Math.sin(time * 4) > 0 ? '#ff5a3c' : '#401a14');
-    ctx.restore();
   }
 
   function track(ctx, path, color, width) {

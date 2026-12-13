@@ -258,6 +258,13 @@ def exercise(page, width, height):
     assert_atlas_layout(page)
     shot("atlas")
     tap("#brief-start")
+    page.wait_for_function("SB.App.renderer.useYard && !SB.App.renderer.dirty")
+    assert page.evaluate("""() => {
+      const r = SB.App.renderer;
+      return r.toScreen(820,430).y < document.querySelector('#hud-bottom').getBoundingClientRect().top &&
+             r.toScreen(890,85).y > document.querySelector('#hud-top').getBoundingClientRect().bottom;
+    }""")
+    shot("ferrugem")
     page.evaluate("window.finishRead()")
     page.wait_for_function("!document.querySelector('#cloud-fields').disabled")
     assert page.evaluate("SB.Save.profiles.entries.length") == 0
@@ -272,6 +279,7 @@ def exercise(page, width, height):
     tap('[data-act="close"]')
     tap("#btn-wave")
     page.wait_for_function("SB.App.game.enemies.length > 0")
+    shot("primeira-onda")
     tap("#btn-speed")
     tap("#btn-pause")
     tap("#pause-menu")
