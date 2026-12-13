@@ -34,6 +34,10 @@ def script(match):
         js = js.replace("fetch('assets/audio/sfx/' + group + '_0' + i + '.ogg')",
                         "fetch(samples[group + '_0' + i])")
         js = "const samples=" + collection("assets/audio/sfx/*.ogg") + ";\n" + js
+    elif match[1] == "js/music.js":
+        music = {p.name: data(p.relative_to(SRC)) for p in sorted(SRC.glob("assets/audio/music/*.mp3"))}
+        js = js.replace("'assets/audio/music/' + file", "recordings[file]")
+        js = "const recordings=" + json.dumps(music) + ";\n" + js
     elif match[1] == "js/diary.js":
         js = js.replace("ASSET+model.art+'.webp'", "illustrations[model.art]")
         js = "const illustrations=" + collection("assets/images/diary/*.webp") + ";\n" + js

@@ -30,7 +30,7 @@
       syncAtlasMotion();
       $('result-next').onclick = () => { const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1]; SB.App.toMenu(); if (next) this.showBrief(next.id); };
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
-      $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.startLevel(false); });
+      $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.requestDefense(); });
       $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
       $('btn-wave').addEventListener('click', () => SB.App.startWave());
       $('btn-speed').addEventListener('click', () => SB.App.cycleSpeed());
@@ -55,11 +55,13 @@
       if (name !== 'story' && this.storyVideo) { this.stopStoryVideo(); this.storyDone_ = null; }
       if (name !== 'profiles' && !$('screen-profiles').hidden) SB.CloudUI.leave();
       for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
+      if (name === 'workshop') $('screen-workshop').querySelector('.scroll').scrollTop = 0;
       $('hud').inert = name !== null;
       if (name === 'brief') this.syncRegionalRail();
       else { this.stopRegionalRail(); SB.Command.resetZoom(); }
     },
-    showHud(on) { $('hud').hidden = !on; if (!on) { $('tower-panel').hidden = true; $('hud-hint').hidden = true; } },
+    showHud(on) { const changed = $('hud').hidden === on; $('hud').hidden = !on;
+      if (changed) SB.App.renderer.resize(); if (!on) { $('tower-panel').hidden = true; $('hud-hint').hidden = true; } },
     go(name) {
       SB.Audio.play('click');
       if (name === 'menu') { if (!SB.Command.back()) SB.App.toMenu(); return; }
@@ -398,6 +400,11 @@
       const vol = $('set-volume');
       vol.addEventListener('input', () => { SB.Audio.setVolume(vol.value / 100); $('set-volume-val').textContent = vol.value + '%'; });
       vol.addEventListener('change', () => { SB.Save.setSetting('volume', vol.value / 100); SB.Audio.play('click'); });
+      $('set-music').onclick = () => {
+        SB.Save.setSetting('music', !SB.Save.data.settings.music);
+        SB.Music.sync();
+        this.renderSettings();
+      };
       $('set-mute').addEventListener('click', () => { const m = !SB.Save.data.settings.muted; SB.Save.setSetting('muted', m); SB.Audio.setMuted(m); this.renderSettings(); });
       $('set-quality').addEventListener('click', () => { const q = SB.Save.data.settings.quality === 'high' ? 'low' : 'high'; SB.Save.setSetting('quality', q); SB.App.applyQuality(); this.renderSettings(); });
       $('set-fullscreen').addEventListener('click', () => {
@@ -413,6 +420,8 @@
     renderSettings() {
       const s = SB.Save.data.settings;
       $('set-volume').value = Math.round(s.volume * 100); $('set-volume-val').textContent = Math.round(s.volume * 100) + '%';
+      $('set-music').textContent = s.music ? 'Ligada' : 'Desligada';
+      $('set-music').setAttribute('aria-pressed',String(s.music));
       $('set-mute').textContent = s.muted ? 'Som desligado' : 'Som ligado';
       $('set-quality').textContent = s.quality === 'high' ? 'Completos' : 'Reduzidos';
       if (SB.Native && SB.Native.isNative) { $('native-status').hidden = false; $('native-status-text').textContent = SB.Native.describe(); }
@@ -533,7 +542,7 @@
       if (w.allStarted) { label = 'Última onda'; dis = true; }
       else if (!game.canStartWave()) { label = 'Onda ' + w.next + '…'; dis = true; }
       else if (game.state === 'ready') label = 'Iniciar onda 1';
-      else label = 'Próxima onda ' + (w.next + 1);
+      else label = (game.enemiesLeft ? 'Antecipar ' : 'Próxima onda ') + (w.next + 1);
       if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = label; wb.disabled = dis || SB.App.paused; }
       const sp = SB.App.speedLabel(); set('speed', 'btn-speed-label', sp);
       for (const id of this.availableTowers) {

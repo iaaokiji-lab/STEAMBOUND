@@ -103,6 +103,9 @@ def exercise(page, width, height):
     page.wait_for_function("document.querySelector('#diary-page img')?.naturalWidth > 0")
     assert "condenser.webp" in find("#diary-page img").get_attribute("src")
     shot("diario")
+    tap("#diary-page .diary-art")
+    expect(find("#plate")).to_be_visible()
+    tap("#plate button")
     assert page.evaluate("""() => {
       document.querySelector('#diary-next').click();
       return document.querySelectorAll('.diary-turn .diary-sheet').length === 1 &&
@@ -278,6 +281,17 @@ def exercise(page, width, height):
     assert find("#modal").is_hidden() and page.evaluate("SB.App.paused")
     tap("#pause-menu")
     tap("#modal-ok")
+    previous = page.evaluate("JSON.stringify(SB.Save.data.run)")
+    tap("#btn-command")
+    tap("#command-atlas")
+    expect(find("#screen-brief")).to_be_visible()
+    expect(find("#modal")).to_be_hidden()
+    tap("#brief-start")
+    expect(find("#modal-title")).to_have_text("Substituir partida?")
+    tap("#modal-cancel")
+    assert page.evaluate("JSON.stringify(SB.Save.data.run)") == previous
+    tap('.brief-actions [data-go="menu"]')
+    tap("#leave-command")
     tap("#btn-continue")
     assert page.evaluate("SB.App.game.towers.length === 1 && SB.App.game.wave === 0")
     tap("#btn-pause")
@@ -361,6 +375,7 @@ def exercise(page, width, height):
     tap("#tower-bar button:last-child")
     assert page.evaluate("SB.UI.armed") == "beacon"
     expect(find("#btn-pause")).to_be_in_viewport()
+    assert page.evaluate("SB.App.renderer.toScreen(0,400).y + 15 < document.getElementById('hud-bottom').getBoundingClientRect().top")
     shot("combate")
     page.set_viewport_size({"width": height, "height": width})
     expect(find("#orient")).to_be_visible()
@@ -437,9 +452,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticFiles, direct
         page.locator("#btn-command").tap()
         page.wait_for_function("document.querySelector('.cab-view img').naturalWidth > 0")
         page.locator("#command-atlas").tap()
+        page.wait_for_function("SB.Music.playing && SB.Music.current === 'menu'")
+        page.locator("#brief-start").tap()
         page.wait_for_function("SB.UI.storyVideo?.currentTime > 0")
         page.locator("#story-skip").tap()
-        page.locator("#brief-start").tap()
+        page.wait_for_function("SB.Music.playing && SB.Music.current === 'battle'")
         expect(page.locator("#btn-wave")).to_be_visible()
         page.locator("#btn-wave").tap()
         page.wait_for_function("SB.App.game.wave === 1")

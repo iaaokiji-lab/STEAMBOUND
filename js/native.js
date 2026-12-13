@@ -90,6 +90,7 @@
     },
     decideBack() {
       const App = SB.App, UI = SB.UI, el = (id) => document.getElementById(id);
+      if (el('plate')?.open) { el('plate').close(); return 'plate'; }
       if (!el('modal').hidden) { UI.closeModal(false); return 'modal'; }
       if (App.state === 'playing') {
         const g = App.game;

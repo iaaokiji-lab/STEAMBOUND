@@ -22,7 +22,10 @@
   <link rel="stylesheet" href="css/command.css">
 </head>
 <body>
+<dialog id="plate" aria-label="Ilustração ampliada"><img alt=""><button class="btn dark small">Fechar ×</button></dialog>
 <div id="app">
+  <button id="save-warning" role="alert" hidden>Progresso só nesta sessão · Tentar salvar</button>
+  <img id="valley" src="assets/images/ferrugem.webp" hidden alt="">
   <canvas id="stage"></canvas>
 
   <!-- MENU INICIAL -->
@@ -31,6 +34,7 @@
       <div class="logo">
         <svg class="logo-gear" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
         <h1 class="title">STEAMBOUND</h1>
+        <button id="menu-full" aria-label="Alternar tela cheia">⛶ Tela cheia</button>
         <p class="tagline">Defenda Vhaldria. Domine o Éter.</p>
       </div>
       <nav class="menu-buttons">
@@ -57,7 +61,7 @@
     <div class="cab-panel">
       <div id="command-home">
         <h3>Linha de Ferrugem</h3>
-        <div id="cab-track" aria-hidden="true"></div>
+        <div id="cab-track" role="group" aria-label="Setores da Linha de Ferrugem"></div>
         <p id="cab-progress"></p>
         <button class="btn" id="command-atlas">Abrir Atlas</button>
         <div class="cab-pair">
@@ -70,7 +74,7 @@
       <form id="engineer-form" hidden>
         <h3>Ficha de comando</h3>
         <label for="engineer-name">Nome</label>
-        <input id="engineer-name" required maxlength="24" autocomplete="off" placeholder="Seu nome">
+        <input enterkeyhint="done" id="engineer-name" required maxlength="24" autocomplete="off" placeholder="Seu nome">
         <label for="engineer-gender">Gênero</label>
         <select id="engineer-gender">
           <option value="unspecified">Não informado</option>
@@ -253,6 +257,7 @@
       </header>
       <div class="scroll">
         <div class="setting"><label for="set-volume">Volume</label><input id="set-volume" type="range" min="0" max="100" step="5"><span id="set-volume-val" class="chip"></span></div>
+        <div class="setting"><label for="set-music">Música</label><button id="set-music" class="btn dark small"></button></div>
         <div class="setting"><label>Som</label><button id="set-mute" class="btn dark small"></button></div>
         <div class="setting"><label>Efeitos visuais</label><button id="set-quality" class="btn dark small"></button></div>
         <div class="setting" id="native-status" hidden><label>Integração</label><span class="chip" id="native-status-text"></span></div>
@@ -412,6 +417,7 @@
 <script src="js/native.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/cloud-ui.js"></script>
+<script src="js/music.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -21,7 +21,7 @@
 .cab-panel h3 { text-align:center; font-size:clamp(17px,2.1vw,28px); }
 #command-home,#engineer-form { margin:auto 0; display:grid; gap:clamp(6px,2vh,22px); }
 #cab-track { display:flex; justify-content:space-between; background:linear-gradient(transparent 46%,#a67940 46% 54%,transparent 54%); }
-#cab-track i { border:1px solid var(--brass); background:#20150b; color:#efcf9d; width:clamp(22px,5vh,36px); aspect-ratio:1; display:grid; place-items:center; border-radius:50%; font:bold 13px var(--serif); }
+#cab-track button { padding:0; position:relative; border:1px solid var(--brass); background:#20150b; color:#efcf9d; width:clamp(22px,5vh,36px); aspect-ratio:1; display:grid; place-items:center; border-radius:50%; font:bold 13px var(--serif); }
 #cab-track .active { background:#16463e; color:#acffdf; border-color:#79efc2; }
 #cab-progress { color:#f4d6a0; margin:0 0 .4em; text-align:center; font-size:clamp(12px,1.15vw,16px); }
 .cab-pair { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
@@ -78,3 +78,51 @@
   background-size:22px 22px;
 }
 #screen-command .btn,#btn-command { min-height:44px; }
+
+/* A cabine permanece utilizável acima do teclado em paisagem. */
+#screen-command.typing {
+  top:var(--visible-y); height:var(--visible-h); bottom:auto;
+  grid-template-columns:minmax(0,1fr);
+}
+.typing .cab-view,.typing #engineer-form h3 {display:none}
+.typing .cab-panel {padding:4px max(10px,var(--sr)) 4px max(10px,var(--sl));border:0}
+.typing #engineer-form {grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(158px,.85fr);gap:2px 9px;align-items:center}
+.typing #engineer-form label {grid-row:1}
+.typing #engineer-form input,.typing #engineer-form select,.typing #engineer-form .cab-pair {grid-row:2}
+#cab-track button:not(:disabled) {cursor:pointer;border-color:#ffd782;color:#fff1ba;box-shadow:0 0 9px #ffb53c66}
+#cab-track button:disabled {color:#b89e7c;border-color:#79654c}
+#cab-track button::after {content:'';position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:44px;height:44px}
+#save-warning {position:fixed;z-index:61;top:calc(var(--st) + 3px);left:50%;transform:translateX(-50%);padding:7px 12px;border:1px solid #e9b474;border-radius:8px;background:#59261b;color:#fff1cb;font:700 12px var(--sans)}
+#app:has(#hud:not([hidden])) #save-warning {top:calc(var(--st) + 39px)}
+#app:has(#modal:not([hidden])) #save-warning {visibility:hidden}
+#menu-full {cursor:pointer;position:absolute;top:calc(100% + 15px);left:0;font:600 13px var(--sans);padding:0 12px;min-height:44px;background:#120e0bd9;color:#ffe4ac;border:1px solid #ab814a;border-radius:7px}
+.native #menu-full {display:none}
+#screen-menu {background:linear-gradient(90deg,#0b0d1091,#16100b22 52%,#100a05a6)}
+#screen-menu .title {filter:drop-shadow(0 3px 0 #170d07) drop-shadow(0 0 6px #120900)}
+#screen-menu .tagline {color:#b3eff8;text-shadow:1px 1px 3px #000}
+#screen-menu .menu-buttons {background:#19100bd9;border:1px solid #b88a4e;box-shadow:0 10px 26px #0f09089c,inset 0 0 0 3px #301d12;border-radius:14px;padding:clamp(7px,1.6vh,16px)}
+#screen-menu .version {right:auto;left:calc(var(--sl) + 12px);color:white;text-shadow:1px 1px 2px #000}
+@media(max-height:320px) {
+  #screen-menu .menu-buttons,#screen-menu .menu-grid {gap:4px}
+  #screen-menu .menu-buttons {padding:5px}
+  #screen-menu .btn {padding-block:3px}
+  #screen-menu {padding-block:3px}
+  #screen-command .cab-panel {padding-block:4px}
+  #command-home {gap:3px}
+  #edit-engineer {padding:2px}
+  #cab-progress {margin:0}
+}
+@media(max-height:400px) {
+  #screen-brief {padding:calc(3px + var(--st)) calc(5px + var(--sr)) calc(3px + var(--sb)) calc(5px + var(--sl))}
+  #screen-brief .atlas-map {padding:3px;gap:2px}
+  #screen-brief .atlas-layout {gap:5px}
+  #screen-brief .atlas-footer {padding-inline:4px}
+  #screen-brief .atlas-chart:not(.worlds) .atlas-nodes {padding:1px 2px}
+  #screen-brief .atlas-head {padding-inline:3px}
+}
+@media(min-width:550px) {
+  #screen-workshop .list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #screen-workshop .entry:last-child:nth-child(odd) {grid-column:1/-1}
+  #screen-workshop #ws-upgrades .entry:last-child .entry-body {position:relative;padding-right:123px}
+  #ws-upgrades .entry:last-child .btn {position:absolute;right:0;top:50%;transform:translateY(-50%)}
+}

@@ -68,3 +68,10 @@
 .tp-btn .sb-action-label { justify-content:center; }
 #tower-bar { min-width: 0; overflow-x: auto; touch-action: pan-x; }
 #tower-bar .tcard, #ctrl-bar { flex-shrink: 0; }
+
+/* O fade genérico também anima transform e deslocava o aviso. */
+#hud-hint {animation:hint-in .24s ease}
+@keyframes hint-in {from{opacity:0}to{opacity:1}}
+#hud-bottom {background:linear-gradient(#261b14f7,#100c09);box-shadow:0 -2px 9px #0d0b0b66}
+#hud-top {background:linear-gradient(#100c09,#251a12eb)}
+#tower-bar .tcard.poor {filter:grayscale(.35) brightness(.9)}

@@ -13,6 +13,8 @@
       this.near = document.createElement('canvas');
       this.low = false;
       this.maxDpr = 2; // teto de resolução interna; a adaptação automática pode reduzi-lo em aparelhos lentos
+      this.valley = document.getElementById('valley');
+      this.valley.addEventListener('load', () => { this.dirty = true; });
       this.resize();
     }
     /** ajusta a resolução interna ao tamanho disponível (limite de DPR e de pixels) */
@@ -24,8 +26,16 @@
       this.cssW = w; this.cssH = h; this.dpr = d;
       this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d);
       this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
-      this.k = Math.min(w / W, h / H);
-      this.ox = (w - W * this.k) / 2; this.oy = (h - H * this.k) / 2;
+      // Fit the playable strip between the actual control bars. The same
+      // transform drives rendering, pointer picking and the tower panel.
+      const hud = document.getElementById('hud');
+      const inGame = !hud.hidden;
+      const top = inGame ? document.getElementById('hud-top').getBoundingClientRect().bottom : 0;
+      const floor = inGame ? document.getElementById('hud-bottom').getBoundingClientRect().top : h;
+      const low = inGame ? 48 : 0, high = inGame ? 440 : H;
+      this.k = Math.min(w / W, Math.max(1, floor - top) / (high - low));
+      this.ox = (w - W * this.k) / 2;
+      this.oy = (top + floor - (low + high) * this.k) / 2;
       this.dirty = true;
     }
     setMaxDpr(v) { if (v !== this.maxDpr) { this.maxDpr = v; this.resize(); } }
@@ -41,7 +51,19 @@
         const c = cv.getContext('2d');
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
         c.setTransform(d * k, 0, 0, d * k, d * this.ox, d * this.oy);
-        fn(c, ext, this.map);
+        const painted = this.map === SB.MAP && this.valley.naturalWidth > 0;
+        if (painted && cv === this.far) {
+          const w = ext.x1 - ext.x0 + 8, h = ext.y1 - ext.y0 + 8;
+          const scale = Math.max(w / this.valley.naturalWidth, h / this.valley.naturalHeight);
+          const iw = this.valley.naturalWidth * scale, ih = this.valley.naturalHeight * scale;
+          c.drawImage(this.valley, (ext.x0+ext.x1-iw)/2, (ext.y0+ext.y1-ih)/2, iw, ih);
+          const shade = c.createLinearGradient(0, ext.y0, 0, ext.y1);
+          shade.addColorStop(0,'#100e180c');
+          shade.addColorStop(.38,'#09142368');
+          shade.addColorStop(1,'#08162696');
+          c.fillStyle = shade;
+          c.fillRect(ext.x0-4,ext.y0-4,w,h);
+        } else fn(c, ext, this.map, painted);
       }
       this.dirty = false;
     }
@@ -60,7 +82,9 @@
       const px = Math.round(sx * k * d), py = Math.round(sy * k * d);
       ctx.drawImage(this.far, px, py);
       this.world(sx, sy);
-      SB.Scene.drawFarDynamic(ctx, time, this.ext, this.low, map);
+      const painted = map === SB.MAP && this.valley.naturalWidth > 0;
+      SB.Scene.drawFarDynamic(ctx, time, this.ext, this.low, map, painted);
+      if (!game && painted) return { sx, sy };
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(this.near, px, py);
       this.world(sx, sy);
@@ -71,7 +95,7 @@
     /** cena do menu: cenário + fumaça */
     drawMenu(time, fx) {
       this.background(time, null, 0);
-      this.drawFX(fx);
+      if (!this.valley.naturalWidth) this.drawFX(fx);
     }
 
     /** quadro da partida. ui = { armed, hint } */
@@ -82,16 +106,17 @@
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
       for (const t of towers) S.drawTower(ctx, t, time);
       this.drawRange(game, ui);
+      const scale = e => e.type === 'boss' ? 1 : Math.min(1.32, Math.max(1.08, .82 / this.k));
       const ground = [], air = [];
       for (const e of game.enemies) (e.flying ? air : ground).push(e);
       ground.sort((a, b) => a.y - b.y);
-      for (const e of ground) S.drawEnemy(ctx, e, Math.min(1, e.d / 45));
+      for (const e of ground) S.drawEnemy(ctx, e, Math.min(1, e.d / 45), scale(e));
       this.drawProjectiles(game);
-      for (const e of air) S.drawEnemy(ctx, e, 1);
+      for (const e of air) S.drawEnemy(ctx, e, 1, scale(e));
       for (const e of game.enemies) {
         if (e.type === 'boss') continue;
         const sel = game.selectedEnemy === e.id;
-        if (sel || e.showBar > 0 || e.hp < e.maxHp) S.drawBar(ctx, e, sel);
+        if (sel || e.showBar > 0 || e.hp < e.maxHp) S.drawBar(ctx, e, sel, scale(e));
       }
       this.drawFX(game.fx);
       this.drawBossBar(game);

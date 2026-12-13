@@ -1082,3 +1082,17 @@ ZIP recebido na branch, extraído com CRC32 verificado em todos os 17 itens (16 
 Simulação a 1× sem espera humana entre ondas, limitada a planos vitoriosos dos testes. Ferrugem Alta levou 554–589 s nos três planos vencedores de tests/balance-bot.js. A Estação levou 245 s no pátio e 312 s no corredor em tests/station.js. A Ponte levou 317–329 s e o Entroncamento 382–388 s com as três composições de tests/world-one.js. O plano de defesa mostra estimativas arredondadas. A primeira fase excede a meta típica de 3–5 minutos da etapa 1. Avaliar duração e curva inicial na etapa 5 sem alterar as ondas nesta entrega.
 
 O HTML de teste gerado por tools/portable-web.py a partir de www inclui os recursos locais e usa armazenamento separado. A suíte Chrome abre o arquivo offline, passa pela cabine e pela abertura e inicia a primeira onda. O pacote web não atualiza instalações Android.
+
+## 26. Candidato 0.9.13 • revisão do teste em celular
+
+**Escopo aprovado** — Corrigir o fluxo de defesa e de salvamento, adaptar o jogo ao celular em paisagem, aproximar o campo de batalha da cabine e recuperar a trilha musical. A entrevista de design continua pausada.
+
+**Implementado no candidato**
+
+- A cabine permite consultar o Atlas e tocar nos setores disponíveis da linha. Só iniciar outra defesa exige confirmação de substituição. Cancelar preserva a partida. Em Ferrugem Alta, antecipar a onda continua opcional.
+- Quando o armazenamento recusa uma escrita, o jogo mantém os dados pendentes por perfil na sessão e mostra uma opção de tentar de novo. Antes de fechar, é possível copiar o backup em Configurações → Gerenciar perfis. O ponto de retomada continua sendo o último intervalo sem inimigos.
+- A câmera usa o espaço entre as barras e a mesma transformação para toque e desenho. Inimigos comuns aparecem maiores. A pintura de Ferrugem Alta serve ao menu e ao primeiro setor, com partículas em Canvas e cenário procedural de reserva. As outras três instalações preservam seus cenários. Nenhuma mudança de custos, dano, alcance ou ondas.
+- A ficha se reorganiza quando o teclado reduz a área visível. O menu web tem atalho de tela cheia. Toque na prancha do Diário para ampliar. A Oficina abre no topo. O zoom regional reserva margem superior para a mina.
+- As cinco gravações originais do pacote 0.9.2 foram conferidas por SHA-256. OST 01 no menu, cabine e Atlas, 02 na história, 03 na Oficina, 04 no Diário e 09 no chefe. Controle de música independente e pausa ao sair do aplicativo. A edição HTML portátil contém as músicas e mantém o espaço de salvamento separado do APK.
+
+**Provisório** — A OST 01 também toca no combate comum até a integração da OST 08. Validar em aparelho físico o enquadramento do teclado, o áudio e a leitura da primeira onda. A validação de atualização com a assinatura original e a publicação são etapas separadas.

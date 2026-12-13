@@ -1,8 +1,15 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.9.12';
+const CACHE_VERSION = 'steambound-v0.9.13';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
 const CACHE = CACHE_PREFIX + CACHE_VERSION + '-campaign-atlas';
 const FILES = [
+  'assets/images/ferrugem.webp', 'js/music.js',
+  'assets/audio/music/01-last-engine.mp3',
+  'assets/audio/music/02-great-silence.mp3',
+  'assets/audio/music/03-engineers-workshop.mp3',
+  'assets/audio/music/04-engineers-journal.mp3',
+  'assets/audio/music/09-the-crusher.mp3',
+
   'assets/images/command.webp', 'js/command.js', 'css/command.css',
   'assets/audio/sfx/gatling_01.ogg',
   'assets/audio/sfx/gatling_02.ogg',
@@ -56,6 +63,22 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  // Chromium solicita intervalos de bytes para MP3, inclusive offline.
+  if (request.headers.has('range') && request.url.endsWith('.mp3')) {
+    event.respondWith((async () => {
+      const match = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('range'));
+      const cached = await (await caches.open(CACHE)).match(request.url);
+      if (!cached || !match) return fetch(request);
+      const body = await cached.blob(), first = Number(match[1]);
+      const last = Math.min(body.size - 1, match[2] ? Number(match[2]) : body.size - 1);
+      if (first > last) return new Response(null, {status:416, headers:{'Content-Range':'bytes */'+body.size}});
+      return new Response(body.slice(first, last + 1), {status:206, headers:{
+        'Content-Type':'audio/mpeg', 'Content-Length':String(last-first+1),
+        'Accept-Ranges':'bytes', 'Content-Range':'bytes '+first+'-'+last+'/'+body.size
+      }});
+    })());
+    return;
+  }
   if (request.headers.has('range') || new URL(request.url).pathname.endsWith('/cinematic-intro.mp4')) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

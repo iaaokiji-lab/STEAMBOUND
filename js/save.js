@@ -38,7 +38,7 @@
       v: VERSION, gears: 0, engineer: null,
       workshop: { scrap: 0, integrity: 0, damage: 0 },
       levels: {},
-      settings: { volume: 0.7, muted: false, quality: 'high' },
+      settings: { volume: 0.7, muted: false, music: true, quality: 'high' },
       seen: { intro: false, enemies: {} },
       run: null
     };
@@ -111,6 +111,7 @@
     const s = raw.settings || {};
     d.settings.volume = num(s.volume, 0, 1, 0.7);
     d.settings.muted = !!s.muted;
+    d.settings.music = s.music !== false;
     d.settings.quality = s.quality === 'low' ? 'low' : 'high';
     const seen = raw.seen || {};
     d.seen.intro = !!seen.intro;
@@ -121,7 +122,13 @@
     return d;
   }
 
+  // Preserve pending writes per profile even if the browser still returns stale data.
+  const pending = new Map();
+  function status() {
+    SB.Save.onStorageChange?.(pending.has(progressKey()));
+  }
   function read() {
+    if (pending.has(progressKey())) return JSON.parse(pending.get(progressKey()));
     try {
       const txt = window.localStorage.getItem(progressKey());
       if (txt == null) return null;
@@ -135,13 +142,21 @@
   }
 
   function write(data) {
-    memoryStore = JSON.parse(JSON.stringify(data));
-    try { window.localStorage.setItem(progressKey(), JSON.stringify(data)); } catch (e) { /* modo privado/cheio */ }
+    const key = progressKey(), json = JSON.stringify(data);
+    memoryStore = JSON.parse(json);
+    try {
+      window.localStorage.setItem(key, json);
+      pending.delete(key);
+    } catch (_) {
+      pending.set(key, json);
+    }
+    status();
+    return !pending.has(key);
   }
 
   SB.Save = {
     data: defaults(),
-    load() { loadProfiles(); this.data = validate(read()); return this.data; },
+    load() { loadProfiles(); this.data = validate(read()); status(); return this.data; },
     get profiles() { return profiles; },
     createProfile(rawName, backup) {
       const name = rawName.trim();
@@ -152,12 +167,12 @@
       const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
       window.localStorage.setItem(KEY + '.profile.' + id, JSON.stringify(data));
       persistProfiles({ active: id, entries: [...profiles.entries, { id, name }] });
-      this.data = validate(data);
+      this.data = validate(data); status();
     },
     selectProfile(id) {
       if (id && !profiles.entries.some(p => p.id === id)) throw new Error('Perfil desconhecido.');
       persistProfiles({ active: id, entries: profiles.entries });
-      this.data = validate(read());
+      this.data = validate(read()); status();
     },
     exportProgress() {
       return JSON.stringify({ game: 'STEAMBOUND', format: 1, progress: this.data });
@@ -171,7 +186,8 @@
           !Number.isFinite(b.progress.gears)) throw new Error('Cole o backup completo do STEAMBOUND.');
       return validate(b.progress);
     },
-    commit() { write(this.data); },
+    get temporary() { return pending.has(progressKey()); },
+    commit() { return write(this.data); },
     level(id) {
       if (hasOwn(this.data.levels, id)) return this.data.levels[id];
       return { done: false, stars: 0, bestIntegrity: 0, bestWave: 0, wins: 0 };
@@ -223,8 +239,12 @@
     },
     resetAll() {
       this.data = defaults();
-      try { window.localStorage.removeItem(progressKey()); } catch (e) { /* ignora */ }
-      memoryStore = null;
+      try {
+        window.localStorage.removeItem(progressKey());
+        pending.delete(progressKey());
+        memoryStore = null;
+        status();
+      } catch (_) { this.commit(); }
     },
     validate
   };

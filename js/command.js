@@ -17,10 +17,25 @@
       this.ctx = $('cab-light').getContext('2d');
       $('btn-command').onclick = () => this.open();
       $('leave-command').onclick = () => SB.App.toMenu();
+      $('menu-full').onclick = () => $('set-fullscreen').click();
+      document.addEventListener('fullscreenchange', () => {
+        $('menu-full').textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+      });
+      const fitKeyboard = () => {
+        const v = window.visualViewport;
+        const compact = !$('engineer-form').hidden && !this.screen.hidden &&
+          (window.innerHeight < 230 || (v && v.height < window.innerHeight - 65));
+        this.screen.classList.toggle('typing', !!compact);
+        this.screen.style.setProperty('--visible-h', (v?.height || window.innerHeight) + 'px');
+        this.screen.style.setProperty('--visible-y', (v?.offsetTop || 0) + 'px');
+      };
+      window.visualViewport?.addEventListener('resize', fitKeyboard);
+      window.visualViewport?.addEventListener('scroll', fitKeyboard);
+      window.addEventListener('resize', fitKeyboard);
       $('command-atlas').onclick = () => {
-        // Preserva o aviso de substituição da partida e a abertura da campanha.
+        // Consultar o Atlas nunca substitui o ponto de retomada.
         this.fromCab = true;
-        SB.App.play();
+        SB.UI.showBrief(SB.Save.data.run?.mapId);
       };
       for (const [id, destination] of [['cab-shop','workshop'],['cab-diary','codex']]) {
         $(id).onclick = () => { this.fromCab = true; SB.UI.go(destination); };
@@ -31,7 +46,8 @@
         $('engineer-gender').value = e?.gender || 'unspecified';
         $('command-home').hidden = true;
         $('engineer-form').hidden = false;
-        $('engineer-name').focus();
+        fitKeyboard();
+        $('engineer-name').focus({preventScroll:true});
       };
       $('cancel-engineer').onclick = () => this.open(true);
       $('engineer-form').onsubmit = event => {
@@ -52,6 +68,7 @@
       SB.Audio.play('click');
       $('command-home').hidden = false;
       $('engineer-form').hidden = true;
+      this.screen.classList.remove('typing');
       const e = SB.Save.data.engineer;
       const role = { masculine: 'Eng.', feminine: 'Eng.ª' };
       $('cab-name').textContent = e ? (role[e.gender] || 'Comando') + ' ' + e.name : 'Criar personagem';
@@ -60,7 +77,11 @@
       this.done = done;
       $('cab-progress').textContent = this.status(count) + ' · ' + count + '/' + done.length + ' setores';
       $('cab-track').replaceChildren(...done.map((won, i) => {
-        const point = document.createElement('i');
+        const point = document.createElement('button');
+        const map = SB.WORLD_ONE[i];
+        point.disabled = !SB.availableSectors().includes(map);
+        point.setAttribute('aria-label', map.name + (won ? ' concluída' : ''));
+        point.onclick = () => { this.fromCab = true; SB.UI.showBrief(map.id); };
         point.classList.toggle('active', won);
         point.textContent = won ? '✓' : i + 1;
         return point;
@@ -184,7 +205,8 @@
         button.textContent = '−';
         button.setAttribute('aria-pressed','true');
         button.setAttribute('aria-label','Reduzir mapa');
-        move(0,0);
+        // Keep the northern mine marker inside the initial enlarged frame.
+        move(0, SB.UI.atlasWorlds ? 0 : scene.clientHeight * .10);
       };
       window.addEventListener('resize', () => { if (this.zoom) move(x,y); });
       chart.addEventListener('pointerdown', e => {

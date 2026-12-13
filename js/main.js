@@ -10,6 +10,12 @@
     game: null, renderer: null, menuFX: null,
 
     init() {
+      const storage = document.getElementById('save-warning');
+      SB.Save.onStorageChange = temporary => { storage.hidden = !temporary; };
+      storage.onclick = () => {
+        if (SB.Save.commit()) SB.UI.toast('Progresso salvo no aparelho.', 'good');
+        else SB.UI.toast('Sem espaço ou acesso. Exporte o backup em Gerenciar perfis.', 'warn');
+      };
       SB.Save.load();
       const canvas = document.getElementById('stage');
       this.game = new SB.Game();
@@ -46,9 +52,15 @@
 
     /* ---------- fluxo de menus ---------- */
     play() {
-      const go = () => { if (SB.Save.data.seen.intro) SB.UI.showBrief(); else SB.UI.startStory(() => SB.UI.showBrief()); };
-      if (SB.Save.hasRun()) SB.UI.confirm('Nova partida?', 'Você tem uma partida salva. Iniciar uma nova apaga esse progresso da partida.', 'Nova partida', go);
-      else go();
+      if (SB.Save.data.seen.intro) SB.UI.showBrief();
+      else SB.UI.startStory(() => SB.UI.showBrief());
+    },
+    requestDefense() {
+      const start = () => this.startLevel();
+      if (SB.Save.hasRun()) {
+        SB.UI.confirm('Substituir partida?', 'Iniciar esta defesa substitui a partida salva. Para retomá-la, volte ao menu e toque em Continuar.', 'Substituir', start);
+      } else if (!SB.Save.data.seen.intro) SB.UI.startStory(start);
+      else start();
     },
     continueRun() {
       const snap = SB.Save.data.run;
@@ -56,7 +68,7 @@
       this.startRun(snap);
       SB.UI.toast('Partida retomada — onda ' + (snap.nextWave + 1), 'good');
     },
-    startLevel() { SB.Save.clearRun(); this.startRun(null); },
+    startLevel() { this.startRun(null); },
     startRun(snapshot) {
       SB.Command.fromCab = false;
       this.game.newRun({ workshop: SB.Save.data.workshop, snapshot, mapId: this.levelId });
@@ -175,7 +187,7 @@
       } else {
         if (SB.Command.draw(ts)) return;
         this.menuT += dt; this.menuEmit -= dt;
-        if (this.menuEmit <= 0) {
+        if (!this.renderer.valley.naturalWidth && this.menuEmit <= 0) {
           this.menuEmit = 0.45;
           for (const c of SB.MAP.scenery.chimneys) this.menuFX.smoke(c.x, c.y, 6);
           for (const v of SB.MAP.vents) this.menuFX.steam(v.x, v.y, 0, -26);

@@ -71,11 +71,11 @@
     skyline(ctx,map);
   }
 
-  function drawNear(ctx, ext, map=M) {
+  function drawNear(ctx, ext, map=M, painted=false) {
     const theme=THEMES[sector(map)];
     const r = SB.mulberry32(5);
     // prédios intermediários
-    for (const b of map.scenery.mid) {
+    for (const b of (painted ? [] : map.scenery.mid)) {
       if (b.x + b.w < ext.x0 || b.x > ext.x1) continue;
       const top = 480 - b.h;
       const g = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0); g.addColorStop(0,theme.mid[0]);g.addColorStop(1,theme.mid[1]);
@@ -204,8 +204,19 @@
   }
 
   /* ---------- animados ---------- */
-  function drawFarDynamic(ctx, time, ext, low, map=M) {
-    for (const g of (map===M?M.gears:[])) {
+  function drawFarDynamic(ctx, time, ext, low, map=M, painted=false) {
+    if (painted && !low) {
+      ctx.save();
+      for (let i=0; i<34; i++) {
+        const p=(i*.618+time*(.042+.005*(i%6)))%1;
+        const x=ext.x0+(i*.382%1)*(ext.x1-ext.x0)+30*Math.sin(i+p*5);
+        const y=ext.y1-(ext.y1-ext.y0)*p;
+        ctx.globalAlpha=.77*Math.sin(p*Math.PI);
+        S.ell(ctx,x,y,1+i%2,1.5+i%2,'#ffc16b');
+      }
+      ctx.restore();
+    }
+    for (const g of (map===M&&!painted?M.gears:[])) {
       S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.95)', 'rgba(60,80,88,0.5)');
     }
     ctx.save();
@@ -218,7 +229,7 @@
       for(const x of [110,650])S.gear(ctx,x,58,17,12,time*0.65,'#64513d','#302a27');
     }
     if(!low){
-      for(let i=0;i<Math.min(7,map.scenery.chimneys.length);i++){
+      for(let i=0;i<Math.min(painted?0:7,map.scenery.chimneys.length);i++){
         const c=map.scenery.chimneys[i];for(let j=0;j<3;j++){const p=(time*0.19+j/3+i*0.13)%1;
           S.ell(ctx,c.x+p*36,c.y-p*58,5+p*15,3+p*8,'rgba(160,172,170,'+((1-p)*0.12)+')');}
       }
