@@ -1106,3 +1106,11 @@ O HTML de teste gerado por tools/portable-web.py a partir de www inclui os recur
 - O enquadramento reserva mais chão abaixo da rota. Foram retirados os emissores de fumaça ambiente sem correspondência na pintura. A simulação, as posições de construção e o salvamento permanecem compatíveis.
 
 **Escopo e validação pendente** — Os outros três setores conservam a arte anterior. O desenho de unidades, a interface e os efeitos de jogo continuam em Canvas. Conferir leitura das unidades e precisão de toque no aparelho físico antes de aprovar a direção visual para os demais setores.
+
+## 28. Candidato 0.9.15 — saída da mina e Estação do Último Turno
+
+**Implementado para teste** — O arco da mina tem arte independente. O piso fica 13 unidades abaixo da linha de movimento, junto aos pés dos rastejantes. A câmera inclui margem à esquerda nos setores 1 e 2, inclusive no cálculo do toque. A entrada e a saída do túnel usam as mesmas coordenadas da simulação anterior.
+
+A Estação recebeu salão ferroviário, relógio, duas entradas, pisos, elevadores, bases e locomotiva em perfil. As setas indicam o portão ativo. Mantêm-se as seis ondas, a escolha de portão após a primeira onda e os dados salvos. Em caso de falha nos arquivos de arte, permanece disponível o cenário de reserva.
+
+**Em revisão** — Validar em aparelho físico a leitura das rotas e a saída dos rastejantes. Os setores 3 e 4 e as unidades mantêm a direção visual anterior.

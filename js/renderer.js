@@ -15,6 +15,8 @@
       this.maxDpr = 2; // teto de resolução interna; a adaptação automática pode reduzi-lo em aparelhos lentos
       this.valley = document.getElementById('valley');
       this.yard = document.getElementById('yard-art');
+      this.kit = document.getElementById('rail-kit');
+      this.hall = document.getElementById('station-art');
       this.yard.addEventListener('load', () => { this.dirty = true; });
       this.valley.addEventListener('load', () => { this.dirty = true; });
       this.resize();
@@ -35,8 +37,10 @@
       const top = inGame ? document.getElementById('hud-top').getBoundingClientRect().bottom : 0;
       const floor = inGame ? document.getElementById('hud-bottom').getBoundingClientRect().top : h;
       const low = inGame ? 44 : 0, high = inGame ? 458 : H;
-      this.k = Math.min(w / W, Math.max(1, floor - top) / (high - low));
-      this.ox = (w - W * this.k) / 2;
+      // Include the entire arch left of the spawn point in the touch transform.
+      const left = inGame && [SB.MAP,SB.STATION].includes(SB.App.game.map) ? -64 : 0;
+      this.k = Math.min(w / (W-left), Math.max(1, floor - top) / (high - low));
+      this.ox = (w - (W+left) * this.k) / 2;
       this.oy = (top + floor - (low + high) * this.k) / 2;
       this.dirty = true;
     }
@@ -44,6 +48,49 @@
     toWorld(cx, cy) { return { x: (cx - this.ox) / this.k, y: (cy - this.oy) / this.k }; }
     toScreen(wx, wy) { return { x: this.ox + wx * this.k, y: this.oy + wy * this.k }; }
 
+    portal(c, x, y, size) {
+      // The path follows creature centres. Feet are 11-15 units lower.
+      const floor = y + 13;
+      c.fillStyle = '#130d0a';
+      c.fillRect(x-size*.31, floor-size*.66, size*.62, size*.66);
+      c.drawImage(this.kit, 6,48,696,696, x-size/2,floor-size,size,size);
+    }
+    platform(c, x, end, y) {
+      // Reuse the painted walking surface in sections with a shared baseline.
+      for (let start=x; start<end; start+=380) {
+        const width = Math.min(380,end-start);
+        c.drawImage(this.yard,555,550,width*1.4,48,start,y-3,width+.4,33);
+      }
+    }
+    drawHall(c, ext) {
+      const w = Math.max(1120,ext.x1-ext.x0+8);
+      const x = (ext.x0+ext.x1-w)/2;
+      c.fillStyle='#122027';
+      c.fillRect(x,ext.y0-4,w,ext.y1-ext.y0+8);
+      c.drawImage(this.hall,x,30,w,455);
+      c.fillStyle='rgba(6,14,22,.32)';
+      c.fillRect(x,30,w,455);
+      // Brick plinth below the lower freight line.
+      for(let i=x;i<ext.x1;i+=230) c.drawImage(this.yard,590,596,320,175,i,413,231,126);
+      const routes = Object.values(SB.STATION.routes);
+      for (const {pts} of routes) {
+        for (let i=1; i<pts.length; i++) {
+          const [a,b]=pts[i-1], [u,v]=pts[i];
+          if (a===u) c.drawImage(this.yard,439,201,57,203,a-17,v-4,34,b-v+25);
+          else if (b!==145) this.platform(c, Math.min(a,u)-(a===0?38:12),Math.max(a,u)+12,b);
+        }
+        this.portal(c,...pts[0],68);
+      }
+      this.platform(c,173,ext.x1+5,145);
+      for (const {x,y} of SB.STATION.slots) {
+        c.save();
+        c.beginPath(); c.moveTo(x-40,y); c.lineTo(x-9,y+37); c.lineTo(x+9,y+37); c.lineTo(x+40,y); c.clip();
+        c.drawImage(this.yard,586,306,128,60,x-40,y,80,37);
+        c.restore();
+        c.save(); c.beginPath(); c.ellipse(x,y+2,41,9,0,0,TAU); c.clip();
+        c.drawImage(this.yard,583,285,134,30,x-42,y-7,84,18); c.restore();
+      }
+    }
     drawYard(c, ext) {
       // Art pixels aligned to the two chain shafts and three mounting plates.
       // Only the outer scenery expands on ultrawide devices.
@@ -56,6 +103,12 @@
         c.drawImage(this.yard,src[i],0,src[i+1]-src[i],this.yard.naturalHeight,
           dst[i],-9,dst[i+1]-dst[i]+pixel,563);
       }
+      // Replace the old downhill tunnel with rock, level floor and a separate arch.
+      const edge = dst[0] + (140-dst[0])*345/467;
+      c.drawImage(this.yard,0,460,137,322,dst[0],324,edge-dst[0]+1,231);
+      c.drawImage(this.yard,589,596,237,180,-55,417,edge+56,137);
+      this.platform(c,-55,edge+1,400);
+      this.portal(c,...SB.MAP.ground.pts[0],106);
       // Dim the masonry slightly behind moving units.
       c.fillStyle = 'rgba(13,21,31,.21)';
       c.fillRect(ext.x0-4,ext.y0-4,ext.x1-ext.x0+8,ext.y1-ext.y0+8);
@@ -70,7 +123,9 @@
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
         c.setTransform(d * k, 0, 0, d * k, d * this.ox, d * this.oy);
         const painted = this.map === SB.MAP && this.valley.naturalWidth > 0;
-        if (this.useYard) {
+        if (this.useHall) {
+          if (cv === this.far) this.drawHall(c,ext);
+        } else if (this.useYard) {
           if (cv === this.far) this.drawYard(c, ext);
         } else if (!this.playing && cv === this.near) {
           continue;
@@ -95,8 +150,11 @@
     }
     background(time, game, shake) {
       const map = game ? game.map : SB.MAP;
-      const useYard = !!game && map === SB.MAP && this.yard.naturalWidth > 0;
-      if (this.playing !== !!game || useYard !== this.useYard) {
+      const artReady = !!game && this.yard.naturalWidth > 0 && this.kit.naturalWidth > 0;
+      const useYard = artReady && map === SB.MAP;
+      const useHall = artReady && map === SB.STATION && this.hall.naturalWidth > 0;
+      if (this.playing !== !!game || useYard !== this.useYard || useHall !== this.useHall) {
+        this.useHall = useHall;
         this.playing = !!game;
         this.useYard = useYard;
         this.dirty = true;
@@ -111,6 +169,10 @@
       ctx.drawImage(this.far, px, py);
       this.world(sx, sy);
       const painted = map === SB.MAP && this.valley.naturalWidth > 0;
+      if (this.useHall) {
+        SB.Scene.drawStation(ctx,time,game,this.low,this.kit);
+        return {sx,sy};
+      }
       if (this.useYard) {
         if (!this.low) {
           const glow = ctx.createRadialGradient(897,95,1,897,95,42);
@@ -152,7 +214,7 @@
       const ground = [], air = [];
       for (const e of game.enemies) (e.flying ? air : ground).push(e);
       ground.sort((a, b) => a.y - b.y);
-      for (const e of ground) S.drawEnemy(ctx, e, Math.min(1, e.d / 45), scale(e));
+      for (const e of ground) S.drawEnemy(ctx, e, Math.min(1, e.d / (this.useYard || this.useHall ? 16 : 45)), scale(e));
       this.drawProjectiles(game);
       for (const e of air) S.drawEnemy(ctx, e, 1, scale(e));
       for (const e of game.enemies) {
@@ -174,7 +236,7 @@
         ctx.strokeStyle = hot ? 'rgba(255,214,110,' + (0.65 + pulse * 0.35) + ')' : 'rgba(255,214,110,0.4)';
         ctx.lineWidth = hot ? 2.6 : 1.8;
         ctx.beginPath();
-        if (this.useYard) {
+        if (this.useYard || this.useHall) {
           ctx.ellipse(0,-2,41,7,0,0,TAU);
           if (!hot) ctx.strokeStyle = 'transparent';
         } else for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * 25, Math.sin(a) * 6.5 - 1); }

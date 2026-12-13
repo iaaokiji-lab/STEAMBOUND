@@ -246,9 +246,10 @@
     ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
   }
 
-  function drawStation(ctx, time, game, low) {
+  function drawStation(ctx, time, game, low, kit) {
     const map = game.map;
     ctx.save();
+    if (kit) ctx.translate(0,10);
     ctx.setLineDash([7, 14]); ctx.lineDashOffset = -time * 15;
     track(ctx, map.routes[game.gate], '#ffcf68', 3);
     ctx.setLineDash([]);ctx.lineDashOffset=0;
@@ -257,12 +258,22 @@
       active.at(d,p);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);
       beam(ctx,-5,-4,2,0,'#ffe09a',1.6);beam(ctx,2,0,-5,4,'#ffe09a',1.6);ctx.restore();
     }
+    if (kit) ctx.translate(0,-10);
     for (const [gate, path] of Object.entries(map.routes)) {
       const y = path.pts[0][1];
+      if (kit) {
+        S.circ(ctx,1,y-45,4,gate===game.gate?'#98ff98':'#ff7052');
+        continue;
+      }
       ctx.fillStyle = '#352a20'; ctx.fillRect(18, y - 36, 7, 36);
       S.circ(ctx, 21, y - 36, 5, gate === game.gate ? '#a6f4a0' : '#ff6c57');
     }
     const departure = game.state === 'won' ? Math.min(220, (time - game.departedAt) * 75) : 0;
+    if (kit) {
+      ctx.drawImage(kit,703,125,1178,620,map.base.x+departure-54,map.base.y-50,120,63);
+      ctx.restore();
+      return;
+    }
     ctx.translate(map.base.x + departure, map.base.y - 10);
     S.fillRR(ctx, -38, -24, 59, 24, 8, '#97703c', '#32291e');
     S.fillRR(ctx, 12, -37, 30, 37, 3, '#604735', '#221c18');
@@ -303,5 +314,5 @@
     for (let i = 0; i < 4; i++) if (hp < 0.4 && Math.sin(time * 6 + i) > 0.2) S.circ(ctx, b.x + i * 28 + 7, b.y - 29, 3, '#ff4a2a');
   }
 
-  SB.Scene = { drawFar, drawNear, drawFarDynamic, drawNearDynamic, TIERS };
+  SB.Scene = { drawFar, drawNear, drawFarDynamic, drawNearDynamic, drawStation, TIERS };
 })();

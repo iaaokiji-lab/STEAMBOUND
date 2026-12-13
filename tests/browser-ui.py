@@ -261,7 +261,7 @@ def exercise(page, width, height):
     page.wait_for_function("SB.App.renderer.useYard && !SB.App.renderer.dirty")
     assert page.evaluate("""() => {
       const r = SB.App.renderer;
-      return r.toScreen(820,430).y < document.querySelector('#hud-bottom').getBoundingClientRect().top &&
+      return r.toScreen(-43,413).x >= 0 && r.toScreen(820,430).y < document.querySelector('#hud-bottom').getBoundingClientRect().top &&
              r.toScreen(890,85).y > document.querySelector('#hud-top').getBoundingClientRect().bottom;
     }""")
     shot("ferrugem")
@@ -279,6 +279,7 @@ def exercise(page, width, height):
     tap('[data-act="close"]')
     tap("#btn-wave")
     page.wait_for_function("SB.App.game.enemies.length > 0")
+    page.wait_for_function("SB.App.game.enemies.some(e => e.d >= 18)")
     shot("primeira-onda")
     tap("#btn-speed")
     tap("#btn-pause")
@@ -413,6 +414,12 @@ def exercise(page, width, height):
     tap("#atlas-back")
     expect(find("#screen-command")).to_be_visible()
     tap("#leave-command")
+    page.evaluate("() => { SB.App.levelId = SB.STATION.id; SB.App.startLevel(); }")
+    page.wait_for_function("SB.App.renderer.useHall && !SB.App.renderer.dirty")
+    shot("estacao")
+    tap("#btn-wave")
+    page.wait_for_function("SB.App.game.enemies.some(e => e.d >= 18)")
+    shot("patio")
     page.evaluate("async () => { await navigator.serviceWorker.ready; }")
     page.reload()
     page.wait_for_function("!!navigator.serviceWorker.controller")
