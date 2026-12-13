@@ -1114,3 +1114,9 @@ O HTML de teste gerado por tools/portable-web.py a partir de www inclui os recur
 A Estação recebeu salão ferroviário, relógio, duas entradas, pisos, elevadores, bases e locomotiva em perfil. As setas indicam o portão ativo. Mantêm-se as seis ondas, a escolha de portão após a primeira onda e os dados salvos. Em caso de falha nos arquivos de arte, permanece disponível o cenário de reserva.
 
 **Em revisão** — Validar em aparelho físico a leitura das rotas e a saída dos rastejantes. Os setores 3 e 4 e as unidades mantêm a direção visual anterior.
+
+## 29. Correção 0.9.16 — continuidade do piso de Ferrugem Alta
+
+A revisão da captura de 1280 × 720 da 0.9.15 mostrou um degrau de aproximadamente 12 pixels. O trecho sob o arco usava a altura das plataformas da Estação. A base da mina e o piso até o elevador agora compartilham a escala vertical da pintura original. O desenho dos inimigos terrestres considera o deslocamento do centro e a escala dos pés nas faixas horizontais. A simulação permanece inalterada.
+
+A regressão no Chrome compara a borda renderizada sob o arco com três pontos do caminho, com tolerância de um pixel. As capturas mostram a passagem pelo arco e pelo ponto da antiga emenda. A Estação conserva o posicionamento da 0.9.15.

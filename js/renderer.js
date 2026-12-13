@@ -5,6 +5,11 @@
   const S = SB.Sprites, TAU = Math.PI * 2;
   const W = SB.WORLD.w, H = SB.WORLD.h;
 
+  // The painted flags under the lower rail span source rows 568–582.
+  const yardY = row => -9 + row * 563 / 782;
+  const treadOffset = yardY(575) - SB.MAP.ground.pts[0][1];
+  const feet = { crawler:11, armored:15, boss:40, sprinter:11, riveter:15 };
+
   class Renderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -48,9 +53,8 @@
     toWorld(cx, cy) { return { x: (cx - this.ox) / this.k, y: (cy - this.oy) / this.k }; }
     toScreen(wx, wy) { return { x: this.ox + wx * this.k, y: this.oy + wy * this.k }; }
 
-    portal(c, x, y, size) {
-      // The path follows creature centres. Feet are 11-15 units lower.
-      const floor = y + 13;
+    portal(c, x, y, size, offset = 13) {
+      const floor = y + offset;
       c.fillStyle = '#130d0a';
       c.fillRect(x-size*.31, floor-size*.66, size*.62, size*.66);
       c.drawImage(this.kit, 6,48,696,696, x-size/2,floor-size,size,size);
@@ -103,7 +107,7 @@
       const pixel = 1/(this.dpr*this.k);
       for (let i=0; i<src.length-1; i++) {
         c.drawImage(this.yard,src[i],0,src[i+1]-src[i],this.yard.naturalHeight,
-          dst[i],-9,dst[i+1]-dst[i]+pixel,563);
+          dst[i],yardY(0),dst[i+1]-dst[i]+pixel,yardY(782)-yardY(0));
       }
       // Replace the old downhill tunnel with rock, level floor and a separate arch.
       const edge = dst[0] + (140-dst[0])*345/467;
@@ -125,9 +129,12 @@
       fade(0,308,0,367);
       fade(edge,0,edge-24,0);
       c.save(); c.resetTransform(); c.drawImage(layer,0,0); c.restore();
-      c.drawImage(this.yard,589,596,237,180,-55,417,edge+56,137);
-      this.platform(c,-55,edge+1,400);
-      this.portal(c,...SB.MAP.ground.pts[0],106);
+      // A single unbroken strip runs from behind the arch to the lift.
+      // Use precisely the same vertical transform as the rest of the painting.
+      const end = 690 + (1475-1278)*130/(1510-1278);
+      c.drawImage(this.yard,336,550,1475-336,782-550,
+        -55,yardY(550),end+55,yardY(782)-yardY(550));
+      this.portal(c,...SB.MAP.ground.pts[0],106,treadOffset);
       // Dim the masonry slightly behind moving units.
       c.fillStyle = 'rgba(13,21,31,.21)';
       c.fillRect(ext.x0-4,ext.y0-4,ext.x1-ext.x0+8,ext.y1-ext.y0+8);
@@ -221,6 +228,14 @@
       if (!this.valley.naturalWidth) this.drawFX(fx);
     }
 
+    footCorrection(e, scale) {
+      if (!this.useYard || e.flying || !(e.type in feet)) return 0;
+      // Enemy.place already offsets the centre. Only move the artwork,
+      // leaving simulation, prediction and picking unchanged.
+      const horizontal = Math.abs(Math.cos(e.ang));
+      return horizontal < .5 ? 0 : treadOffset - e.offsetY() - feet[e.type]*scale;
+    }
+
     /** quadro da partida. ui = { armed, hint } */
     drawGame(game, ui) {
       const ctx = this.ctx, time = game.time;
@@ -233,13 +248,25 @@
       const ground = [], air = [];
       for (const e of game.enemies) (e.flying ? air : ground).push(e);
       ground.sort((a, b) => a.y - b.y);
-      for (const e of ground) S.drawEnemy(ctx, e, Math.min(1, e.d / (this.useYard || this.useHall ? 16 : 45)), scale(e));
+      for (const e of ground) {
+        const zoom = scale(e);
+        ctx.save();
+        ctx.translate(0,this.footCorrection(e,zoom));
+        S.drawEnemy(ctx,e,Math.min(1,e.d / (this.useYard || this.useHall ? 16 : 45)),zoom);
+        ctx.restore();
+      }
       this.drawProjectiles(game);
       for (const e of air) S.drawEnemy(ctx, e, 1, scale(e));
       for (const e of game.enemies) {
         if (e.type === 'boss') continue;
         const sel = game.selectedEnemy === e.id;
-        if (sel || e.showBar > 0 || e.hp < e.maxHp) S.drawBar(ctx, e, sel, scale(e));
+        if (sel || e.showBar > 0 || e.hp < e.maxHp) {
+          const zoom = scale(e);
+          ctx.save();
+          ctx.translate(0,this.footCorrection(e,zoom));
+          S.drawBar(ctx,e,sel,zoom);
+          ctx.restore();
+        }
       }
       this.drawFX(game.fx);
       this.drawBossBar(game);

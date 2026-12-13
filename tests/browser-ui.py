@@ -264,6 +264,26 @@ def exercise(page, width, height):
       return r.toScreen(-43,413).x >= 0 && r.toScreen(820,430).y < document.querySelector('#hud-bottom').getBoundingClientRect().top &&
              r.toScreen(890,85).y > document.querySelector('#hud-top').getBoundingClientRect().bottom;
     }""")
+    # Compare the actual bright lip against the dark vertical face, on the
+    # cached painting without units. The 0.9.15 lip was ~12 px lower at 1280.
+    edges = page.evaluate("""() => {
+      const r=SB.App.renderer, c=r.far.getContext('2d');
+      const px=x=>Math.round(r.toScreen(x,0).x*r.dpr);
+      const py=y=>Math.round(r.toScreen(0,y).y*r.dpr);
+      return [[-8,27],[75,132],[185,260],[650,750]].map(([a,b])=>{
+        const w=px(b)-px(a), top=py(402), h=py(426)-top;
+        const data=c.getImageData(px(a),top,w,h).data;
+        const lum=Array.from({length:h},(_,i)=>{
+          let sum=0;
+          for(let x=0;x<w;x++) sum+=data[(i*w+x)*4+1];
+          return sum/w;
+        });
+        const drops=lum.slice(1).map((v,i)=>lum[i]-v);
+        return top+1+drops.indexOf(Math.max(...drops));
+      });
+    }""")
+    print("Borda do piso",width,edges,flush=True)
+    assert max(edges)-min(edges) <= 1, edges
     shot("ferrugem")
     page.evaluate("window.finishRead()")
     page.wait_for_function("!document.querySelector('#cloud-fields').disabled")
@@ -281,6 +301,8 @@ def exercise(page, width, height):
     page.wait_for_function("SB.App.game.enemies.length > 0")
     page.wait_for_function("SB.App.game.enemies.some(e => e.d >= 18)")
     shot("primeira-onda")
+    page.wait_for_function("SB.App.game.enemies.some(e => e.d >= 76)")
+    shot("apos-mina")
     tap("#btn-speed")
     tap("#btn-pause")
     tap("#pause-menu")
