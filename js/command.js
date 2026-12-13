@@ -132,7 +132,9 @@
         .filter(id => SB.Save.data.seen.enemies[id]).map(id => SB.ENEMIES[id].name);
       $('orders').open = false;
       $('orders').querySelector('summary').textContent = 'Plano de defesa · ' + map.waves.length + ' ondas';
-      const lines = [objective, rule, 'Ameaças vistas · ' + (known.join(', ') || 'Sem registros'),
+      // Tempos aproximados das vitórias simuladas a 1×, sem pausas de construção.
+      const duration = ['9–10','4–6','5–6','6–7'][i];
+      const lines = [objective, rule, 'Combate estimado em 1× · ' + duration + ' min', 'Ameaças vistas · ' + (known.join(', ') || 'Sem registros'),
         'Vitória · ' + reward(1) + ' a ' + reward(3) + ' engrenagens'];
       if (lv.done) lines.push(repaired + ' · Rejogar preserva a conquista.');
       $('order-lines').replaceChildren(...lines.map(line => {

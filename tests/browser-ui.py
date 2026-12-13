@@ -2,6 +2,8 @@
 import functools
 import shutil
 import threading
+import subprocess
+import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -424,5 +426,25 @@ with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticFiles, direct
                 raise
             finally:
                 context.close()
+        # O pacote de teste precisa funcionar até sem servidor, com um perfil independente.
+        portable = subprocess.check_output([sys.executable, "tools/portable-web.py"], text=True).strip()
+        context = browser.new_context(viewport={"width": 800, "height": 360}, has_touch=True, offline=True)
+        page = context.new_page()
+        page.set_default_timeout(8500)
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto(Path(portable).as_uri())
+        page.locator("#btn-command").tap()
+        page.wait_for_function("document.querySelector('.cab-view img').naturalWidth > 0")
+        page.locator("#command-atlas").tap()
+        page.wait_for_function("SB.UI.storyVideo?.currentTime > 0")
+        page.locator("#story-skip").tap()
+        page.locator("#brief-start").tap()
+        expect(page.locator("#btn-wave")).to_be_visible()
+        page.locator("#btn-wave").tap()
+        page.wait_for_function("SB.App.game.wave === 1")
+        assert not errors, errors
+        print("HTML portátil offline até a primeira onda OK", flush=True)
+        context.close()
         browser.close()
     server.shutdown()

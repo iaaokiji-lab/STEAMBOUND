@@ -1076,3 +1076,9 @@ ZIP recebido na branch, extraído com CRC32 verificado em todos os 17 itens (16 
 **Escolhas de protótipo e limites** — O nome da base, a composição da cabine, as bandeiras e o formato da ficha são escolhas para avaliação. Retratos, cosméticos, especialistas e novos nomes do elenco seguem como propostas. A recuperação visual dos postos é parcial. Ainda faltam moradores, instalações em movimento por conquista, viagens narrativas, missões opcionais e a cena de retomada. A dificuldade e duração estimada precisam de medição. Rever o Mundo 1 antes de expandir para a Bacia. A cronologia de 30 anos continua em análise.
 
 **Verificação** — npm test e verificação de espera do atualizador passaram localmente. Testes de navegador e emulador são registrados no GitHub Actions do candidato. Instalação assinada, atualização pelo aplicativo e inspeção em celular físico continuam separadas. Nenhum lançamento oficial nesta etapa.
+
+### Medição inicial de duração e pacote web
+
+Simulação a 1× sem espera humana entre ondas, limitada a planos vitoriosos dos testes. Ferrugem Alta levou 554–589 s nos três planos vencedores de tests/balance-bot.js. A Estação levou 245 s no pátio e 312 s no corredor em tests/station.js. A Ponte levou 317–329 s e o Entroncamento 382–388 s com as três composições de tests/world-one.js. O plano de defesa mostra estimativas arredondadas. A primeira fase excede a meta típica de 3–5 minutos da etapa 1. Avaliar duração e curva inicial na etapa 5 sem alterar as ondas nesta entrega.
+
+O HTML de teste gerado por tools/portable-web.py a partir de www inclui os recursos locais e usa armazenamento separado. A suíte Chrome abre o arquivo offline, passa pela cabine e pela abertura e inicia a primeira onda. O pacote web não atualiza instalações Android.

@@ -59,3 +59,22 @@
   html:not(.menu-low):not(.atlas-motion-paused) #screen-brief:not([hidden]) .atlas-chart:not(.worlds) .post-light { animation:post-lamp 1.8s ease-in-out infinite alternate; }
 }
 @keyframes post-lamp { from { opacity:.45; } to { opacity:1; } }
+
+/* A pintura é panorâmica. Evitar faixas grandes sem esticar a ferrovia. */
+@media(min-width:1000px) and (min-height:550px) {
+  #screen-brief .atlas-layout:not(:has(.worlds)) {
+    max-width:1440px; max-height:min(100%,calc(30vw + 180px));
+    grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);
+  }
+  #screen-brief .atlas-layout:has(.worlds) .atlas-scene { width:100%; }
+}
+@media(max-width:620px) {
+  #screen-brief .atlas-chart:not(.worlds) .atlas-node-label { font-size:9px; padding-inline:0; }
+  #screen-brief .atlas-chart:not(.worlds) .atlas-node small { padding-inline:1px; }
+}
+#screen-brief .atlas-chart:not(.worlds) {
+  background-color:#182427;
+  background-image:linear-gradient(#92bdc611 1px, transparent 1px),linear-gradient(90deg,#92bdc611 1px,transparent 1px);
+  background-size:22px 22px;
+}
+#screen-command .btn,#btn-command { min-height:44px; }
