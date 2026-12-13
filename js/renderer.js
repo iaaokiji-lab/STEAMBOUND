@@ -67,9 +67,10 @@
       const x = (ext.x0+ext.x1-w)/2;
       c.fillStyle='#122027';
       c.fillRect(x,ext.y0-4,w,ext.y1-ext.y0+8);
-      c.drawImage(this.hall,x,30,w,455);
+      const roof = Math.min(15,ext.y0);
+      c.drawImage(this.hall,x,roof,w,485-roof);
       c.fillStyle='rgba(6,14,22,.32)';
-      c.fillRect(x,30,w,455);
+      c.fillRect(x,roof,w,485-roof);
       // Brick plinth below the lower freight line.
       for(let i=x;i<ext.x1;i+=230) c.drawImage(this.yard,590,596,320,175,i,413,231,126);
       const routes = Object.values(SB.STATION.routes);
@@ -84,8 +85,9 @@
       this.platform(c,173,ext.x1+5,145);
       for (const {x,y} of SB.STATION.slots) {
         c.save();
-        c.beginPath(); c.moveTo(x-40,y); c.lineTo(x-9,y+37); c.lineTo(x+9,y+37); c.lineTo(x+40,y); c.clip();
-        c.drawImage(this.yard,586,306,128,60,x-40,y,80,37);
+        const depth = Math.min(37, 265-y);
+        c.beginPath(); c.moveTo(x-40,y); c.lineTo(x-9,y+depth); c.lineTo(x+9,y+depth); c.lineTo(x+40,y); c.clip();
+        c.drawImage(this.yard,586,306,128,60,x-40,y,80,depth);
         c.restore();
         c.save(); c.beginPath(); c.ellipse(x,y+2,41,9,0,0,TAU); c.clip();
         c.drawImage(this.yard,583,285,134,30,x-42,y-7,84,18); c.restore();
@@ -105,7 +107,24 @@
       }
       // Replace the old downhill tunnel with rock, level floor and a separate arch.
       const edge = dst[0] + (140-dst[0])*345/467;
-      c.drawImage(this.yard,0,460,137,322,dst[0],324,edge-dst[0]+1,231);
+      // Preserve the scale of the foreground foliage. Blend it into the
+      // existing hillside only over the footprint of the old arch.
+      const layer = this.near;
+      layer.width = this.far.width; layer.height = this.far.height;
+      const rock = layer.getContext('2d');
+      rock.setTransform(c.getTransform());
+      const left = dst[0]+(140-dst[0])*104/467;
+      rock.drawImage(this.yard,0,120,239,342,left,308,edge-left+1,246);
+      rock.globalCompositeOperation='destination-in';
+      const fade = (x,y,u,v) => {
+        const g=rock.createLinearGradient(x,y,u,v);
+        g.addColorStop(0,'transparent'); g.addColorStop(1,'black');
+        rock.fillStyle=g; rock.fillRect(left-1,307,edge-left+4,250);
+      };
+      fade(left,0,left+32,0);
+      fade(0,308,0,367);
+      fade(edge,0,edge-24,0);
+      c.save(); c.resetTransform(); c.drawImage(layer,0,0); c.restore();
       c.drawImage(this.yard,589,596,237,180,-55,417,edge+56,137);
       this.platform(c,-55,edge+1,400);
       this.portal(c,...SB.MAP.ground.pts[0],106);
@@ -242,7 +261,8 @@
         } else for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * 25, Math.sin(a) * 6.5 - 1); }
         ctx.closePath(); ctx.stroke();
         if (hot) { ctx.fillStyle = 'rgba(255,214,110,' + (0.12 + pulse * 0.1) + ')'; ctx.fill(); }
-        const by = -20 + Math.sin(time * 3 + s.id) * 2;
+        const by = this.useHall ? -12 : -20 + Math.sin(time * 3 + s.id) * 2;
+        if (this.useHall) { ctx.shadowColor = '#140900'; ctx.shadowBlur = 4; }
         ctx.strokeStyle = hot ? '#ffe28a' : 'rgba(255,226,138,0.7)'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(-7, by); ctx.lineTo(7, by); ctx.moveTo(0, by - 7); ctx.lineTo(0, by + 7); ctx.stroke();
         ctx.lineCap = 'butt';
