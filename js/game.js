@@ -218,7 +218,7 @@
       if (this.shake > 0) this.shake = Math.max(0, this.shake - 28 * dt);
       if (this.baseHit > 0) this.baseHit -= dt;
       this.fx.update(dt);
-      this.ambient(dt);
+      if (this.map !== SB.MAP && this.map !== SB.STATION) this.ambient(dt);
       if (this.ended) return;
       this.waves.update(dt);
       for (const e of this.enemies) e.update(dt);

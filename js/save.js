@@ -35,10 +35,10 @@
 
   function defaults() {
     return {
-      v: VERSION, gears: 0,
+      v: VERSION, gears: 0, engineer: null,
       workshop: { scrap: 0, integrity: 0, damage: 0 },
       levels: {},
-      settings: { volume: 0.7, muted: false, quality: 'high' },
+      settings: { volume: 0.7, muted: false, music: true, quality: 'high' },
       seen: { intro: false, enemies: {} },
       run: null
     };
@@ -80,9 +80,18 @@
   }
 
   /** valida e completa dados vindos do armazenamento (ausentes, corrompidos ou antigos) */
+  function identity(raw) {
+    if (typeof raw?.name !== 'string') return null;
+    const name = raw.name.replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g, '').trim();
+    if (!name || name.length > 24) return null;
+    const gender = ['feminine','masculine','nonbinary'].includes(raw.gender) ? raw.gender : 'unspecified';
+    return { name, gender };
+  }
+
   function validate(raw) {
     const d = defaults();
     if (!raw || typeof raw !== 'object') return d;
+    d.engineer = identity(raw.engineer);
     d.gears = Math.floor(num(raw.gears, 0, 9999999, 0));
     const w = raw.workshop || {};
     for (const up of SB.WORKSHOP) d.workshop[up.id] = Math.round(num(w[up.id], 0, up.max, 0));
@@ -102,6 +111,7 @@
     const s = raw.settings || {};
     d.settings.volume = num(s.volume, 0, 1, 0.7);
     d.settings.muted = !!s.muted;
+    d.settings.music = s.music !== false;
     d.settings.quality = s.quality === 'low' ? 'low' : 'high';
     const seen = raw.seen || {};
     d.seen.intro = !!seen.intro;
@@ -112,7 +122,13 @@
     return d;
   }
 
+  // Preserve pending writes per profile even if the browser still returns stale data.
+  const pending = new Map();
+  function status() {
+    SB.Save.onStorageChange?.(pending.has(progressKey()));
+  }
   function read() {
+    if (pending.has(progressKey())) return JSON.parse(pending.get(progressKey()));
     try {
       const txt = window.localStorage.getItem(progressKey());
       if (txt == null) return null;
@@ -126,13 +142,21 @@
   }
 
   function write(data) {
-    memoryStore = JSON.parse(JSON.stringify(data));
-    try { window.localStorage.setItem(progressKey(), JSON.stringify(data)); } catch (e) { /* modo privado/cheio */ }
+    const key = progressKey(), json = JSON.stringify(data);
+    memoryStore = JSON.parse(json);
+    try {
+      window.localStorage.setItem(key, json);
+      pending.delete(key);
+    } catch (_) {
+      pending.set(key, json);
+    }
+    status();
+    return !pending.has(key);
   }
 
   SB.Save = {
     data: defaults(),
-    load() { loadProfiles(); this.data = validate(read()); return this.data; },
+    load() { loadProfiles(); this.data = validate(read()); status(); return this.data; },
     get profiles() { return profiles; },
     createProfile(rawName, backup) {
       const name = rawName.trim();
@@ -143,12 +167,12 @@
       const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
       window.localStorage.setItem(KEY + '.profile.' + id, JSON.stringify(data));
       persistProfiles({ active: id, entries: [...profiles.entries, { id, name }] });
-      this.data = validate(data);
+      this.data = validate(data); status();
     },
     selectProfile(id) {
       if (id && !profiles.entries.some(p => p.id === id)) throw new Error('Perfil desconhecido.');
       persistProfiles({ active: id, entries: profiles.entries });
-      this.data = validate(read());
+      this.data = validate(read()); status();
     },
     exportProgress() {
       return JSON.stringify({ game: 'STEAMBOUND', format: 1, progress: this.data });
@@ -162,7 +186,8 @@
           !Number.isFinite(b.progress.gears)) throw new Error('Cole o backup completo do STEAMBOUND.');
       return validate(b.progress);
     },
-    commit() { write(this.data); },
+    get temporary() { return pending.has(progressKey()); },
+    commit() { return write(this.data); },
     level(id) {
       if (hasOwn(this.data.levels, id)) return this.data.levels[id];
       return { done: false, stars: 0, bestIntegrity: 0, bestWave: 0, wins: 0 };
@@ -170,6 +195,13 @@
     hasRun() { return !!this.data.run; },
     setRun(snapshot) { this.data.run = validateRun(snapshot); this.commit(); },
     clearRun() { this.data.run = null; this.commit(); },
+    setEngineer(name, gender) {
+      const engineer = identity({ name, gender });
+      if (!engineer) return false;
+      this.data.engineer = engineer;
+      this.commit();
+      return true;
+    },
     setSetting(k, v) { this.data.settings[k] = v; this.commit(); },
     markIntroSeen() { this.data.seen.intro = true; this.commit(); },
     markEnemySeen(id) {
@@ -207,8 +239,12 @@
     },
     resetAll() {
       this.data = defaults();
-      try { window.localStorage.removeItem(progressKey()); } catch (e) { /* ignora */ }
-      memoryStore = null;
+      try {
+        window.localStorage.removeItem(progressKey());
+        pending.delete(progressKey());
+        memoryStore = null;
+        status();
+      } catch (_) { this.commit(); }
     },
     validate
   };

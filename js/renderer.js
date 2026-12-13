@@ -5,6 +5,11 @@
   const S = SB.Sprites, TAU = Math.PI * 2;
   const W = SB.WORLD.w, H = SB.WORLD.h;
 
+  // The painted flags under the lower rail span source rows 568–582.
+  const yardY = row => -9 + row * 563 / 782;
+  const treadOffset = yardY(575) - SB.MAP.ground.pts[0][1];
+  const feet = { crawler:11, armored:15, boss:40, sprinter:11, riveter:15 };
+
   class Renderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -13,6 +18,12 @@
       this.near = document.createElement('canvas');
       this.low = false;
       this.maxDpr = 2; // teto de resolução interna; a adaptação automática pode reduzi-lo em aparelhos lentos
+      this.valley = document.getElementById('valley');
+      this.yard = document.getElementById('yard-art');
+      this.kit = document.getElementById('rail-kit');
+      this.hall = document.getElementById('station-art');
+      this.yard.addEventListener('load', () => { this.dirty = true; });
+      this.valley.addEventListener('load', () => { this.dirty = true; });
       this.resize();
     }
     /** ajusta a resolução interna ao tamanho disponível (limite de DPR e de pixels) */
@@ -24,14 +35,110 @@
       this.cssW = w; this.cssH = h; this.dpr = d;
       this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d);
       this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
-      this.k = Math.min(w / W, h / H);
-      this.ox = (w - W * this.k) / 2; this.oy = (h - H * this.k) / 2;
+      // Fit the playable strip between the actual control bars. The same
+      // transform drives rendering, pointer picking and the tower panel.
+      const hud = document.getElementById('hud');
+      const inGame = !hud.hidden;
+      const top = inGame ? document.getElementById('hud-top').getBoundingClientRect().bottom : 0;
+      const floor = inGame ? document.getElementById('hud-bottom').getBoundingClientRect().top : h;
+      const low = inGame ? 44 : 0, high = inGame ? 458 : H;
+      // Include the entire arch left of the spawn point in the touch transform.
+      const left = inGame && [SB.MAP,SB.STATION].includes(SB.App.game.map) ? -64 : 0;
+      this.k = Math.min(w / (W-left), Math.max(1, floor - top) / (high - low));
+      this.ox = (w - (W+left) * this.k) / 2;
+      this.oy = (top + floor - (low + high) * this.k) / 2;
       this.dirty = true;
     }
     setMaxDpr(v) { if (v !== this.maxDpr) { this.maxDpr = v; this.resize(); } }
     toWorld(cx, cy) { return { x: (cx - this.ox) / this.k, y: (cy - this.oy) / this.k }; }
     toScreen(wx, wy) { return { x: this.ox + wx * this.k, y: this.oy + wy * this.k }; }
 
+    portal(c, x, y, size, offset = 13) {
+      const floor = y + offset;
+      c.fillStyle = '#130d0a';
+      c.fillRect(x-size*.31, floor-size*.66, size*.62, size*.66);
+      c.drawImage(this.kit, 6,48,696,696, x-size/2,floor-size,size,size);
+    }
+    platform(c, x, end, y) {
+      // Reuse the painted walking surface in sections with a shared baseline.
+      for (let start=x; start<end; start+=380) {
+        const width = Math.min(380,end-start);
+        c.drawImage(this.yard,555,550,width*1.4,48,start,y-3,width+.4,33);
+      }
+    }
+    drawHall(c, ext) {
+      const w = Math.max(1120,ext.x1-ext.x0+8);
+      const x = (ext.x0+ext.x1-w)/2;
+      c.fillStyle='#122027';
+      c.fillRect(x,ext.y0-4,w,ext.y1-ext.y0+8);
+      const roof = Math.min(15,ext.y0);
+      c.drawImage(this.hall,x,roof,w,485-roof);
+      c.fillStyle='rgba(6,14,22,.32)';
+      c.fillRect(x,roof,w,485-roof);
+      // Brick plinth below the lower freight line.
+      for(let i=x;i<ext.x1;i+=230) c.drawImage(this.yard,590,596,320,175,i,413,231,126);
+      const routes = Object.values(SB.STATION.routes);
+      for (const {pts} of routes) {
+        for (let i=1; i<pts.length; i++) {
+          const [a,b]=pts[i-1], [u,v]=pts[i];
+          if (a===u) c.drawImage(this.yard,439,201,57,203,a-17,v-4,34,b-v+25);
+          else if (b!==145) this.platform(c, Math.min(a,u)-(a===0?38:12),Math.max(a,u)+12,b);
+        }
+        this.portal(c,...pts[0],68);
+      }
+      this.platform(c,173,ext.x1+5,145);
+      for (const {x,y} of SB.STATION.slots) {
+        c.save();
+        const depth = Math.min(37, 265-y);
+        c.beginPath(); c.moveTo(x-40,y); c.lineTo(x-9,y+depth); c.lineTo(x+9,y+depth); c.lineTo(x+40,y); c.clip();
+        c.drawImage(this.yard,586,306,128,60,x-40,y,80,depth);
+        c.restore();
+        c.save(); c.beginPath(); c.ellipse(x,y+2,41,9,0,0,TAU); c.clip();
+        c.drawImage(this.yard,583,285,134,30,x-42,y-7,84,18); c.restore();
+      }
+    }
+    drawYard(c, ext) {
+      // Art pixels aligned to the two chain shafts and three mounting plates.
+      // Only the outer scenery expands on ultrawide devices.
+      const src = [0, 467, 650, 988, 1278, 1510, 2010];
+      const dst = [Math.min(-190,ext.x0-4), 140, 250, 480, 690, 820, Math.max(1175,ext.x1+4)];
+      c.fillStyle = '#241c19';
+      c.fillRect(ext.x0-4,ext.y0-4,ext.x1-ext.x0+8,ext.y1-ext.y0+8);
+      const pixel = 1/(this.dpr*this.k);
+      for (let i=0; i<src.length-1; i++) {
+        c.drawImage(this.yard,src[i],0,src[i+1]-src[i],this.yard.naturalHeight,
+          dst[i],yardY(0),dst[i+1]-dst[i]+pixel,yardY(782)-yardY(0));
+      }
+      // Replace the old downhill tunnel with rock, level floor and a separate arch.
+      const edge = dst[0] + (140-dst[0])*345/467;
+      // Preserve the scale of the foreground foliage. Blend it into the
+      // existing hillside only over the footprint of the old arch.
+      const layer = this.near;
+      layer.width = this.far.width; layer.height = this.far.height;
+      const rock = layer.getContext('2d');
+      rock.setTransform(c.getTransform());
+      const left = dst[0]+(140-dst[0])*104/467;
+      rock.drawImage(this.yard,0,120,239,342,left,308,edge-left+1,246);
+      rock.globalCompositeOperation='destination-in';
+      const fade = (x,y,u,v) => {
+        const g=rock.createLinearGradient(x,y,u,v);
+        g.addColorStop(0,'transparent'); g.addColorStop(1,'black');
+        rock.fillStyle=g; rock.fillRect(left-1,307,edge-left+4,250);
+      };
+      fade(left,0,left+32,0);
+      fade(0,308,0,367);
+      fade(edge,0,edge-24,0);
+      c.save(); c.resetTransform(); c.drawImage(layer,0,0); c.restore();
+      // A single unbroken strip runs from behind the arch to the lift.
+      // Use precisely the same vertical transform as the rest of the painting.
+      const end = 690 + (1475-1278)*130/(1510-1278);
+      c.drawImage(this.yard,336,550,1475-336,782-550,
+        -55,yardY(550),end+55,yardY(782)-yardY(550));
+      this.portal(c,...SB.MAP.ground.pts[0],106,treadOffset);
+      // Dim the masonry slightly behind moving units.
+      c.fillStyle = 'rgba(13,21,31,.21)';
+      c.fillRect(ext.x0-4,ext.y0-4,ext.x1-ext.x0+8,ext.y1-ext.y0+8);
+    }
     rebuild() {
       const d = this.dpr, k = this.k;
       const ext = { x0: -this.ox / k, x1: (this.cssW - this.ox) / k, y0: -this.oy / k, y1: (this.cssH - this.oy) / k };
@@ -41,7 +148,25 @@
         const c = cv.getContext('2d');
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
         c.setTransform(d * k, 0, 0, d * k, d * this.ox, d * this.oy);
-        fn(c, ext, this.map);
+        const painted = this.map === SB.MAP && this.valley.naturalWidth > 0;
+        if (this.useHall) {
+          if (cv === this.far) this.drawHall(c,ext);
+        } else if (this.useYard) {
+          if (cv === this.far) this.drawYard(c, ext);
+        } else if (!this.playing && cv === this.near) {
+          continue;
+        } else if (painted && cv === this.far) {
+          const w = ext.x1 - ext.x0 + 8, h = ext.y1 - ext.y0 + 8;
+          const scale = Math.max(w / this.valley.naturalWidth, h / this.valley.naturalHeight);
+          const iw = this.valley.naturalWidth * scale, ih = this.valley.naturalHeight * scale;
+          c.drawImage(this.valley, (ext.x0+ext.x1-iw)/2, (ext.y0+ext.y1-ih)/2, iw, ih);
+          const shade = c.createLinearGradient(0, ext.y0, 0, ext.y1);
+          shade.addColorStop(0,'#100e180c');
+          shade.addColorStop(.38,'#09142368');
+          shade.addColorStop(1,'#08162696');
+          c.fillStyle = shade;
+          c.fillRect(ext.x0-4,ext.y0-4,w,h);
+        } else fn(c, ext, this.map, painted);
       }
       this.dirty = false;
     }
@@ -51,6 +176,15 @@
     }
     background(time, game, shake) {
       const map = game ? game.map : SB.MAP;
+      const artReady = !!game && this.yard.naturalWidth > 0 && this.kit.naturalWidth > 0;
+      const useYard = artReady && map === SB.MAP;
+      const useHall = artReady && map === SB.STATION && this.hall.naturalWidth > 0;
+      if (this.playing !== !!game || useYard !== this.useYard || useHall !== this.useHall) {
+        this.useHall = useHall;
+        this.playing = !!game;
+        this.useYard = useYard;
+        this.dirty = true;
+      }
       if (this.map !== map) { this.map = map; this.dirty = true; }
       if (this.dirty) this.rebuild();
       const ctx = this.ctx, d = this.dpr, k = this.k;
@@ -60,7 +194,27 @@
       const px = Math.round(sx * k * d), py = Math.round(sy * k * d);
       ctx.drawImage(this.far, px, py);
       this.world(sx, sy);
-      SB.Scene.drawFarDynamic(ctx, time, this.ext, this.low, map);
+      const painted = map === SB.MAP && this.valley.naturalWidth > 0;
+      if (this.useHall) {
+        SB.Scene.drawStation(ctx,time,game,this.low,this.kit);
+        return {sx,sy};
+      }
+      if (this.useYard) {
+        if (!this.low) {
+          const glow = ctx.createRadialGradient(897,95,1,897,95,42);
+          glow.addColorStop(0,game.integrity <= 5 ? '#ff5019' : '#56ffff');
+          glow.addColorStop(1,'transparent');
+          ctx.save();
+          ctx.globalAlpha = .32 + .17*Math.sin(time*3);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = glow;
+          ctx.fillRect(855,53,84,84);
+          ctx.restore();
+        }
+        return { sx, sy };
+      }
+      SB.Scene.drawFarDynamic(ctx, time, this.ext, this.low, map, painted);
+      if (!game) return { sx, sy };
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(this.near, px, py);
       this.world(sx, sy);
@@ -71,7 +225,15 @@
     /** cena do menu: cenário + fumaça */
     drawMenu(time, fx) {
       this.background(time, null, 0);
-      this.drawFX(fx);
+      if (!this.valley.naturalWidth) this.drawFX(fx);
+    }
+
+    footCorrection(e, scale) {
+      if (!this.useYard || e.flying || !(e.type in feet)) return 0;
+      // Enemy.place already offsets the centre. Only move the artwork,
+      // leaving simulation, prediction and picking unchanged.
+      const horizontal = Math.abs(Math.cos(e.ang));
+      return horizontal < .5 ? 0 : treadOffset - e.offsetY() - feet[e.type]*scale;
     }
 
     /** quadro da partida. ui = { armed, hint } */
@@ -82,16 +244,29 @@
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
       for (const t of towers) S.drawTower(ctx, t, time);
       this.drawRange(game, ui);
+      const scale = e => e.type === 'boss' ? 1 : Math.min(1.32, Math.max(1.08, .82 / this.k));
       const ground = [], air = [];
       for (const e of game.enemies) (e.flying ? air : ground).push(e);
       ground.sort((a, b) => a.y - b.y);
-      for (const e of ground) S.drawEnemy(ctx, e, Math.min(1, e.d / 45));
+      for (const e of ground) {
+        const zoom = scale(e);
+        ctx.save();
+        ctx.translate(0,this.footCorrection(e,zoom));
+        S.drawEnemy(ctx,e,Math.min(1,e.d / (this.useYard || this.useHall ? 16 : 45)),zoom);
+        ctx.restore();
+      }
       this.drawProjectiles(game);
-      for (const e of air) S.drawEnemy(ctx, e, 1);
+      for (const e of air) S.drawEnemy(ctx, e, 1, scale(e));
       for (const e of game.enemies) {
         if (e.type === 'boss') continue;
         const sel = game.selectedEnemy === e.id;
-        if (sel || e.showBar > 0 || e.hp < e.maxHp) S.drawBar(ctx, e, sel);
+        if (sel || e.showBar > 0 || e.hp < e.maxHp) {
+          const zoom = scale(e);
+          ctx.save();
+          ctx.translate(0,this.footCorrection(e,zoom));
+          S.drawBar(ctx,e,sel,zoom);
+          ctx.restore();
+        }
       }
       this.drawFX(game.fx);
       this.drawBossBar(game);
@@ -107,10 +282,14 @@
         ctx.strokeStyle = hot ? 'rgba(255,214,110,' + (0.65 + pulse * 0.35) + ')' : 'rgba(255,214,110,0.4)';
         ctx.lineWidth = hot ? 2.6 : 1.8;
         ctx.beginPath();
-        for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * 25, Math.sin(a) * 6.5 - 1); }
+        if (this.useYard || this.useHall) {
+          ctx.ellipse(0,-2,41,7,0,0,TAU);
+          if (!hot) ctx.strokeStyle = 'transparent';
+        } else for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * 25, Math.sin(a) * 6.5 - 1); }
         ctx.closePath(); ctx.stroke();
         if (hot) { ctx.fillStyle = 'rgba(255,214,110,' + (0.12 + pulse * 0.1) + ')'; ctx.fill(); }
-        const by = -20 + Math.sin(time * 3 + s.id) * 2;
+        const by = this.useHall ? -12 : -20 + Math.sin(time * 3 + s.id) * 2;
+        if (this.useHall) { ctx.shadowColor = '#140900'; ctx.shadowBlur = 4; }
         ctx.strokeStyle = hot ? '#ffe28a' : 'rgba(255,226,138,0.7)'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(-7, by); ctx.lineTo(7, by); ctx.moveTo(0, by - 7); ctx.lineTo(0, by + 7); ctx.stroke();
         ctx.lineCap = 'butt';

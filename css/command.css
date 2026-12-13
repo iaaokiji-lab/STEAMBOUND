@@ -1,0 +1,128 @@
+/* Cabine e painel de comando */
+#screen-command {
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(224px,32vw,440px);
+  padding:0; background:#130e09; align-items:stretch;
+}
+.cab-view { position:relative; overflow:hidden; min-width:0; }
+.cab-view img,.cab-view canvas { position:absolute; width:100%; height:100%; object-fit:cover; object-position:55% 50%; }
+.cab-view header {
+  position:absolute; inset:auto 0 0; padding:8vh 0 5vh calc(var(--sl) + 4vw);
+  background:linear-gradient(transparent,#120c08f7);
+}
+.cab-view h2,.cab-panel h3 { margin:0; font-family:var(--serif); color:#ffe6ab; text-shadow:1px 2px 4px black; }
+.cab-view h2 { font-size:clamp(23px,4.5vw,74px); }
+.cab-view p { color:#fff1c9; font:bold clamp(9px,1.2vw,18px) var(--sans); letter-spacing:.23em; text-transform:uppercase; margin:0 0 .45em; }
+.cab-panel {
+  padding:calc(var(--st) + 9px) calc(var(--sr) + 2vw) calc(var(--sb) + 9px) 2vw;
+  display:flex; flex-direction:column; overflow:auto; touch-action:pan-y; border-left:3px double #c39756;
+  background:repeating-linear-gradient(0deg,#ffce8705 0 1px,transparent 1px 5px),radial-gradient(ellipse at 50% 12%,#402c1b,#140e09 88%);
+  box-shadow:-8px 0 18px #130a04a3; z-index:1;
+}
+.cab-panel h3 { text-align:center; font-size:clamp(17px,2.1vw,28px); }
+#command-home,#engineer-form { margin:auto 0; display:grid; gap:clamp(6px,2vh,22px); }
+#cab-track { display:flex; justify-content:space-between; background:linear-gradient(transparent 46%,#a67940 46% 54%,transparent 54%); }
+#cab-track button { padding:0; position:relative; border:1px solid var(--brass); background:#20150b; color:#efcf9d; width:clamp(22px,5vh,36px); aspect-ratio:1; display:grid; place-items:center; border-radius:50%; font:bold 13px var(--serif); }
+#cab-track .active { background:#16463e; color:#acffdf; border-color:#79efc2; }
+#cab-progress { color:#f4d6a0; margin:0 0 .4em; text-align:center; font-size:clamp(12px,1.15vw,16px); }
+.cab-pair { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.cab-panel .btn { padding:5px 3px; font-size:clamp(12px,1.2vw,16px); }
+.cab-return,#edit-engineer { color:var(--brass-l); background:none; min-height:44px; font-size:14px; border:0; }
+#edit-engineer { color:#f4dea9; border:1px solid #527980; background:#13252a; border-radius:6px; padding:6px; overflow-wrap:anywhere; }
+#edit-engineer small { display:block; color:#86dcd5; font-size:12px; margin-top:2px; }
+#engineer-form input,#engineer-form select { width:100%; min-width:0; padding:6px; font-size:16px; min-height:44px; color:#ffe3ac; background:#191009; border:1px solid #b18443; border-radius:4px; user-select:text; }
+#engineer-form label { font-size:13px; }
+@media(max-height:360px) {
+  #command-home { gap:5px; }
+  #screen-menu .menu-buttons,#screen-menu .menu-grid { gap:6px; }
+  #screen-menu .btn.big { min-height:44px; }
+}
+@media(max-width:670px) {
+  #screen-menu .title { font-size:5.45vw; }
+  #screen-menu .menu-grid .btn { font-size:10px; }
+  #screen-menu .tagline { letter-spacing:.08em; }
+  #screen-menu .menu-buttons { flex-basis:45%; }
+  .atlas-head .eyebrow { display:none; }
+  .atlas-head h2 { font-size:13px; }
+  #atlas-toggle { max-width:76px; }
+}
+#atlas-zoom { margin-left:auto; min-width:44px; font-size:20px; }
+#screen-brief .atlas-head > div { min-width:0; }
+.atlas-chart.zoomed { touch-action:none; cursor:grab; }
+.atlas-chart.zoomed .atlas-nodes { z-index:2; background:#24190f; }
+.atlas-chart.zoomed svg { transform-origin:center; }
+#orders { font-size:13px; text-align:left; }
+#orders summary { display:list-item; line-height:1.4; padding:12px 4px; color:#91dfe2; cursor:pointer; border-bottom:1px solid #83603a; min-height:44px; }
+#route-plan { width:100%; height:auto; margin-top:6px; border:1px solid #42636b; }
+#order-lines p { margin:5px 0; line-height:1.35; color:#ead5aa; }
+#order-lines p:first-child { font-weight:bold; }
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.menu-low):not(.atlas-motion-paused) #screen-brief:not([hidden]) .atlas-chart:not(.worlds) .post-light { animation:post-lamp 1.8s ease-in-out infinite alternate; }
+}
+@keyframes post-lamp { from { opacity:.45; } to { opacity:1; } }
+
+/* A pintura é panorâmica. Evitar faixas grandes sem esticar a ferrovia. */
+@media(min-width:1000px) and (min-height:550px) {
+  #screen-brief .atlas-layout:not(:has(.worlds)) {
+    max-width:1440px; max-height:min(100%,calc(30vw + 180px));
+    grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);
+  }
+  #screen-brief .atlas-layout:has(.worlds) .atlas-scene { width:100%; }
+}
+@media(max-width:620px) {
+  #screen-brief .atlas-chart:not(.worlds) .atlas-node-label { font-size:9px; padding-inline:0; }
+  #screen-brief .atlas-chart:not(.worlds) .atlas-node small { padding-inline:1px; }
+}
+#screen-brief .atlas-chart:not(.worlds) {
+  background-color:#182427;
+  background-image:linear-gradient(#92bdc611 1px, transparent 1px),linear-gradient(90deg,#92bdc611 1px,transparent 1px);
+  background-size:22px 22px;
+}
+#screen-command .btn,#btn-command { min-height:44px; }
+
+/* A cabine permanece utilizável acima do teclado em paisagem. */
+#screen-command.typing {
+  top:var(--visible-y); height:var(--visible-h); bottom:auto;
+  grid-template-columns:minmax(0,1fr);
+}
+.typing .cab-view,.typing #engineer-form h3 {display:none}
+.typing .cab-panel {padding:4px max(10px,var(--sr)) 4px max(10px,var(--sl));border:0}
+.typing #engineer-form {grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(158px,.85fr);gap:2px 9px;align-items:center}
+.typing #engineer-form label {grid-row:1}
+.typing #engineer-form input,.typing #engineer-form select,.typing #engineer-form .cab-pair {grid-row:2}
+#cab-track button:not(:disabled) {cursor:pointer;border-color:#ffd782;color:#fff1ba;box-shadow:0 0 9px #ffb53c66}
+#cab-track button:disabled {color:#b89e7c;border-color:#79654c}
+#cab-track button::after {content:'';position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:44px;height:44px}
+#save-warning {position:fixed;z-index:61;top:calc(var(--st) + 3px);left:50%;transform:translateX(-50%);padding:7px 12px;border:1px solid #e9b474;border-radius:8px;background:#59261b;color:#fff1cb;font:700 12px var(--sans)}
+#app:has(#hud:not([hidden])) #save-warning {top:calc(var(--st) + 39px)}
+#app:has(#modal:not([hidden])) #save-warning {visibility:hidden}
+#menu-full {cursor:pointer;position:absolute;top:calc(100% + 15px);left:0;font:600 13px var(--sans);padding:0 12px;min-height:44px;background:#120e0bd9;color:#ffe4ac;border:1px solid #ab814a;border-radius:7px}
+.native #menu-full {display:none}
+#screen-menu {background:linear-gradient(90deg,#0b0d1091,#16100b22 52%,#100a05a6)}
+#screen-menu .title {filter:drop-shadow(0 3px 0 #170d07) drop-shadow(0 0 6px #120900)}
+#screen-menu .tagline {color:#b3eff8;text-shadow:1px 1px 3px #000}
+#screen-menu .menu-buttons {background:#19100bd9;border:1px solid #b88a4e;box-shadow:0 10px 26px #0f09089c,inset 0 0 0 3px #301d12;border-radius:14px;padding:clamp(7px,1.6vh,16px)}
+#screen-menu .version {right:auto;left:calc(var(--sl) + 12px);color:white;text-shadow:1px 1px 2px #000}
+@media(max-height:320px) {
+  #screen-menu .menu-buttons,#screen-menu .menu-grid {gap:4px}
+  #screen-menu .menu-buttons {padding:5px}
+  #screen-menu .btn {padding-block:3px}
+  #screen-menu {padding-block:3px}
+  #screen-command .cab-panel {padding-block:4px}
+  #command-home {gap:3px}
+  #edit-engineer {padding:2px}
+  #cab-progress {margin:0}
+}
+@media(max-height:400px) {
+  #screen-brief {padding:calc(3px + var(--st)) calc(5px + var(--sr)) calc(3px + var(--sb)) calc(5px + var(--sl))}
+  #screen-brief .atlas-map {padding:3px;gap:2px}
+  #screen-brief .atlas-layout {gap:5px}
+  #screen-brief .atlas-footer {padding-inline:4px}
+  #screen-brief .atlas-chart:not(.worlds) .atlas-nodes {padding:1px 2px}
+  #screen-brief .atlas-head {padding-inline:3px}
+}
+@media(min-width:550px) {
+  #screen-workshop .list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #screen-workshop .entry:last-child:nth-child(odd) {grid-column:1/-1}
+  #screen-workshop #ws-upgrades .entry:last-child .entry-body {position:relative;padding-right:123px}
+  #ws-upgrades .entry:last-child .btn {position:absolute;right:0;top:50%;transform:translateY(-50%)}
+}

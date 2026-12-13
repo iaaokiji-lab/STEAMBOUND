@@ -482,9 +482,10 @@
   }
   const ENEMY_DRAW = { crawler, armored, wasp, boss, sprinter, riveter };
 
-  function drawEnemy(ctx, e, alpha) {
+  function drawEnemy(ctx, e, alpha, scale = 1) {
     ctx.save();
     ctx.translate(e.x, e.y);
+    if (scale !== 1) ctx.scale(scale, scale);
     if (alpha < 1) ctx.globalAlpha = alpha;
     let ang = e.ang;
     const c = Math.cos(ang);
@@ -501,8 +502,8 @@
     if (e.hit > 0) ell(ctx, 0, 0, e.r * 1.05, e.r * 0.75, 'rgba(255,255,255,0.55)');
     ctx.restore();
   }
-  function drawBar(ctx, e, selected) {
-    const w = e.r * 2 + 10, x = e.x - w / 2, y = e.y - e.r - (e.flying ? 8 : 12), f = e.hp / e.maxHp;
+  function drawBar(ctx, e, selected, scale = 1) {
+    const w = e.r * 2 * scale + 10, x = e.x - w / 2, y = e.y - (e.r + (e.flying ? 8 : 12)) * scale, f = e.hp / e.maxHp;
     ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x - 1, y - 1, w + 2, 6);
     ctx.fillStyle = f > 0.55 ? '#6ed36e' : f > 0.25 ? '#f2c14e' : '#e0503a';
     ctx.fillRect(x, y, w * f, 4);

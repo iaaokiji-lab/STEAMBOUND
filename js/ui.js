@@ -10,7 +10,7 @@
   const WORKSHOP_ICONS = { scrap: 'stock', integrity: 'hull', damage: 'powder' };
   const SPEC_ICONS = { ballast:'slow', piston:'rapid', lens:'damage', shutter:'rapid' };
   const STAT_ICONS = { Dano: 'damage', Alcance: 'range', 'Cadência': 'rapid', 'Explosão': 'splash', Cadeia: 'chain', Perfura: 'pierce', Queimadura: 'burn', Lentidão: 'slow' };
-  const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'profiles', 'credits', 'pause', 'result'];
+  const SCREENS = ['menu', 'command', 'story', 'brief', 'workshop', 'codex', 'settings', 'profiles', 'credits', 'pause', 'result'];
   const fmt = (n) => (Math.round(n * 10) / 10).toString();
 
   const UI = {
@@ -30,7 +30,7 @@
       syncAtlasMotion();
       $('result-next').onclick = () => { const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1]; SB.App.toMenu(); if (next) this.showBrief(next.id); };
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
-      $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.startLevel(false); });
+      $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.requestDefense(); });
       $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
       $('btn-wave').addEventListener('click', () => SB.App.startWave());
       $('btn-speed').addEventListener('click', () => SB.App.cycleSpeed());
@@ -44,6 +44,7 @@
       $('modal-ok').addEventListener('click', () => this.closeModal(true));
       $('tower-panel').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) this.panelAct(b.dataset.act); });
       $('set-updates').addEventListener('click', () => SB.Native.openUpdates());
+      SB.Command.init();
       this.initSettings();
       this.initProfiles();
       SB.CloudUI.init();
@@ -54,13 +55,16 @@
       if (name !== 'story' && this.storyVideo) { this.stopStoryVideo(); this.storyDone_ = null; }
       if (name !== 'profiles' && !$('screen-profiles').hidden) SB.CloudUI.leave();
       for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
+      if (name === 'workshop') $('screen-workshop').querySelector('.scroll').scrollTop = 0;
       $('hud').inert = name !== null;
-      if (name === 'brief') this.syncRegionalRail(); else this.stopRegionalRail();
+      if (name === 'brief') this.syncRegionalRail();
+      else { this.stopRegionalRail(); SB.Command.resetZoom(); }
     },
-    showHud(on) { $('hud').hidden = !on; if (!on) { $('tower-panel').hidden = true; $('hud-hint').hidden = true; } },
+    showHud(on) { const changed = $('hud').hidden === on; $('hud').hidden = !on;
+      if (changed) SB.App.renderer.resize(); if (!on) { $('tower-panel').hidden = true; $('hud-hint').hidden = true; } },
     go(name) {
       SB.Audio.play('click');
-      if (name === 'menu') { SB.App.toMenu(); return; }
+      if (name === 'menu') { if (!SB.Command.back()) SB.App.toMenu(); return; }
       if (name === 'workshop') this.renderWorkshop();
       if (name === 'codex') this.renderCodex();
       if (name === 'profiles') this.renderProfiles();
@@ -68,6 +72,7 @@
       this.showScreen(name);
     },
     showMenu() {
+      SB.Command.fromCab = false;
       $('toast').replaceChildren();
       this.showHud(false); this.showScreen('menu');
       $('btn-continue').hidden = !SB.Save.hasRun();
@@ -179,6 +184,7 @@
       // Fase de percurso persistente durante a sessão, inclusive entre telas.
       if (!Number.isFinite(this.railTravel)) this.railTravel = 0;
       let last = null;
+      const frames = document.querySelectorAll('[data-atlas-frame]');
       const place = () => {
         const travel = this.railTravel % (2 * span);
         const reverse = travel > span;
@@ -190,12 +196,22 @@
         // Espelha somente o eixo longitudinal: rodas permanecem abaixo da cabine.
         train.setAttribute('transform', 'translate('+p.x+' '+p.y+') rotate('+angle+') scale('+(reverse?-1:1)+' 1)');
         train.dataset.distance = String(distance);
+        // Um relógio de sessão para todos os quadros; seleção não troca a fase.
+        const clock = this.regionalArtClock || 0;
+        const indices = {train: Math.floor(clock / 150)%4, water:Math.floor(clock/200)%4};
+        const smokePhase = (clock/450)%4;
+        for (const image of frames) {
+          const frame = Number(image.dataset.frame);
+          const opacity = image.dataset.atlasFrame === 'smoke' ? String(Math.max(0,1-Math.min(Math.abs(frame-smokePhase),4-Math.abs(frame-smokePhase))).toFixed(3)) : (frame === indices[image.dataset.atlasFrame] ? '1' : '0');
+          if (image.getAttribute('opacity') !== opacity) image.setAttribute('opacity',opacity);
+        }
       };
       place();
       const tick = now => {
         if (this.atlasWorlds || $('screen-brief').hidden) { this.railFrame = null; return; }
         if (!document.hidden && !document.documentElement.classList.contains('atlas-motion-paused') &&
             !reduced.matches && last !== null) {
+          this.regionalArtClock = (this.regionalArtClock || 0) + Math.min(now-last,50);
           this.railTravel = (this.railTravel + Math.min(now-last,50)*.055) % (2 * span);
           place();
         }
@@ -210,6 +226,7 @@
       if (!worlds && this.atlasWorlds) { this.atlasWorlds = false; return this.showBrief(selected); }
       this.atlasWorlds = worlds;
       const chart = $('atlas-chart');
+      if (worlds !== chart.classList.contains('worlds')) SB.Command.resetZoom();
       chart.classList.toggle('worlds', worlds);
       this.syncRegionalRail();
 
@@ -221,21 +238,26 @@
       const stars = SB.WORLD_ONE.reduce((sum, m) => sum + (SB.Save.level(m.id).stars || 0), 0);
       $('brief-start').textContent = worlds ? 'Abrir mundo' : 'Iniciar Defesa';
       $('brief-progress').hidden = worlds;
+      $('orders').hidden = worlds;
+      SB.Command.restore(worlds);
+      if (!worlds) SB.Command.orders(SB.mapFor(selected));
       if (worlds) {
         $('brief-sector').textContent = 'Mapa geral';
         $('brief-name').textContent = 'Vhaldria';
-        $('brief-sub').textContent = '1 mundo jogável';
-        $('brief-text').textContent = 'Linha de Ferrugem: ' + completed + '/' + SB.WORLD_ONE.length + ' fases concluídas e ' + stars + '/12 estrelas. Toque no mundo ou em Abrir mundo para escolher uma fase. As demais regiões ainda estão em planejamento.';
+        $('brief-sub').textContent = SB.Command.status(completed);
+        $('brief-text').textContent = 'Linha de Ferrugem · ' + completed + '/' + SB.WORLD_ONE.length + ' setores. ' +
+          (completed ? 'As bandeiras indicam os postos recuperados. ' : 'A Resistência aguarda suas ordens. ') +
+          'Abra o mundo para escolher uma defesa. As outras regiões ainda estão em planejamento.';
         $('brief-scroll').scrollTop = 0;
       }
       $('atlas-progress').textContent = completed + '/' + SB.WORLD_ONE.length + ' setores · ' + stars + '/' + (3 * SB.WORLD_ONE.length) + ' estrelas';
       $('atlas-legend').textContent = worlds ? 'Regiões futuras: em planejamento' : '★ Concluída · ● Disponível · 🔒 Bloqueada';
       const icons = ['<path d="M5 27V14L13 18V11L21 16V8H27V27Z M24 8V3H29V27" />','<path d="M5 26V12L16 4 27 12V26 M10 26V16H22V26 M16 8V12 M3 28H29" />','<path d="M3 24H29 M6 24V7H10V24 M22 24V7H26V24 M6 10L16 19 26 10 M3 28H29" />','<path d="M4 27V20L16 5 28 20V27 M11 27V18H21V27 M4 27H28 M16 5V2" />'];
       const regions = [
-        {name:'Linha de Ferrugem', info:completed + '/' + SB.WORLD_ONE.length + ' fases', open:true},
-        {name:'Destino da Ferrovia', info:'Em planejamento'},
-        {name:'Regiões desconhecidas', info:'Em planejamento'},
-        {name:'Coração de Vhaldria', info:'Em planejamento'}
+        {name:'Linha de Ferrugem', info:completed + '/' + SB.WORLD_ONE.length + ' fases', open:true, done:completed === SB.WORLD_ONE.length},
+        {name:'Bacia das Caldeiras', info:'Em planejamento'},
+        {name:'Serra dos Cabos', info:'Em planejamento'},
+        {name:'Distrito do Coração', info:'Em planejamento'}
       ];
       const nodes = worlds ? regions : SB.WORLD_ONE.map((sector, i) => {
         const lv = SB.Save.level(sector.id);
@@ -251,7 +273,7 @@
       });
       chart.querySelectorAll('[data-world-pin]').forEach((pin, i) => {
         const n = worlds && nodes[i];
-        pin.dataset.state = n && n.open ? 'open' : 'locked';
+        pin.dataset.state = n && n.done ? 'done' : n && n.open ? 'open' : 'locked';
         pin.onclick = n && n.open ? () => { SB.Audio.play('click'); this.renderAtlas(selected,false); } : null;
       });
       $('atlas-nodes').replaceChildren(...nodes.map((n, i) => {
@@ -261,7 +283,7 @@
         button.dataset.atlasIndex = String(i);
         if (!worlds) button.dataset.sector = n.id;
         button.disabled = !n.open;
-        const status = worlds ? (n.open ? 'Disponível' : 'Em planejamento') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
+        const status = worlds ? (n.open ? SB.Command.status(completed) : 'Em planejamento') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
         button.setAttribute('aria-label', n.name + ' · ' + status + ' · ' + n.info + (!worlds && n.done ? ' · ' + n.stars + ' estrelas' : ''));
         if (!worlds && n.id === selected) button.setAttribute('aria-current','true');
         const medallion = document.createElement('span');
@@ -269,9 +291,9 @@
         medallion.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' + icons[i] + '</svg>';
         const label = document.createElement('span');
         label.className = 'atlas-node-label';
-        label.textContent = (worlds ? (i === 0 ? 'M1 · ' : '') : n.number + ' · ') + n.name;
+        label.textContent = (worlds ? 'M' + (i+1) + ' · ' : n.number + ' · ') + n.name;
         const detail = document.createElement('small');
-        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
+        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (worlds ? status : n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
         button.append(medallion,label,detail);
         if (n.open) button.onclick = () => { SB.Audio.play('click'); if (worlds) this.renderAtlas(selected,false); else this.showBrief(n.id); };
         return button;
@@ -378,6 +400,11 @@
       const vol = $('set-volume');
       vol.addEventListener('input', () => { SB.Audio.setVolume(vol.value / 100); $('set-volume-val').textContent = vol.value + '%'; });
       vol.addEventListener('change', () => { SB.Save.setSetting('volume', vol.value / 100); SB.Audio.play('click'); });
+      $('set-music').onclick = () => {
+        SB.Save.setSetting('music', !SB.Save.data.settings.music);
+        SB.Music.sync();
+        this.renderSettings();
+      };
       $('set-mute').addEventListener('click', () => { const m = !SB.Save.data.settings.muted; SB.Save.setSetting('muted', m); SB.Audio.setMuted(m); this.renderSettings(); });
       $('set-quality').addEventListener('click', () => { const q = SB.Save.data.settings.quality === 'high' ? 'low' : 'high'; SB.Save.setSetting('quality', q); SB.App.applyQuality(); this.renderSettings(); });
       $('set-fullscreen').addEventListener('click', () => {
@@ -393,6 +420,8 @@
     renderSettings() {
       const s = SB.Save.data.settings;
       $('set-volume').value = Math.round(s.volume * 100); $('set-volume-val').textContent = Math.round(s.volume * 100) + '%';
+      $('set-music').textContent = s.music ? 'Ligada' : 'Desligada';
+      $('set-music').setAttribute('aria-pressed',String(s.music));
       $('set-mute').textContent = s.muted ? 'Som desligado' : 'Som ligado';
       $('set-quality').textContent = s.quality === 'high' ? 'Completos' : 'Reduzidos';
       if (SB.Native && SB.Native.isNative) { $('native-status').hidden = false; $('native-status-text').textContent = SB.Native.describe(); }
@@ -513,7 +542,7 @@
       if (w.allStarted) { label = 'Última onda'; dis = true; }
       else if (!game.canStartWave()) { label = 'Onda ' + w.next + '…'; dis = true; }
       else if (game.state === 'ready') label = 'Iniciar onda 1';
-      else label = 'Próxima onda ' + (w.next + 1);
+      else label = (game.enemiesLeft ? 'Antecipar ' : 'Próxima onda ') + (w.next + 1);
       if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = label; wb.disabled = dis || SB.App.paused; }
       const sp = SB.App.speedLabel(); set('speed', 'btn-speed-label', sp);
       for (const id of this.availableTowers) {

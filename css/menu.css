@@ -258,3 +258,6 @@
 #screen-brief .atlas-chart:not(.worlds) .atlas-node { justify-content:center; min-height:44px; }
 #screen-brief .atlas-chart:not(.worlds) .atlas-nodes { padding:3px 2px; }
 #screen-brief .atlas-chart:not(.worlds) .atlas-node.selected { background:#6b492755; border-radius:4px; box-shadow:inset 0 0 0 1px #cda366; }
+
+/* Arte regional pintada: preservar proporções e área de toque. */
+#screen-brief .atlas-chart:not(.worlds) { background:#28251e; }

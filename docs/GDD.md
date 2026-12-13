@@ -1048,3 +1048,75 @@ A v0.9.8 foi publicada após CI 48930736606 aprovado. Revisão física e solicit
 ## 23 — Candidato v0.9.10: continuidade do Atlas
 
 Gravação física 94297.mp4 (26 s): mapas distintos e progresso 4/4 setores, 8/12 estrelas; seleção de Estação do Último Turno e entrada no combate demonstradas. Reinício da locomotiva ao selecionar setor confirmado no código: renderAtlas chamava syncRegionalRail, cancelava frame e redefinia distância. Corrigido com relógio persistente durante a sessão, loop único, pausa quando mapa regional não visível, retomada da posição e respeito ao movimento reduzido. Retorno ferroviário usa percurso de ida e volta com espelhamento horizontal do veículo, sem salto espacial no fim da linha. Faixa regional compactada, removendo medalhões duplicados e mantendo botões, estrelas e destaque selecionado. Diferença de acabamento artístico e espaço ocioso devido à proporção da arte permanecem pontos de refinamento, não declarados resolvidos. Testes de continuidade por seleção e troca de vistas e retorno simétrico adicionados; validação CI e teste físico pendentes. Sem alterar saves, combate, assinatura ou AutoUpdate.
+
+
+## 24 — Grande Atualização: primeiro incremento do Atlas (12/12/2026)
+
+Entrevista pausada na etapa 5 por solicitação do responsável. Branch `feature/grande-atualizacao-atlas-01`, baseada na main v0.9.10. Primeiro incremento de interface: mapa nacional apresenta os quatro nomes planejados na seção 18.7, numerados M1–M4; apenas Linha de Ferrugem permanece jogável. Estado Reconquistada deriva exclusivamente das quatro missões concluídas no save existente; não cria novo estado persistente. As demais regiões permanecem bloqueadas e em planejamento. Não altera combate, IDs, ondas, economia, assinatura, AutoUpdate ou versão do APK. A arte e posições cartográficas existentes são provisórias; não há novos mapas regionais, reconstrução visual de instalações ou missões implementadas neste incremento. Validação de interface e regressão via CI pendentes; não publicar como release sem testes. Próximos incrementos: reconstrução visual, identidade da Resistência, base móvel e revisão do Mundo 1; detalhes de combate continuam sujeitos à etapa 5 e seguintes.
+
+## Candidato v0.9.11 — arte pintada da Linha de Ferrugem
+
+Branch de preparação, não publicada. Nova composição sem marcadores, locomotivas ou dirigíveis estáticos. Pacote regional de 16 WebP e manifesto SHA-256 preparado localmente; transferência binária pendente. Traçado SVG calibrado inicialmente sobre a pintura (1894×800); exige conferência visual dos pontos de contato das rodas e das curvas, máscaras de água e âncoras de fumaça. Quatro quadros do trem, fumaça e água, dirigível e balão móveis, sinal estático. Preserva relógio da sessão e retorno sem reiniciar ao selecionar fase; redução de movimento e pausa fora do mapa. Testes ajustados para decodificação dos assets e continuidade. Não publicar nem mesclar até receber os binários e validar. Versão oficial 0.9.10 intacta.
+
+### Integração v0.9.11
+ZIP recebido na branch, extraído com CRC32 verificado em todos os 17 itens (16 WebP + manifesto). Arte-base inspecionada; trilho redesenhado em coordenadas proporcionais da pintura efetiva 1440×608 para viewBox 1894×800. Fumaça interpolada por opacidade entre quadros. Validação SHA-256 de todos os assets incluída no empacotamento. Alinhamento visual ainda sujeito a teste físico; não declarar aprovado antes do CI. ZIP original removido da árvore final para não duplicar assets; preservado no histórico. Versão incrementada para 0.9.11.
+
+## 25 — Grande Atualização · O Último Motor e reconquista (candidato 0.9.12)
+
+**Continuidade da entrevista de 12/12/2026.** As decisões e delegações das etapas 1–4 permanecem em 18.1–18.7. A etapa 5 está pausada. Este candidato combina os PRs #17 e #18 sobre a v0.9.10. Mantém as quatro missões e a história atuais. As regiões 2–4 seguem apenas identificadas no Atlas.
+
+**Implementado na branch de teste**
+
+- Comando da Resistência acessível no menu pelo botão O Último Motor. Cenário exclusivo em WebP, luzes de conquista e poeira em Canvas 2D. O loop da cabine substitui o desenho do menu enquanto aberta. Reduzir movimento ou qualidade deixa a iluminação estática. A sala abre o Atlas pelo fluxo de introdução e aviso de partida existente, além da Oficina e do Diário. Jogar e Continuar continuam diretos.
+- Ficha opcional por perfil com nome e gênero editáveis, transportada pelo backup atual. Saves antigos recebem ficha vazia. Sem efeito sobre poder, acesso ou economia. Nenhuma nova permissão ou alteração de conta.
+- Linha de Ferrugem disponível com zero vitórias, em recuperação com uma a três e reconquistada com quatro. Cada instalação concluída recebe bandeira e iluminação sobre a pintura. Estado lido dos níveis, sem duplicar progresso ou conceder bônus. Marcadores reposicionados sobre fábrica, estação, ponte e mina. Os números indicam a ordem das defesas, não o percurso decorativo da locomotiva.
+- Zoom de 2× com arrasto limitado nas duas vistas e seleção alternativa pela lista. O plano expansível mostra os traçados terrestres da fase, pontos de construção, objetivo, regra, inimigos observados no perfil e faixa de engrenagens derivada da economia real. A rota exibida é um esquema tático, sem spoilers de ondas. Rejogar mantém a conquista.
+- Implementação em js/command.js, js/ui.js, js/save.js, js/native.js, js/main.js, index.html e css/command.css. Nova pintura em assets/images/command.webp, cache offline e versão sincronizados. Nenhuma alteração no identificador Android, certificado, atualizador, torres ou ondas.
+
+**Escolhas de protótipo e limites** — O nome da base, a composição da cabine, as bandeiras e o formato da ficha são escolhas para avaliação. Retratos, cosméticos, especialistas e novos nomes do elenco seguem como propostas. A recuperação visual dos postos é parcial. Ainda faltam moradores, instalações em movimento por conquista, viagens narrativas, missões opcionais e a cena de retomada. A dificuldade e duração estimada precisam de medição. Rever o Mundo 1 antes de expandir para a Bacia. A cronologia de 30 anos continua em análise.
+
+**Verificação** — npm test e verificação de espera do atualizador passaram localmente. Testes de navegador e emulador são registrados no GitHub Actions do candidato. Instalação assinada, atualização pelo aplicativo e inspeção em celular físico continuam separadas. Nenhum lançamento oficial nesta etapa.
+
+### Medição inicial de duração e pacote web
+
+Simulação a 1× sem espera humana entre ondas, limitada a planos vitoriosos dos testes. Ferrugem Alta levou 554–589 s nos três planos vencedores de tests/balance-bot.js. A Estação levou 245 s no pátio e 312 s no corredor em tests/station.js. A Ponte levou 317–329 s e o Entroncamento 382–388 s com as três composições de tests/world-one.js. O plano de defesa mostra estimativas arredondadas. A primeira fase excede a meta típica de 3–5 minutos da etapa 1. Avaliar duração e curva inicial na etapa 5 sem alterar as ondas nesta entrega.
+
+O HTML de teste gerado por tools/portable-web.py a partir de www inclui os recursos locais e usa armazenamento separado. A suíte Chrome abre o arquivo offline, passa pela cabine e pela abertura e inicia a primeira onda. O pacote web não atualiza instalações Android.
+
+## 26. Candidato 0.9.13 • revisão do teste em celular
+
+**Escopo aprovado** — Corrigir o fluxo de defesa e de salvamento, adaptar o jogo ao celular em paisagem, aproximar o campo de batalha da cabine e recuperar a trilha musical. A entrevista de design continua pausada.
+
+**Implementado no candidato**
+
+- A cabine permite consultar o Atlas e tocar nos setores disponíveis da linha. Só iniciar outra defesa exige confirmação de substituição. Cancelar preserva a partida. Em Ferrugem Alta, antecipar a onda continua opcional.
+- Quando o armazenamento recusa uma escrita, o jogo mantém os dados pendentes por perfil na sessão e mostra uma opção de tentar de novo. Antes de fechar, é possível copiar o backup em Configurações → Gerenciar perfis. O ponto de retomada continua sendo o último intervalo sem inimigos.
+- A câmera usa o espaço entre as barras e a mesma transformação para toque e desenho. Inimigos comuns aparecem maiores. A pintura de Ferrugem Alta serve ao menu e ao primeiro setor, com partículas em Canvas e cenário procedural de reserva. As outras três instalações preservam seus cenários. Nenhuma mudança de custos, dano, alcance ou ondas.
+- A ficha se reorganiza quando o teclado reduz a área visível. O menu web tem atalho de tela cheia. Toque na prancha do Diário para ampliar. A Oficina abre no topo. O zoom regional reserva margem superior para a mina.
+- As cinco gravações originais do pacote 0.9.2 foram conferidas por SHA-256. OST 01 no menu, cabine e Atlas, 02 na história, 03 na Oficina, 04 no Diário e 09 no chefe. Controle de música independente e pausa ao sair do aplicativo. A edição HTML portátil contém as músicas e mantém o espaço de salvamento separado do APK.
+
+**Provisório** — A OST 01 também toca no combate comum até a integração da OST 08. Validar em aparelho físico o enquadramento do teclado, o áudio e a leitura da primeira onda. A validação de atualização com a assinatura original e a publicação são etapas separadas.
+
+## 27. Ferrugem Alta — candidato 0.9.14
+
+**Implementado na branch de teste**
+
+- O menu mantém a paisagem do vale. O dirigível geométrico saiu do menu e das batalhas. A camada de trilhos da partida não aparece durante o carregamento do menu.
+- Na primeira defesa, o pátio pintado integra três pisos, paredes, elevadores de corrente, suportes, túnel e gerador. A iluminação do núcleo pulsa em condição normal e muda de cor com até cinco pontos de integridade. Efeitos reduzidos desligam essa pulsação.
+- O enquadramento reserva mais chão abaixo da rota. Foram retirados os emissores de fumaça ambiente sem correspondência na pintura. A simulação, as posições de construção e o salvamento permanecem compatíveis.
+
+**Escopo e validação pendente** — Os outros três setores conservam a arte anterior. O desenho de unidades, a interface e os efeitos de jogo continuam em Canvas. Conferir leitura das unidades e precisão de toque no aparelho físico antes de aprovar a direção visual para os demais setores.
+
+## 28. Candidato 0.9.15 — saída da mina e Estação do Último Turno
+
+**Implementado para teste** — O arco da mina tem arte independente. O piso fica 13 unidades abaixo da linha de movimento, junto aos pés dos rastejantes. A câmera inclui margem à esquerda nos setores 1 e 2, inclusive no cálculo do toque. A entrada e a saída do túnel usam as mesmas coordenadas da simulação anterior.
+
+A Estação recebeu salão ferroviário, relógio, duas entradas, pisos, elevadores, bases e locomotiva em perfil. As setas indicam o portão ativo. Mantêm-se as seis ondas, a escolha de portão após a primeira onda e os dados salvos. Em caso de falha nos arquivos de arte, permanece disponível o cenário de reserva.
+
+**Em revisão** — Validar em aparelho físico a leitura das rotas e a saída dos rastejantes. Os setores 3 e 4 e as unidades mantêm a direção visual anterior.
+
+## 29. Correção 0.9.16 — continuidade do piso de Ferrugem Alta
+
+A revisão da captura de 1280 × 720 da 0.9.15 mostrou um degrau de aproximadamente 12 pixels. O trecho sob o arco usava a altura das plataformas da Estação. A base da mina e o piso até o elevador agora compartilham a escala vertical da pintura original. O desenho dos inimigos terrestres considera o deslocamento do centro e a escala dos pés nas faixas horizontais. A simulação permanece inalterada.
+
+A regressão no Chrome compara a borda renderizada sob o arco com três pontos do caminho, com tolerância de um pixel. As capturas mostram a passagem pelo arco e pelo ponto da antiga emenda. A Estação conserva o posicionamento da 0.9.15.

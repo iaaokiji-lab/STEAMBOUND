@@ -45,6 +45,12 @@ for (const file of atlasFiles) {
 }
 if (atlasBytes > 1200000) throw new Error('Atlas excede orçamento de 1,2 MB');
 // confere se todo css/js referenciado pelo index.html foi copiado
+// Verifica todos os binários regionais contra o manifesto recebido.
+const regionalDir = path.join(out,'assets/images/atlas/regional');
+const regionalManifest = JSON.parse(fs.readFileSync(path.join(regionalDir,'manifest.json'),'utf8'));
+const expectedRegional = ['regional-bg','airship','balloon','signal',...['train','smoke','water'].flatMap(n=>[0,1,2,3].map(i=>n+'-'+i))].map(n=>n+'.webp');
+if(Object.keys(regionalManifest).length!==16) throw Error('Manifesto regional incompleto');
+for(const name of expectedRegional){ const b=fs.readFileSync(path.join(regionalDir,name)); if(b.subarray(0,4).toString()!=='RIFF'||b.subarray(8,12).toString()!=='WEBP'||require('crypto').createHash('sha256').update(b).digest('hex')!==regionalManifest[name]) throw Error('Asset regional inválido: '+name); }
 const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const refs = [...html.matchAll(/(?:src|href)="((?:css|js|assets)\/[^"]+)"/g)].map((m) => m[1]);
 const missing = refs.filter((r) => !fs.existsSync(path.join(out, r)));

@@ -19,9 +19,16 @@
   <link rel="stylesheet" href="css/mobile.css">
   <link rel="stylesheet" href="css/diary.css">
   <link rel="stylesheet" href="css/diary-icons.css">
+  <link rel="stylesheet" href="css/command.css">
 </head>
 <body>
+<dialog id="plate" aria-label="Ilustração ampliada"><img alt=""><button class="btn dark small">Fechar ×</button></dialog>
 <div id="app">
+  <button id="save-warning" role="alert" hidden>Progresso só nesta sessão · Tentar salvar</button>
+  <img id="rail-kit" src="assets/images/rail-kit.webp" hidden alt="">
+  <img id="station-art" src="assets/images/station.webp" hidden alt="">
+  <img id="yard-art" src="assets/images/ferrugem-yard.webp" hidden alt="">
+  <img id="valley" src="assets/images/ferrugem.webp" hidden alt="">
   <canvas id="stage"></canvas>
 
   <!-- MENU INICIAL -->
@@ -30,11 +37,13 @@
       <div class="logo">
         <svg class="logo-gear" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
         <h1 class="title">STEAMBOUND</h1>
+        <button id="menu-full" aria-label="Alternar tela cheia">Tela cheia</button>
         <p class="tagline">Defenda Vhaldria. Domine o Éter.</p>
       </div>
       <nav class="menu-buttons">
         <button id="btn-play" class="btn big">Jogar</button>
         <button id="btn-continue" class="btn big alt" hidden>Continuar</button>
+        <button id="btn-command" class="btn dark">O Último Motor</button>
         <div class="menu-grid">
           <button class="btn dark" data-go="workshop">Oficina</button>
           <button class="btn dark" data-go="codex">Diário</button>
@@ -44,6 +53,44 @@
       </nav>
     </div>
     <div class="version" id="version"></div>
+  </section>
+
+  <section id="screen-command" class="screen" hidden aria-label="Sala de comando">
+    <div class="cab-view">
+      <img src="assets/images/command.webp" alt="" width="1200" height="800">
+      <canvas id="cab-light" width="768" height="512" aria-hidden="true"></canvas>
+      <header><p>Resistência de Vhaldria</p><h2>O Último Motor</h2></header>
+    </div>
+    <div class="cab-panel">
+      <div id="command-home">
+        <h3>Linha de Ferrugem</h3>
+        <div id="cab-track" role="group" aria-label="Setores da Linha de Ferrugem"></div>
+        <p id="cab-progress"></p>
+        <button class="btn" id="command-atlas">Abrir Atlas</button>
+        <div class="cab-pair">
+          <button id="cab-shop" class="btn dark">Oficina</button>
+          <button id="cab-diary" class="btn dark">Diário</button>
+        </div>
+        <button id="edit-engineer"><span id="cab-name"></span><small>Ficha de comando ›</small></button>
+        <button id="leave-command" class="cab-return">‹ Menu principal</button>
+      </div>
+      <form id="engineer-form" hidden>
+        <h3>Ficha de comando</h3>
+        <label for="engineer-name">Nome</label>
+        <input enterkeyhint="done" id="engineer-name" required maxlength="24" autocomplete="off" placeholder="Seu nome">
+        <label for="engineer-gender">Gênero</label>
+        <select id="engineer-gender">
+          <option value="unspecified">Não informado</option>
+          <option value="feminine">Feminino</option>
+          <option value="masculine">Masculino</option>
+          <option value="nonbinary">Não binário</option>
+        </select>
+        <div class="cab-pair">
+          <button type="button" id="cancel-engineer" class="btn dark">Voltar</button>
+          <button class="btn" type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
   </section>
 
   <!-- INTRODUÇÃO NARRATIVA -->
@@ -63,7 +110,7 @@
   <section id="screen-brief" class="screen dim" hidden>
     <div class="atlas-layout">
       <div class="atlas-map" aria-label="Atlas da campanha">
-        <header class="atlas-head"><div><p class="eyebrow">Atlas de Vhaldria</p><h2 id="atlas-title">Linha de Ferrugem</h2></div><button id="atlas-toggle" class="btn dark small" type="button">Ver mundos</button></header>
+        <header class="atlas-head"><div><p class="eyebrow">Atlas de Vhaldria</p><h2 id="atlas-title">Linha de Ferrugem</h2></div><button id="atlas-zoom" class="btn dark" aria-pressed="false" aria-label="Ampliar mapa">+</button><button id="atlas-toggle" class="btn dark small" type="button">Ver mundos</button></header>
         <div class="atlas-chart" id="atlas-chart">
           <svg class="atlas-terrain" viewBox="0 0 800 360" preserveAspectRatio="none" aria-hidden="true">
             <defs><pattern id="atlas-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#684d32" stroke-opacity=".24"/></pattern><pattern id="atlas-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V9" stroke="#6d5035" stroke-opacity=".24" stroke-width="2"/></pattern></defs>
@@ -111,25 +158,24 @@
               <circle class="pin-hit" r="53" fill="transparent"/>
             </g>
           </svg>
-          <svg class="atlas-regional-scene" viewBox="0 0 1280 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <defs><clipPath id="atlas-region-art-clip"><rect width="1280" height="540"/></clipPath><path id="regional-rail-route" d="M35 304 H220 C300 304 300 370 380 370 H535 C615 370 615 304 695 304 H1245"/></defs>
-            <image href="assets/images/atlas/rustline.svg" width="1280" height="540"/>
+          <svg class="atlas-regional-scene" viewBox="0 0 1894 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs><clipPath id="atlas-region-art-clip"><rect width="1894" height="800"/></clipPath><path id="regional-rail-route" d="M 177.5625 326.18888888888887 C 181.95 328.82 194.00 333.20 203.87 341.97 C 213.73 350.74 224.69 369.59 236.75 378.80 C 248.81 388.01 258.67 391.95 276.21 397.21 C 293.75 402.48 317.86 408.61 341.97 410.37 C 366.09 412.12 394.58 409.93 420.89 407.74 C 447.19 405.54 475.69 398.53 499.81 397.21 C 523.92 395.90 543.65 400.72 565.57 399.84 C 587.49 398.97 607.22 394.80 631.33 391.95 C 655.45 389.10 686.14 385.16 710.25 382.75 C 734.36 380.33 751.90 377.48 776.01 377.48 C 800.13 377.48 828.63 380.33 854.93 382.75 C 881.24 385.16 907.54 389.10 933.85 391.95 C 960.15 394.80 986.46 398.31 1012.76 399.84 C 1039.07 401.38 1067.57 401.60 1091.68 401.16 C 1115.79 400.72 1137.72 399.63 1157.44 397.21 C 1177.17 394.80 1192.52 389.98 1210.06 386.69 C 1227.59 383.40 1247.32 378.58 1262.67 377.48 C 1278.01 376.39 1284.59 376.83 1302.13 380.12 C 1319.66 383.40 1345.97 391.95 1367.89 397.21 C 1389.81 402.48 1411.73 408.61 1433.65 411.68 C 1455.57 414.75 1477.50 416.29 1499.42 415.63 C 1521.34 414.97 1543.26 412.34 1565.18 407.74 C 1587.10 403.13 1609.02 391.95 1630.94 388.01 C 1652.87 384.06 1679.17 386.03 1696.71 384.06 C 1714.25 382.09 1725.21 380.77 1736.17 376.17 C 1747.13 371.57 1754.80 364.99 1762.47 356.44 C 1770.14 347.89 1775.63 332.77 1782.20 324.87 C 1788.78 316.98 1798.64 311.72 1801.93 309.09"/><clipPath id="regional-water-mask"><path d="M648 527L713 510 823 499 869 527 859 599 823 639 740 669 672 620Z"/></clipPath></defs>
+            <image href="assets/images/atlas/regional/regional-bg.webp" width="1894" height="800"/>
             <g class="regional-decor" clip-path="url(#atlas-region-art-clip)" pointer-events="none">
-              <use href="#regional-rail-route" fill="none" stroke="#2a2521" stroke-width="28" stroke-linecap="round"/>
-              <use href="#regional-rail-route" fill="none" stroke="#ad8a59" stroke-width="24" stroke-dasharray="5 12"/>
-              <use href="#regional-rail-route" fill="none" stroke="#d1b58b" stroke-width="12"/>
-              <use href="#regional-rail-route" fill="none" stroke="#332c27" stroke-width="7"/>
-              <image class="regional-fx regional-mist" href="assets/images/atlas/cloud.webp" x="650" y="400" width="260" height="80"/>
-              <g transform="translate(145 117)"><image class="regional-fx chimney-smoke" href="assets/images/atlas/cloud.webp" x="-26" y="-38" width="80" height="37"/></g>
-              <g transform="translate(260 142)"><image class="regional-fx chimney-smoke smoke-two" href="assets/images/atlas/cloud.webp" x="-26" y="-38" width="80" height="37"/></g>
-              <image class="regional-fx regional-balloon" href="assets/images/atlas/balloon.webp" x="600" y="78" width="45" height="64"/>
-              <image class="regional-fx regional-airship" href="assets/images/atlas/airship-small.webp" x="890" y="55" width="95" height="47"/>
-              <g class="regional-train" pointer-events="none"><g transform="translate(0 -8)"><rect x="-31" y="-21" width="62" height="16" rx="4" fill="#2a2522" stroke="#c2a06b" stroke-width="2"/><rect x="-24" y="-36" width="19" height="16" fill="#754b32" stroke="#c2a06b" stroke-width="2"/><rect x="-20" y="-32" width="9" height="8" fill="#efbb68"/><rect x="-4" y="-29" width="28" height="14" rx="6" fill="#815c3d" stroke="#d6ae74" stroke-width="2"/><path d="M14 -29V-39H22V-29" fill="#332c27" stroke="#bc995f" stroke-width="2"/><path d="M31 -17L39 -5H31Z" fill="#b98a50"/><g fill="#312a24" stroke="#d8af70" stroke-width="2"><circle cx="-21" cy="-1" r="7"/><circle cx="0" cy="-1" r="7"/><circle cx="22" cy="-1" r="7"/></g></g></g>
+              <g opacity=".25" clip-path="url(#regional-water-mask)"><image data-atlas-frame="water" data-frame="0" href="assets/images/atlas/regional/water-0.webp" x="635" y="480" width="255" height="255" opacity="1"/><image data-atlas-frame="water" data-frame="1" href="assets/images/atlas/regional/water-1.webp" x="635" y="480" width="255" height="255" opacity="0"/><image data-atlas-frame="water" data-frame="2" href="assets/images/atlas/regional/water-2.webp" x="635" y="480" width="255" height="255" opacity="0"/><image data-atlas-frame="water" data-frame="3" href="assets/images/atlas/regional/water-3.webp" x="635" y="480" width="255" height="255" opacity="0"/></g>
+              <g opacity=".7" transform="translate(16 -111)"><image data-atlas-frame="smoke" data-frame="0" href="assets/images/atlas/regional/smoke-0.webp" x="0" y="0" width="150" height="150" opacity="1"/><image data-atlas-frame="smoke" data-frame="1" href="assets/images/atlas/regional/smoke-1.webp" x="0" y="0" width="150" height="150" opacity="0"/><image data-atlas-frame="smoke" data-frame="2" href="assets/images/atlas/regional/smoke-2.webp" x="0" y="0" width="150" height="150" opacity="0"/><image data-atlas-frame="smoke" data-frame="3" href="assets/images/atlas/regional/smoke-3.webp" x="0" y="0" width="150" height="150" opacity="0"/></g>
+              <g opacity=".6" transform="translate(62 -101)"><image data-atlas-frame="smoke" data-frame="0" href="assets/images/atlas/regional/smoke-0.webp" x="0" y="0" width="120" height="120" opacity="1"/><image data-atlas-frame="smoke" data-frame="1" href="assets/images/atlas/regional/smoke-1.webp" x="0" y="0" width="120" height="120" opacity="0"/><image data-atlas-frame="smoke" data-frame="2" href="assets/images/atlas/regional/smoke-2.webp" x="0" y="0" width="120" height="120" opacity="0"/><image data-atlas-frame="smoke" data-frame="3" href="assets/images/atlas/regional/smoke-3.webp" x="0" y="0" width="120" height="120" opacity="0"/></g>
+              <g opacity=".55" transform="translate(1165 36)"><image data-atlas-frame="smoke" data-frame="0" href="assets/images/atlas/regional/smoke-0.webp" x="0" y="0" width="130" height="130" opacity="1"/><image data-atlas-frame="smoke" data-frame="1" href="assets/images/atlas/regional/smoke-1.webp" x="0" y="0" width="130" height="130" opacity="0"/><image data-atlas-frame="smoke" data-frame="2" href="assets/images/atlas/regional/smoke-2.webp" x="0" y="0" width="130" height="130" opacity="0"/><image data-atlas-frame="smoke" data-frame="3" href="assets/images/atlas/regional/smoke-3.webp" x="0" y="0" width="130" height="130" opacity="0"/></g>
+              <image class="regional-fx regional-airship" href="assets/images/atlas/regional/airship.webp" x="610" y="65" width="160" height="87"/>
+              <image class="regional-fx regional-balloon" href="assets/images/atlas/regional/balloon.webp" x="1380" y="52" width="65" height="124"/>
+              <image href="assets/images/atlas/regional/signal.webp" x="545" y="319" width="36" height="68"/>
+              <g id="restoration"></g>
+              <g class="regional-train" pointer-events="none"><image data-atlas-frame="train" data-frame="0" href="assets/images/atlas/regional/train-0.webp" x="-58" y="-88" width="116" height="88" opacity="1"/><image data-atlas-frame="train" data-frame="1" href="assets/images/atlas/regional/train-1.webp" x="-58" y="-88" width="116" height="88" opacity="0"/><image data-atlas-frame="train" data-frame="2" href="assets/images/atlas/regional/train-2.webp" x="-58" y="-88" width="116" height="88" opacity="0"/><image data-atlas-frame="train" data-frame="3" href="assets/images/atlas/regional/train-3.webp" x="-58" y="-88" width="116" height="88" opacity="0"/></g>
             </g>
-            <g class="region-pin" data-region-pin="0" data-state="locked" transform="translate(160 250)"><circle class="pin-ring" r="25" stroke-width="4"/><circle class="pin-core" r="16" stroke-width="2"/><text class="pin-number" y="1" text-anchor="middle" dominant-baseline="middle">1</text><circle class="pin-hit" r="53" fill="transparent"/></g>
-            <g class="region-pin" data-region-pin="1" data-state="locked" transform="translate(480 316)"><circle class="pin-ring" r="25" stroke-width="4"/><circle class="pin-core" r="16" stroke-width="2"/><text class="pin-number" y="1" text-anchor="middle" dominant-baseline="middle">2</text><circle class="pin-hit" r="53" fill="transparent"/></g>
-            <g class="region-pin" data-region-pin="2" data-state="locked" transform="translate(800 250)"><circle class="pin-ring" r="25" stroke-width="4"/><circle class="pin-core" r="16" stroke-width="2"/><text class="pin-number" y="1" text-anchor="middle" dominant-baseline="middle">3</text><circle class="pin-hit" r="53" fill="transparent"/></g>
-            <g class="region-pin" data-region-pin="3" data-state="locked" transform="translate(1120 250)"><circle class="pin-ring" r="25" stroke-width="4"/><circle class="pin-core" r="16" stroke-width="2"/><text class="pin-number" y="1" text-anchor="middle" dominant-baseline="middle">4</text><circle class="pin-hit" r="53" fill="transparent"/></g>
+            <g class="region-pin" data-region-pin="0" data-state="locked" transform="translate(193 206) scale(1.48)"><circle class="pin-ring" r="25" stroke-width="4"/><circle class="pin-core" r="16" stroke-width="2"/><text class="pin-number" y="1" text-anchor="middle" dominant-baseline="middle">1</text><circle class="pin-hit" r="53" fill="transparent"/></g>
+            <g class="region-pin" data-region-pin="1" data-state="locked" transform="translate(1760 173) scale(1.48)"><circle class="pin-ring" r="25" stroke-width="4"/><circle class="pin-core" r="16" stroke-width="2"/><text class="pin-number" y="1" text-anchor="middle" dominant-baseline="middle">2</text><circle class="pin-hit" r="53" fill="transparent"/></g>
+            <g class="region-pin" data-region-pin="2" data-state="locked" transform="translate(817 292) scale(1.48)"><circle class="pin-ring" r="25" stroke-width="4"/><circle class="pin-core" r="16" stroke-width="2"/><text class="pin-number" y="1" text-anchor="middle" dominant-baseline="middle">3</text><circle class="pin-hit" r="53" fill="transparent"/></g>
+            <g class="region-pin" data-region-pin="3" data-state="locked" transform="translate(1155 212) scale(1.48)"><circle class="pin-ring" r="25" stroke-width="4"/><circle class="pin-core" r="16" stroke-width="2"/><text class="pin-number" y="1" text-anchor="middle" dominant-baseline="middle">4</text><circle class="pin-hit" r="53" fill="transparent"/></g>
           </svg>
           <div id="atlas-nodes" class="atlas-nodes"></div>
         </div>
@@ -142,6 +188,11 @@
       <p class="muted" id="brief-sub"></p>
       </header>
       <div class="brief-scroll" id="brief-scroll" tabindex="0" aria-label="Informações da missão">
+      <details id="orders">
+        <summary>Plano de defesa</summary>
+        <canvas width="480" height="240" id="route-plan" aria-label="Rotas terrestres e posições de construção"></canvas>
+        <div id="order-lines"></div>
+      </details>
       <p id="brief-text" class="brief-text">Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
       </div>
       <div class="brief-progress" id="brief-progress">
@@ -209,6 +260,7 @@
       </header>
       <div class="scroll">
         <div class="setting"><label for="set-volume">Volume</label><input id="set-volume" type="range" min="0" max="100" step="5"><span id="set-volume-val" class="chip"></span></div>
+        <div class="setting"><label for="set-music">Música</label><button id="set-music" class="btn dark small"></button></div>
         <div class="setting"><label>Som</label><button id="set-mute" class="btn dark small"></button></div>
         <div class="setting"><label>Efeitos visuais</label><button id="set-quality" class="btn dark small"></button></div>
         <div class="setting" id="native-status" hidden><label>Integração</label><span class="chip" id="native-status-text"></span></div>
@@ -363,10 +415,12 @@
 <script src="js/renderer.js"></script>
 <script src="js/input.js"></script>
 <script src="js/diary.js"></script>
+<script src="js/command.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/native.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/cloud-ui.js"></script>
+<script src="js/music.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

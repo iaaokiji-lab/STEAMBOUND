@@ -71,11 +71,11 @@
     skyline(ctx,map);
   }
 
-  function drawNear(ctx, ext, map=M) {
+  function drawNear(ctx, ext, map=M, painted=false) {
     const theme=THEMES[sector(map)];
     const r = SB.mulberry32(5);
     // prédios intermediários
-    for (const b of map.scenery.mid) {
+    for (const b of (painted ? [] : map.scenery.mid)) {
       if (b.x + b.w < ext.x0 || b.x > ext.x1) continue;
       const top = 480 - b.h;
       const g = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0); g.addColorStop(0,theme.mid[0]);g.addColorStop(1,theme.mid[1]);
@@ -204,8 +204,19 @@
   }
 
   /* ---------- animados ---------- */
-  function drawFarDynamic(ctx, time, ext, low, map=M) {
-    for (const g of (map===M?M.gears:[])) {
+  function drawFarDynamic(ctx, time, ext, low, map=M, painted=false) {
+    if (painted && !low) {
+      ctx.save();
+      for (let i=0; i<34; i++) {
+        const p=(i*.618+time*(.042+.005*(i%6)))%1;
+        const x=ext.x0+(i*.382%1)*(ext.x1-ext.x0)+30*Math.sin(i+p*5);
+        const y=ext.y1-(ext.y1-ext.y0)*p;
+        ctx.globalAlpha=.77*Math.sin(p*Math.PI);
+        S.ell(ctx,x,y,1+i%2,1.5+i%2,'#ffc16b');
+      }
+      ctx.restore();
+    }
+    for (const g of (map===M&&!painted?M.gears:[])) {
       S.gear(ctx, g.x, g.y, g.r, g.teeth, time * g.speed, 'rgba(28,42,48,0.95)', 'rgba(60,80,88,0.5)');
     }
     ctx.save();
@@ -218,21 +229,11 @@
       for(const x of [110,650])S.gear(ctx,x,58,17,12,time*0.65,'#64513d','#302a27');
     }
     if(!low){
-      for(let i=0;i<Math.min(7,map.scenery.chimneys.length);i++){
+      for(let i=0;i<Math.min(painted?0:7,map.scenery.chimneys.length);i++){
         const c=map.scenery.chimneys[i];for(let j=0;j<3;j++){const p=(time*0.19+j/3+i*0.13)%1;
           S.ell(ctx,c.x+p*36,c.y-p*58,5+p*15,3+p*8,'rgba(160,172,170,'+((1-p)*0.12)+')');}
       }
     }
-    ctx.restore();
-    if(low||n===3)return;
-    const ax = ((time * 8 + 300) % (ext.x1 - ext.x0 + 520)) + ext.x0 - 260, ay = 92 + Math.sin(time * 0.5) * 6;
-    ctx.save(); ctx.translate(ax, ay);
-    S.ell(ctx, 0, 0, 62, 20, '#1b2b33'); S.ell(ctx, -8, -5, 46, 7, 'rgba(120,160,170,0.22)');
-    ctx.fillStyle = '#12202a'; ctx.beginPath(); ctx.moveTo(-58, 0); ctx.lineTo(-76, -16); ctx.lineTo(-70, 8); ctx.fill();
-    S.fillRR(ctx, -16, 18, 32, 10, 3, '#3a2a1a', '#0b0a08');
-    ctx.strokeStyle = '#0d1418'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-10, 17); ctx.lineTo(-8, 19); ctx.moveTo(10, 17); ctx.lineTo(8, 19); ctx.stroke();
-    const pa = time * 30; ctx.strokeStyle = '#8a989c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-78, Math.sin(pa) * 9); ctx.lineTo(-78, -Math.sin(pa) * 9); ctx.stroke();
-    S.circ(ctx, 52, 4, 2, Math.sin(time * 4) > 0 ? '#ff5a3c' : '#401a14');
     ctx.restore();
   }
 
@@ -245,9 +246,10 @@
     ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
   }
 
-  function drawStation(ctx, time, game, low) {
+  function drawStation(ctx, time, game, low, kit) {
     const map = game.map;
     ctx.save();
+    if (kit) ctx.translate(0,10);
     ctx.setLineDash([7, 14]); ctx.lineDashOffset = -time * 15;
     track(ctx, map.routes[game.gate], '#ffcf68', 3);
     ctx.setLineDash([]);ctx.lineDashOffset=0;
@@ -256,12 +258,22 @@
       active.at(d,p);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);
       beam(ctx,-5,-4,2,0,'#ffe09a',1.6);beam(ctx,2,0,-5,4,'#ffe09a',1.6);ctx.restore();
     }
+    if (kit) ctx.translate(0,-10);
     for (const [gate, path] of Object.entries(map.routes)) {
       const y = path.pts[0][1];
+      if (kit) {
+        S.circ(ctx,1,y-45,4,gate===game.gate?'#98ff98':'#ff7052');
+        continue;
+      }
       ctx.fillStyle = '#352a20'; ctx.fillRect(18, y - 36, 7, 36);
       S.circ(ctx, 21, y - 36, 5, gate === game.gate ? '#a6f4a0' : '#ff6c57');
     }
     const departure = game.state === 'won' ? Math.min(220, (time - game.departedAt) * 75) : 0;
+    if (kit) {
+      ctx.drawImage(kit,703,125,1178,620,map.base.x+departure-54,map.base.y-50,120,63);
+      ctx.restore();
+      return;
+    }
     ctx.translate(map.base.x + departure, map.base.y - 10);
     S.fillRR(ctx, -38, -24, 59, 24, 8, '#97703c', '#32291e');
     S.fillRR(ctx, 12, -37, 30, 37, 3, '#604735', '#221c18');
@@ -302,5 +314,5 @@
     for (let i = 0; i < 4; i++) if (hp < 0.4 && Math.sin(time * 6 + i) > 0.2) S.circ(ctx, b.x + i * 28 + 7, b.y - 29, 3, '#ff4a2a');
   }
 
-  SB.Scene = { drawFar, drawNear, drawFarDynamic, drawNearDynamic, TIERS };
+  SB.Scene = { drawFar, drawNear, drawFarDynamic, drawNearDynamic, drawStation, TIERS };
 })();

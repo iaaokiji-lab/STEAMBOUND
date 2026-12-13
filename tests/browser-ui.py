@@ -2,6 +2,8 @@
 import functools
 import shutil
 import threading
+import subprocess
+import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -63,6 +65,22 @@ def exercise(page, width, height):
     page.goto(URL)
     expect(find("#btn-play")).to_be_visible()
     shot("menu")
+    tap("#btn-command")
+    expect(find("#cab-progress")).to_contain_text("0/4")
+    page.wait_for_function("document.querySelector('.cab-view img').naturalWidth > 0")
+    shot("comando")
+    tap("#edit-engineer")
+    find("#engineer-name").fill("Luz")
+    find("#engineer-gender").select_option("feminine")
+    tap("#engineer-form [type=submit]")
+    expect(find("#cab-name")).to_contain_text("Luz")
+    tap("#cab-shop")
+    tap('#screen-workshop [data-go="menu"]')
+    expect(find("#screen-command")).to_be_visible()
+    tap("#cab-diary")
+    page.evaluate("SB.Native.handleBack()")
+    expect(find("#screen-command")).to_be_visible()
+    tap("#leave-command")
 
     tap('[data-go="workshop"]')
     assert find("#ws-towers .entry").count() == 5
@@ -85,6 +103,9 @@ def exercise(page, width, height):
     page.wait_for_function("document.querySelector('#diary-page img')?.naturalWidth > 0")
     assert "condenser.webp" in find("#diary-page img").get_attribute("src")
     shot("diario")
+    tap("#diary-page .diary-art")
+    expect(find("#plate")).to_be_visible()
+    tap("#plate button")
     assert page.evaluate("""() => {
       document.querySelector('#diary-next').click();
       return document.querySelectorAll('.diary-turn .diary-sheet').length === 1 &&
@@ -159,7 +180,7 @@ def exercise(page, width, height):
     expect(find("#sector-switch")).to_have_count(0)
     expect(find(".atlas-regional-scene")).to_be_visible()
     assert find(".atlas-regional-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
-    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 0 1280 540"
+    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 0 1894 800"
     expect(find("[data-region-pin]")).to_have_count(4)
     expect(find("[data-world-pin]")).to_have_count(4)
     expect(find("[data-world-pin][data-state=locked]")).to_have_count(4)
@@ -168,11 +189,13 @@ def exercise(page, width, height):
     find("[data-region-pin]").nth(1).dispatch_event("click")
     assert page.evaluate("SB.App.levelId") == initial
     expect(find("[data-region-pin].selected")).to_have_count(1)
-    expect(find(".regional-fx")).to_have_count(5)
-    assert find(".atlas-regional-scene image").first.get_attribute("href").endswith("rustline.svg")
+    expect(find(".regional-fx")).to_have_count(2)
+    assert find(".atlas-regional-scene image").first.get_attribute("href").endswith("regional-bg.webp")
     assert find(".regional-decor").get_attribute("clip-path") == "url(#atlas-region-art-clip)"
-    assert find(".regional-decor use").count() == 4
-    assert page.evaluate("""() => [...document.querySelectorAll('.regional-decor use')].every(n => n.getAttribute('href') === '#regional-rail-route')""")
+    assert find(".regional-train image").count() == 4
+    assert find('[data-atlas-frame="smoke"]').count() == 12
+    assert find('[data-atlas-frame="water"]').count() == 4
+    page.evaluate("""async () => { await Promise.all([...document.querySelectorAll('.atlas-regional-scene image')].map(async n => { const img = new Image(); img.src = n.getAttribute('href'); await img.decode(); if (!img.naturalWidth) throw Error('Asset regional inválido'); })); }""")
     page.wait_for_function("Number(document.querySelector('.regional-train').dataset.distance) > 65")
     assert page.evaluate("""() => {
       const t = document.querySelector('.regional-train');
@@ -188,6 +211,17 @@ def exercise(page, width, height):
     page.emulate_media(reduced_motion="no-preference")
     regional_width = find(".atlas-regional-scene").bounding_box()["width"]
     shot("atlas-regional-v4")
+    expect(find("[data-post]")).to_have_count(0)
+    tap("#orders summary")
+    expect(find("#order-lines")).to_contain_text("60 a 80")
+    shot("ordens")
+    tap("#orders summary")
+    tap("#atlas-zoom")
+    box = find(".atlas-regional-scene").bounding_box()
+    assert box["width"] > regional_width * 1.9
+    drag(page,session,box["x"]+box["width"]/2,box["y"]+box["height"]/2,45,0)
+    assert find(".atlas-regional-scene").bounding_box()["x"] > box["x"]
+    tap("#atlas-zoom")
     expect(find("#atlas-nodes button").nth(0)).to_be_enabled()
     for i in range(1, 4):
         expect(find("#atlas-nodes button").nth(i)).to_be_disabled()
@@ -224,6 +258,33 @@ def exercise(page, width, height):
     assert_atlas_layout(page)
     shot("atlas")
     tap("#brief-start")
+    page.wait_for_function("SB.App.renderer.useYard && !SB.App.renderer.dirty")
+    assert page.evaluate("""() => {
+      const r = SB.App.renderer;
+      return r.toScreen(-43,413).x >= 0 && r.toScreen(820,430).y < document.querySelector('#hud-bottom').getBoundingClientRect().top &&
+             r.toScreen(890,85).y > document.querySelector('#hud-top').getBoundingClientRect().bottom;
+    }""")
+    # Compare the actual bright lip against the dark vertical face, on the
+    # cached painting without units. The 0.9.15 lip was ~12 px lower at 1280.
+    edges = page.evaluate("""() => {
+      const r=SB.App.renderer, c=r.far.getContext('2d');
+      const px=x=>Math.round(r.toScreen(x,0).x*r.dpr);
+      const py=y=>Math.round(r.toScreen(0,y).y*r.dpr);
+      return [[-8,27],[75,132],[185,260],[650,750]].map(([a,b])=>{
+        const w=px(b)-px(a), top=py(402), h=py(426)-top;
+        const data=c.getImageData(px(a),top,w,h).data;
+        const lum=Array.from({length:h},(_,i)=>{
+          let sum=0;
+          for(let x=0;x<w;x++) sum+=data[(i*w+x)*4+1];
+          return sum/w;
+        });
+        const drops=lum.slice(1).map((v,i)=>lum[i]-v);
+        return top+1+drops.indexOf(Math.max(...drops));
+      });
+    }""")
+    print("Borda do piso",width,edges,flush=True)
+    assert max(edges)-min(edges) <= 1, edges
+    shot("ferrugem")
     page.evaluate("window.finishRead()")
     page.wait_for_function("!document.querySelector('#cloud-fields').disabled")
     assert page.evaluate("SB.Save.profiles.entries.length") == 0
@@ -238,6 +299,10 @@ def exercise(page, width, height):
     tap('[data-act="close"]')
     tap("#btn-wave")
     page.wait_for_function("SB.App.game.enemies.length > 0")
+    page.wait_for_function("SB.App.game.enemies.some(e => e.d >= 18)")
+    shot("primeira-onda")
+    page.wait_for_function("SB.App.game.enemies.some(e => e.d >= 76)")
+    shot("apos-mina")
     tap("#btn-speed")
     tap("#btn-pause")
     tap("#pause-menu")
@@ -247,6 +312,17 @@ def exercise(page, width, height):
     assert find("#modal").is_hidden() and page.evaluate("SB.App.paused")
     tap("#pause-menu")
     tap("#modal-ok")
+    previous = page.evaluate("JSON.stringify(SB.Save.data.run)")
+    tap("#btn-command")
+    tap("#command-atlas")
+    expect(find("#screen-brief")).to_be_visible()
+    expect(find("#modal")).to_be_hidden()
+    tap("#brief-start")
+    expect(find("#modal-title")).to_have_text("Substituir partida?")
+    tap("#modal-cancel")
+    assert page.evaluate("JSON.stringify(SB.Save.data.run)") == previous
+    tap('.brief-actions [data-go="menu"]')
+    tap("#leave-command")
     tap("#btn-continue")
     assert page.evaluate("SB.App.game.towers.length === 1 && SB.App.game.wave === 0")
     tap("#btn-pause")
@@ -260,6 +336,8 @@ def exercise(page, width, height):
     tap("#btn-play")
     expect(find("#brief-sector")).to_have_text("Setor 4 de 4")
     expect(find("#atlas-nodes button.done")).to_have_count(3)
+    expect(find("[data-post]")).to_have_count(3)
+    shot("recuperacao")
     expect(find("#atlas-progress")).to_have_text("3/4 setores · 6/12 estrelas")
     expect(find("[data-region-pin][data-state=done]")).to_have_count(3)
     expect(find("[data-region-pin][data-state=open]")).to_have_count(1)
@@ -328,6 +406,7 @@ def exercise(page, width, height):
     tap("#tower-bar button:last-child")
     assert page.evaluate("SB.UI.armed") == "beacon"
     expect(find("#btn-pause")).to_be_in_viewport()
+    assert page.evaluate("SB.App.renderer.toScreen(0,400).y + 15 < document.getElementById('hud-bottom').getBoundingClientRect().top")
     shot("combate")
     page.set_viewport_size({"width": height, "height": width})
     expect(find("#orient")).to_be_visible()
@@ -345,12 +424,33 @@ def exercise(page, width, height):
         else:
             expect(find("#result-title")).to_contain_text("Mundo 1 concluído")
             tap("#result-menu")
+    tap("#btn-command")
+    expect(find("#cab-progress")).to_contain_text("Reconquistada")
+    tap("#command-atlas")
+    expect(find("[data-post]")).to_have_count(4)
+    shot("reconquistada")
+    tap("#atlas-toggle")
+    expect(find("#brief-sub")).to_have_text("Reconquistada")
+    expect(find("#atlas-nodes button:disabled")).to_have_count(3)
+    tap("#atlas-toggle")
+    tap("#atlas-back")
+    expect(find("#screen-command")).to_be_visible()
+    tap("#leave-command")
+    page.evaluate("() => { SB.App.levelId = SB.STATION.id; SB.App.startLevel(); }")
+    page.wait_for_function("SB.App.renderer.useHall && !SB.App.renderer.dirty")
+    shot("estacao")
+    tap("#btn-wave")
+    page.wait_for_function("SB.App.game.enemies.some(e => e.d >= 18)")
+    shot("patio")
     page.evaluate("async () => { await navigator.serviceWorker.ready; }")
     page.reload()
     page.wait_for_function("!!navigator.serviceWorker.controller")
     page.context.set_offline(True)
     try:
         page.reload()
+        tap("#btn-command")
+        page.wait_for_function("document.querySelector('.cab-view img').naturalWidth > 0")
+        tap("#leave-command")
         assert page.evaluate("""async () => { const r = await fetch("assets/images/atlas/structures.webp"); return r.ok && (await r.arrayBuffer()).byteLength > 1000; }""")
         tap('[data-go="codex"]')
         tap("#diary-towers")
@@ -378,5 +478,27 @@ with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticFiles, direct
                 raise
             finally:
                 context.close()
+        # O pacote de teste precisa funcionar até sem servidor, com um perfil independente.
+        portable = subprocess.check_output([sys.executable, "tools/portable-web.py"], text=True).strip()
+        context = browser.new_context(viewport={"width": 800, "height": 360}, has_touch=True, offline=True)
+        page = context.new_page()
+        page.set_default_timeout(8500)
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto(Path(portable).as_uri())
+        page.locator("#btn-command").tap()
+        page.wait_for_function("document.querySelector('.cab-view img').naturalWidth > 0")
+        page.locator("#command-atlas").tap()
+        page.wait_for_function("SB.Music.playing && SB.Music.current === 'menu'")
+        page.locator("#brief-start").tap()
+        page.wait_for_function("SB.UI.storyVideo?.currentTime > 0")
+        page.locator("#story-skip").tap()
+        page.wait_for_function("SB.Music.playing && SB.Music.current === 'battle'")
+        expect(page.locator("#btn-wave")).to_be_visible()
+        page.locator("#btn-wave").tap()
+        page.wait_for_function("SB.App.game.wave === 1")
+        assert not errors, errors
+        print("HTML portátil offline até a primeira onda OK", flush=True)
+        context.close()
         browser.close()
     server.shutdown()
