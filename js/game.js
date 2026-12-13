@@ -35,7 +35,7 @@
       this.waves.reset(0);
       this.time = 0; this.ambientT = 0;
       this.state = 'ready'; this.result = null;
-      this.nextId = 1; this.kills = 0;
+      this.nextId = 1; this.kills = 0; this.bossKilled = false;
       this.shake = 0; this.baseHit = 0;
       this.selectedSlot = null; this.selectedEnemy = null;
       const s = opts.snapshot;
@@ -165,6 +165,7 @@
       this.econ.gain(e.def.reward);
       this.waves.alive[e.wave]--;
       this.kills++;
+      if (e.type === "boss") this.bossKilled = true;
       const boss = e.type === 'boss';
       this.fx.text(e.x, e.y - e.r, '+' + e.def.reward.scrap, '#ffd25a');
       if (e.def.reward.ether) this.fx.text(e.x, e.y - e.r - 14, '+' + e.def.reward.ether + ' Éter', '#7fd0ff');
@@ -218,7 +219,7 @@
       if (this.shake > 0) this.shake = Math.max(0, this.shake - 28 * dt);
       if (this.baseHit > 0) this.baseHit -= dt;
       this.fx.update(dt);
-      if (this.map !== SB.MAP && this.map !== SB.STATION) this.ambient(dt);
+      if (this.map === SB.WORLD_ONE[3]) this.ambient(dt);
       if (this.ended) return;
       this.waves.update(dt);
       for (const e of this.enemies) e.update(dt);
@@ -260,7 +261,7 @@
       if (won && this.map.routes) this.departedAt = this.time;
       this.state = won ? 'won' : 'lost';
       this.result = {
-        won, wave: won ? this.map.waves.length : this.waves.next,
+        bossKilled: this.bossKilled, won, wave: won ? this.map.waves.length : this.waves.next,
         integrity: this.integrity, maxIntegrity: this.maxIntegrity,
         stars: won ? SB.Economy.starsFor(this.integrity, this.maxIntegrity) : 0,
         scrap: this.econ.earnedScrap, ether: this.econ.earnedEther, kills: this.kills

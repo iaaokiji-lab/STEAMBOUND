@@ -63,8 +63,7 @@
       return 'Conta criada. Toque em Mostrar chave e guarde uma cópia fora do aparelho.';
     });
     el('cloud-show').onclick = () => {
-      el('cloud-secret').value = load(active()).secret;
-      el('cloud-secret').focus(); el('cloud-secret').select();
+      window.SB.UI.selectCode(el('cloud-secret'), load(active()).secret);
       el('cloud-status').textContent = 'Chave selecionada. Quem a possuir poderá acessar esta campanha.';
     };
     el('cloud-send').onclick = () => act(async (id, entry) => {

@@ -15,11 +15,14 @@
     return { token: hex(digest.slice(0,32)), key };
   }
   async function rpc(params) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false)
+      throw new Error('Sem conexão. Ative a internet e tente novamente. O progresso local foi mantido.');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(url, { method: 'POST', headers: { apikey, 'Content-Type': 'application/json' },
         body: JSON.stringify(params), signal: controller.signal, cache: 'no-store', credentials: 'omit' });
+      if (response.status >= 500) throw new Error('Nuvem temporariamente indisponível. Tente mais tarde. Seu progresso local foi mantido.');
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
         if (detail.message === 'revision_conflict') throw new Error('Há outra revisão na nuvem. Recupere-a em um novo perfil antes de enviar.');
@@ -30,7 +33,7 @@
       return await response.json();
     } catch (e) {
       if (e.name === 'AbortError') throw new Error('O servidor demorou a responder. Confira a conexão e tente novamente.');
-      if (e instanceof TypeError) throw new Error('Sem conexão com a nuvem. Seu progresso continua neste aparelho.');
+      if (e instanceof TypeError) throw new Error('Sem conexão com a nuvem. Confira a rede e tente novamente. Seu progresso local foi mantido.');
       throw e;
     } finally { clearTimeout(timer); }
   }
