@@ -1,0 +1,40 @@
+name: Publicar APK verificado 0.9.16
+on:
+  push:
+    branches: [release/promover-apk-0.9.16]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: iaaokiji-lab/STEAMBOUND
+      TARGET: da544c60f026959939a861e7919edd7f8b21b351
+      SHA: d70b5d253b44a9869c2194304e75bf007771edfbf478f1c904285a263a0c4e73
+      APK: STEAMBOUND-v0.9.16.apk
+    steps:
+      - name: Conferir origem e promover o binário aprovado
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$TARGET"
+          test "$(gh run view 49131714396 --json headSha,conclusion --jq '.headSha+" "+.conclusion')" = "87f352a495fed221379a52cef877b73947100b20 success"
+          gh run download 49131714396 -n STEAMBOUND-distribuicao
+          echo "$SHA  $APK" | sha256sum -c -
+          printf '%s  %s\n' "$SHA" "$APK" > "$APK.sha256"
+          gh release create v0.9.16 "$APK" "$APK.sha256" --target "$TARGET" --latest --title "STEAMBOUND v0.9.16" --notes "Ferrugem Alta recebeu um piso contínuo da mina até o elevador e ajuste dos pés dos rastejantes. Inclui o novo cenário da Estação do Último Turno, a cabine O Último Motor e cinco trilhas. APK Android com assinatura original. Atualização e retomada da partida validadas no emulador sobre a versão 0.8.0."
+      - name: Verificar a API pública e o download usado no jogo
+        run: |
+          set -euo pipefail
+          url="https://github.com/$GH_REPO/releases/download/v0.9.16/$APK"
+          for attempt in {1..10}; do
+            if curl -fsSL "https://api.github.com/repos/$GH_REPO/releases/latest" | jq -e --arg url "$url" --arg sha "sha256:$SHA" --arg apk "$APK" '.tag_name=="v0.9.16" and (.draft==false) and (.prerelease==false) and any(.assets[]; .name==$apk and .browser_download_url==$url and .digest==$sha and .state=="uploaded" and .size==41849916)' ; then
+              curl -fsSL --retry 3 "$url" -o publicado.apk
+              echo "$SHA  publicado.apk" | sha256sum -c -
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
