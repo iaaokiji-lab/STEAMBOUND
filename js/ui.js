@@ -225,17 +225,17 @@
         $('brief-sector').textContent = 'Mapa geral';
         $('brief-name').textContent = 'Vhaldria';
         $('brief-sub').textContent = '1 mundo jogável';
-        $('brief-text').textContent = 'Linha de Ferrugem: ' + completed + '/' + SB.WORLD_ONE.length + ' fases concluídas e ' + stars + '/12 estrelas. Toque no mundo ou em Abrir mundo para escolher uma fase. As demais regiões ainda estão em planejamento.';
+        $('brief-text').textContent = 'Linha de Ferrugem: ' + completed + '/' + SB.WORLD_ONE.length + ' fases concluídas e ' + stars + '/12 estrelas.' + (completed === SB.WORLD_ONE.length ? ' Região reconquistada.' : '') + ' Toque no mundo ou em Abrir mundo para escolher uma fase. As demais regiões ainda estão em planejamento.';
         $('brief-scroll').scrollTop = 0;
       }
       $('atlas-progress').textContent = completed + '/' + SB.WORLD_ONE.length + ' setores · ' + stars + '/' + (3 * SB.WORLD_ONE.length) + ' estrelas';
       $('atlas-legend').textContent = worlds ? 'Regiões futuras: em planejamento' : '★ Concluída · ● Disponível · 🔒 Bloqueada';
       const icons = ['<path d="M5 27V14L13 18V11L21 16V8H27V27Z M24 8V3H29V27" />','<path d="M5 26V12L16 4 27 12V26 M10 26V16H22V26 M16 8V12 M3 28H29" />','<path d="M3 24H29 M6 24V7H10V24 M22 24V7H26V24 M6 10L16 19 26 10 M3 28H29" />','<path d="M4 27V20L16 5 28 20V27 M11 27V18H21V27 M4 27H28 M16 5V2" />'];
       const regions = [
-        {name:'Linha de Ferrugem', info:completed + '/' + SB.WORLD_ONE.length + ' fases', open:true},
-        {name:'Destino da Ferrovia', info:'Em planejamento'},
-        {name:'Regiões desconhecidas', info:'Em planejamento'},
-        {name:'Coração de Vhaldria', info:'Em planejamento'}
+        {name:'Linha de Ferrugem', info:completed + '/' + SB.WORLD_ONE.length + ' fases', open:true, done:completed === SB.WORLD_ONE.length},
+        {name:'Bacia das Caldeiras', info:'Em planejamento'},
+        {name:'Serra dos Cabos', info:'Em planejamento'},
+        {name:'Distrito do Coração', info:'Em planejamento'}
       ];
       const nodes = worlds ? regions : SB.WORLD_ONE.map((sector, i) => {
         const lv = SB.Save.level(sector.id);
@@ -251,7 +251,7 @@
       });
       chart.querySelectorAll('[data-world-pin]').forEach((pin, i) => {
         const n = worlds && nodes[i];
-        pin.dataset.state = n && n.open ? 'open' : 'locked';
+        pin.dataset.state = n && n.done ? 'done' : n && n.open ? 'open' : 'locked';
         pin.onclick = n && n.open ? () => { SB.Audio.play('click'); this.renderAtlas(selected,false); } : null;
       });
       $('atlas-nodes').replaceChildren(...nodes.map((n, i) => {
@@ -261,7 +261,7 @@
         button.dataset.atlasIndex = String(i);
         if (!worlds) button.dataset.sector = n.id;
         button.disabled = !n.open;
-        const status = worlds ? (n.open ? 'Disponível' : 'Em planejamento') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
+        const status = worlds ? (n.done ? 'Reconquistada' : n.open ? 'Disponível' : 'Em planejamento') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
         button.setAttribute('aria-label', n.name + ' · ' + status + ' · ' + n.info + (!worlds && n.done ? ' · ' + n.stars + ' estrelas' : ''));
         if (!worlds && n.id === selected) button.setAttribute('aria-current','true');
         const medallion = document.createElement('span');
@@ -269,9 +269,9 @@
         medallion.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' + icons[i] + '</svg>';
         const label = document.createElement('span');
         label.className = 'atlas-node-label';
-        label.textContent = (worlds ? (i === 0 ? 'M1 · ' : '') : n.number + ' · ') + n.name;
+        label.textContent = (worlds ? 'M' + (i+1) + ' · ' : n.number + ' · ') + n.name;
         const detail = document.createElement('small');
-        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
+        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (worlds ? (n.done ? 'Reconquistada · ' : '') + n.info : n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
         button.append(medallion,label,detail);
         if (n.open) button.onclick = () => { SB.Audio.play('click'); if (worlds) this.renderAtlas(selected,false); else this.showBrief(n.id); };
         return button;
