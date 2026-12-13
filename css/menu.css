@@ -261,3 +261,15 @@
 
 /* Arte regional pintada: preservar proporções e área de toque. */
 #screen-brief .atlas-chart:not(.worlds) { background:#28251e; }
+
+/* Teclado virtual e seleção de textos longos em paisagem. */
+#screen-profiles { top:var(--profiles-top,0px); height:var(--profiles-height,100%); bottom:auto; }
+#screen-profiles .profile-fields { grid-template-columns:minmax(0,1fr); min-width:0; overflow-wrap:anywhere; }
+#screen-profiles .profile-fields > * { min-width:0; max-width:100%; }
+#screen-profiles .btn { white-space:normal; height:auto; }
+#screen-profiles textarea { resize:none; min-height:72px; font:16px/1.2 monospace; overflow-wrap:anywhere; }
+#screen-profiles .scroll { min-height:0; scroll-padding-block:8px; }
+#cloud-fields { margin:0; padding:10px; border:1px solid #805735; border-radius:8px; }
+#screen-profiles.compact { padding-block:2px; }
+#screen-profiles.compact .panel-head { padding-block:2px; }
+#screen-profiles.compact .card-title { font-size:15px; }

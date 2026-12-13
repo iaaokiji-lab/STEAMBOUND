@@ -373,7 +373,32 @@
       $('profile-hint').textContent = entries.length ? 'Novos perfis começam uma campanha do zero.' :
         'Seu primeiro perfil recebe uma cópia do progresso atual do visitante.';
     },
+    selectCode(box, value) {
+      box.value = value;
+      // A seleção de saída não precisa abrir o teclado virtual.
+      box.readOnly = true;
+      box.onblur = () => { box.readOnly = false; };
+      box.focus({ preventScroll:true });
+      box.select();
+      box.scrollIntoView({block:'center'});
+    },
     initProfiles() {
+      const screen = $('screen-profiles');
+      const viewport = window.visualViewport;
+      const fit = () => {
+        const h = viewport?.height || innerHeight;
+        screen.style.setProperty('--profiles-height', h + 'px');
+        screen.style.setProperty('--profiles-top', (viewport?.offsetTop || 0) + 'px');
+        screen.classList.toggle('compact', h < 250);
+        const field = document.activeElement;
+        if (screen.contains(field) && field.matches('input,textarea')) {
+          requestAnimationFrame(() => field.scrollIntoView({block:'center'}));
+        }
+      };
+      viewport?.addEventListener('resize', fit);
+      window.addEventListener('resize', fit);
+      screen.addEventListener('focusin', fit);
+      fit();
       const act = (fn) => {
         try { fn(); } catch (e) {
           $('profile-message').textContent = e.name === 'Error' ? e.message : 'O aparelho não conseguiu salvar. Verifique o espaço disponível.';
@@ -388,7 +413,7 @@
       });
       $('profile-export').onclick = () => {
         const box = $('profile-backup');
-        box.value = SB.Save.exportProgress(); box.focus(); box.select();
+        this.selectCode(box, SB.Save.exportProgress());
         $('profile-message').textContent = 'Copie o código selecionado e guarde-o para restaurar esta campanha.';
       };
       $('profile-import').onclick = () => act(() => {
@@ -570,7 +595,7 @@
       const win = res.won, card = $('result-card');
       card.className = 'card result-card ' + (win ? 'win' : 'lose');
       $('result-title').textContent = win ? 'Vitória!' : 'Derrota';
-      $('result-sub').textContent = win ? 'O Setor Industrial 01 está seguro. O Triturador caiu.' : 'A base caiu diante dos Devoradores.';
+      $('result-sub').textContent = win ? (res.bossKilled ? 'O Setor Industrial 01 está seguro. O Triturador caiu.' : 'O Triturador atingiu a base, mas Ferrugem Alta resistiu.') : 'A base caiu diante dos Devoradores.';
       const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1];
       $('result-next').hidden = !win || !next;
       if (next) $('result-next').textContent = 'Avançar · ' + next.name;

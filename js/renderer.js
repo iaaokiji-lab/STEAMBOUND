@@ -21,6 +21,7 @@
       this.valley = document.getElementById('valley');
       this.yard = document.getElementById('yard-art');
       this.kit = document.getElementById('rail-kit');
+      this.bridge = document.getElementById('bridge-art');
       this.hall = document.getElementById('station-art');
       this.yard.addEventListener('load', () => { this.dirty = true; });
       this.valley.addEventListener('load', () => { this.dirty = true; });
@@ -43,7 +44,7 @@
       const floor = inGame ? document.getElementById('hud-bottom').getBoundingClientRect().top : h;
       const low = inGame ? 44 : 0, high = inGame ? 458 : H;
       // Include the entire arch left of the spawn point in the touch transform.
-      const left = inGame && [SB.MAP,SB.STATION].includes(SB.App.game.map) ? -64 : 0;
+      const left = inGame && [SB.MAP,SB.STATION,SB.WORLD_ONE[2]].includes(SB.App.game.map) ? -64 : 0;
       this.k = Math.min(w / (W-left), Math.max(1, floor - top) / (high - low));
       this.ox = (w - (W+left) * this.k) / 2;
       this.oy = (top + floor - (low + high) * this.k) / 2;
@@ -72,12 +73,14 @@
       c.fillStyle='#122027';
       c.fillRect(x,ext.y0-4,w,ext.y1-ext.y0+8);
       const roof = Math.min(15,ext.y0);
-      c.drawImage(this.hall,x,roof,w,485-roof);
+      const bridge = this.map === SB.WORLD_ONE[2];
+      if (bridge) c.drawImage(this.bridge,x,ext.y0-4,w,ext.y1-ext.y0+8);
+      else c.drawImage(this.hall,x,roof,w,485-roof);
       c.fillStyle='rgba(6,14,22,.32)';
-      c.fillRect(x,roof,w,485-roof);
+      c.fillRect(x,bridge ? ext.y0-4 : roof,w,bridge ? ext.y1-ext.y0+8 : 485-roof);
       // Brick plinth below the lower freight line.
-      for(let i=x;i<ext.x1;i+=230) c.drawImage(this.yard,590,596,320,175,i,413,231,126);
-      const routes = Object.values(SB.STATION.routes);
+      if (!bridge) for(let i=x;i<ext.x1;i+=230) c.drawImage(this.yard,590,596,320,175,i,413,231,126);
+      const routes = Object.values(this.map.routes);
       for (const {pts} of routes) {
         for (let i=1; i<pts.length; i++) {
           const [a,b]=pts[i-1], [u,v]=pts[i];
@@ -87,9 +90,9 @@
         this.portal(c,...pts[0],68);
       }
       this.platform(c,173,ext.x1+5,145);
-      for (const {x,y} of SB.STATION.slots) {
+      for (const {x,y} of this.map.slots) {
         c.save();
-        const depth = Math.min(37, 265-y);
+        const depth = bridge ? 26 : Math.min(37, 265-y);
         c.beginPath(); c.moveTo(x-40,y); c.lineTo(x-9,y+depth); c.lineTo(x+9,y+depth); c.lineTo(x+40,y); c.clip();
         c.drawImage(this.yard,586,306,128,60,x-40,y,80,depth);
         c.restore();
@@ -178,7 +181,8 @@
       const map = game ? game.map : SB.MAP;
       const artReady = !!game && this.yard.naturalWidth > 0 && this.kit.naturalWidth > 0;
       const useYard = artReady && map === SB.MAP;
-      const useHall = artReady && map === SB.STATION && this.hall.naturalWidth > 0;
+      const useHall = artReady && ((map === SB.STATION && this.hall.naturalWidth > 0) ||
+        (map === SB.WORLD_ONE[2] && this.bridge.naturalWidth > 0));
       if (this.playing !== !!game || useYard !== this.useYard || useHall !== this.useHall) {
         this.useHall = useHall;
         this.playing = !!game;
@@ -229,11 +233,11 @@
     }
 
     footCorrection(e, scale) {
-      if (!this.useYard || e.flying || !(e.type in feet)) return 0;
+      if ((!this.useYard && !this.useHall) || e.flying || !(e.type in feet)) return 0;
       // Enemy.place already offsets the centre. Only move the artwork,
       // leaving simulation, prediction and picking unchanged.
       const horizontal = Math.abs(Math.cos(e.ang));
-      return horizontal < .5 ? 0 : treadOffset - e.offsetY() - feet[e.type]*scale;
+      return horizontal < .5 ? 0 : (this.useHall ? 13 : treadOffset) - e.offsetY() - feet[e.type]*scale;
     }
 
     /** quadro da partida. ui = { armed, hint } */

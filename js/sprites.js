@@ -342,6 +342,24 @@
     }
     ctx.restore();
   }
+  // Atlas pintado. Recorte de origem, largura de jogo e altura dos pés.
+  const frames = {
+    boss:[12,0,409,391,79,40], crawler:[463,182,326,207,33,11],
+    armored:[849,126,394,261,44,15], wasp:[0,415,404,309,32,12],
+    sprinter:[439,486,378,226,36,11], riveter:[861,460,382,257,45,15],
+    tesla:[45,731,331,506,46,2], condenser:[410,775,418,464,53,2],
+    beacon:[924,761,245,471,33,2]
+  };
+  function paintedUnit(ctx, type, step = 0) {
+    const frame = frames[type];
+    if (!frame || typeof document === 'undefined') return false;
+    const image = document.getElementById('units-art');
+    if (!image?.naturalWidth) return false;
+    const [x,y,w,h,width,foot] = frame;
+    const height = width*h/w;
+    ctx.drawImage(image,x,y,w,h,-width/2,foot-height+step,width,height-step);
+    return true;
+  }
   const TOWER_DRAW = { gatling, cannon, tesla, condenser, beacon };
 
   function drawTower(ctx, t, time) {
@@ -349,7 +367,7 @@
     if (t.vib > 0) ctx.translate(Math.sin(time * 90) * t.vib * 1.1, Math.cos(time * 71) * t.vib * 0.8); // vibração do coice
     if (t.level >= 4) { ell(ctx, 0, 2, 30 + Math.sin(time * 3) * 2, 7, 'rgba(242,193,78,0.28)'); }
     if (t.stun > 0) ctx.globalAlpha = 0.72;
-    TOWER_DRAW[t.type](ctx, t, time);
+    if (!paintedUnit(ctx,t.type)) TOWER_DRAW[t.type](ctx, t, time);
     ctx.globalAlpha = 1;
     for (let i = 0; i < t.level; i++) circ(ctx, -((t.level - 1) * 4) + i * 8, 5.5, 2.1, t.level >= 4 ? '#ffe28a' : C.gold);
     if (t.stun > 0) {
@@ -492,7 +510,8 @@
     if (e.type === 'boss') { if (c < -0.1) ctx.scale(-1, 1); }
     else if (e.flying) { if (c < -0.1) ctx.scale(-1, 1); ctx.rotate((c < 0 ? -1 : 1) * Math.sin(ang * (c < 0 ? -1 : 1)) * 0.45); }
     else { if (c < -0.1) { ctx.scale(-1, 1); ang = Math.PI - ang; } ctx.rotate(ang); }
-    ENEMY_DRAW[e.type](ctx, e);
+    const step = Math.sin(e.walk * 2) * (e.type === 'boss' ? 2 : 0.75);
+    if (!paintedUnit(ctx,e.type,step)) ENEMY_DRAW[e.type](ctx, e);
     if (e.slowT > 0) ell(ctx, 0, 0, e.r * 1.05, e.r * 0.75, 'rgba(110,190,255,0.32)');
     if (e.markTime > 0) { ctx.strokeStyle='#ffda73'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,e.r+3,0,TAU); ctx.stroke(); }
     if (e.burnT > 0) {

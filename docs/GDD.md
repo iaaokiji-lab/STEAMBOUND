@@ -1120,3 +1120,11 @@ A Estação recebeu salão ferroviário, relógio, duas entradas, pisos, elevado
 A revisão da captura de 1280 × 720 da 0.9.15 mostrou um degrau de aproximadamente 12 pixels. O trecho sob o arco usava a altura das plataformas da Estação. A base da mina e o piso até o elevador agora compartilham a escala vertical da pintura original. O desenho dos inimigos terrestres considera o deslocamento do centro e a escala dos pés nas faixas horizontais. A simulação permanece inalterada.
 
 A regressão no Chrome compara a borda renderizada sob o arco com três pontos do caminho, com tolerância de um pixel. As capturas mostram a passagem pelo arco e pelo ponto da antiga emenda. A Estação conserva o posicionamento da 0.9.15.
+
+## 30. Candidato 0.9.17 — Ponte dos Contrapesos
+
+**Implementado** — A fase 3 usa o vale ao pôr do sol, contrapesos, dois arcos e plataformas alinhadas às rotas. A alternância automática e as sete ondas continuam iguais. Seis inimigos, Tesla, Condensador e Farol usam a nova pintura. As formas anteriores servem de reserva durante o carregamento.
+
+**Correções** — A vitória de Ferrugem Alta distingue o abate da passagem do Triturador. Conta e backup limitam a largura dos campos, usam a área visível do teclado e selecionam os códigos gerados em modo de leitura. Há mensagens próprias para falta de rede e indisponibilidade do servidor.
+
+**Em revisão** — Validar em Android físico a seleção dos códigos e a leitura das unidades. Faltam o cenário do Entroncamento, a Metralhadora e o Canhão.

@@ -142,6 +142,17 @@ def exercise(page, width, height):
     page.evaluate("localStorage.setItem('steambound.cloud.guest', '{'); SB.CloudUI.render()")
     expect(find("#cloud-status")).to_contain_text("ilegível")
     assert find("#cloud-create").is_hidden()
+    tap("#profile-export")
+    assert find("#profile-backup").evaluate("e => e.readOnly && e.selectionEnd === e.value.length")
+    find("#cloud-secret").focus()
+    page.set_viewport_size({"width": width, "height": 180})
+    page.wait_for_function("document.querySelector('#screen-profiles').classList.contains('compact')")
+    page.wait_for_function("""() => {
+      const r = document.querySelector('#cloud-secret').getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight;
+    }""")
+    assert page.evaluate("Array.from(document.querySelectorAll('.profile-fields')).every(e=>e.scrollWidth<=e.clientWidth+1)")
+    page.set_viewport_size({"width": width, "height": height})
     tap("#cloud-unlink")
     tap("#modal-ok")
     page.context.set_offline(True)
@@ -442,6 +453,27 @@ def exercise(page, width, height):
     tap("#btn-wave")
     page.wait_for_function("SB.App.game.enemies.some(e => e.d >= 18)")
     shot("patio")
+    page.evaluate("""() => {
+      SB.App.levelId=SB.WORLD_ONE[2].id;
+      SB.App.startLevel();
+      const g=SB.App.game;
+      g.econ.scrap=900;
+      ['condenser','tesla','beacon'].forEach((type,i)=>g.build(i,type));
+      g.startWave();
+    }""")
+    page.wait_for_function("SB.App.renderer.useHall && document.getElementById('units-art').naturalWidth && SB.App.game.enemies.some(e=>e.d>=70)")
+    shot("ponte")
+    for killed in [False, True]:
+        page.evaluate("""killed => {
+          SB.App.levelId=SB.MAP.id;
+          SB.App.startLevel();
+          const g=SB.App.game;
+          g.spawnEnemy('boss',9);
+          if(killed) g.enemyKilled(g.enemies[0]);
+          else g.enemyLeaked(g.enemies[0]);
+          g.finish(true);
+        }""", killed)
+        expect(find("#result-sub")).to_contain_text("caiu" if killed else "resistiu")
     page.evaluate("async () => { await navigator.serviceWorker.ready; }")
     page.reload()
     page.wait_for_function("!!navigator.serviceWorker.controller")
