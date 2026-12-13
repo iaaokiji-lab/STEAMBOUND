@@ -35,7 +35,7 @@
 
   function defaults() {
     return {
-      v: VERSION, gears: 0,
+      v: VERSION, gears: 0, engineer: null,
       workshop: { scrap: 0, integrity: 0, damage: 0 },
       levels: {},
       settings: { volume: 0.7, muted: false, quality: 'high' },
@@ -80,9 +80,18 @@
   }
 
   /** valida e completa dados vindos do armazenamento (ausentes, corrompidos ou antigos) */
+  function identity(raw) {
+    if (typeof raw?.name !== 'string') return null;
+    const name = raw.name.replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g, '').trim();
+    if (!name || name.length > 24) return null;
+    const gender = ['feminine','masculine','nonbinary'].includes(raw.gender) ? raw.gender : 'unspecified';
+    return { name, gender };
+  }
+
   function validate(raw) {
     const d = defaults();
     if (!raw || typeof raw !== 'object') return d;
+    d.engineer = identity(raw.engineer);
     d.gears = Math.floor(num(raw.gears, 0, 9999999, 0));
     const w = raw.workshop || {};
     for (const up of SB.WORKSHOP) d.workshop[up.id] = Math.round(num(w[up.id], 0, up.max, 0));
@@ -170,6 +179,13 @@
     hasRun() { return !!this.data.run; },
     setRun(snapshot) { this.data.run = validateRun(snapshot); this.commit(); },
     clearRun() { this.data.run = null; this.commit(); },
+    setEngineer(name, gender) {
+      const engineer = identity({ name, gender });
+      if (!engineer) return false;
+      this.data.engineer = engineer;
+      this.commit();
+      return true;
+    },
     setSetting(k, v) { this.data.settings[k] = v; this.commit(); },
     markIntroSeen() { this.data.seen.intro = true; this.commit(); },
     markEnemySeen(id) {

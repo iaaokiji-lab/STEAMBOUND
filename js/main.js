@@ -58,6 +58,7 @@
     },
     startLevel() { SB.Save.clearRun(); this.startRun(null); },
     startRun(snapshot) {
+      SB.Command.fromCab = false;
       this.game.newRun({ workshop: SB.Save.data.workshop, snapshot, mapId: this.levelId });
       this.levelId = this.game.map.id;
       this.state = 'playing'; this.paused = false; this.speedIdx = 0; this.acc = 0;
@@ -98,6 +99,7 @@
         return;
       }
       if (!document.getElementById('screen-story').hidden && e.key === 'Escape') { e.preventDefault(); SB.UI.storyDone(); return; }
+      if (e.key === 'Escape' && this.state === 'menu' && SB.Command.back()) { e.preventDefault(); return; }
       if (this.state !== 'playing' || this.game.ended || portraitMQ?.matches) return;
       if (this.paused && !['p','P','Escape'].includes(e.key)) return;
       if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') this.setPaused(!this.paused);
@@ -171,6 +173,7 @@
         this.renderer.drawGame(g, SB.UI);
         SB.UI.update(g);
       } else {
+        if (SB.Command.draw(ts)) return;
         this.menuT += dt; this.menuEmit -= dt;
         if (this.menuEmit <= 0) {
           this.menuEmit = 0.45;

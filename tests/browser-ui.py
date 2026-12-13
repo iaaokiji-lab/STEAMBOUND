@@ -63,6 +63,22 @@ def exercise(page, width, height):
     page.goto(URL)
     expect(find("#btn-play")).to_be_visible()
     shot("menu")
+    tap("#btn-command")
+    expect(find("#cab-progress")).to_contain_text("0/4")
+    page.wait_for_function("document.querySelector('.cab-view img').naturalWidth > 0")
+    shot("comando")
+    tap("#edit-engineer")
+    find("#engineer-name").fill("Luz")
+    find("#engineer-gender").select_option("feminine")
+    tap("#engineer-form [type=submit]")
+    expect(find("#cab-name")).to_contain_text("Luz")
+    tap("#cab-shop")
+    tap('#screen-workshop [data-go="menu"]')
+    expect(find("#screen-command")).to_be_visible()
+    tap("#cab-diary")
+    page.evaluate("SB.Native.handleBack()")
+    expect(find("#screen-command")).to_be_visible()
+    tap("#leave-command")
 
     tap('[data-go="workshop"]')
     assert find("#ws-towers .entry").count() == 5
@@ -159,7 +175,7 @@ def exercise(page, width, height):
     expect(find("#sector-switch")).to_have_count(0)
     expect(find(".atlas-regional-scene")).to_be_visible()
     assert find(".atlas-regional-scene").get_attribute("preserveAspectRatio") == "xMidYMid meet"
-    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 0 1280 540"
+    assert find(".atlas-regional-scene").get_attribute("viewBox") == "0 0 1894 800"
     expect(find("[data-region-pin]")).to_have_count(4)
     expect(find("[data-world-pin]")).to_have_count(4)
     expect(find("[data-world-pin][data-state=locked]")).to_have_count(4)
@@ -168,11 +184,13 @@ def exercise(page, width, height):
     find("[data-region-pin]").nth(1).dispatch_event("click")
     assert page.evaluate("SB.App.levelId") == initial
     expect(find("[data-region-pin].selected")).to_have_count(1)
-    expect(find(".regional-fx")).to_have_count(5)
-    assert find(".atlas-regional-scene image").first.get_attribute("href").endswith("rustline.svg")
+    expect(find(".regional-fx")).to_have_count(2)
+    assert find(".atlas-regional-scene image").first.get_attribute("href").endswith("regional-bg.webp")
     assert find(".regional-decor").get_attribute("clip-path") == "url(#atlas-region-art-clip)"
-    assert find(".regional-decor use").count() == 4
-    assert page.evaluate("""() => [...document.querySelectorAll('.regional-decor use')].every(n => n.getAttribute('href') === '#regional-rail-route')""")
+    assert find(".regional-train image").count() == 4
+    assert find('[data-atlas-frame="smoke"]').count() == 12
+    assert find('[data-atlas-frame="water"]').count() == 4
+    page.evaluate("""async () => { await Promise.all([...document.querySelectorAll('.atlas-regional-scene image')].map(async n => { const img = new Image(); img.src = n.getAttribute('href'); await img.decode(); if (!img.naturalWidth) throw Error('Asset regional inválido'); })); }""")
     page.wait_for_function("Number(document.querySelector('.regional-train').dataset.distance) > 65")
     assert page.evaluate("""() => {
       const t = document.querySelector('.regional-train');
@@ -188,6 +206,17 @@ def exercise(page, width, height):
     page.emulate_media(reduced_motion="no-preference")
     regional_width = find(".atlas-regional-scene").bounding_box()["width"]
     shot("atlas-regional-v4")
+    expect(find("[data-post]")).to_have_count(0)
+    tap("#orders summary")
+    expect(find("#order-lines")).to_contain_text("60 a 80")
+    shot("ordens")
+    tap("#orders summary")
+    tap("#atlas-zoom")
+    box = find(".atlas-regional-scene").bounding_box()
+    assert box["width"] > regional_width * 1.9
+    drag(page,session,box["x"]+box["width"]/2,box["y"]+box["height"]/2,45,0)
+    assert find(".atlas-regional-scene").bounding_box()["x"] > box["x"]
+    tap("#atlas-zoom")
     expect(find("#atlas-nodes button").nth(0)).to_be_enabled()
     for i in range(1, 4):
         expect(find("#atlas-nodes button").nth(i)).to_be_disabled()
@@ -260,6 +289,8 @@ def exercise(page, width, height):
     tap("#btn-play")
     expect(find("#brief-sector")).to_have_text("Setor 4 de 4")
     expect(find("#atlas-nodes button.done")).to_have_count(3)
+    expect(find("[data-post]")).to_have_count(3)
+    shot("recuperacao")
     expect(find("#atlas-progress")).to_have_text("3/4 setores · 6/12 estrelas")
     expect(find("[data-region-pin][data-state=done]")).to_have_count(3)
     expect(find("[data-region-pin][data-state=open]")).to_have_count(1)
@@ -345,12 +376,27 @@ def exercise(page, width, height):
         else:
             expect(find("#result-title")).to_contain_text("Mundo 1 concluído")
             tap("#result-menu")
+    tap("#btn-command")
+    expect(find("#cab-progress")).to_contain_text("Reconquistada")
+    tap("#command-atlas")
+    expect(find("[data-post]")).to_have_count(4)
+    shot("reconquistada")
+    tap("#atlas-toggle")
+    expect(find("#brief-sub")).to_have_text("Reconquistada")
+    expect(find("#atlas-nodes button:disabled")).to_have_count(3)
+    tap("#atlas-toggle")
+    tap("#atlas-back")
+    expect(find("#screen-command")).to_be_visible()
+    tap("#leave-command")
     page.evaluate("async () => { await navigator.serviceWorker.ready; }")
     page.reload()
     page.wait_for_function("!!navigator.serviceWorker.controller")
     page.context.set_offline(True)
     try:
         page.reload()
+        tap("#btn-command")
+        page.wait_for_function("document.querySelector('.cab-view img').naturalWidth > 0")
+        tap("#leave-command")
         assert page.evaluate("""async () => { const r = await fetch("assets/images/atlas/structures.webp"); return r.ok && (await r.arrayBuffer()).byteLength > 1000; }""")
         tap('[data-go="codex"]')
         tap("#diary-towers")

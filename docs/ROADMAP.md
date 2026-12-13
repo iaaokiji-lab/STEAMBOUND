@@ -30,3 +30,7 @@ A [revisão v0.8.1](REVISAO-v0.8.1.md) cobre a seleção de torres por toque em 
 ## Perguntas que guiam o próximo mundo
 
 Quem recebeu a primeira mensagem da linha reaberta? Que parte do pedido o engenheiro consegue confirmar no terreno? Qual decisão durante a defesa muda o que pode ser resgatado? Responder a essas perguntas antes de fixar uma nova facção, chefe ou explicação para a origem dos Devoradores.
+
+## Grande Atualização · ciclo de teste do Mundo 1
+
+O candidato 0.9.12 reúne a pintura regional, a leitura de conquista, o plano de defesa e a primeira sala de comando com ficha opcional. Consulte as seções 18 e 25 do [GDD](GDD.md). Para o próximo teste físico, abrir O Último Motor, editar a ficha, conferir o retorno da Oficina e do Diário, ampliar o Atlas, alternar setores e conferir bandeiras, locomotiva e retomada de uma partida antiga. A entrevista continua pausada na etapa 5. Manter o Mundo 2 bloqueado enquanto se valida a Linha de Ferrugem.

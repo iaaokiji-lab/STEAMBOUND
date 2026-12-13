@@ -10,7 +10,7 @@
   const WORKSHOP_ICONS = { scrap: 'stock', integrity: 'hull', damage: 'powder' };
   const SPEC_ICONS = { ballast:'slow', piston:'rapid', lens:'damage', shutter:'rapid' };
   const STAT_ICONS = { Dano: 'damage', Alcance: 'range', 'Cadência': 'rapid', 'Explosão': 'splash', Cadeia: 'chain', Perfura: 'pierce', Queimadura: 'burn', Lentidão: 'slow' };
-  const SCREENS = ['menu', 'story', 'brief', 'workshop', 'codex', 'settings', 'profiles', 'credits', 'pause', 'result'];
+  const SCREENS = ['menu', 'command', 'story', 'brief', 'workshop', 'codex', 'settings', 'profiles', 'credits', 'pause', 'result'];
   const fmt = (n) => (Math.round(n * 10) / 10).toString();
 
   const UI = {
@@ -44,6 +44,7 @@
       $('modal-ok').addEventListener('click', () => this.closeModal(true));
       $('tower-panel').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) this.panelAct(b.dataset.act); });
       $('set-updates').addEventListener('click', () => SB.Native.openUpdates());
+      SB.Command.init();
       this.initSettings();
       this.initProfiles();
       SB.CloudUI.init();
@@ -55,12 +56,13 @@
       if (name !== 'profiles' && !$('screen-profiles').hidden) SB.CloudUI.leave();
       for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
       $('hud').inert = name !== null;
-      if (name === 'brief') this.syncRegionalRail(); else this.stopRegionalRail();
+      if (name === 'brief') this.syncRegionalRail();
+      else { this.stopRegionalRail(); SB.Command.resetZoom(); }
     },
     showHud(on) { $('hud').hidden = !on; if (!on) { $('tower-panel').hidden = true; $('hud-hint').hidden = true; } },
     go(name) {
       SB.Audio.play('click');
-      if (name === 'menu') { SB.App.toMenu(); return; }
+      if (name === 'menu') { if (!SB.Command.back()) SB.App.toMenu(); return; }
       if (name === 'workshop') this.renderWorkshop();
       if (name === 'codex') this.renderCodex();
       if (name === 'profiles') this.renderProfiles();
@@ -68,6 +70,7 @@
       this.showScreen(name);
     },
     showMenu() {
+      SB.Command.fromCab = false;
       $('toast').replaceChildren();
       this.showHud(false); this.showScreen('menu');
       $('btn-continue').hidden = !SB.Save.hasRun();
@@ -179,6 +182,7 @@
       // Fase de percurso persistente durante a sessão, inclusive entre telas.
       if (!Number.isFinite(this.railTravel)) this.railTravel = 0;
       let last = null;
+      const frames = document.querySelectorAll('[data-atlas-frame]');
       const place = () => {
         const travel = this.railTravel % (2 * span);
         const reverse = travel > span;
@@ -190,12 +194,22 @@
         // Espelha somente o eixo longitudinal: rodas permanecem abaixo da cabine.
         train.setAttribute('transform', 'translate('+p.x+' '+p.y+') rotate('+angle+') scale('+(reverse?-1:1)+' 1)');
         train.dataset.distance = String(distance);
+        // Um relógio de sessão para todos os quadros; seleção não troca a fase.
+        const clock = this.regionalArtClock || 0;
+        const indices = {train: Math.floor(clock / 150)%4, water:Math.floor(clock/200)%4};
+        const smokePhase = (clock/450)%4;
+        for (const image of frames) {
+          const frame = Number(image.dataset.frame);
+          const opacity = image.dataset.atlasFrame === 'smoke' ? String(Math.max(0,1-Math.min(Math.abs(frame-smokePhase),4-Math.abs(frame-smokePhase))).toFixed(3)) : (frame === indices[image.dataset.atlasFrame] ? '1' : '0');
+          if (image.getAttribute('opacity') !== opacity) image.setAttribute('opacity',opacity);
+        }
       };
       place();
       const tick = now => {
         if (this.atlasWorlds || $('screen-brief').hidden) { this.railFrame = null; return; }
         if (!document.hidden && !document.documentElement.classList.contains('atlas-motion-paused') &&
             !reduced.matches && last !== null) {
+          this.regionalArtClock = (this.regionalArtClock || 0) + Math.min(now-last,50);
           this.railTravel = (this.railTravel + Math.min(now-last,50)*.055) % (2 * span);
           place();
         }
@@ -210,6 +224,7 @@
       if (!worlds && this.atlasWorlds) { this.atlasWorlds = false; return this.showBrief(selected); }
       this.atlasWorlds = worlds;
       const chart = $('atlas-chart');
+      if (worlds !== chart.classList.contains('worlds')) SB.Command.resetZoom();
       chart.classList.toggle('worlds', worlds);
       this.syncRegionalRail();
 
@@ -221,11 +236,16 @@
       const stars = SB.WORLD_ONE.reduce((sum, m) => sum + (SB.Save.level(m.id).stars || 0), 0);
       $('brief-start').textContent = worlds ? 'Abrir mundo' : 'Iniciar Defesa';
       $('brief-progress').hidden = worlds;
+      $('orders').hidden = worlds;
+      SB.Command.restore(worlds);
+      if (!worlds) SB.Command.orders(SB.mapFor(selected));
       if (worlds) {
         $('brief-sector').textContent = 'Mapa geral';
         $('brief-name').textContent = 'Vhaldria';
-        $('brief-sub').textContent = '1 mundo jogável';
-        $('brief-text').textContent = 'Linha de Ferrugem: ' + completed + '/' + SB.WORLD_ONE.length + ' fases concluídas e ' + stars + '/12 estrelas.' + (completed === SB.WORLD_ONE.length ? ' Região reconquistada.' : '') + ' Toque no mundo ou em Abrir mundo para escolher uma fase. As demais regiões ainda estão em planejamento.';
+        $('brief-sub').textContent = SB.Command.status(completed);
+        $('brief-text').textContent = 'Linha de Ferrugem · ' + completed + '/' + SB.WORLD_ONE.length + ' setores. ' +
+          (completed ? 'As bandeiras indicam os postos recuperados. ' : 'A Resistência aguarda suas ordens. ') +
+          'Abra o mundo para escolher uma defesa. As outras regiões ainda estão em planejamento.';
         $('brief-scroll').scrollTop = 0;
       }
       $('atlas-progress').textContent = completed + '/' + SB.WORLD_ONE.length + ' setores · ' + stars + '/' + (3 * SB.WORLD_ONE.length) + ' estrelas';
@@ -261,7 +281,7 @@
         button.dataset.atlasIndex = String(i);
         if (!worlds) button.dataset.sector = n.id;
         button.disabled = !n.open;
-        const status = worlds ? (n.done ? 'Reconquistada' : n.open ? 'Disponível' : 'Em planejamento') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
+        const status = worlds ? (n.open ? SB.Command.status(completed) : 'Em planejamento') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
         button.setAttribute('aria-label', n.name + ' · ' + status + ' · ' + n.info + (!worlds && n.done ? ' · ' + n.stars + ' estrelas' : ''));
         if (!worlds && n.id === selected) button.setAttribute('aria-current','true');
         const medallion = document.createElement('span');
@@ -271,7 +291,7 @@
         label.className = 'atlas-node-label';
         label.textContent = (worlds ? 'M' + (i+1) + ' · ' : n.number + ' · ') + n.name;
         const detail = document.createElement('small');
-        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (worlds ? (n.done ? 'Reconquistada · ' : '') + n.info : n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
+        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (worlds ? status : n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
         button.append(medallion,label,detail);
         if (n.open) button.onclick = () => { SB.Audio.play('click'); if (worlds) this.renderAtlas(selected,false); else this.showBrief(n.id); };
         return button;
