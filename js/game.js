@@ -169,7 +169,8 @@
       const boss = e.type === 'boss';
       this.fx.text(e.x, e.y - e.r, '+' + e.def.reward.scrap, '#ffd25a');
       if (e.def.reward.ether) this.fx.text(e.x, e.y - e.r - 14, '+' + e.def.reward.ether + ' Éter', '#7fd0ff');
-      this.fx.debris(e.x, e.y, boss ? 26 : 7, e.flying ? '#c9a227' : '#5a3a26');
+      this.fx.wreck(e);
+      this.fx.debris(e.x, e.y, boss ? 18 : 5, e.flying ? '#c9a227' : '#5a3a26');
       this.fx.sparks(e.x, e.y, boss ? 30 : 6, '#ffd25a');
       this.fx.spawn('smoke', e.x, e.y, 0, -16, 1.4, boss ? 22 : 8, '#555', { grow: 9 });
       if (boss) {

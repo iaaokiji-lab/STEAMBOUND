@@ -121,15 +121,17 @@
           const slow = s.slow || {mul:0.65,dur:1.6};
           e.applySlow(slow.mul, slow.dur); e.damage(s.dmg, 'explosive');
         }
+        g.fx.light(center.x,center.y,s.range,'#7cffe2',0.4);
         g.fx.ring(center.x,center.y,s.range,'#bde7e2',0.4);
         this.flash = 0.2; g.emit('shot',{type:'cannon',tower:this}); return;
       }
       if (this.type === 'beacon') {
         target.damage(this.stats.dmg, 'electric'); target.markTime = 2;
-        g.fx.arc([this.beaconLens(),{x:target.x,y:target.y}]);
+        g.fx.arc([this.beaconLens(),{x:target.x,y:target.y}],true);
         this.flash = 0.2; g.emit('shot',{type:'tesla',tower:this}); return;
       }
       if (this.type === 'gatling') {
+        g.fx.light(mf.x,mf.y,35,'#ffbb53',0.09);
         g.projectiles.fireBullet(this, target, m.x, m.y);
         this.recoil = 1; this.flash = 0.05; this.spin = 1; this.kick = 1;
         this.spinSpeed = Math.min(26, this.spinSpeed + 3);
@@ -137,6 +139,7 @@
         if (this.shots % 5 === 0) g.fx.steam(mf.x, mf.y, Math.cos(this.aim) * 20, -16);
         g.fx.cone(mf.x, mf.y, this.aim, 3, '#ffe08a', 0.8, 150);
       } else if (this.type === 'cannon') {
+        g.fx.light(mf.x,mf.y,68,'#ff8d38',0.19);
         g.projectiles.fireShell(this, target, m.x, m.y);
         this.recoil = 1.6; this.kick = 1; this.flash = 0.12; this.vib = 1; this.smokeT = 1.4; this.fxT = 0;
         for (let i = 0; i < 3; i++) g.fx.steam(mf.x, mf.y, Math.cos(this.aim) * 40, Math.sin(this.aim) * 40 - 14);
