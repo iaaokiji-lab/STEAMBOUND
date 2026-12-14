@@ -193,8 +193,8 @@
       for (const t of this.towers) {
         if (Math.hypot(t.x - e.x, t.y - e.y) <= e.def.stompRadius) t.stun = e.def.stompStun;
       }
-      this.fx.ring(e.x, e.y + e.r * 0.4, e.def.stompRadius, '#ffb347', 0.6);
-      this.fx.ring(e.x, e.y + e.r * 0.4, e.def.stompRadius * 0.6, '#fff', 0.45);
+      this.fx.ring(e.x, e.y, e.def.stompRadius, '#ffb347', 0.6);
+      this.fx.ring(e.x, e.y, e.def.stompRadius * 0.6, '#fff', 0.45);
       this.fx.debris(e.x, e.y + e.r * 0.5, 10, '#6b5a4a');
       this.shake = Math.max(this.shake, 9);
       this.emit('stomp', e);

@@ -306,6 +306,7 @@ def exercise(page, width, height):
     page.wait_for_function("SB.App.game.towers.length === 1")
     page.touchscreen.tap(slot["x"], slot["y"])
     expect(find("#tower-panel")).to_be_visible()
+    expect(find("#tower-panel .tp-stats em").first).to_be_visible()
     shot("torre")
     tap('[data-act="close"]')
     tap("#btn-wave")
@@ -430,6 +431,9 @@ def exercise(page, width, height):
         # Exercita os controles após ambos os resultados sem esperar 31 ondas nesta suíte.
         page.evaluate(f"SB.App.game.finish({str(label == 'won').lower()})")
         expect(find("#screen-result")).to_be_visible()
+        assert find("#result-card").evaluate("e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1")
+        assert find("#result-view").evaluate("e => e.naturalWidth > 0")
+        shot("derrota" if label == "lost" else "vitoria")
         if label == "lost":
             tap("#result-again")
         else:
@@ -473,6 +477,49 @@ def exercise(page, width, height):
     }""")
     page.wait_for_function("SB.App.renderer.useHall && SB.App.renderer.map===SB.WORLD_ONE[3] && SB.App.game.enemies.some(e=>e.d>=70)")
     shot("entroncamento")
+    # Exercise the live boss strip and its timer while the simulation is frozen.
+    page.evaluate("""() => {
+      SB.App.levelId=SB.MAP.id;
+      SB.App.startLevel();
+      const g=SB.App.game;
+      g.waves.next=10;
+      g.spawnEnemy('boss',9);
+      const boss=g.enemies[0];
+      boss.hp=boss.maxHp/2;
+      boss.d=418; boss.place(); boss.stompT=1.5;
+      SB.App.paused=true;
+    }""")
+    expect(find("#boss-percent")).to_have_text("50%")
+    expect(find("#boss-impact")).to_have_text("Pisada em 2 s")
+    expect(find("#boss-strip.danger")).to_be_visible()
+    shot("triturador")
+    page.evaluate("SB.App.startLevel()")
+    expect(find("#boss-strip")).to_be_hidden()
+    # Check the exact stats preview against the purchase for each tower.
+    page.evaluate("""() => {
+      SB.App.levelId=SB.WORLD_ONE[3].id;
+      for (const type of SB.TOWER_ORDER) {
+        for (const spec of SB.Upgrades.specList(type)) {
+          SB.App.startLevel();
+          const g=SB.App.game;
+          g.econ.scrap=1200; g.econ.ether=60;
+          g.build(0,type); g.selectSlot(0);
+          for (let level=1;level<=4;level++) {
+            SB.UI.update(g);
+            const panel=document.getElementById('tower-panel');
+            if (panel.scrollWidth > panel.clientWidth+1 || panel.scrollHeight > panel.clientHeight+1) throw Error('Painel cortado '+type+level);
+            if (level===4) break;
+            const button=panel.querySelector('[data-act="'+(level===2?'spec:'+spec.id:'up')+'"]');
+            if(level===2 && !button.querySelector('small').offsetHeight) throw Error('Descrição oculta');
+            const preview=panel.querySelector('.tp-stats>div:first-child em')?.textContent.split('→ ')[1];
+            button.click();
+            if(g.towerAt(0).level!==level+1) throw Error('Compra '+type+level);
+            if (preview && preview!==SB.UI.statValues(g.towerAt(0),g.towerAt(0).stats)[0][1])
+              throw Error('Dano previsto '+type+level);
+          }
+        }
+      }
+    }""")
     for killed in [False, True]:
         page.evaluate("""killed => {
           SB.App.levelId=SB.MAP.id;

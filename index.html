@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/diary.css">
   <link rel="stylesheet" href="css/diary-icons.css">
   <link rel="stylesheet" href="css/command.css">
+  <link rel="stylesheet" href="css/combat.css">
 </head>
 <body>
 <dialog id="plate" aria-label="Ilustração ampliada"><img alt=""><button class="btn dark small">Fechar ×</button></dialog>
@@ -325,6 +326,12 @@
       <div class="stat wide" title="Onda"><span class="ico sb-icon sb-i-wave" aria-hidden="true"></span><span>Onda</span><b id="hud-wave">0/10</b></div>
       <div class="stat" title="Inimigos restantes"><span class="ico sb-icon sb-i-remaining ico-skull" aria-hidden="true"></span><b id="hud-left">0</b></div>
     </div>
+    <div id="boss-strip" hidden>
+      <canvas width="96" height="96" aria-hidden="true"></canvas>
+      <div class="boss-info"><div><strong id="boss-name"></strong><b id="boss-percent"></b></div>
+        <div class="boss-track"><i id="boss-life"></i></div></div>
+      <span id="boss-impact"></span>
+    </div>
     <div id="station-controls" hidden>
       <button id="gate-switch" class="btn dark small" aria-label="Alternar portão"><span class="ico sb-icon sb-i-gate" aria-hidden="true"></span><span id="gate-switch-label"></span></button>
       <span id="station-report"></span>
@@ -356,9 +363,15 @@
   <!-- RESULTADO -->
   <section id="screen-result" class="screen dim" hidden>
     <div class="card result-card" id="result-card">
-      <h2 class="card-title result-title" id="result-title"></h2>
-      <p class="muted" id="result-sub"></p>
-      <div class="stars big-stars" id="result-stars"></div>
+      <div class="result-scene">
+        <img id="result-view" alt="">
+        <div class="result-caption">
+          <div id="result-sector"></div>
+          <h2 class="card-title result-title" id="result-title"></h2>
+          <div class="stars big-stars" id="result-stars"></div>
+        </div>
+      </div>
+      <p id="result-sub"></p>
       <ul class="result-list" id="result-list"></ul>
       <div class="row">
         <button id="result-next" class="btn" hidden>Ir à estação</button>

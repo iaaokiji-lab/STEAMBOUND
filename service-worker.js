@@ -1,5 +1,5 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.9.19';
+const CACHE_VERSION = 'steambound-v0.9.20';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
 const CACHE = CACHE_PREFIX + CACHE_VERSION + '-campaign-atlas';
 const FILES = [
@@ -11,7 +11,7 @@ const FILES = [
   'assets/audio/music/04-engineers-journal.mp3',
   'assets/audio/music/09-the-crusher.mp3',
 
-  'assets/images/command.webp', 'js/command.js', 'css/command.css',
+  'assets/images/command.webp', 'js/command.js', 'css/command.css', 'css/combat.css',
   'assets/audio/sfx/gatling_01.ogg',
   'assets/audio/sfx/gatling_02.ogg',
   'assets/audio/sfx/gatling_03.ogg',

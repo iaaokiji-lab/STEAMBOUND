@@ -1146,3 +1146,13 @@ O pátio e a mina têm fagulhas, a Estação tem poeira e na Ponte as partícula
 **Desempenho e testes** — Até 16 pontos de luz temporários. Os fragmentos usam o limite existente de 360 partículas. No modo reduzido ficam os avisos de ataque, anéis e trajetórias, com menos partículas e sem luzes extras, engrenagens soltas e poeira ambiente. O teste de regressão cobre os quatro pisos, a queda, os limites e a limpeza entre partidas.
 
 **Validação em aparelho pendente** — Conferir fluidez e legibilidade na última onda, especialmente durante os efeitos simultâneos do Triturador.
+
+## 33. Versão 0.9.20 — Painel de combate e relatório de defesa
+
+**Implementado** — O HUD mostra a integridade e o progresso das ondas concluídas em barras, mantendo os contadores numéricos. A base em estado crítico muda de cor com cinco pontos ou menos. As torres selecionadas exibem valores atuais e projeções para os níveis II e IV, considerando os bônus da Oficina. As dez especializações exibem o efeito do nível III e os custos antes da compra.
+
+O Triturador tem indicador de vida em porcentagem e contagem da próxima pisada. Durante os dois segundos finais, o círculo mostra a área prevista com a velocidade atual e destaca os pontos de construção ameaçados. A previsão acompanha curvas e mudanças de velocidade. O anel do impacto usa o mesmo centro da verificação de atordoamento. O modo reduzido mantém o aviso sem a animação do arco. A pisada e os demais atributos de combate permanecem iguais.
+
+O relatório usa a arte e o nome da fase, as recompensas e a narrativa da vitória ou uma dica de nova tentativa. Em paisagem baixa, o relato usa a largura do cartão abaixo das estatísticas. A interface não muda o formato do progresso salvo.
+
+**Verificação em aparelho pendente** — Conferir o contraste do alerta de pisada e a leitura das melhorias na velocidade máxima. Manter os cenários pintados e as unidades em Canvas 2D.

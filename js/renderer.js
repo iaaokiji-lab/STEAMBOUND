@@ -293,6 +293,7 @@
       const ctx = this.ctx, time = game.time;
       this.background(time, game, game.shake);
       if (!this.low) this.atmosphere(game);
+      this.drawStompWarning(game);
       this.drawSlots(game, ui, time);
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
       for (const t of towers) S.drawTower(ctx, t, time);
@@ -322,7 +323,7 @@
         }
       }
       this.drawFX(game.fx);
-      this.drawBossBar(game);
+
     }
 
     drawSlots(game, ui, time) {
@@ -494,17 +495,27 @@
         }
       }
     }
-    drawBossBar(game) {
-      let boss = null;
-      for (const e of game.enemies) if (e.type === 'boss') boss = e;
+    drawStompWarning(game) {
+      const boss = game.enemies.find(e => e.type === 'boss' && e.alive && e.stompT <= 2);
       if (!boss) return;
-      const ctx = this.ctx, w = 300, x = W / 2 - w / 2, y = 50, f = Math.max(0, boss.hp / boss.maxHp);
-      S.fillRR(ctx, x - 6, y - 6, w + 12, 26, 6, 'rgba(20,12,6,0.88)', '#c9923f');
-      const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#a01e12'); g.addColorStop(1, '#ff8a2a');
-      ctx.fillStyle = '#2a0f0a'; ctx.fillRect(x, y, w, 14);
-      ctx.fillStyle = g; ctx.fillRect(x, y, w * f, 14);
-      ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
-      ctx.strokeText('O TRITURADOR', W / 2, y + 11); ctx.fillStyle = '#ffe9b0'; ctx.fillText('O TRITURADOR', W / 2, y + 11);
+      // Recalculate the impact zone as the boss turns or slows.
+      const {x,y} = boss.predict(boss.stompT, {});
+      const c = this.ctx, radius = boss.def.stompRadius;
+      c.save();
+      c.fillStyle = 'rgba(243,73,34,.12)';
+      c.strokeStyle = '#ff9458'; c.lineWidth = 2;
+      c.setLineDash([8,5]);
+      c.beginPath(); c.arc(x,y,radius,0,TAU); c.fill(); c.stroke();
+      c.setLineDash([]);
+      if (!this.low) {
+        c.lineWidth = 4;
+        c.beginPath(); c.arc(x,y,radius,-Math.PI/2,TAU*(1-boss.stompT/2)-Math.PI/2); c.stroke();
+      }
+      for (const t of game.towers) {
+        if (Math.hypot(t.x-x,t.y-y) > radius) continue;
+        c.beginPath(); c.ellipse(t.x,t.y,38,10,0,0,TAU); c.stroke();
+      }
+      c.restore();
     }
   }
   SB.Renderer = Renderer;
