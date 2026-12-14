@@ -382,14 +382,14 @@
         el.querySelector('.entry-body').appendChild(btn); box.appendChild(el);
       }
       const tb = $('ws-towers'); tb.innerHTML = '';
-      for (const id of SB.TOWER_ORDER) {
+      for (const id of SB.Forge.ids) {
         const def = SB.TOWERS[id], el = document.createElement('div'); el.className = 'entry';
         el.appendChild(this.towerIconBadge(id));
         const L = def.levels;
         const rows = L.map((l, i) => SB.LEVEL_NAMES[i] + ': dano ' + l.dmg + ' · alc. ' + l.range + ' · ' + (1 / l.cd).toFixed(1) + '/s').join('<br>');
-        const specs = Object.keys(def.specs).map((s) => def.specs[s].name).join(' / ');
+        const specs = Object.values(SB.Forge.book[id].paths).map(s => s.name).join(' / ');
         const body = document.createElement('div'); body.className = 'entry-body';
-        body.innerHTML = '<h4>' + def.name + '</h4><p>' + def.desc + '</p><p class="muted small">Custo: ' + def.cost + ' sucata · ' + def.damageLabel + '<br>' + rows + '<br>Níveis III: ' + specs + '</p>';
+        body.innerHTML = '<h4>' + def.name + '</h4><p>' + def.desc + '</p><p class="muted small">Custo: ' + def.cost + ' sucata · ' + def.damageLabel + '<br>' + rows + '<br>Nível III · ' + specs + '</p>';
         el.appendChild(body); tb.appendChild(el);
       }
     },

@@ -83,7 +83,10 @@ def exercise(page, width, height):
     tap("#leave-command")
 
     tap('[data-go="workshop"]')
-    assert find("#ws-towers .entry").count() == 5
+    assert find("#ws-towers .entry").count() == 12
+    catalog = page.evaluate("Object.values(SB.Forge.book).map(t => [t.name, Object.values(t.paths).map(p => p.name).join(' / ')])")
+    for row, (name, choices) in zip(find("#ws-towers .entry").all_text_contents(), catalog):
+        assert name in row and row.endswith("Nível III · " + choices), row
     tap('#screen-workshop [data-go="menu"]')
     tap('[data-go="credits"]')
     tap('#screen-credits [data-go="menu"]')
