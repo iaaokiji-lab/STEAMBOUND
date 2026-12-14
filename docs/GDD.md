@@ -1156,3 +1156,15 @@ O Triturador tem indicador de vida em porcentagem e contagem da próxima pisada.
 O relatório usa a arte e o nome da fase, as recompensas e a narrativa da vitória ou uma dica de nova tentativa. Em paisagem baixa, o relato usa a largura do cartão abaixo das estatísticas. A interface não muda o formato do progresso salvo.
 
 **Verificação em aparelho pendente** — Conferir o contraste do alerta de pisada e a leitura das melhorias na velocidade máxima. Manter os cenários pintados e as unidades em Canvas 2D.
+
+## 34. Versão 0.9.21 — Ramal do Eco
+
+**Implementação opcional no Mundo 1.** A reconquista da Linha de Ferrugem continua valendo com quatro vitórias. O Atlas libera o ramal também para perfis que já concluíram esses setores. As duas defesas têm seis estrelas próprias e recebem 80 de sucata extra no início. A retomada entre ondas preserva o portão, as cargas, as torres e a sucata restante.
+
+**Pátio da Lua.** Seis ondas com portões alternados. Um malote lacrado na noite da evacuação contém ordens emitidas todos os dias durante dez anos. O Estafeta acelera ao cair à metade da vida. A lentidão suspende a arrancada. A Lanterna voa e resiste a dano cinético até a primeira descarga elétrica.
+
+**Torre do Sinal.** Sete ondas e duas mudanças de portão. O Sinaleiro tem 3.600 de vida. A cada seis segundos, o sino acelera os aliados a até 140 unidades em 50% durante 2,5 segundos. O chefe tem contagem regressiva, sinal luminoso, onda de som e toque próprio. Se alcançar a locomotiva, a defesa cai mesmo com o casco reforçado. A resposta do telégrafo antecipa a Bacia das Caldeiras. A região ainda está em planejamento.
+
+**Arte e Diário.** Dois cenários pintados com estruturas de apoio nos trilhos e plataformas. Os três inimigos usam animações em Canvas 2D. As pranchas do Diário ficam disponíveis após o primeiro encontro.
+
+**Pendente de avaliação no celular.** Conferir a leitura da escolta durante o sino e o equilíbrio da última onda com diferentes melhorias da Oficina. Esta continuação narrativa foi criada para teste.

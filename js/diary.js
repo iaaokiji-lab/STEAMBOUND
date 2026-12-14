@@ -12,6 +12,9 @@
     condenser:'A primeira válvula ficava sob um banco da plataforma. O maquinista usava o sopro para soltar freios presos. Montei três no mesmo lastro: agora seguram um trecho inteiro da via.',
     beacon:'Peguei emprestada a lanterna usada para ler trincas nos contrapesos. Sob sua luz, a equipe inteira enxerga onde a chapa cede.',
     sprinter:'Contei três batidas do relógio antes do assobio. Na quarta, já estava embaixo da ponte. Com a válvula aberta, ouvi o assobio, mas ele continuou ao passo.',
+    courier:'O selo no alforje é da nossa estação. Quem ainda põe cartas na linha?',
+    lantern:'O vidro azul se apagou no primeiro arco da bobina. As balas atravessaram a carcaça logo depois.',
+    signalman:'Não há ninguém na cabine. A própria roda puxa a corda do sino.',
     riveter:'Quando um deles para junto de uma carapaça rachada, vejo o remendo brilhar. Procuro separar o reparador do resto da coluna.',
     gatling:'O eixo veio do enrolador de cabos do portão. Enquanto ele gira, o vigia consegue ouvir o sino entre duas rajadas. Segura enxames e ajuda contra alvos aéreos.',
     cannon:'O primeiro teste arrancou quatro rebites da plataforma. Desenhamos a marca do recuo no piso; ninguém mais fica atrás da culatra. Ideal para Blindados e grupos compactos.',
@@ -22,7 +25,11 @@
     wasp:'Perdi o primeiro sinal quando olhei só para os trilhos. A sombra chega às janelas antes do enxame. Passa por cima das rotas. Meu canhão não a alcança; as descargas elétricas a derrubam.',
     boss:'A agulha do manômetro caiu a zero antes que o casco aparecesse atrás da fundição. Cada pisada silencia as torres próximas. Preciso manter a defesa funcionando fora do alcance do impacto.'
   };
-  const TACTICS={crawler:'Priorizar cadência e dano em área.',armored:'Usar o Canhão de Pressão.',wasp:'Manter cobertura aérea com Tesla ou Metralhadora.',sprinter:'Abra o pulso do Condensador no ponto de convergência.',riveter:'Use o Farol para concentrar dano e quebrar a formação.',boss:'Pisada a cada 7 s; raio 125; torres desativadas por 2,2 s.'};
+  const TACTICS={
+    courier:'Combine dano em área com lentidão.',
+    lantern:'Coloque a Tesla antes da Metralhadora.',
+    signalman:'O sino toca a cada 6 s e alcança 140 unidades. Escolha o percurso longo.',
+    crawler:'Priorizar cadência e dano em área.',armored:'Usar o Canhão de Pressão.',wasp:'Manter cobertura aérea com Tesla ou Metralhadora.',sprinter:'Abra o pulso do Condensador no ponto de convergência.',riveter:'Use o Farol para concentrar dano e quebrar a formação.',boss:'Pisada a cada 7 s; raio 125; torres desativadas por 2,2 s.'};
   const ASSET='assets/images/diary/';
   const number=n=>String(n).replace('.',',');
   function pages(){

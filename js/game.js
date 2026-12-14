@@ -27,7 +27,7 @@
       this.maxIntegrity = CFG.baseIntegrity + bonus.integrity;
       this.integrity = this.maxIntegrity;
       this.dmgBonus = bonus.damage;
-      this.econ = new SB.Economy(CFG.startScrap + bonus.scrap, CFG.startEther);
+      this.econ = new SB.Economy(CFG.startScrap + bonus.scrap + (this.map.reserve || 0), CFG.startEther);
       this.towers = []; this.slotTower = {};
       this.enemies = [];
       this.projectiles.clear();
@@ -165,8 +165,8 @@
       this.econ.gain(e.def.reward);
       this.waves.alive[e.wave]--;
       this.kills++;
-      if (e.type === "boss") this.bossKilled = true;
-      const boss = e.type === 'boss';
+      if (e.def.boss) this.bossKilled = true;
+      const boss = e.def.boss;
       this.fx.text(e.x, e.y - e.r, '+' + e.def.reward.scrap, '#ffd25a');
       if (e.def.reward.ether) this.fx.text(e.x, e.y - e.r - 14, '+' + e.def.reward.ether + ' Éter', '#7fd0ff');
       this.fx.wreck(e);
@@ -186,7 +186,7 @@
       const b = this.map.base;
       this.fx.explosion(b.x - 20, b.y, 30);
       this.fx.ring(b.x, b.y, 70, '#ff5a3c', 0.5);
-      this.shake = Math.max(this.shake, e.type === 'boss' ? 14 : 5);
+      this.shake = Math.max(this.shake, e.def.boss ? 14 : 5);
       this.emit('basehit', e);
     }
     bossStomp(e) {

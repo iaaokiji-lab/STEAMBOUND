@@ -8,7 +8,7 @@
   // The painted flags under the lower rail span source rows 568–582.
   const yardY = row => -9 + row * 563 / 782;
   const treadOffset = yardY(575) - SB.MAP.ground.pts[0][1];
-  const feet = { crawler:11, armored:15, boss:40, sprinter:11, riveter:15 };
+  const feet = { crawler:11, armored:15, boss:40, courier:14, signalman:28, sprinter:11, riveter:15 };
 
   class Renderer {
     constructor(canvas) {
@@ -24,6 +24,7 @@
       this.kit = document.getElementById('rail-kit');
       this.junction = document.getElementById('junction-art');
       this.bridge = document.getElementById('bridge-art');
+      this.echoArt = {echo:document.getElementById('echo-art'),signal:document.getElementById('signal-art')};
       this.hall = document.getElementById('station-art');
       this.yard.addEventListener('load', () => { this.dirty = true; });
       this.valley.addEventListener('load', () => { this.dirty = true; });
@@ -46,7 +47,7 @@
       const floor = inGame ? document.getElementById('hud-bottom').getBoundingClientRect().top : h;
       const low = inGame ? 44 : 0, high = inGame ? 458 : H;
       // Include the entire arch left of the spawn point in the touch transform.
-      const left = inGame && SB.WORLD_ONE.includes(SB.App.game.map) ? -64 : 0;
+      const left = inGame && (SB.App.game.map.echo || SB.WORLD_ONE.includes(SB.App.game.map)) ? -64 : 0;
       this.k = Math.min(w / (W-left), Math.max(1, floor - top) / (high - low));
       this.ox = (w - (W+left) * this.k) / 2;
       this.oy = (top + floor - (low + high) * this.k) / 2;
@@ -118,13 +119,13 @@
       const roof = Math.min(15,ext.y0);
       const bridge = this.map === SB.WORLD_ONE[2];
       const mine = this.map === SB.WORLD_ONE[3];
-      const supported = bridge || mine;
+      const supported = bridge || mine || this.map.echo;
       if (supported) {
         // Align the masonry with the lower rails even on ultrawide screens.
         const floor = this.map.routes.corridor.pts[0][1]+20;
         const y = Math.min(10, ext.y0-4);
         if (mine) c.drawImage(this.junction,x,y,w,(floor-y)*809/580);
-        else c.drawImage(this.bridge,x,y,w,Math.max(540,ext.y1+5)-y);
+        else c.drawImage(this.echoArt[this.map.art] || this.bridge,x,y,w,Math.max(540,ext.y1+5)-y);
         this.trestles(c,ext);
       }
       else c.drawImage(this.hall,x,roof,w,485-roof);
@@ -234,7 +235,7 @@
       const artReady = !!game && this.yard.naturalWidth > 0 && this.kit.naturalWidth > 0;
       const useYard = artReady && map === SB.MAP;
       const useHall = artReady && ((map === SB.STATION && this.hall.naturalWidth > 0) ||
-        (this.junction.naturalWidth > 0 && (map === SB.WORLD_ONE[3] ||
+        (this.junction.naturalWidth > 0 && (map === SB.WORLD_ONE[3] || (map.echo && this.echoArt[map.art].naturalWidth > 0) ||
           (map === SB.WORLD_ONE[2] && this.bridge.naturalWidth > 0))));
       if (this.playing !== !!game || useYard !== this.useYard || useHall !== this.useHall) {
         this.useHall = useHall;
@@ -298,7 +299,7 @@
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
       for (const t of towers) S.drawTower(ctx, t, time);
       this.drawRange(game, ui);
-      const scale = e => e.type === 'boss' ? 1 : Math.min(1.32, Math.max(1.08, .82 / this.k));
+      const scale = e => e.def.boss ? 1 : Math.min(1.32, Math.max(1.08, .82 / this.k));
       const ground = [], air = [];
       for (const e of game.enemies) (e.flying ? air : ground).push(e);
       ground.sort((a, b) => a.y - b.y);
@@ -312,7 +313,7 @@
       this.drawProjectiles(game);
       for (const e of air) S.drawEnemy(ctx, e, 1, scale(e));
       for (const e of game.enemies) {
-        if (e.type === 'boss') continue;
+        if (e.def.boss) continue;
         const sel = game.selectedEnemy === e.id;
         if (sel || e.showBar > 0 || e.hp < e.maxHp) {
           const zoom = scale(e);

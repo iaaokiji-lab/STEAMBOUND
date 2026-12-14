@@ -57,7 +57,7 @@
       this.lights.push({x, y, radius, color, life:duration, max:duration});
     }
     wreck(e) {
-      const boss = e.type === 'boss';
+      const boss = (e.type === 'boss' || e.type === 'signalman');
       const metal = e.type === 'armored' || e.type === 'riveter';
       this.light(e.x,e.y,boss ? 112 : e.r*3.5,e.flying ? '#78dcff' : '#ff913c',0.26);
       if (this.density < 0.5) return;

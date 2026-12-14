@@ -1,5 +1,5 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.9.20';
+const CACHE_VERSION = 'steambound-v0.9.21';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
 const CACHE = CACHE_PREFIX + CACHE_VERSION + '-campaign-atlas';
 const FILES = [
@@ -47,6 +47,8 @@ const FILES = [
   'js/projectiles.js', 'js/towers.js', 'js/waves.js', 'js/game.js', 'js/audio.js', 'js/sprites.js', 'js/scene.js',
   'js/renderer.js', 'js/input.js', 'js/diary.js', 'js/ui.js', 'js/native.js', 'js/cloud.js', 'js/cloud-ui.js', 'js/main.js',
   'assets/images/icon-192.png', 'assets/images/icon-512.png', 'assets/images/icon-maskable-512.png', 'assets/images/clean-hud.webp',
+  'assets/images/echo.webp', 'assets/images/signal.webp',
+  'assets/images/diary/courier.webp', 'assets/images/diary/lantern.webp', 'assets/images/diary/signalman.webp',
   'assets/images/diary/crawler.webp', 'assets/images/diary/armored.webp', 'assets/images/diary/wasp.webp', 'assets/images/diary/boss.webp', 'assets/images/diary/gatling.webp', 'assets/images/diary/cannon.webp', 'assets/images/diary/tesla.webp', 'assets/images/diary/arsenal.webp',
   'assets/images/diary-icons.webp', 'assets/images/diary/work-stock.webp', 'assets/images/diary/work-hull.webp', 'assets/images/diary/work-powder.webp', 'assets/images/diary/work-overview.webp',
   'assets/images/diary/beacon.webp', 'assets/images/diary/condenser.webp', 'assets/images/diary/cover.webp', 'assets/images/diary/entroncamento-mina-04.webp', 'assets/images/diary/estacao-ultimo-turno-02.webp', 'assets/images/diary/ferrugem-alta-01.webp', 'assets/images/diary/ponte-contrapesos-03.webp', 'assets/images/diary/riveter.webp', 'assets/images/diary/sprinter.webp', 'assets/images/diary/world.webp'

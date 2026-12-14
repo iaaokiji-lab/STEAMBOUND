@@ -18,13 +18,18 @@
       this.burnT = 0; this.burnDps = 0;
       this.hit = 0; this.showBar = 0;
       this.abilityTime = 0; this.markTime = 0;
+      this.signalT = def.signalEvery || 0;
+      this.hasteT = 0;
+      this.discharged = false;
       this.stompT = def.stompEvery || 0;
       this.x = 0; this.y = 0; this.ang = 0;
       this.place();
     }
     offsetY() { return this.flying ? -26 : -this.r * 0.55; }
     speedEff() { const sprint = this.type === 'sprinter' && this.abilityTime % 4 >= 3 && this.slowT <= 0;
-      return this.def.speed * this.slowMul * (sprint ? 2 : 1); }
+      const dash = this.type === 'courier' && this.hp <= this.maxHp / 2 && this.slowT <= 0;
+      return this.def.speed * this.slowMul * (sprint ? 2 : dash ? 1.7 : 1) * (this.hasteT > 0 ? 1.5 : 1);
+    }
     progress() { return this.d / this.path.length; }
     place() {
       this.path.at(this.d, TMP);
@@ -63,6 +68,15 @@
       }
       if (this.hit > 0) this.hit -= dt;
       if (this.showBar > 0) this.showBar -= dt;
+      this.hasteT = Math.max(0, this.hasteT - dt);
+      if (this.signalT && (this.signalT -= dt) <= 0) {
+        this.signalT = this.def.signalEvery;
+        this.game.emit("bell", this);
+        this.game.fx.ring(this.x,this.y,this.def.signalRadius,'#ffd35f',0.65);
+        for (const ally of this.game.enemies) {
+          if (ally !== this && ally.alive && Math.hypot(ally.x-this.x,ally.y-this.y) <= this.def.signalRadius) ally.hasteT = 2.5;
+        }
+      }
       const sp = this.speedEff();
       this.d += sp * dt;
       this.walk += sp * dt * 0.14;
@@ -77,6 +91,10 @@
     damage(amount, type, o) {
       if (!this.alive) return 0;
       let res = this.def.res[type] || 0;
+      if (this.type === 'lantern') {
+        if (type === 'electric') this.discharged = true;
+        if (type === 'bullet' && this.discharged) res = 0;
+      }
       if (res > 0 && o && o.armorPen) res = Math.max(0, res - o.armorPen);
       res = Math.min(SB.CONFIG.maxResist, Math.max(SB.CONFIG.minResist, res));
       const dealt = amount * (1 - res) * (this.markTime > 0 ? 1.25 : 1);

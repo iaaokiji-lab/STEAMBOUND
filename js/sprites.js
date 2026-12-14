@@ -480,7 +480,64 @@
     const p=(e.abilityTime||0)/3;fillRR(ctx,5,-12,10,2,1,'#2c4038');
     fillRR(ctx,5,-12,Math.max(0.5,10*Math.min(1,p)),2,1,'#92e4a5');
   }
-  const ENEMY_DRAW = { crawler, armored, wasp, boss, sprinter, riveter };
+  function courier(ctx, e) {
+    const fast = e.hp <= e.maxHp / 2 && !(e.slowT > 0);
+    circ(ctx,0,3,11,C.ironD);
+    gear(ctx,0,3,9,10,e.walk*.72,C.brass,C.copperD);
+    circ(ctx,0,3,4,C.ironD); rivet(ctx,0,3,2);
+    ctx.translate(0,Math.sin(e.walk)*.7);
+    fillRR(ctx,-11,-12,21,12,3,C.copper,C.ironD);
+    fillRR(ctx,-8,-10,13,8,1,'#ffe7a4',C.brassD);
+    ctx.strokeStyle=C.copperD; ctx.beginPath();ctx.moveTo(-8,-10);ctx.lineTo(-2,-5);ctx.lineTo(5,-10);ctx.stroke();
+    circ(ctx,-2,-6,2.2,C.red);
+    fillRR(ctx,-10,-21,2,12,1,C.brassL);
+    ctx.fillStyle=fast?'#ff9a36':C.red;
+    ctx.beginPath();ctx.moveTo(-9,-21);ctx.lineTo(-22,-18+Math.sin(e.anim*15)*3);ctx.lineTo(-9,-14);ctx.fill();
+    circ(ctx,11,-5,5,C.ironD);circ(ctx,11,-5,3.6,fast?'#fff9b8':'#f59422');
+    if(fast) ell(ctx,-14,2,9,2,'#ffaa53');
+  }
+  function lantern(ctx,e) {
+    const lit = !e.discharged;
+    if (lit) ell(ctx,0,7,17,15,'rgba(72,223,255,.2)');
+    for(const dir of [-1,1]) {
+      fillRR(ctx,dir*12-6,1,12,3,1,C.brassD);
+      ell(ctx,dir*17,2,2,8,C.brassL,e.anim*19*dir);
+      circ(ctx,dir*17,2,2.5,C.copper);
+    }
+    ell(ctx,0,-6,12,12,C.brass);
+    ell(ctx,0,-6,10.5,10.5,'#1e415e');
+    ell(ctx,0,-6,6,11,C.brassL);
+    ell(ctx,0,-6,4.5,11,'#285779');
+    fillRR(ctx,-12,-9,24,2,1,C.brassL);
+    fillRR(ctx,-7,2,14,12,3,C.brass,C.ironD);
+    fillRR(ctx,-5,4,10,7,2,lit?'#55ecff':C.iron);
+    if (lit) ell(ctx,0,7,2,3,'#fff');
+    fillRR(ctx,-4,13,8,3,1,C.brassD);
+  }
+  function signalman(ctx,e) {
+    const ringing = e.signalT > 5.3;
+    fillRR(ctx,-37,6,74,22,10,C.ironD,C.brass);
+    for (let x=-26; x<=26; x+=13) gear(ctx,x,17,7,8,e.walk,C.steel,C.iron);
+    fillRR(ctx,-33,-9,68,18,4,C.copperD,C.ironD);
+    fillRR(ctx,-34,4,68,4,2,C.brassL);
+    for (const x of [-24,-11,2,15,28]) rivet(ctx,x,0);
+    gear(ctx,-12,-12,18,14,e.walk*.3,C.brass,C.ironD);
+    gear(ctx,3,-8,11,10,-e.walk*.45,C.copper,C.ironD);
+    fillRR(ctx,-31,-32,6,20,2,C.iron,C.brass);
+    fillRR(ctx,-34,-34,12,5,1,C.copperD,C.brassL);
+    fillRR(ctx,10,-44,22,40,6,C.ironD,C.brassL);
+    const active = e.signalT <= 2 ? 0 : ringing ? 2 : 1;
+    for (const [i,color] of ['#ff4932','#ffd35f','#7dff94'].entries()) {
+      const y=-36+i*12;
+      circ(ctx,21,y,6,C.brassD);
+      circ(ctx,21,y,5,i===active?color:'#202a30');
+      if(i===active) { circ(ctx,21,y,9,color+'44'); rivet(ctx,20,y-2,2); }
+    }
+    ctx.save();ctx.translate(21,-55);ctx.rotate(ringing ? Math.sin(e.anim*26)*.5 : 0);
+    circ(ctx,0,6,8,C.brass);fillRR(ctx,-11,9,22,4,2,C.gold,C.copperD);
+    circ(ctx,0,14,2,C.brassL);rivet(ctx,-3,4,2);ctx.restore();
+  }
+  const ENEMY_DRAW = { courier, lantern, signalman, crawler, armored, wasp, boss, sprinter, riveter };
 
   function drawEnemy(ctx, e, alpha, scale = 1) {
     ctx.save();
@@ -489,10 +546,16 @@
     if (alpha < 1) ctx.globalAlpha = alpha;
     let ang = e.ang;
     const c = Math.cos(ang);
-    if (e.type === 'boss') { if (c < -0.1) ctx.scale(-1, 1); }
+    if (SB.ENEMIES[e.type].boss) { if (c < -0.1) ctx.scale(-1, 1); }
     else if (e.flying) { if (c < -0.1) ctx.scale(-1, 1); ctx.rotate((c < 0 ? -1 : 1) * Math.sin(ang * (c < 0 ? -1 : 1)) * 0.45); }
     else { if (c < -0.1) { ctx.scale(-1, 1); ang = Math.PI - ang; } ctx.rotate(ang); }
     ENEMY_DRAW[e.type](ctx, e);
+    if (e.hasteT > 0) {
+      ctx.strokeStyle='#ffe068'; ctx.lineWidth=2;
+      for(const x of [-e.r-9,-e.r-4]) {
+        ctx.beginPath();ctx.moveTo(x,-4);ctx.lineTo(x+3,0);ctx.lineTo(x,4);ctx.stroke();
+      }
+    }
     if (e.slowT > 0) ell(ctx, 0, 0, e.r * 1.05, e.r * 0.75, 'rgba(110,190,255,0.32)');
     if (e.markTime > 0) { ctx.strokeStyle='#ffda73'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,e.r+3,0,TAU); ctx.stroke(); }
     if (e.burnT > 0) {
@@ -512,8 +575,8 @@
   /** ícone de inimigo para a Coleção */
   function enemyIcon(ctx, type, size) {
     ctx.clearRect(0, 0, size, size);
-    const def = SB.ENEMIES[type], s = (size * 0.8) / (def.r * 2 + (type === 'boss' ? 50 : 22));
-    ctx.save(); ctx.translate(size / 2, size / 2 + (type === 'boss' ? 4 : 0)); ctx.scale(s, s);
+    const def = SB.ENEMIES[type], s = (size * 0.8) / (def.r * 2 + (def.boss ? 50 : 22));
+    ctx.save(); ctx.translate(size / 2, size / 2 + (def.boss ? 4 : 0)); ctx.scale(s, s);
     drawEnemy(ctx, { x: 0, y: 0, type, r: def.r, ang: 0, flying: def.flying, walk: 1, anim: 1, slowT: 0, burnT: 0, hit: 0 }, 1);
     ctx.restore();
   }
