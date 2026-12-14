@@ -153,7 +153,7 @@
         case 'stomp': A.play('stomp'); break;
         case 'spawn':
           SB.Save.markEnemySeen(d.type);
-          if (d.type === 'boss') { UI.toast('O Triturador se aproxima!', 'boss'); A.play('stomp'); }
+          if (d.type === 'boss') { UI.announceBoss(d); A.play('stomp'); }
           break;
         case 'autosave': if (this.state === 'playing') SB.Save.setRun(d); break;
         case 'end': {
