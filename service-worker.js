@@ -1,8 +1,9 @@
 /* STEAMBOUND — Service Worker: cache dos arquivos essenciais para uso offline após o primeiro carregamento. */
-const CACHE_VERSION = 'steambound-v0.9.22';
+const CACHE_VERSION = 'steambound-v0.9.23';
 const CACHE_PREFIX = 'steambound:' + self.registration.scope + ':';
 const CACHE = CACHE_PREFIX + CACHE_VERSION + '-campaign-atlas';
 const FILES = [
+  'js/forge.js', 'js/industry.js', 'js/defense.js', 'js/dispatch.js', 'css/forge.css',
   'assets/images/ferrugem.webp', 'assets/images/ferrugem-yard.webp', 'assets/images/rail-kit.webp', 'assets/images/station.webp', 'js/music.js',
   'assets/images/bridge.webp', 'assets/images/junction.webp',
   'assets/audio/music/01-last-engine.mp3',

@@ -18,11 +18,11 @@
       };
       SB.Save.load();
       const canvas = document.getElementById('stage');
-      this.game = new SB.Game();
+      this.game = new SB.Defense();
       this.renderer = new SB.Renderer(canvas);
       this.menuFX = new SB.FX(140);
       SB.Input.init(canvas, this.renderer, (x, y) => this.tapWorld(x, y));
-      SB.UI.init();
+      SB.UI.init(); SB.Dispatch.init();
       this.applySettings();
       this.game.on((n, d) => this.onEvent(n, d));
       window.addEventListener('resize', () => this.renderer.resize());
@@ -70,9 +70,10 @@
     },
     startLevel() { this.startRun(null); },
     startRun(snapshot) {
-      SB.Command.fromCab = false;
+      SB.Dispatch.reset(); SB.Command.fromCab = false;
       this.game.newRun({ workshop: SB.Save.data.workshop, snapshot, mapId: this.levelId });
       this.levelId = this.game.map.id;
+      if(!snapshot)SB.Dispatch.applyKit(this.game);
       this.state = 'playing'; this.paused = false; this.speedIdx = 0; this.acc = 0;
       console.info('[STEAMBOUND] run-start wave=' + this.game.waves.next);
       this.applyQuality();
@@ -81,7 +82,7 @@
       this.game.autosave();
     },
     toMenu() {
-      SB.Audio.stopSamples();
+      SB.Dispatch.reset();SB.Audio.stopSamples();
       const g = this.game;
       if (this.state === 'playing' && g && !g.ended && g.canSnapshot()) SB.Save.setRun(g.serialize());
       this.state = 'menu'; this.paused = false;
@@ -90,12 +91,13 @@
     },
     requestQuit() {
       const g = this.game;
-      if (!g.ended && !g.canSnapshot()) {
+      if (!g.map.training && !g.ended && !g.canSnapshot()) {
         SB.UI.confirm('Sair da partida?', 'A onda em andamento será perdida. Você voltará ao último ponto salvo.', 'Sair', () => this.toMenu());
       } else this.toMenu();
     },
     setPaused(p) {
       if (this.state !== 'playing' || this.game.ended) return;
+      if(!p&&this.paused&&this.game.modern)SB.Dispatch.flush();
       this.paused = p; SB.UI.setPausedView(p);
       if (p) SB.Audio.stopSamples();
       SB.Audio.play('click');
@@ -105,6 +107,7 @@
     cycleSpeed() { this.speedIdx = (this.speedIdx + 1) % SB.CONFIG.speeds.length; SB.Audio.play('click'); },
     speedLabel() { return SB.CONFIG.speeds[this.speedIdx] + 'x'; },
     onKey(e) {
+      if (document.getElementById('desk').open)return;
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (!document.getElementById('modal').hidden) {
         if (e.key === 'Escape') { e.preventDefault(); SB.UI.closeModal(false); }
@@ -116,6 +119,7 @@
       if (this.paused && !['p','P','Escape'].includes(e.key)) return;
       if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') this.setPaused(!this.paused);
       else if (e.key === 'n' || e.key === 'N') this.startWave();
+      else if(e.key==='0')this.speedIdx=3;
       else if (e.key >= '1' && e.key <= '3') this.speedIdx = Number(e.key) - 1;
     },
 
@@ -139,6 +143,14 @@
     onEvent(name, d) {
       const A = SB.Audio, UI = SB.UI;
       switch (name) {
+        case 'radio': UI.toast(d,'good'); break;
+        case 'critical': A.play('bell'); UI.toast('Rádio · Última resistência disponível','warn'); break;
+        case 'reaction': {
+          if(!this.game.map.training){
+            const r=SB.Save.data.reactions??=[];if(r[d])break;r[d]=true;SB.Save.commit();
+          }
+          UI.toast('Diário · '+SB.Forge.reactions[d],'good');break;
+        }
         case 'shot': A.play(d.tower?.type || d.type); break;
         case 'boom': A.play('boom'); break;
         case 'kill': A.play(d.type === 'crawler' ? 'crawler_death' : 'die'); break;
@@ -161,12 +173,12 @@
         case 'bell': A.play('bell'); break;
         case 'stomp': A.play('stomp'); break;
         case 'spawn':
-          SB.Save.markEnemySeen(d.type);
+          if(!this.game.map.training)SB.Save.markEnemySeen(d.type);
           if (d.def.boss) { UI.announceBoss(d); A.play(d.signalT ? 'bell' : 'stomp'); }
           break;
         case 'autosave': if (this.state === 'playing') SB.Save.setRun(d); break;
         case 'end': {
-          const gears = SB.Save.recordResult(this.game.map.id, d);
+          const gears = this.game.map.training?0:SB.Save.recordResult(this.game.map.id, d);
           this.paused = false;
           A.stopSamples();
           A.play(d.won ? 'win' : 'lose');

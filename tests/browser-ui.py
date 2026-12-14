@@ -456,7 +456,11 @@ def exercise(page, width, height):
     tap("#atlas-echo")
     tap("#atlas-toggle")
     expect(find("#brief-sub")).to_have_text("Reconquistada")
-    expect(find("#atlas-nodes button:disabled")).to_have_count(3)
+    expect(find("#atlas-nodes button:disabled")).to_have_count(2)
+    tap("#atlas-nodes button:nth-child(2)")
+    expect(find("#desk")).to_be_visible()
+    expect(find("#desk .sheets article")).to_have_count(4)
+    tap('[data-op="exit"]')
     tap("#atlas-toggle")
     tap("#atlas-back")
     expect(find("#screen-command")).to_be_visible()
@@ -489,10 +493,9 @@ def exercise(page, width, height):
     shot("entroncamento")
     # Exercise the live boss strip and its timer while the simulation is frozen.
     page.evaluate("""() => {
-      SB.App.levelId=SB.MAP.id;
-      SB.App.startLevel();
+      SB.App.startRun(SB.Save.validate({run:{mapId:SB.MAP.id,integrity:20,nextWave:9,towers:[]}}).run);
       const g=SB.App.game;
-      g.waves.next=10;
+      g.startWave();
       g.spawnEnemy('boss',9);
       const boss=g.enemies[0];
       boss.hp=boss.maxHp/2;
@@ -508,17 +511,23 @@ def exercise(page, width, height):
     # Check the exact stats preview against the purchase for each tower.
     page.evaluate("""() => {
       SB.App.levelId=SB.WORLD_ONE[3].id;
-      for (const type of SB.TOWER_ORDER) {
-        for (const spec of SB.Upgrades.specList(type)) {
+      SB.App.levelId=SB.Forge.training.id;
+      for (const type of SB.Forge.ids) {
+        for (const key of Object.keys(SB.Forge.book[type].paths)) {
+          const spec={id:key};
           SB.App.startLevel();
           const g=SB.App.game;
           g.econ.scrap=1200; g.econ.ether=60;
           g.build(0,type); g.selectSlot(0);
-          for (let level=1;level<=4;level++) {
+          for (let level=1;level<=5;level++) {
             SB.UI.update(g);
             const panel=document.getElementById('tower-panel');
-            if (panel.scrollWidth > panel.clientWidth+1 || panel.scrollHeight > panel.clientHeight+1) throw Error('Painel cortado '+type+level);
-            if (level===4) break;
+            if (panel.scrollWidth > panel.clientWidth+1) throw Error('Painel cortado '+type+level);
+            panel.scrollTop=panel.scrollHeight;
+            if (panel.querySelector('[data-act="sell"]').getBoundingClientRect().bottom>panel.getBoundingClientRect().bottom+1)
+              throw Error('Controle de venda inacessível '+type+level);
+            panel.scrollTop=0;
+            if (level===5) break;
             const button=panel.querySelector('[data-act="'+(level===2?'spec:'+spec.id:'up')+'"]');
             if(level===2 && !button.querySelector('small').offsetHeight) throw Error('Descrição oculta');
             const preview=panel.querySelector('.tp-stats>div:first-child em')?.textContent.split('→ ')[1];
@@ -532,8 +541,7 @@ def exercise(page, width, height):
     }""")
     for killed in [False, True]:
         page.evaluate("""killed => {
-          SB.App.levelId=SB.MAP.id;
-          SB.App.startLevel();
+          SB.App.startRun(SB.Save.validate({run:{mapId:SB.MAP.id,integrity:20,nextWave:9,towers:[]}}).run);
           const g=SB.App.game;
           g.spawnEnemy('boss',9);
           if(killed) g.enemyKilled(g.enemies[0]);

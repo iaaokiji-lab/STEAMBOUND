@@ -146,7 +146,7 @@
       }).join('');
     },
     orders(map) {
-      const i = SB.WORLD_ONE.indexOf(map), lv = SB.Save.level(map.id);
+      const i = SB.WORLD_ONE.indexOf(map.scene||map), lv = SB.Save.level(map.id);
       const [objective,rule,repaired] = map.orders || posts[i];
       const reward = stars => SB.Economy.gearsForResult({won:true,stars},lv.done);
       const known = [...new Set(map.waves.flatMap(w => w.groups.map(g => g.t)))]

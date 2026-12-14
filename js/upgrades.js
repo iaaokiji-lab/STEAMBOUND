@@ -31,7 +31,7 @@
     },
     /** custo do próximo nível, ou null se já está no máximo */
     nextCost(tower) {
-      return tower.level >= 4 ? null : SB.TOWERS[tower.type].up[tower.level - 1];
+      return tower.level >= (tower.game?.modern ? 5 : 4) ? null : SB.TOWERS[tower.type].up[tower.level - 1];
     },
     needsSpec(tower) { return tower.level === 2; },
     specList(type) {

@@ -177,9 +177,11 @@
         const dist = Math.max(0, Math.hypot(e.x - x, e.y - y) - e.r * 0.5);
         if (dist > r) continue;
         const f = 1 - 0.4 * (dist / r);
+        if(this.modern&&o?.tech==='quake'){SB.Forge.push(e,o.grade>=4?38:18);if(!e.def.boss)e.affliction.stun=.45;}
         if (o && o.burn) e.applyBurn(o.burn.dps, o.burn.dur);
         e.damage(dmg * f, type);
       }
+      if(this.modern&&o?.tech==='fire'&&o.grade>=4)SB.Forge.zone(this,{x,y},r*.7,'burn',3);
       this.fx.explosion(x, y, r);
       this.shake = Math.max(this.shake, 3);
       this.emit('boom', { x, y, r });

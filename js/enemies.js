@@ -27,9 +27,12 @@
       this.place();
     }
     offsetY() { return this.flying ? -26 : -this.r * 0.55; }
-    speedEff() { const sprint = this.type === 'sprinter' && this.abilityTime % 4 >= 3 && this.slowT <= 0;
+    speedEff() {
+      const a=this.affliction;
+      if(a?.root||a?.stun||a?.freeze)return 0;
+      const sprint = this.type === 'sprinter' && this.abilityTime % 4 >= 3 && this.slowT <= 0;
       const dash = this.type === 'courier' && this.hp <= this.maxHp / 2 && this.slowT <= 0;
-      return this.def.speed * this.slowMul * (sprint ? 2 : dash ? 1.7 : 1) * (this.hasteT > 0 ? 1.5 : 1);
+      return this.def.speed * (a?.confused ? 0.62 : 1) * this.slowMul * (sprint ? 2 : dash ? 1.7 : 1) * (this.hasteT > 0 ? 1.5 : 1);
     }
     progress() { return this.d / this.path.length; }
     place() {
@@ -45,6 +48,7 @@
     }
     update(dt) {
       if (!this.alive) return;
+      if(this.affliction){SB.Forge.tickEnemy(this,dt);if(!this.alive)return;}
       this.anim += dt;
       this.markTime = Math.max(0, this.markTime - dt);
       this.abilityTime += dt;
@@ -63,7 +67,7 @@
       if (this.slowT > 0) { this.slowT -= dt; if (this.slowT <= 0) this.slowMul = 1; }
       if (this.burnT > 0) {
         this.burnT -= dt;
-        this.hurt(this.burnDps * dt);
+        if(this.affliction)this.damage(this.burnDps*dt,"thermal");else this.hurt(this.burnDps * dt);
         if (!this.alive) return;
         if (this.burnT <= 0) this.burnDps = 0;
       }
@@ -92,7 +96,9 @@
     /** dano com resistência/fraqueza por tipo; armorPen reduz resistência positiva */
     damage(amount, type, o) {
       if (!this.alive) return 0;
-      let res = this.def.res[type] || 0;
+      if(this.affliction)amount=SB.Forge.harm(this,amount,type,o);
+      let res = this.def.res[type==='physical'?'bullet':type] || 0;
+      if(this.affliction&&type==='bullet'&&this.thick&&!this.plate)res*=.5;
       if (this.type === 'lantern') {
         if (type === 'electric') this.discharged = true;
         if (type === 'bullet' && this.discharged) res = 0;
