@@ -20,6 +20,10 @@
     newRun(opts) {
       const snapshot = opts.snapshot;
       this.map = SB.mapFor(snapshot ? snapshot.mapId : opts.mapId);
+      this.postHP = snapshot?.postHP ?? 3;
+      this.signalSide = snapshot?.signalSide ?? (Math.random() < .5 ? 0 : 1);
+      this.lastBreach = snapshot?.lastBreach || null;
+      this.scars = [];
       this.gate = snapshot && snapshot.nextWave > 0 && snapshot.gate === 'corridor' ? 'corridor' : 'yard';
       this.committedGate = snapshot?.committedGate || this.gate;
       this.switchesLeft = snapshot?.switchesLeft ?? this.map.switches;
@@ -58,8 +62,27 @@
     get wave() { return this.waves.next; }
     get enemiesLeft() { return this.enemies.length + this.waves.pending; }
 
+    get postActive() {
+      for(let i=0;i<this.map.assignment.split;i++) if(!this.waves.cleared[i]) return true;
+      return false;
+    }
+    get task() {
+      const a = this.map.assignment;
+      return this.postActive && this.postHP ? a.post+' · '+this.postHP+'/3' : a.end;
+    }
+    passPost(enemy) {
+      const a = this.map.assignment;
+      if (enemy.flying || enemy.wave >= a.split || !this.postHP || enemy.crossedPost) return;
+      const distance = enemy.path.length - (enemy.path.pts.at(-1)[0] - a.x);
+      if (enemy.d < distance) return;
+      enemy.crossedPost = true;
+      this.postHP--;
+      this.fx.ring(a.x,a.y-6,38,'#ff9557',.45);
+      this.emit('posthit',this.postHP);
+    }
     serialize() {
       return {
+        postHP:this.postHP, signalSide:this.signalSide, lastBreach:this.lastBreach,
         mapId: this.map.id, gate: this.gate, committedGate: this.committedGate, switchesLeft: this.switchesLeft,
         towers: this.towers.map((t) => ({ slot: t.slot.id, type: t.type, level: t.level, spec: t.spec, invested: t.invested })),
         scrap: this.econ.scrap, ether: this.econ.ether,
@@ -73,7 +96,7 @@
 
     /* ---------- ondas ---------- */
     canStartWave() {
-      return !this.ended && this.waves.canStart() && (!this.map.routes || this.enemiesLeft === 0);
+      return !this.ended && this.waves.canStart() && (!(this.map.routes || this.map.prologue) || this.enemiesLeft === 0);
     }
     switchGate() {
       if (!this.map.routes || this.map.automatic || this.switchesLeft === 0 || this.wave === 0 || !this.canStartWave()) return false;
@@ -170,6 +193,10 @@
       this.fx.text(e.x, e.y - e.r, '+' + e.def.reward.scrap, '#ffd25a');
       if (e.def.reward.ether) this.fx.text(e.x, e.y - e.r - 14, '+' + e.def.reward.ether + ' Éter', '#7fd0ff');
       this.fx.wreck(e);
+      if (!e.flying) {
+        if (this.scars.length >= 18) this.scars.shift();
+        this.scars.push({x:e.x,y:e.y+e.r,time:this.time});
+      }
       this.fx.debris(e.x, e.y, boss ? 18 : 5, e.flying ? '#c9a227' : '#5a3a26');
       this.fx.sparks(e.x, e.y, boss ? 30 : 6, '#ffd25a');
       this.fx.spawn('smoke', e.x, e.y, 0, -16, 1.4, boss ? 22 : 8, '#555', { grow: 9 });
@@ -181,7 +208,9 @@
     }
     enemyLeaked(e) {
       this.waves.alive[e.wave]--;
-      this.integrity = Math.max(0, this.integrity - e.def.baseDamage);
+      const damage = this.map.stopBoss && e.def.boss ? this.integrity : Math.min(this.integrity,e.def.baseDamage);
+      this.lastBreach = {type:e.type,wave:e.wave+1,damage};
+      this.integrity -= damage;
       this.baseHit = 0.6;
       const b = this.map.base;
       this.fx.explosion(b.x - 20, b.y, 30);
@@ -220,6 +249,7 @@
       if (this.shake > 0) this.shake = Math.max(0, this.shake - 28 * dt);
       if (this.baseHit > 0) this.baseHit -= dt;
       this.fx.update(dt);
+      while (this.scars.length && this.time-this.scars[0].time>3) this.scars.shift();
       if (this.map.routes && !this.ended) this.ambient(dt);
       if (this.ended) return;
       this.waves.update(dt);
@@ -241,6 +271,7 @@
     checkWaveClears() {
       const w = this.waves;
       let cleared = false;
+      const wasActive = this.postActive;
       for (let i = 0; i < w.next; i++) {
         if (w.cleared[i] || w.spawning(i) || w.alive[i] > 0) continue;
         w.cleared[i] = true;
@@ -250,6 +281,7 @@
         this.econ.gain({ scrap, ether });
         this.emit('waveclear', { index: i, scrap, ether });
       }
+      if (wasActive && !this.postActive) this.emit('handover', this.postHP > 0);
       if (cleared) this.autosave();
     }
     checkEnd() {
@@ -260,8 +292,10 @@
     finish(won) {
       if (this.ended) return;
       if (won && this.map.routes) this.departedAt = this.time;
+      this.finishedAt = this.time;
       this.state = won ? 'won' : 'lost';
       this.result = {
+        postSaved:won && this.postHP>0, lastBreach:this.lastBreach,
         bossKilled: this.bossKilled, won, wave: won ? this.map.waves.length : this.waves.next,
         integrity: this.integrity, maxIntegrity: this.maxIntegrity,
         stars: won ? SB.Economy.starsFor(this.integrity, this.maxIntegrity) : 0,

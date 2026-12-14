@@ -12,6 +12,7 @@
       this.path = def.flying ? game.map.air : (game.map.routes ? game.map.routes[game.gate] : game.map.ground);
       this.r = def.r;
       this.maxHp = def.hp; this.hp = def.hp;
+      if (type === 'boss' && game.map.stopBoss) this.hp = this.maxHp = game.postHP ? 1250 : 1450;
       this.d = 0; this.alive = true;
       this.anim = id * 0.73; this.walk = 0;
       this.slowT = 0; this.slowMul = 1;
@@ -79,6 +80,7 @@
       }
       const sp = this.speedEff();
       this.d += sp * dt;
+      this.game.passPost(this);
       this.walk += sp * dt * 0.14;
       if (this.d >= this.path.length) { this.alive = false; this.game.enemyLeaked(this); return; }
       this.place();

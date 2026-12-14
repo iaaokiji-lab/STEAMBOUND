@@ -66,6 +66,11 @@
           const dx = b.target.x - b.x, dy = b.target.y - b.y, len = Math.hypot(dx, dy) || 1;
           b.vx = (dx / len) * b.speed; b.vy = (dy / len) * b.speed;
         }
+        if (SB.blocked(g.map,b.x,b.y,b.x+b.vx*dt,b.y+b.vy*dt)) {
+          b.on=false;
+          g.fx.sparks(b.x,b.y,3,'#ffc566');
+          continue;
+        }
         b.x += b.vx * dt; b.y += b.vy * dt;
         if (b.home) {
           const t = b.target;

@@ -54,6 +54,7 @@
         const dx = e.x - this.x, dy = e.y - py;
         const lim = range + e.r * 0.5;
         if (dx * dx + dy * dy > lim * lim) continue;
+        if (this.type === 'gatling' && SB.blocked(this.game.map,this.x,py,e.x,e.y)) continue;
         const p = this.type === 'beacon' ? e.hp : e.progress();
         if (p > bp) { bp = p; best = e; }
       }

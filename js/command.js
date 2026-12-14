@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const posts = [
-    ['Mantenha a fábrica de pé.', 'Três posições fixas', 'Fábrica reativada', 344, 326],
+    ['Mantenha a fábrica de pé.', 'Quatro posições fixas', 'Fábrica reativada', 344, 326],
     ['Proteja os mineiros até a partida.', 'Portão manual após a primeira onda', 'Estação em operação', 1634, 298],
     ['Garanta a travessia do trem.', 'Galerias alternadas automaticamente', 'Ponte reconectada', 977, 378],
     ['Mantenha o acesso ao abrigo.', 'Duas cargas para mudar de rota', 'Acesso à mina seguro', 1290, 318]
@@ -157,6 +157,11 @@
       const duration = map.duration || ['9–10','4–6','5–6','6–7'][i];
       const lines = [objective, rule, 'Combate estimado em 1× · ' + duration + ' min', 'Ameaças vistas · ' + (known.join(', ') || 'Sem registros'),
         'Vitória · ' + reward(1) + ' a ' + reward(3) + ' engrenagens'];
+      const a = map.assignment;
+      lines.push('Proteja '+a.post+' até o fim da onda '+a.split+'. Se três inimigos terrestres passarem pelo sinal amarelo, você perde o bônus. Depois, '+a.end.toLowerCase()+'.');
+      lines.push(lv.postSaved ? 'Bônus do posto já recebido.' : 'Bônus único na vitória · +5 engrenagens com o posto salvo.');
+      if (map.cover) lines.push('Caldeira · bloqueia a Metralhadora. O Canhão dispara por cima.');
+      if (lv.postSaved) lines.push('Arquivo recuperado · '+map.dispatch);
       if (lv.done) lines.push(repaired + ' · Rejogar preserva a conquista.');
       $('order-lines').replaceChildren(...lines.map(line => {
         const p = document.createElement('p'); p.textContent = line; return p;
@@ -173,6 +178,8 @@
       }
       c.setLineDash([]); c.fillStyle = '#f7d475';
       for (const slot of map.slots) { c.beginPath(); c.arc(slot.x,slot.y,20,0,Math.PI*2); c.fill(); }
+      c.fillStyle='#ffb251'; c.fillRect(a.x-15,a.y-27,30,42);
+      if (map.cover) { c.fillStyle='#ee7966'; c.beginPath(); c.arc(map.cover.x,map.cover.y,map.cover.r,0,Math.PI*2); c.fill(); }
       c.fillStyle = '#9fe8ac'; c.fillRect(map.base.x-27,map.base.y-27,54,54);
       c.restore();
     },

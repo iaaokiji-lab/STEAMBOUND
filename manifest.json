@@ -1,7 +1,7 @@
 {
   "name": "STEAMBOUND",
   "short_name": "STEAMBOUND",
-  "description": "Tower Defense Steampunk para o navegador do celular.",
+  "description": "Tower Defense steampunk para PC e celular. Proteja a Linha de Ferrugem e comande o trem da Resistência.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

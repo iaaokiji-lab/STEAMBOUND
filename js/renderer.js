@@ -30,6 +30,22 @@
       this.valley.addEventListener('load', () => { this.dirty = true; });
       this.resize();
     }
+    camera(zoom, slot) {
+      this.zoom = zoom;
+      const x=slot ? this.cssW/2-(this.ox+slot.x*this.k) : 0;
+      const y=slot ? this.cssH/2-(this.oy+(slot.y-25)*this.k) : 0;
+      this.pan(x*zoom,y*zoom);
+      const control = document.getElementById('field-zoom');
+      control.textContent = zoom>1 ? '−' : '＋';
+      control.setAttribute('aria-pressed',String(zoom>1));
+      control.setAttribute('aria-label',zoom>1 ? 'Restaurar visão geral' : 'Ampliar campo');
+    }
+    pan(x,y) {
+      const limit = (d,v) => Math.max(-d*(this.zoom-1)/2,Math.min(v,d*(this.zoom-1)/2));
+      this.panX=limit(this.cssW,x);
+      this.panY=limit(this.cssH,y);
+      this.canvas.style.transform = this.zoom===1 ? '' : 'translate('+this.panX+'px,'+this.panY+'px) scale('+this.zoom+')';
+    }
     /** ajusta a resolução interna ao tamanho disponível (limite de DPR e de pixels) */
     resize() {
       const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
@@ -47,15 +63,22 @@
       const floor = inGame ? document.getElementById('hud-bottom').getBoundingClientRect().top : h;
       const low = inGame ? 44 : 0, high = inGame ? 458 : H;
       // Include the entire arch left of the spawn point in the touch transform.
-      const left = inGame && (SB.App.game.map.echo || SB.WORLD_ONE.includes(SB.App.game.map)) ? -64 : 0;
+      this.camera(1);
+      const left = inGame ? -64 : 0;
       this.k = Math.min(w / (W-left), Math.max(1, floor - top) / (high - low));
       this.ox = (w - (W+left) * this.k) / 2;
       this.oy = (top + floor - (low + high) * this.k) / 2;
       this.dirty = true;
     }
     setMaxDpr(v) { if (v !== this.maxDpr) { this.maxDpr = v; this.resize(); } }
-    toWorld(cx, cy) { return { x: (cx - this.ox) / this.k, y: (cy - this.oy) / this.k }; }
-    toScreen(wx, wy) { return { x: this.ox + wx * this.k, y: this.oy + wy * this.k }; }
+    toWorld(cx,cy) {
+      return {x:((cx-this.panX-this.cssW/2)/this.zoom+this.cssW/2-this.ox)/this.k,
+              y:((cy-this.panY-this.cssH/2)/this.zoom+this.cssH/2-this.oy)/this.k};
+    }
+    toScreen(wx,wy) {
+      return {x:(this.ox+wx*this.k-this.cssW/2)*this.zoom+this.cssW/2+this.panX,
+              y:(this.oy+wy*this.k-this.cssH/2)*this.zoom+this.cssH/2+this.panY};
+    }
 
     portal(c, x, y, size, offset = 13) {
       const floor = y + offset;
@@ -145,7 +168,7 @@
       this.platform(c,173,ext.x1+5,145);
       for (const {x,y} of this.map.slots) {
         c.save();
-        const depth = supported ? 26 : Math.min(37, 265-y);
+        const depth = supported ? 26 : y>300 ? 32 : Math.min(37, 265-y);
         c.beginPath(); c.moveTo(x-40,y); c.lineTo(x-9,y+depth); c.lineTo(x+9,y+depth); c.lineTo(x+40,y); c.clip();
         c.drawImage(this.yard,586,306,128,60,x-40,y,80,depth);
         c.restore();
@@ -191,6 +214,8 @@
       c.drawImage(this.yard,336,550,1475-336,782-550,
         -55,yardY(550),end+55,yardY(782)-yardY(550));
       this.portal(c,...SB.MAP.ground.pts[0],106,treadOffset);
+      const dock = this.map.slots[3];
+      c.drawImage(this.yard,583,285,134,82,dock.x-42,dock.y-7,84,52);
       // Dim the masonry slightly behind moving units.
       c.fillStyle = 'rgba(13,21,31,.21)';
       c.fillRect(ext.x0-4,ext.y0-4,ext.x1-ext.x0+8,ext.y1-ext.y0+8);
@@ -233,7 +258,7 @@
     background(time, game, shake) {
       const map = game ? game.map : SB.MAP;
       const artReady = !!game && this.yard.naturalWidth > 0 && this.kit.naturalWidth > 0;
-      const useYard = artReady && map === SB.MAP;
+      const useYard = artReady && (map === SB.MAP || map.prologue);
       const useHall = artReady && ((map === SB.STATION && this.hall.naturalWidth > 0) ||
         (this.junction.naturalWidth > 0 && (map === SB.WORLD_ONE[3] || (map.echo && this.echoArt[map.art].naturalWidth > 0) ||
           (map === SB.WORLD_ONE[2] && this.bridge.naturalWidth > 0))));
@@ -290,10 +315,162 @@
     }
 
     /** quadro da partida. ui = { armed, hint } */
+    // Plano sobre as coordenadas reais da simulação. Ciano indica o portão
+    // confirmado para a próxima onda, âmbar tracejado indica a alternativa.
+    blueprint(game) {
+      const c=this.ctx, map=game.map;
+      const {x0,x1,y0,y1}=this.ext;
+      c.save();
+      c.fillStyle='rgba(3,35,53,.55)';
+      c.fillRect(x0,y0,x1-x0,y1-y0);
+      c.beginPath();
+      for(let x=Math.floor(x0/40)*40;x<x1;x+=40){c.moveTo(x,y0); c.lineTo(x,y1);}
+      for(let y=Math.floor(y0/40)*40;y<y1;y+=40){c.moveTo(x0,y); c.lineTo(x1,y);}
+      c.strokeStyle='rgba(115,214,244,.14)'; c.lineWidth=1; c.stroke();
+      const route=(path,ink,dash,active)=>{
+        c.beginPath();
+        c.setLineDash(dash);
+        for(const [x,y] of path.pts) c.lineTo(x,y);
+        c.lineJoin='round'; c.strokeStyle=ink; c.lineWidth=active?4:2.6; c.stroke();
+        if(!active) return;
+        c.setLineDash([]);
+        for(let d=34+(this.low?0:game.time*27%122);d<path.length;d+=122) {
+          const p=path.at(d);
+          c.save(); c.translate(p.x,p.y); c.rotate(p.ang);
+          c.beginPath(); c.moveTo(-8,-8); c.lineTo(2,0); c.lineTo(-8,8);
+          c.lineWidth=4; c.strokeStyle='#e6ffff'; c.stroke(); c.restore();
+        }
+      };
+      if(map.routes) route(map.routes[game.gate==='yard'?'corridor':'yard'],'#e6ad63',[13,11],false);
+      if(map.waves.some(w=>w.groups.some(g=>SB.ENEMIES[g.t].flying)))
+        route(map.air,'#ecc2ff',[3,8],false);
+      route(map.routes?.[game.gate] || map.ground,'#64e5ff',[],true);
+      c.restore();
+    }
+    // Setor de tiro direto encoberto pela caldeira. Os limites são as tangentes
+    // do disco usado na escolha de alvo e na colisão do projétil.
+    shadow(game,slot,r) {
+      const o=game.map.cover;
+      if (!o) return;
+      const x=slot.x,y=slot.y-26,dx=o.x-x,dy=o.y-y,d=Math.hypot(dx,dy);
+      if (d>=r+o.r || d<=o.r) return;
+      const a=Math.atan2(dy,dx), b=Math.asin(o.r/d), near=Math.sqrt(d*d-o.r*o.r);
+      const c=this.ctx;
+      c.save(); c.translate(x,y); c.rotate(a);
+      c.beginPath(); c.arc(0,0,r,-b,b);
+      c.lineTo(near*Math.cos(b),near*Math.sin(b));
+      c.lineTo(near*Math.cos(b),-near*Math.sin(b)); c.closePath();
+      c.fillStyle='#ff644047'; c.fill(); c.clip();
+      c.strokeStyle='#ff967eaa'; c.lineWidth=1.5;
+      for(let u=0;u<r*2;u+=9){
+        c.beginPath(); c.moveTo(u-r,-r); c.lineTo(u+r,r); c.stroke();
+      }
+      c.restore();
+    }
+    // Eventos locais. A variação de vento é salva com a partida e nunca muda a mira.
+    shift(game) {
+      const c=this.ctx, m=game.map, t=game.time, wind=game.signalSide?1:-1;
+      c.save();
+      if(m===SB.WORLD_ONE[2] && game.wave>=3) {
+        c.strokeStyle='#d6eaff44'; c.lineWidth=1;
+        c.beginPath();
+        for(let i=0;i<68;i++){
+          const y=(i*113+t*260)%490, x=(i*47+y*.23*wind+1100)%1100-50;
+          c.moveTo(x,y); c.lineTo(x+3*wind,y+12);
+        }
+        c.stroke();
+      } else if(m===SB.MAP || m.prologue) {
+        const phase=(t%23)/23;
+        c.strokeStyle='#261b1a'; c.lineWidth=2.4;
+        for(let i=0;i<4;i++){
+          const x=480+wind*(phase*1170-580-i*20),y=92+6*Math.sin(t+i)+i*4;
+          const flap=5*Math.sin(t*9+i);
+          c.beginPath(); c.moveTo(x-7,y+flap); c.quadraticCurveTo(x-4,y-2,x,y+1);
+          c.quadraticCurveTo(x+4,y-2,x+7,y+flap); c.stroke();
+        }
+      }
+      // Silhuetas da equipe no passadiço. Recolhem-se antes da primeira onda.
+      if (!game.wave || game.state==='won') {
+        for(let i=0;i<3;i++) {
+          const phase=t*6+i, x=670+18*i+17*Math.sin(t*.7+i*.3), y=m.assignment.y;
+          c.save(); c.translate(x,y);
+          c.strokeStyle='#231c1a'; c.lineWidth=3;
+          c.beginPath(); c.moveTo(-2-2*Math.sin(phase),0); c.lineTo(0,-9);
+          c.lineTo(2+2*Math.sin(phase),0); c.stroke();
+          S.fillRR(c,-4,-17,8,10,2,'#583f2b','#201b18');
+          S.circ(c,0,-20,4,'#402c22'); S.circ(c,0,-22,4,'#cc8941');
+          S.fillRR(c,-5,-22,11,2,1,'#f5b35b');
+          c.restore();
+        }
+      }
+      c.restore();
+    }
+
+    fieldDetails(game,ui) {
+      const c=this.ctx,t=game.time,a=game.map.assignment,o=game.map.cover;
+      c.save();
+      for(const mark of game.scars) {
+        c.globalAlpha=Math.max(0,.75-(t-mark.time)*.25);
+        S.ell(c,mark.x,mark.y,13,3,'#20120a');
+        S.ell(c,mark.x,mark.y,7,1,'#ed8433');
+      }
+      c.globalAlpha=1;
+      if(ui.plan && !game.ended) this.blueprint(game);
+      if(o) {
+        c.save(); c.translate(o.x,o.y);
+        const floor=(game.map.routes?.corridor.pts[0][1] ?? 400)-o.y;
+        const ledge=game.map.slots[3];
+        S.fillRR(c,ledge.x-o.x,19,o.x-ledge.x+22,8,2,'#634934','#1e1916');
+        for(const dx of [-14,14]){
+          S.fillRR(c,dx-4,22,8,floor-22,1,'#4e4943','#211a16');
+          S.rivet(c,dx,23,2);
+        }
+        const metal=c.createLinearGradient(-18,0,18,0);
+        ['#402617','#b86b34','#e7a966','#914423','#452516'].forEach((v,i)=>metal.addColorStop(i/4,v));
+        S.fillRR(c,-23,18,46,7,2,'#61574a','#131a1b');
+        S.fillRR(c,-17,-21,34,42,10,metal,'#211612');
+        for(const y of [-14,9]) {
+          S.fillRR(c,-20,y,40,6,2,'#424448','#14171b');
+          for(const x of [-14,0,14]) S.rivet(c,x,y+3,1.6);
+        }
+        S.circ(c,0,0,8,'#302219','#edb165');
+        S.circ(c,0,0,5,'#f6d08a');
+        c.strokeStyle='#702819'; c.lineWidth=2; c.beginPath(); c.moveTo(0,1);
+        c.lineTo(3+Math.sin(t*4),-3); c.stroke();
+        if(ui.plan){
+          c.setLineDash([4,4]); c.beginPath(); c.arc(0,0,o.r+5,0,TAU);
+          c.lineWidth=2; c.strokeStyle='#ff9578'; c.stroke();
+        }
+        c.restore();
+      }
+      if(game.postActive && !game.ended) {
+        c.save(); c.translate(a.x,a.y);
+        S.fillRR(c,-4,-39,8,39,2,'#907247','#16191d');
+        S.fillRR(c,-27,-45,54,23,5,'#101d29','#d3a967');
+        for(let j=0;j<3;j++) S.circ(c,(j-1)*15,-34,5,j<game.postHP?'#ffcf51':'#654034');
+        c.restore();
+      }
+      if(game.state==='won') {
+        c.save(); c.translate(a.x,a.y);
+        const rise=this.low?1:Math.min(1,Math.max(0,t-game.finishedAt)*2);
+        S.fillRR(c,-2,-74,5,74,2,'#dbac62','#392721');
+        S.circ(c,0,-76,4,'#ffc057');
+        c.translate(0,-72*rise);
+        c.beginPath(); c.moveTo(2,0);
+        for(let x=2;x<=61;x+=2) c.lineTo(x,3*Math.sin(x*.11-5*t));
+        for(let x=60;x>=2;x-=2) c.lineTo(x,33+3*Math.sin(x*.11-5*t));
+        c.closePath(); c.fillStyle='#a13c20'; c.fill(); c.strokeStyle='#f9ad51'; c.stroke();
+        S.circ(c,24,16,9,'#ffdf9c'); S.circ(c,24,16,5,'#822c18'); c.restore();
+      }
+      c.restore();
+    }
+
     drawGame(game, ui) {
       const ctx = this.ctx, time = game.time;
       this.background(time, game, game.shake);
       if (!this.low) this.atmosphere(game);
+      if (!this.low) this.shift(game);
+      this.fieldDetails(game,ui);
       this.drawStompWarning(game);
       this.drawSlots(game, ui, time);
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
@@ -342,6 +519,9 @@
           if (!hot) ctx.strokeStyle = 'transparent';
         } else for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * 25, Math.sin(a) * 6.5 - 1); }
         ctx.closePath(); ctx.stroke();
+        if(ui.plan) {
+          ctx.strokeStyle='#f5ce80'; ctx.lineWidth=2.3; ctx.stroke();
+        }
         if (hot) { ctx.fillStyle = 'rgba(255,214,110,' + (0.12 + pulse * 0.1) + ')'; ctx.fill(); }
         const by = this.useHall ? -12 : -20 + Math.sin(time * 3 + s.id) * 2;
         if (this.useHall) { ctx.shadowColor = '#140900'; ctx.shadowBlur = 4; }
@@ -352,6 +532,7 @@
         ctx.restore();
         if (ui.armed && SB.TOWERS[ui.armed]) {
           const r = SB.TOWERS[ui.armed].levels[0].range;
+          if(ui.armed==='gatling') this.shadow(game,s,r);
           ctx.fillStyle = 'rgba(255,214,120,0.05)'; ctx.beginPath(); ctx.arc(s.x, s.y - 26, r, 0, TAU); ctx.fill();
           ctx.strokeStyle = 'rgba(255,214,120,0.35)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
         }
@@ -361,6 +542,7 @@
       const t = game.selectedSlot != null ? game.towerAt(game.selectedSlot) : null;
       if (!t) return;
       const ctx = this.ctx;
+      if(t.type==='gatling') this.shadow(game,t.slot,t.stats.range);
       ctx.fillStyle = 'rgba(255,214,120,0.10)'; ctx.beginPath(); ctx.arc(t.x, t.y - 26, t.stats.range, 0, TAU); ctx.fill();
       ctx.strokeStyle = 'rgba(255,224,140,0.85)'; ctx.lineWidth = 1.8; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(t.x, t.y + 2, 34, 11, 0, 0, TAU); ctx.stroke();

@@ -36,6 +36,20 @@
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
       $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.requestDefense(); });
       $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
+      $('prologue').onclick = () => {
+        const name = SB.Save.data.engineer?.name || 'Engenheiro';
+        this.confirm('Prólogo · A Convocação',
+          '“'+name+', está ouvindo? Siga a linha azul da planta. Monte uma torre nas plataformas com +. Defenda a oficina na primeira onda e cubra o embarque na segunda. Se o trem sair, o posto é seu.”',
+          'Aceitar convocação', () => SB.App.requestDefense(SB.PROLOGUE.id));
+        $('call-art').src = $('yard-art').src;
+        $('call-art').hidden = false;
+      };
+      $('field-plan').onclick = () => this.setPlan(!this.plan);
+      $('field-zoom').onclick = () => {
+        const r = SB.App.renderer;
+        const slot = this.game.map.slots.find(s=>s.id===this.game.selectedSlot);
+        r.camera(r.zoom > 1 ? 1 : 1.45,slot);
+      };
       $('btn-wave').addEventListener('click', () => SB.App.startWave());
       $('btn-speed').addEventListener('click', () => SB.App.cycleSpeed());
       $('btn-pause').addEventListener('click', () => SB.App.setPaused(true));
@@ -97,6 +111,7 @@
     },
     closeModal(ok) {
       if ($('modal').hidden) return;
+      $('call-art').hidden = true;
       $('modal').hidden = true;
       for (const name of SCREENS) $('screen-' + name).inert = false;
       const cb = this.modalCb; this.modalCb = null;
@@ -251,6 +266,7 @@
       const completed = sectors.filter(m => SB.Save.level(m.id).done).length;
       const stars = sectors.reduce((sum, m) => sum + (SB.Save.level(m.id).stars || 0), 0);
       $('brief-start').textContent = worlds ? 'Abrir mundo' : 'Iniciar Defesa';
+      $('prologue').hidden = worlds || selected !== SB.MAP.id;
       $('brief-progress').hidden = worlds;
       $('orders').hidden = worlds;
       SB.Command.restore(worlds);
@@ -467,7 +483,13 @@
     },
 
     /* ---------- partida ---------- */
+    setPlan(active) {
+      this.plan = active;
+      $('field-plan').setAttribute('aria-pressed',String(active));
+    },
     enterGame(game) {
+      SB.App.renderer.camera(1);
+      this.setPlan(game.wave===0);
       $('toast').replaceChildren();
       this.game = game; this.armed = null; this.cache = {}; this.panelSig = '';
       $('boss-strip').hidden = true;
@@ -530,7 +552,7 @@
       $('toast').replaceChildren();
       const strip = $('boss-strip');
       SB.Sprites.enemyIcon(strip.querySelector('canvas').getContext('2d'), enemy.type, 96);
-      $('boss-name').textContent = enemy.def.name;
+      $('boss-name').textContent = enemy.game.map.stopBoss ? 'Triturador avariado' : enemy.def.name;
       strip.hidden = false;
     },
     updateBoss(game) {
@@ -608,7 +630,7 @@
       const same = !p.hidden && p.dataset.slot === String(t.slot.id) && p.dataset.level === String(t.level);
       const scroll = same ? p.scrollTop : 0;
       p.dataset.slot = t.slot.id; p.dataset.level = t.level;
-      p.innerHTML = h; p.className = t.x < 480 ? 'right' : 'left'; p.hidden = false;
+      p.innerHTML = h; p.className = SB.App.renderer.toScreen(t.x,t.y).x < window.innerWidth/2 ? 'right' : 'left'; p.hidden = false;
       $('hud').dataset.panel = p.className;
       p.scrollTop = scroll;
       SB.Sprites.towerIcon(p.querySelector('canvas').getContext('2d'), t.type, 80, t.level);
@@ -657,10 +679,21 @@
         card.classList.toggle('armed', this.armed === id);
         card.classList.toggle('pulse', game.selectedSlot != null && !game.towerAt(game.selectedSlot) && !poor);
       }
+      if (c.started !== game.wave) {
+        if (game.wave) this.setPlan(false);
+        c.started = game.wave;
+      }
       let msg = null;
       if (this.armed) msg = 'Toque num ponto livre: ' + SB.TOWERS[this.armed].name;
       else if (game.selectedSlot != null && !game.towerAt(game.selectedSlot)) msg = 'Escolha uma torre abaixo';
-      else if (game.state === 'ready' && game.towers.length === 0) msg = 'Toque num ponto de construção para começar';
+      else if (!game.ended && $('boss-strip').hidden && game.selectedSlot==null) {
+        if (game.map.prologue && !game.wave && !game.towers.length) msg = 'Rádio · Toque em + e escolha uma torre';
+        else if (game.map.prologue && !game.wave) msg = 'Proteja a oficina · 3 passagens custam o bônus';
+        else if (this.plan && game.map.cover) msg = game.task+'  ·  Caldeira bloqueia a Metralhadora';
+        else if (game.map.stopBoss && !game.postActive && game.wave===7 && !game.enemiesLeft)
+          msg = game.postHP ? 'Elevador salvo · Triturador com 1.250 de vida' : 'Elevador parado · Triturador com 1.450 de vida';
+        else msg = game.task;
+      }
       if (c.hint !== msg) { c.hint = msg; const hh = $('hud-hint'); hh.hidden = !msg; if (msg) hh.textContent = msg; }
       const t = game.selectedSlot != null ? game.towerAt(game.selectedSlot) : null;
       if (!t) { if (c.panel) { c.panel = false; $('hud').removeAttribute('data-panel'); $('tower-panel').hidden = true; } this.panelSig = ''; }
@@ -675,8 +708,8 @@
       $('toast').innerHTML = '';
       const win = res.won, card = $('result-card');
       const sector = SB.WORLD_ONE.indexOf(this.game.map);
-      $('result-view').src = $(this.game.map.echo ? this.game.map.art+'-art' : ['yard-art','station-art','bridge-art','junction-art'][sector]).src;
-      $('result-sector').textContent = (this.game.map.echo ? 'E'+this.game.map.echo : '1–'+(sector+1))+'  ·  '+this.game.map.name;
+      $('result-view').src = $(this.game.map.prologue ? 'yard-art' : this.game.map.echo ? this.game.map.art+'-art' : ['yard-art','station-art','bridge-art','junction-art'][sector]).src;
+      $('result-sector').textContent = (this.game.map.prologue ? 'Prólogo' : this.game.map.echo ? 'E'+this.game.map.echo : '1–'+(sector+1))+'  ·  '+this.game.map.name;
       $('result-stars').hidden = !win;
       $('result-stars').setAttribute('aria-label',res.stars+' de 3 estrelas');
       $('boss-strip').hidden = true;
@@ -701,6 +734,21 @@
       if (win && sector === 3) $('result-title').textContent = 'Mundo 1 concluído';
       if (win && !next) $('result-title').textContent = 'Ramal concluído';
       if (win && this.game.map === SB.STATION) $('result-sub').textContent = 'Os mineiros chegam a Ferrugem Alta. No livro de circulação, uma composição recebeu ordem de entrar na mina onze minutos após a parada geral. O operador reconhece a assinatura. “É minha letra. Só me deixa tirar o pessoal do trem primeiro.”';
+      if (win) {
+        const outcome = res.postReward ? 'Posto salvo · +5 engrenagens' :
+          res.postSaved ? 'Posto salvo · bônus já recebido' : 'Posto perdido · sem bônus';
+        $('result-sub').textContent = outcome+' — '+$('result-sub').textContent+
+          (res.postSaved ? ' '+this.game.map.dispatch : '');
+      } else if (res.lastBreach) {
+        const hit = res.lastBreach, enemy = SB.ENEMIES[hit.type];
+        const tip = enemy.flying ? 'Cubra a linha aérea com a Tesla. O portão só desvia a coluna terrestre.' :
+          enemy.boss ? (this.game.map.stopBoss ? 'Preserve o elevador e reserve uma troca para o corredor final.' :
+            hit.type==='signalman' ? 'Use o corredor mais longo na última onda do Sinaleiro.' :
+            'Espalhe as torres para evitar que a pisada paralise todas de uma vez.') :
+          hit.type==='armored' ? 'Use o Canhão contra as placas dos Blindados.' :
+          'Cubra as curvas com duas torres e melhore a primeira antes de antecipar ondas.';
+        $('result-sub').textContent = 'Onda '+hit.wave+' · '+enemy.name+' causou a perda final de integridade (−'+hit.damage+'). Rádio — '+tip;
+      }
       $('result-stars').innerHTML = win ? this.starsHtml(res.stars) : '';
       const rows = win
         ? [['Integridade restante', res.integrity + '/' + res.maxIntegrity], ['Sucata obtida', res.scrap], ['Éter obtido', res.ether], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]]

@@ -63,6 +63,11 @@
     }
     const maxIntegrity = Math.round(num(r.maxIntegrity, 1, 99, SB.CONFIG.baseIntegrity));
     return {
+      postHP:Math.round(num(r.postHP,0,3,3)),
+      signalSide:r.signalSide===1?1:0,
+      lastBreach:r.lastBreach && hasOwn(SB.ENEMIES,r.lastBreach.type) ? {
+        type:r.lastBreach.type, wave:Math.round(num(r.lastBreach.wave,1,map.waves.length,1)),
+        damage:Math.round(num(r.lastBreach.damage,0,99,0))} : null,
       mapId: map.id, gate: map.routes && r.gate === 'corridor' ? 'corridor' : 'yard',
       committedGate: r.committedGate === 'corridor' ? 'corridor' : 'yard',
       switchesLeft: map.switches ? Math.round(num(r.switchesLeft, 0, map.switches, map.switches)) : undefined,
@@ -100,6 +105,7 @@
         if (hasOwn(Object.prototype, id)) continue;
         const l = raw.levels[id] || {};
         d.levels[id] = {
+          postSaved:!!l.postSaved && !!l.done,
           done: !!l.done,
           stars: Math.round(num(l.stars, 0, 3, 0)),
           bestIntegrity: Math.round(num(l.bestIntegrity, 0, 99, 0)),
@@ -211,9 +217,13 @@
     recordResult(levelId, res) {
       const d = this.data;
       const prev = this.level(levelId);
-      const gears = SB.Economy.gearsForResult(res, prev.done);
+      const prologue = levelId === SB.PROLOGUE.id;
+      const bonus = res.won && res.postSaved && !prev.postSaved ? 5 : 0;
+      const gears = (prologue ? 0 : SB.Economy.gearsForResult(res, prev.done)) + bonus;
+      res.postReward = bonus;
       d.gears += gears;
       d.levels[levelId] = {
+        postSaved:!!(prev.postSaved || (res.won && res.postSaved)),
         done: prev.done || res.won,
         stars: Math.max(prev.stars, res.won ? res.stars : 0),
         bestIntegrity: res.won ? Math.max(prev.bestIntegrity, res.integrity) : prev.bestIntegrity,

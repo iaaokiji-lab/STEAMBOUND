@@ -84,7 +84,7 @@
     vents: [{ x: 410, y: 270 }, { x: 760, y: 140 }, { x: 60, y: 400 }]
   };
   SB.MAP.waves = SB.WAVES;
-  SB.MAP.brief = 'Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.';
+  SB.MAP.brief = 'Fábricas abandonadas, trilhos enferrujados e quatro pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.';
   const yard = new Path([[0, 320], [480, 320], [480, 220], [310, 220], [310, 145], [855, 145]]);
   const corridor = new Path([[0, 400], [740, 400], [740, 270], [190, 270], [190, 145], [855, 145]]);
   SB.STATION = {
@@ -130,7 +130,7 @@
     id: 'entroncamento-mina-04', name: 'Entroncamento da Mina', subtitle: 'Setor Ferroviário 04',
     brief: 'O último desvio leva ao abrigo da mina. Restam duas cargas de vapor para mudar o portão. Examine a previsão antes de cada onda. Rebitadores podem reparar a coluna. A carga só é usada quando você inicia a onda com uma rota diferente.',
     victory: 'O engenheiro traz o último grupo do abrigo para Ferrugem Alta. O operador enfim explica os onze minutos: abriu o desvio para buscar a equipe que ainda estava lá embaixo. No livro, o engenheiro acrescenta os nomes de quem voltou. A linha está segura. A causa do Grande Silêncio continua em aberto.',
-    switches: 2, objective: 'Evacuação', waves: [wave(9,0,0),wave(9,1,0),wave(6,0,5),wave(12,2,2),wave(4,4,0),wave(13,1,6),wave(9,5,8),wave(18,10,15)]
+    switches: 2, objective: 'Evacuação', waves: [wave(9,0,0),wave(9,1,0),wave(6,0,5),wave(12,2,2),wave(4,4,0),wave(13,1,6),wave(9,5,8),wave(11,5,9)]
   }, [[0,330],[490,330],[490,215],[280,215],[280,145],[855,145]],
      [[0,400],[710,400],[710,275],[215,275],[215,145],[855,145]],
      [[420,275],[621,241],[755,217]]);
@@ -185,11 +185,62 @@
      [[0,405],[740,405],[740,278],[195,278],[195,145],[855,145]],
      [[378,251],[573,221],[684,193]]);
   SB.ECHO = [patio, signal];
-  const campaign = [...SB.WORLD_ONE, ...SB.ECHO];
+  // O prólogo usa o pátio de Ferrugem com uma montagem própria e não conta como setor.
+  SB.PROLOGUE = {
+    ...SB.MAP, id:'convocacao', prologue:true, name:'A Convocação',
+    slots:SB.MAP.slots.slice(), waves:[wave(8,0,0), wave(13,0,0)],
+    brief:'O Operador precisa de alguém para defender a oficina até o embarque.',
+    victory:'“O trem está pronto. Guarde a planta, Engenheiro. A próxima defesa é sua.” Você embarca com a equipe da oficina.'
+  };
+  // Ponto adicional e caldeira são independentes dos três IDs históricos.
+  // O último trecho de todas as vias terrestres cruza o posto auxiliar.
+  function assignment(map, split, post, x, end, success, loss, expansion) {
+    map.assignment = {split, post, x, y:map.ground.pts.at(-1)[1], end, success, loss};
+    if (!expansion) return;
+    const [sx,sy,bx,by] = expansion;
+    map.slots.push({id:3,x:sx,y:sy});
+    map.cover = {x:bx,y:by,r:19};
+  }
+  assignment(SB.PROLOGUE,1,'Oficina',540,'Cubra o embarque',
+    'A oficina resistiu. Falta levar a equipe até o trem.', 'A oficina sofreu danos. Ainda dá tempo de embarcar.', [325,335,392,329]);
+  assignment(SB.MAP,4,'Depósito',510,'Defenda a subestação',
+    'O estoque está a salvo. A rede voltou.', 'O depósito parou. A subestação ainda funciona.', [310,335,383,334]);
+  assignment(SB.STATION,3,'Bagagens',555,'Proteja a locomotiva',
+    'As malas chegaram ao trem. Achamos uma carta.', 'Perdemos as malas. Todos a bordo, agora!', [272,357,343,358]);
+  assignment(bridge,4,'Guincho',485,'Proteja a trava central',
+    'Guincho firme. Travem a ponte!', 'A correia cedeu. Usem a trava manual!', [329,356,396,357]);
+  assignment(junction,4,'Elevador',545,'Defenda o último comboio',
+    'O elevador subiu. Retirem o último grupo.', 'O elevador travou. Evacuem pela galeria!', [330,365,399,363]);
+  assignment(patio,3,'Correio',530,'Recupere o malote',
+    'O selo está intacto.', 'O lacre caiu. Sigam a roda vermelha.');
+  assignment(signal,4,'Telégrafo',735,'Detenha o Sinaleiro',
+    'O telégrafo está pronto para receber.', 'Perdemos o cabo. Usem a linha reserva.');
+  SB.PROLOGUE.dispatch = 'Bilhete do mecânico — “Já deixei um gancho para o seu casaco. Fica do lado da janela.”';
+  SB.MAP.dispatch = 'Livro do depósito — “Saíram três caixotes. Na plataforma de destino, alguém assinou pelos quatro.”';
+  SB.STATION.dispatch = 'Carta na mala — “Se ouvir o trem de novo, acenda a luz da cozinha. Vou procurar a sua janela.”';
+  bridge.dispatch = 'Diário do guincho — “O cabo da mina esticou onze minutos depois que o relógio da ponte parou.”';
+  junction.dispatch = 'Lista do elevador — “Na última descida, o Operador escreveu o próprio nome no lugar do meu.”';
+  patio.dispatch = 'Etiqueta do malote — “Reserva da noite. Devolver ao remetente se todas as estações estiverem vazias.”';
+  signal.dispatch = 'Fita do telégrafo — “Se a linha cair de novo, procurem as casas acima da água.”';
+
+  // Segundo exemplar no encerramento. Não retira o encontro de Ferrugem Alta.
+  junction.waves[7].groups.push({t:'boss',n:1,gap:1,at:22});
+  junction.brief += ' Na última onda, detenha o Triturador avariado antes que alcance o trem. Salve o elevador para soltar a carga sobre ele e reduzir sua vida inicial de 1.450 para 1.250.';
+  junction.stopBoss = true;
+
+  // Interseção segmento/disco no plano da arena. A mesma geometria rege mira e impacto.
+  SB.blocked = (map,x,y,u,v) => {
+    const c = map.cover;
+    if (!c) return false;
+    const dx=u-x, dy=v-y;
+    const f=Math.max(0, Math.min(1, ((c.x-x)*dx+(c.y-y)*dy)/(dx*dx+dy*dy || 1)));
+    return (x+dx*f-c.x)**2 + (y+dy*f-c.y)**2 <= c.r*c.r;
+  };
+  const campaign = [SB.PROLOGUE, ...SB.WORLD_ONE, ...SB.ECHO];
   SB.availableEcho = () => SB.WORLD_ONE.every(m => SB.Save.level(m.id).done)
     ? SB.ECHO.slice(0, SB.Save.level(patio.id).done ? 2 : 1) : [];
   SB.nextSector = map => campaign[campaign.indexOf(map) + 1];
-  SB.towersFor = map => map.echo ? SB.TOWER_ORDER.slice() : SB.TOWER_ORDER.filter(id => (SB.TOWERS[id].sector || 1) <= SB.WORLD_ONE.indexOf(map) + 1);
+  SB.towersFor = map => map.prologue ? SB.TOWER_ORDER.slice(0,3) : map.echo ? SB.TOWER_ORDER.slice() : SB.TOWER_ORDER.filter(id => (SB.TOWERS[id].sector || 1) <= SB.WORLD_ONE.indexOf(map) + 1);
   SB.mapFor = id => campaign.find(map => map.id === id) || SB.MAP;
   SB.availableSectors = () => {
     const firstLocked = SB.WORLD_ONE.findIndex(map => !SB.Save.level(map.id).done);

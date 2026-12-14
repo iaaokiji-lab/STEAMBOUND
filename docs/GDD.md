@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · planejamento de 14/12/2026** — [Etapa 5 consolidada](#188--etapa-5-consolidada--design-das-fases) · 5/20 (25% da entrevista). Próxima etapa — Combate e ondas. A seção 34 descreve o Ramal do Eco na v0.9.21.
+**Grande Atualização · planejamento de 14/12/2026** — [Etapa 5 consolidada](#188--etapa-5-consolidada--design-das-fases) · 5/20 (25% da entrevista). Entrevista pausada antes de Combate e ondas. A seção 35 registra a primeira implementação da Etapa 5 na v0.9.22.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -1308,3 +1308,45 @@ O relatório usa a arte e o nome da fase, as recompensas e a narrativa da vitór
 **Arte e Diário.** Dois cenários pintados com estruturas de apoio nos trilhos e plataformas. Os três inimigos usam animações em Canvas 2D. As pranchas do Diário ficam disponíveis após o primeiro encontro.
 
 **Pendente de avaliação no celular.** Conferir a leitura da escolta durante o sino e o equilíbrio da última onda com diferentes melhorias da Oficina. Esta continuação narrativa foi criada para teste.
+
+## 35. Versão 0.9.22 — A Convocação e a defesa dos postos
+
+**Estado em 14/12/2026.** Candidato de teste sobre `d786453`. O pedido foi implementar as decisões possíveis de 18.8 antes de retomar a entrevista. A etapa 6 permanece pausada. As escolhas de ajuste descritas aqui valem para o protótipo. O capítulo 18 preserva o que o responsável aprovou e as alternativas ainda abertas.
+
+### Percurso para jogar
+
+No Atlas, selecione **Ferrugem Alta → Prólogo → Aceitar convocação**. O Operador chama o Engenheiro pelo nome do perfil, se houver. A primeira onda ensina a defender a oficina. A segunda cobre o embarque. A missão usa a pintura de Ferrugem com uma montagem própria. É possível começar direto pela defesa principal ou repetir o prólogo com um perfil antigo. Iniciar outra defesa pede confirmação quando há uma partida interrompida. A vitória no prólogo não conta entre os quatro setores e não abre o Ramal do Eco.
+
+**Planta e câmera.** A planta começa aberta e recolhe ao iniciar uma onda. O botão Planta permite consultá-la novamente. Ciano com setas indica a rota terrestre selecionada, âmbar tracejado a alternativa e pontos lilás a via aérea da missão. Os anéis marcam as plataformas. O botão + amplia a 1,45× e centra a seleção dentro dos limites do campo. Arraste a visão ampliada e use − para retornar. A arte e os toques compartilham a transformação. Girar a tela restaura a visão geral.
+
+**Ampliação das quatro defesas.** Cada arena principal ganhou uma quarta plataforma fixa e uma caldeira, preservando as três posições antigas, a geometria das vias e os portões. A área de construção foi ampliada dentro da pintura existente. A caldeira interrompe a mira e o trajeto dos projéteis da Metralhadora. A hachura laranja mostra o setor encoberto ao preparar ou selecionar a torre. O Canhão mantém sua trajetória em arco. A regra não altera as demais torres.
+
+### Objetivos, recompensas e consequências
+
+Cada posto suporta duas passagens terrestres. A terceira apaga a última das três luzes amarelas e perde o bônus. O jogador ainda pode vencer protegendo a base. A onda indicada é inclusiva. O rádio reage ao resultado da defesa do posto. O fechamento das ondas iniciais define a transição mesmo quando há antecipação em Ferrugem Alta. O prólogo exige encerrar a primeira onda antes do embarque. A retomada preserva a situação do posto, a variante visual do vento, a última perda e os dados anteriores da partida. A derrota encerra a tentativa e traz a onda, a criatura, a perda final de integridade e uma sugestão da equipe.
+
+| Missão | Posto e última onda de proteção | Objetivo seguinte | Registro opcional | Posto / base na simulação |
+|---|---|---|---|---|
+| A Convocação | Oficina · 1 | Cobrir o embarque | Bilhete do mecânico | 3 / 20 |
+| Ferrugem Alta | Depósito · 4 | Defender a subestação | Livro do depósito | 3 / 20 |
+| Estação do Último Turno | Bagagens · 3 | Proteger a locomotiva | Carta na mala | 2 / 16 |
+| Ponte dos Contrapesos | Guincho · 4 | Proteger a trava central | Diário do guincho | 2 / 17 |
+| Entroncamento da Mina | Elevador · 4 | Defender o último comboio | Lista do elevador | 1 / 14 |
+| Pátio da Lua | Correio · 3 | Recuperar o malote | Etiqueta do malote | 1 / 15 |
+| Torre do Sinal | Telégrafo · 4 | Deter o Sinaleiro | Fita do telégrafo | 1 / 5 |
+
+**Valores experimentais.** Vencer com o posto salvo concede cinco engrenagens uma vez por missão e perfil, junto de um texto exclusivo. O relatório mostra o texto. Nas defesas principais e no ramal, o Plano de defesa também permite relê-lo. O prólogo só paga esse bônus. Os demais setores mantêm os prêmios de vitória e as três estrelas originais. A repetição preserva o registro. A atualização mantém os identificadores dos setores, o esquema de perfil e o salvamento entre ondas. Partidas anteriores sem dados do posto recebem as três luzes por compatibilidade.
+
+**Chefe do mundo.** O Triturador de Ferrugem Alta conserva 4.200 de vida. Um segundo exemplar avariado chega aos 22 segundos da oitava onda do Entroncamento. Com o elevador salvo, a vida inicial cai de 1.450 para 1.250. Se ele alcançar a locomotiva, a defesa cai. Reduzimos a escolta da onda final para 11 Rastejantes, cinco Blindados, nove Vespas e dois Rebitadores. A revelação dos onze minutos permanece. A consequência do elevador está na vida inicial do chefe, sem cena de queda da carga nesta versão.
+
+**Ambientação.** A equipe ocupa o passadiço na preparação e na vitória. Aves cruzam o pátio, a chuva aparece na Ponte a partir da terceira onda e a direção do vento varia entre tentativas. Os impactos no piso desaparecem e não alteram o terreno. A bandeira marca a vitória em campo e no relatório. O modo de efeitos reduzidos dispensa equipe, aves e chuva. O Ramal do Eco segue como único ramal.
+
+### Verificação e limites
+
+- `npm test` passou. [Testes da etapa 5](../tests/phase-five.js) simulam as sete vitórias da tabela sem melhorias da Oficina, perda opcional, derrota, bônus único, cobertura, retomada e os dois estados do chefe. A tabela registra uma estratégia vencedora por missão. Os três planos antigos do Entroncamento venceram com 14, 6 e 12 de integridade após o ajuste do chefe. Em Ferrugem, os três planos vencedores de `tests/balance-bot.js` continuam entre 554 e 589 segundos a 1×.
+- [Teste por toque](../tests/browser-ui.py) em Chromium com telas de 533×320, 640×320, 800×360 e 1280×720. O teste específico do prólogo em 533×320 amplia, constrói duas torres, recarrega, retoma e vence. O HTML portátil foi aberto offline. Após o ajuste final do telégrafo, repetimos as sete simulações e conferimos o prólogo, o telégrafo e o arrasto no pacote offline. Uma amostra local de 60 intervalos de quadro no Entroncamento a 800×360, quatro torres e sete criaturas no fim da amostra, deu mediana e percentil 95 de 16,7 ms. Desempenho em aparelho físico continua pendente.
+- **Ainda em planejamento.** Mundos 2–4, quantidade final de fases por região, expansão geográfica das pinturas, novas cinemáticas por missão, eventos de facções e inundações, outros tipos de prêmio, recrutamentos opcionais, intervalos temporizados e demais combinações da etapa 6. O protótipo usa um posto e uma base por missão. Validar o peso do bônus, a dificuldade do telégrafo e a legibilidade das rotas em aparelho. O APK assinado e sua publicação dependem da validação Android da versão.
+
+### Distribuição da v0.9.22
+
+A identidade do aplicativo passa a usar a locomotiva frontal com engrenagem de latão e farol de Éter. Há ícones de inicialização normais, circulares e adaptativos em cinco densidades no Android e ícones de 192 e 512 px para o navegador. Os dois destinos usam os mesmos arquivos de jogo de `npm run www`. O navegador usa mouse ou toque em paisagem, com N para iniciar a onda, P para pausar e 1–3 para velocidade. A partida local fica no dispositivo e na origem em que foi iniciada. Usar o backup de perfil para transferir o progresso. O pacote Android preserva o identificador e o processo de assinatura e validação da versão anterior.
