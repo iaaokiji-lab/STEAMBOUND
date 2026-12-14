@@ -55,8 +55,8 @@
       if (SB.Save.data.seen.intro) SB.UI.showBrief();
       else SB.UI.startStory(() => SB.UI.showBrief());
     },
-    requestDefense() {
-      const start = () => this.startLevel();
+    requestDefense(id = this.levelId) {
+      const start = () => { this.levelId = id; this.startLevel(); };
       if (SB.Save.hasRun()) {
         SB.UI.confirm('Substituir partida?', 'Iniciar esta defesa substitui a partida salva. Para retomá-la, volte ao menu e toque em Continuar.', 'Substituir', start);
       } else if (!SB.Save.data.seen.intro) SB.UI.startStory(start);
@@ -149,6 +149,14 @@
         case 'waveclear':
           A.play('clear');
           UI.toast('Onda ' + (d.index + 1) + ' concluída: +' + d.scrap + ' sucata' + (d.ether ? ', +' + d.ether + ' Éter' : ''), 'good'); break;
+        case 'posthit':
+          if(!d) UI.toast('Posto perdido. A defesa continua!', 'warn');
+          break;
+        case 'handover': {
+          const a = this.game.map.assignment;
+          UI.toast('Rádio · '+(d ? a.success : a.loss)+' '+a.end+'.', d ? 'good' : 'warn');
+          break;
+        }
         case 'basehit': A.play('basehit'); UI.toast('A base foi atingida!', 'warn'); break;
         case 'bell': A.play('bell'); break;
         case 'stomp': A.play('stomp'); break;

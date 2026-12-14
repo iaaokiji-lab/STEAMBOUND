@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="STEAMBOUND">
-  <meta name="description" content="STEAMBOUND — Tower Defense Steampunk para o navegador do celular.">
+  <meta name="description" content="STEAMBOUND — Tower Defense steampunk para PC e celular. Proteja a Linha de Ferrugem e comande o trem da Resistência.">
   <title>STEAMBOUND</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="assets/images/icon-192.png">
@@ -198,7 +198,7 @@
         <canvas width="480" height="240" id="route-plan" aria-label="Rotas terrestres e posições de construção"></canvas>
         <div id="order-lines"></div>
       </details>
-      <p id="brief-text" class="brief-text">Fábricas abandonadas, trilhos enferrujados e três pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
+      <p id="brief-text" class="brief-text">Fábricas abandonadas, trilhos enferrujados e quatro pontos de construção. Dez ondas de Devoradores avançam pela rota — e algo enorme os acompanha.</p>
       </div>
       <div class="brief-progress" id="brief-progress">
         <div class="stars big-stars" id="brief-stars" role="img" aria-label="0 de 3 estrelas"></div>
@@ -206,6 +206,7 @@
       </div>
       <div class="row brief-actions">
         <button class="btn dark" id="atlas-back" data-go="menu">Voltar</button>
+        <button id="prologue" class="btn dark" hidden>Prólogo</button>
         <button id="brief-start" class="btn">Iniciar Defesa</button>
       </div>
       </div>
@@ -327,6 +328,8 @@
       <div class="stat" title="Éter"><span class="ico sb-icon sb-i-ether ico-ether" aria-hidden="true"></span><b id="hud-ether">0</b></div>
       <div class="stat wide" title="Onda"><span class="ico sb-icon sb-i-wave" aria-hidden="true"></span><span>Onda</span><b id="hud-wave">0/10</b></div>
       <div class="stat" title="Inimigos restantes"><span class="ico sb-icon sb-i-remaining ico-skull" aria-hidden="true"></span><b id="hud-left">0</b></div>
+      <button class="field-tool" id="field-plan" aria-pressed="false">Planta</button>
+      <button class="field-tool" id="field-zoom" aria-label="Ampliar campo" aria-pressed="false">＋</button>
     </div>
     <div id="boss-strip" hidden>
       <canvas width="96" height="96" aria-hidden="true"></canvas>
@@ -367,6 +370,7 @@
     <div class="card result-card" id="result-card">
       <div class="result-scene">
         <img id="result-view" alt="">
+        <span class="victory-flag" aria-hidden="true">⚙︎</span>
         <div class="result-caption">
           <div id="result-sector"></div>
           <h2 class="card-title result-title" id="result-title"></h2>
@@ -388,6 +392,7 @@
   <div id="modal" class="screen dim" hidden>
     <div class="card">
       <h2 class="card-title" id="modal-title"></h2>
+      <img id="call-art" hidden alt="O pátio da oficina ao amanhecer">
       <p id="modal-text" class="modal-text"></p>
       <div class="row"><button id="modal-cancel" class="btn dark">Cancelar</button><button id="modal-ok" class="btn">Confirmar</button></div>
     </div>

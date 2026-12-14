@@ -585,11 +585,57 @@ def exercise(page, width, height):
     print(f"{width}x{height} OK", flush=True)
 
 
+def recruitment(page):
+    """Retoma a segunda onda sem desbloquear setores ou repetir o prêmio."""
+    page.set_default_timeout(8000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(URL)
+    page.wait_for_function("SB.App.game && SB.UI")
+    page.evaluate("SB.Save.markIntroSeen(); SB.UI.showBrief(SB.MAP.id)")
+    page.locator("#prologue").tap()
+    expect(page.locator("#call-art")).to_be_visible()
+    page.locator("#modal-ok").tap()
+    page.wait_for_function("SB.App.game.map.prologue")
+    expect(page.locator("#field-plan")).to_have_attribute("aria-pressed","true")
+    page.locator("#field-zoom").tap()
+    for card, slot in [(1, 0), (0, 2)]:
+        page.locator("#tower-bar .tcard").nth(card).tap()
+        xy = page.evaluate("""id=>{
+            const s=SB.App.game.map.slots[id];
+            return SB.App.renderer.toScreen(s.x, s.y-10);
+        }""", slot)
+        page.touchscreen.tap(xy["x"],xy["y"])
+        assert page.evaluate("id=>!!SB.App.game.towerAt(id)",slot)
+    page.locator("#field-zoom").tap()
+    page.locator("#btn-wave").tap()
+    advance = """()=>{
+        const g=SB.App.game;
+        for(let i=0;i<10000 && !g.ended && g.enemiesLeft;i++)g.update(1/60);
+    }"""
+    page.evaluate(advance)
+    page.wait_for_function("SB.Save.data.run?.nextWave===1")
+    page.reload()
+    page.locator("#btn-continue").tap()
+    page.wait_for_function("SB.App.game.map.prologue && SB.App.game.wave===1")
+    assert page.evaluate("SB.App.game.towers.length===2 && SB.App.game.postHP===3")
+    page.locator("#btn-wave").tap()
+    page.evaluate(advance)
+    expect(page.locator("#result-sub")).to_contain_text("+5 engrenagens")
+    page.locator("#result-next").tap()
+    assert page.evaluate("SB.App.levelId===SB.MAP.id && SB.availableSectors().length===1")
+    assert not errors, errors
+    print("Prólogo com zoom, duas construções por toque, retomada e vitória OK",flush=True)
+
+
 with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticFiles, directory=".")) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     URL = f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"), headless=True)
+        trial = browser.new_context(viewport={"width":533,"height":320},has_touch=True,is_mobile=True)
+        recruitment(trial.new_page())
+        trial.close()
         for w, h in [(533, 320), (640, 320), (800, 360), (1280, 720)]:
             context = browser.new_context(viewport={"width": w, "height": h}, has_touch=True,
                                           is_mobile=True, device_scale_factor=1)
