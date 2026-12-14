@@ -20,7 +20,7 @@
       this.recalc();
     }
     get def() { return SB.TOWERS[this.type]; }
-    recalc() { this.stats = SB.Upgrades.computeStats(this.type, this.level, this.spec, this.game.dmgBonus); }
+    recalc() { this.stats = SB.Upgrades.computeStats(this.type, this.level, this.spec, this.game.dmgBonus); if(this.game.modern)SB.Forge.tune(this); }
     pivot() { return { x: this.x, y: this.y - 26 }; }
     /** recuo visual em pixels (o mesmo usado pelo desenho); `kick` é só visual, `recoil` segue a origem dos projéteis */
     recoilPx() {
@@ -45,6 +45,7 @@
     beaconLens() { return { x: this.x + Math.cos(this.aim) * 20, y: this.y - 48 + Math.sin(this.aim) * 20 }; }
     /** alvo: o inimigo válido dentro do alcance mais adiantado na rota */
     findTarget(enemies) {
+      if(this.game.modern)return SB.Forge.target(this,enemies);
       const def = this.def, range = this.stats.range;
       const py = this.type === 'tesla' ? this.y - 40 : this.y - 26;
       let best = null, bp = -1;
@@ -65,6 +66,7 @@
       if (this.kick > 0) this.kick = Math.max(0, this.kick - dt * (this.type === 'cannon' ? 2.4 : 7));
       if (this.flash > 0) this.flash -= dt;
       if (this.spin > 0) this.spin = Math.max(0, this.spin - dt * 2);
+      if(this.game.modern && SB.Forge.tickTower(this,dt))return;
       if (this.stun > 0) {
         this.stun -= dt;
         if (Math.random() < 0.3) this.game.fx.sparks(this.x, this.y - 30, 1, '#7fd0ff');
@@ -114,6 +116,7 @@
     }
     fire(target) {
       const g = this.game, m = this.muzzle(), mf = this.muzzleFx();
+      if(g.modern && SB.Forge.fire(this,target))return;
       this.shots++;
       if (this.type === 'condenser') {
         const center = this.pivot(), s = this.stats;

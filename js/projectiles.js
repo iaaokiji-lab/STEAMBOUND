@@ -28,7 +28,7 @@
       const piercing = s.pierce > 1;
       let ax = piercing ? P.x : target.x, ay = piercing ? P.y : target.y;
       const dx = ax - mx, dy = ay - my, len = Math.hypot(dx, dy) || 1;
-      b.on = true; b.kind = 'bullet'; b.x = mx; b.y = my;
+      b.on = true; b.kind = 'bullet'; b.transfer = tower.spec==='pierce' && tower.level===5; b.carry=0; b.x = mx; b.y = my;
       b.vx = (dx / len) * speed; b.vy = (dy / len) * speed; b.speed = speed;
       b.dmg = s.dmg; b.armorPen = s.armorPen; b.home = !piercing; b.target = target;
       b.left = s.pierce; b.hits = []; b.life = (s.range * 1.5) / speed;
@@ -43,7 +43,7 @@
       b.on = true; b.kind = 'shell'; b.sx = mx; b.sy = my; b.tx = P.x; b.ty = P.y;
       b.x = mx; b.y = my; b.t = 0; b.T = T;
       b.h = 36 + Math.hypot(P.x - mx, P.y - my) * 0.28;
-      b.dmg = s.dmg; b.splash = s.splash; b.burn = s.burn; b.trailT = 0;
+      b.dmg = s.dmg; b.splash = s.splash; b.tech=tower.spec; b.grade=tower.level; b.burn = s.burn; b.trailT = 0;
     }
     update(dt) {
       const g = this.game, enemies = g.enemies;
@@ -56,7 +56,7 @@
           b.y = b.sy + (b.ty - b.sy) * u - 4 * b.h * u * (1 - u);
           b.trailT -= dt;
           if (b.trailT <= 0) { b.trailT = 0.04; g.fx.spawn('smoke', b.x, b.y, 0, -4, 0.7, 3, '#8c8c8c', { grow: 6 }); }
-          if (u >= 1) { b.on = false; g.explode(b.tx, b.ty, b.splash, b.dmg, 'explosive', { burn: b.burn }); }
+          if (u >= 1) { b.on = false; g.explode(b.tx, b.ty, b.splash, b.dmg, 'explosive', { burn: b.burn,tech:b.tech,grade:b.grade }); }
           continue;
         }
         b.life -= dt;
@@ -81,7 +81,8 @@
           for (const e of enemies) {
             if (!e.alive || b.hits.indexOf(e.id) >= 0) continue;
             if (Math.hypot(e.x - b.x, e.y - b.y) <= e.r + 3) {
-              e.damage(b.dmg, 'bullet', b); b.hits.push(e.id);
+              const impact=b.dmg+b.carry; b.carry=0;
+              e.damage(impact, 'bullet', b); b.hits.push(e.id);
               g.fx.sparks(b.x, b.y, 2, '#ffb86b');
               if (--b.left <= 0) { b.on = false; break; }
             }

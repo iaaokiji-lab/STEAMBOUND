@@ -90,11 +90,13 @@
     },
     decideBack() {
       const App = SB.App, UI = SB.UI, el = (id) => document.getElementById(id);
+      if(SB.Dispatch?.closeOpen())return 'panel';
       if (el('plate')?.open) { el('plate').close(); return 'plate'; }
       if (!el('modal').hidden) { UI.closeModal(false); return 'modal'; }
       if (App.state === 'playing') {
         const g = App.game;
         if (g.ended) { App.toMenu(); return 'result-menu'; }
+
         if (App.paused) { App.requestQuit(); return 'quit'; }
         if (UI.armed || g.selectedSlot != null || g.selectedEnemy != null) { UI.armed = null; g.deselect(); return 'deselect'; }
         App.setPaused(true); return 'pause';

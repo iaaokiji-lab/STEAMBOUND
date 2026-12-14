@@ -46,23 +46,27 @@
 
   function validateRun(r) {
     if (!r || typeof r !== 'object' || !Array.isArray(r.towers)) return null;
-    const map = SB.mapFor(r.mapId);
+    const modern = r.edition === 23 && SB.Forge;
+    const map = modern ? SB.Forge.map(r.mapId,true) : SB.mapFor(r.mapId);
+    if (map.training) return null;
     if (num(r.integrity, 0, 99, 1) === 0 || num(r.nextWave, 0, map.waves.length, 0) === map.waves.length) return null;
-    const allowedTowers = SB.towersFor(map);
+    const allowedTowers = modern ? SB.Forge.ids : SB.towersFor(map);
     const towers = [];
     const used = new Set();
     for (const t of r.towers) {
       if (!t || !allowedTowers.includes(t.type) || used.has(t.slot)) continue;
       if (!map.slots.some((s) => s.id === t.slot)) continue;
       const def = SB.TOWERS[t.type];
-      const level = Math.round(num(t.level, 1, 4, 1));
+      const level = Math.round(num(t.level, 1, modern ? 5 : 4, 1));
       const spec = level >= 3 && typeof t.spec === 'string' && hasOwn(def.specs, t.spec) ? t.spec : null;
       if (level >= 3 && !spec) continue;
       used.add(t.slot);
-      towers.push({ slot: t.slot, type: t.type, level, spec, invested: num(t.invested, 0, 99999, def.cost) });
+      const saved = { slot: t.slot, type: t.type, level, spec, invested: num(t.invested, 0, 99999, def.cost) };
+      towers.push(modern ? SB.Forge.cleanTower(saved,t) : saved);
     }
     const maxIntegrity = Math.round(num(r.maxIntegrity, 1, 99, SB.CONFIG.baseIntegrity));
     return {
+      ...(modern ? SB.Forge.cleanRun(r,map) : {}),
       postHP:Math.round(num(r.postHP,0,3,3)),
       signalSide:r.signalSide===1?1:0,
       lastBreach:r.lastBreach && hasOwn(SB.ENEMIES,r.lastBreach.type) ? {
@@ -124,6 +128,7 @@
     if (seen.enemies && typeof seen.enemies === 'object') {
       for (const id of Object.keys(SB.ENEMIES)) if (seen.enemies[id]) d.seen.enemies[id] = true;
     }
+    if(SB.Forge)d.reactions=SB.Forge.reactions.map((_,i)=>!!raw.reactions?.[i]);
     d.run = validateRun(raw.run);
     return d;
   }

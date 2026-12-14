@@ -2,7 +2,11 @@
 
 Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento para decidir o próximo trabalho, o GDD para regras e cânone, e a última release para saber o que está disponível no Android. Atualizar o estado de um marco somente quando houver evidência de entrega. Os marcos futuros representam propostas de escopo, em ordem de prioridade.
 
-## Linha de base
+## Versão 0.9.23 · 14/12/2026
+
+A entrevista está em 7/20. A [seção 36 do GDD](GDD.md) registra o protótipo de quatro mundos, o ritmo das ondas e as 36 tecnologias supremas. Acompanhar o teste em telefone, a dificuldade da Torre do Sinal, os mapas provisórios e a progressão dos especialistas antes de fechar o conteúdo. Consultar a [prancha das torres](qa/v0.9.23/torres.png).
+
+## Linha de base histórica da v0.8.0
 
 Mundo 1, Linha de Ferrugem: quatro setores, 31 ondas, cinco torres, seis Devoradores e 18 páginas de Diário. A campanha tem conclusão própria. O jogador pode repetir setores, evoluir a Oficina e recuperar uma campanha pelo backup local ou pela conta online por chave. O mistério do Coração de Vhaldria permanece aberto.
 

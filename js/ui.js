@@ -32,7 +32,7 @@
       const syncAtlasMotion = () => document.documentElement.classList.toggle('atlas-motion-paused', document.hidden);
       document.addEventListener('visibilitychange', syncAtlasMotion);
       syncAtlasMotion();
-      $('result-next').onclick = () => { const next = SB.nextSector(this.game.map); SB.App.toMenu(); if (next) this.showBrief(next.id); };
+      $('result-next').onclick = () => { const next = SB.nextSector(this.game.map); SB.App.toMenu(); if (next?.region){this.showBrief();this.renderAtlas(SB.App.levelId,true);SB.Dispatch.region(next.region);}else if (next) this.showBrief(next.id); };
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
       $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.requestDefense(); });
       $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
@@ -270,18 +270,19 @@
       $('brief-progress').hidden = worlds;
       $('orders').hidden = worlds;
       SB.Command.restore(worlds);
-      if (!worlds) SB.Command.orders(SB.mapFor(selected));
+      $('loadout').hidden=worlds;
+      if (!worlds) SB.Command.orders(SB.Forge.map(selected,true));
       if (worlds) {
         $('brief-sector').textContent = 'Mapa geral';
         $('brief-name').textContent = 'Vhaldria';
         $('brief-sub').textContent = SB.Command.status(completed);
         $('brief-text').textContent = 'Linha de Ferrugem · ' + completed + '/' + SB.WORLD_ONE.length + ' setores. ' +
           (completed ? 'As bandeiras indicam os postos recuperados. ' : 'A Resistência aguarda suas ordens. ') +
-          'Abra o mundo para escolher uma defesa. As outras regiões ainda estão em planejamento.';
+          'Abra o mundo para escolher uma defesa. Complete os quatro setores para seguir à Bacia das Caldeiras.';
         $('brief-scroll').scrollTop = 0;
       }
       $('atlas-progress').textContent = completed + '/' + sectors.length + ' setores · ' + stars + '/' + (3 * sectors.length) + ' estrelas';
-      $('atlas-legend').textContent = worlds ? 'Regiões futuras: em planejamento' : '★ Concluída · ● Disponível · 🔒 Bloqueada';
+      $('atlas-legend').textContent = worlds ? 'Novas regiões · conclua a anterior' : '★ Concluída · ● Disponível · 🔒 Bloqueada';
       const icons = ['<path d="M5 27V14L13 18V11L21 16V8H27V27Z M24 8V3H29V27" />','<path d="M5 26V12L16 4 27 12V26 M10 26V16H22V26 M16 8V12 M3 28H29" />','<path d="M3 24H29 M6 24V7H10V24 M22 24V7H26V24 M6 10L16 19 26 10 M3 28H29" />','<path d="M4 27V20L16 5 28 20V27 M11 27V18H21V27 M4 27H28 M16 5V2" />'];
       const regions = [
         {name:'Linha de Ferrugem', info:completed + '/' + SB.WORLD_ONE.length + ' fases', open:true, done:completed === SB.WORLD_ONE.length},
@@ -289,9 +290,14 @@
         {name:'Serra dos Cabos', info:'Em planejamento'},
         {name:'Distrito do Coração', info:'Em planejamento'}
       ];
+      for(let i=1;i<4;i++){
+        const maps=SB.Forge.extras.filter(m=>m.region===i);
+        const count=maps.filter(m=>SB.Save.level(m.id).done).length;
+        regions[i]={name:SB.Forge.regions[i],info:count+'/4 setores',open:SB.Forge.unlocked(maps[0]),done:count===4};
+      }
       const nodes = worlds ? regions : sectors.map((sector, i) => {
         const lv = SB.Save.level(sector.id);
-        return {name:sector.name, id:sector.id, open:available.includes(sector), done:lv.done, stars:lv.stars || 0, info:sector.waves.length + ' ondas', number:(echo ? 'E' : '1-') + (i+1)};
+        return {name:sector.name, id:sector.id, open:available.includes(sector), done:lv.done, stars:lv.stars || 0, info:SB.Forge.map(sector.id,true).waves.length + ' ondas', number:(echo ? 'E' : '1-') + (i+1)};
       });
       // As quatro marcas da ilustração são atalhos de toque; os botões DOM
       // continuam como controles acessíveis com nomes, estrelas e estados reais.
@@ -304,7 +310,7 @@
       chart.querySelectorAll('[data-world-pin]').forEach((pin, i) => {
         const n = worlds && nodes[i];
         pin.dataset.state = n && n.done ? 'done' : n && n.open ? 'open' : 'locked';
-        pin.onclick = n && n.open ? () => { SB.Audio.play('click'); this.renderAtlas(selected,false); } : null;
+        pin.onclick = n && n.open ? () => { SB.Audio.play('click'); if(i) SB.Dispatch.region(i);else this.renderAtlas(selected,false); } : null;
       });
       $('atlas-nodes').replaceChildren(...nodes.map((n, i) => {
         const button = document.createElement('button');
@@ -313,7 +319,7 @@
         button.dataset.atlasIndex = String(i);
         if (!worlds) button.dataset.sector = n.id;
         button.disabled = !n.open;
-        const status = worlds ? (n.open ? SB.Command.status(completed) : 'Em planejamento') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
+        const status = worlds ? (n.open ? (i?n.info:SB.Command.status(completed)) : 'Bloqueada') : (n.done ? 'Concluída' : n.open ? 'Disponível' : 'Bloqueada');
         button.setAttribute('aria-label', n.name + ' · ' + status + ' · ' + n.info + (!worlds && n.done ? ' · ' + n.stars + ' estrelas' : ''));
         if (!worlds && n.id === selected) button.setAttribute('aria-current','true');
         const medallion = document.createElement('span');
@@ -325,7 +331,7 @@
         const detail = document.createElement('small');
         detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (worlds ? status : n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
         button.append(medallion,label,detail);
-        if (n.open) button.onclick = () => { SB.Audio.play('click'); if (worlds) this.renderAtlas(selected,false); else this.showBrief(n.id); };
+        if (n.open) button.onclick = () => { SB.Audio.play('click'); if(worlds&&i)SB.Dispatch.region(i);else if (worlds) this.renderAtlas(selected,false); else this.showBrief(n.id); };
         return button;
       }));
     },
@@ -335,7 +341,7 @@
       SB.App.levelId = map.id;
       this.atlasWorlds = false;
       $('brief-sector').textContent = map.echo ? 'Ramal opcional · ' + map.echo + ' de 2' : 'Setor ' + (SB.WORLD_ONE.indexOf(map) + 1) + ' de ' + SB.WORLD_ONE.length;
-      $('brief-text').textContent = map.brief;
+      $('brief-text').textContent = SB.Forge.map(map.id,true).brief;
       $('brief-scroll').scrollTop = 0;
       const lv = SB.Save.level(map.id);
       $('brief-name').textContent = map.name; $('brief-sub').textContent = map.subtitle;
@@ -494,7 +500,9 @@
       this.game = game; this.armed = null; this.cache = {}; this.panelSig = '';
       $('boss-strip').hidden = true;
       $('hud').removeAttribute('data-panel');
-      this.availableTowers = SB.towersFor(game.map);
+      this.availableTowers = game.modern?game.kit:SB.towersFor(game.map);
+      $('ops').hidden=$('pause-plan').hidden=!game.modern;
+      document.body.dataset.zone=game.map.region||0;
       const bar = $('tower-bar'); bar.innerHTML = ''; this.cards = {};
       for (const id of this.availableTowers) {
         const def = SB.TOWERS[id], b = document.createElement('button'); b.className = 'tcard';
@@ -540,7 +548,8 @@
       const g = this.game; if (!g || SB.App.paused) return;
       const sid = g.selectedSlot; if (sid == null) return;
       if (act === 'close') { g.deselect(); return; }
-      if (act === 'sell') { g.sell(sid); g.deselect(); return; }
+      if(act==='manage'){SB.Dispatch.open(1);return;}
+      if (act === 'sell') { if(!g.sell(sid).ok)this.toast('Aguarde o fim da montagem'); g.deselect(); return; }
       const spec = act.indexOf('spec:') === 0 ? act.slice(5) : undefined;
       const r = g.upgrade(sid, spec);
       if (!r.ok) {
@@ -552,7 +561,7 @@
       $('toast').replaceChildren();
       const strip = $('boss-strip');
       SB.Sprites.enemyIcon(strip.querySelector('canvas').getContext('2d'), enemy.type, 96);
-      $('boss-name').textContent = enemy.game.map.stopBoss ? 'Triturador avariado' : enemy.def.name;
+      $('boss-name').textContent = this.game.map.stopBoss&&!this.game.map.region ? 'Triturador avariado' : enemy.def.name;
       strip.hidden = false;
     },
     updateBoss(game) {
@@ -612,28 +621,30 @@
       const g = this.game, p = $('tower-panel'), def = t.def, econ = g.econ;
       let h = '<div class="tp-head"><canvas width="80" height="80"></canvas><div><h3>' + def.name + '</h3><div class="tp-lvl">NÍVEL ' + SB.LEVEL_NAMES[t.level - 1] + '</div></div><button class="tp-x" data-act="close" aria-label="Fechar">×</button></div>';
       h += '<div class="tp-stats">' + this.statLines(t) + '</div>';
-      const sp = t.spec ? def.specs[t.spec] : null;
+      const sp = t.spec ? (g.modern?SB.Forge.path(t):def.specs[t.spec]) : null;
       if (sp) h += '<div class="tp-spec">' + sp.name + '</div>';
       else if (t.level===2) h += '<div class="tp-spec">Escolha a especialização do nível III</div>';
       if (t.level === 2) {
         const cost = SB.Upgrades.nextCost(t);
         h += '<div class="tp-specs">';
-        for (const s of SB.Upgrades.specList(t.type)) {
-          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span class="sb-action-label">' + ico(HUD_ICONS.has('spec-' + s.id) ? 'spec-' + s.id : (SPEC_ICONS[s.id] || 'upgrade')) + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + this.specGain(t,s) + '</small></button>';
+        const list = g.modern ? Object.entries(SB.Forge.book[t.type].paths).map(([id,p])=>({id,...p})) : SB.Upgrades.specList(t.type).filter(s=>!s.ult);
+        for (const s of list) {
+          h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="spec:' + s.id + '"><span class="sb-action-label">' + ico(HUD_ICONS.has('spec-' + s.id) ? 'spec-' + s.id : (SPEC_ICONS[s.id] || 'upgrade')) + s.name + '</span>' + this.costHtml(cost, econ) + '<small>' + (g.modern?s.desc:this.specGain(t,s)) + '</small></button>';
         }
         h += '</div>';
-      } else if (t.level < 4) {
+      } else if (t.level < (g.modern?5:4)) {
         const cost = SB.Upgrades.nextCost(t);
-        h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="up"><span class="sb-action-label">' + ico('upgrade') + (t.level === 3 ? 'Suprema → IV' : 'Melhorar → II') + '</span>' + this.costHtml(cost, econ) + '</button>';
-      } else h += '<div class="tp-spec">Evolução suprema alcançada</div>';
-      h += '<button class="btn dark tp-btn tp-sell" data-act="sell"><span class="sb-action-label">' + ico('sell') + 'Vender</span><span class="tp-cost">' + ico('scrap') + ' +' + SB.Economy.sellValue(t.invested) + '</span></button>';
+        h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="up"><span class="sb-action-label">' + ico('upgrade') + (t.level===4?'Suprema → V':'Melhorar → '+SB.LEVEL_NAMES[t.level]) + '</span>' + this.costHtml(cost, econ) + '</button>';
+      } else h += '<div class="tp-spec">'+(sp?.ult||'Evolução suprema alcançada')+'</div>';
+      if(g.modern) h+='<button class="btn dark tp-btn" data-act="manage">Ordens · Módulos</button>';
+      h += '<button class="btn dark tp-btn tp-sell" data-act="sell"><span class="sb-action-label">' + ico('sell') + 'Vender</span><span class="tp-cost">' + ico('scrap') + ' +' + (g.modern&&!g.wave?t.invested+' / '+t.etherPaid+' É':SB.Economy.sellValue(t.invested)) + '</span></button>';
       const same = !p.hidden && p.dataset.slot === String(t.slot.id) && p.dataset.level === String(t.level);
       const scroll = same ? p.scrollTop : 0;
       p.dataset.slot = t.slot.id; p.dataset.level = t.level;
       p.innerHTML = h; p.className = SB.App.renderer.toScreen(t.x,t.y).x < window.innerWidth/2 ? 'right' : 'left'; p.hidden = false;
       $('hud').dataset.panel = p.className;
       p.scrollTop = scroll;
-      SB.Sprites.towerIcon(p.querySelector('canvas').getContext('2d'), t.type, 80, t.level);
+      SB.Sprites.towerIcon(p.querySelector('canvas').getContext('2d'), t.type, 80, t.level,t.spec);
     },
     /** atualiza HUD e painéis (chamado a cada quadro, só mexe no DOM quando algo muda) */
     update(game, force) {
@@ -671,6 +682,12 @@
       else if (!game.canStartWave()) { label = 'Onda ' + w.next + '…'; dis = true; }
       else if (game.state === 'ready') label = 'Iniciar onda 1';
       else label = (game.enemiesLeft ? 'Antecipar ' : 'Próxima onda ') + (w.next + 1);
+      if(game.modern&&game.interval&&game.clock>0&&!dis)label=(game.enemiesLeft?'Antecipar ':'Onda '+(w.next+1)+' ')+(game.advance?Math.ceil(game.clock)+'s ':'')+'+'+game.reward;
+      if(game.modern){
+        $('ops').classList.toggle('alarm',game.integrity<=game.maxIntegrity*.25);
+        if(game.selectedEnemy&&game.selectedEnemy!==c.focus){game.focus=game.selectedEnemy;this.toast('Foco coletivo · '+game.enemyById(game.focus)?.def.name);}
+        c.focus=game.selectedEnemy;
+      }
       if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = label; wb.disabled = dis || SB.App.paused; }
       const sp = SB.App.speedLabel(); set('speed', 'btn-speed-label', sp);
       for (const id of this.availableTowers) {
@@ -690,7 +707,7 @@
         if (game.map.prologue && !game.wave && !game.towers.length) msg = 'Rádio · Toque em + e escolha uma torre';
         else if (game.map.prologue && !game.wave) msg = 'Proteja a oficina · 3 passagens custam o bônus';
         else if (this.plan && game.map.cover) msg = game.task+'  ·  Caldeira bloqueia a Metralhadora';
-        else if (game.map.stopBoss && !game.postActive && game.wave===7 && !game.enemiesLeft)
+        else if (!game.map.region && game.map.stopBoss && !game.postActive && game.wave===7 && !game.enemiesLeft)
           msg = game.postHP ? 'Elevador salvo · Triturador com 1.250 de vida' : 'Elevador parado · Triturador com 1.450 de vida';
         else msg = game.task;
       }
@@ -707,9 +724,9 @@
     showResult(res, gears) {
       $('toast').innerHTML = '';
       const win = res.won, card = $('result-card');
-      const sector = SB.WORLD_ONE.indexOf(this.game.map);
+      const sector = SB.WORLD_ONE.indexOf(this.game.map.scene||this.game.map);
       $('result-view').src = $(this.game.map.prologue ? 'yard-art' : this.game.map.echo ? this.game.map.art+'-art' : ['yard-art','station-art','bridge-art','junction-art'][sector]).src;
-      $('result-sector').textContent = (this.game.map.prologue ? 'Prólogo' : this.game.map.echo ? 'E'+this.game.map.echo : '1–'+(sector+1))+'  ·  '+this.game.map.name;
+      $('result-sector').textContent = (this.game.map.training?'Treino':this.game.map.region?this.game.map.subtitle:this.game.map.prologue ? 'Prólogo' : this.game.map.echo ? 'E'+this.game.map.echo : '1–'+(sector+1))+'  ·  '+this.game.map.name;
       $('result-stars').hidden = !win;
       $('result-stars').setAttribute('aria-label',res.stars+' de 3 estrelas');
       $('boss-strip').hidden = true;
@@ -731,8 +748,8 @@
       $('result-next').hidden = !win || !next;
       if (next) $('result-next').textContent = 'Avançar · ' + next.name;
       if (win && this.game.map.victory) $('result-sub').textContent = this.game.map.victory;
-      if (win && sector === 3) $('result-title').textContent = 'Mundo 1 concluído';
-      if (win && !next) $('result-title').textContent = 'Ramal concluído';
+      if (win && sector === 3&&!this.game.map.region) $('result-title').textContent = 'Mundo 1 concluído';
+      if(win&&!next)$('result-title').textContent=this.game.map.training?'Treino concluído':this.game.map.region?'Vhaldria · Vitória':'Ramal concluído';
       if (win && this.game.map === SB.STATION) $('result-sub').textContent = 'Os mineiros chegam a Ferrugem Alta. No livro de circulação, uma composição recebeu ordem de entrar na mina onze minutos após a parada geral. O operador reconhece a assinatura. “É minha letra. Só me deixa tirar o pessoal do trem primeiro.”';
       if (win) {
         const outcome = res.postReward ? 'Posto salvo · +5 engrenagens' :
@@ -753,6 +770,11 @@
       const rows = win
         ? [['Integridade restante', res.integrity + '/' + res.maxIntegrity], ['Sucata obtida', res.scrap], ['Éter obtido', res.ether], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]]
         : [['Ondas alcançadas', res.wave + '/' + this.game.waves.total], ['Sucata obtida', res.scrap], ['Devoradores abatidos', res.kills], ['Engrenagens ganhas', '+' + gears]];
+      if(this.game.map.training){
+        $('result-sub').textContent='Treino livre · O progresso da campanha foi preservado.';
+        $('result-stars').hidden=true;
+        rows.pop();
+      }
       const resultIcons = { 'Integridade restante': 'integrity', 'Sucata obtida': 'scrap', 'Éter obtido': 'ether', 'Devoradores abatidos': 'remaining', 'Engrenagens ganhas': 'gear', 'Ondas alcançadas': 'wave' };
       $('result-list').innerHTML = rows.map((r) => '<li><span class="sb-stat-label">' + ico(resultIcons[r[0]]) + r[0] + '</span><b>' + r[1] + '</b></li>').join('');
       $('result-again').textContent = win ? 'Jogar Novamente' : 'Tentar Novamente';

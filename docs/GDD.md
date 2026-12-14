@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · planejamento de 14/12/2026** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Próxima etapa — Inimigos e ecossistema. A seção 35 registra a implementação inicial da [etapa 5](#188--etapa-5-consolidada--design-das-fases) na v0.9.22. A [etapa 6](#189--etapa-6-consolidada--combate-e-ondas) e a etapa 7 documentam o planejamento posterior.
+**Grande Atualização · 14/12/2026 · v0.9.23** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Entrevista em pausa. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -1707,3 +1707,49 @@ Cada posto suporta duas passagens terrestres. A terceira apaga a última das tr�
 ### Distribuição da v0.9.22
 
 A identidade do aplicativo passa a usar a locomotiva frontal com engrenagem de latão e farol de Éter. Há ícones de inicialização normais, circulares e adaptativos em cinco densidades no Android e ícones de 192 e 512 px para o navegador. Os dois destinos usam os mesmos arquivos de jogo de `npm run www`. O navegador usa mouse ou toque em paisagem, com N para iniciar a onda, P para pausar e 1–3 para velocidade. A partida local fica no dispositivo e na origem em que foi iniciada. Usar o backup de perfil para transferir o progresso. O pacote Android preserva o identificador e o processo de assinatura e validação da versão anterior.
+
+## 36 · Engenharia da Resistência · v0.9.23
+
+**Estado em 14/12/2026.** Versão jogável das decisões até a etapa 7. Os números de balanceamento, as composições de onda e as condições de desbloqueio desta versão são escolhas de prototipagem. O histórico e as decisões aprovadas nas etapas anteriores permanecem disponíveis. A entrevista continua em 7 de 20.
+
+### Como experimentar
+
+- Em **Oficina → Campo de provas**, monte qualquer projeto com 9.650 de sucata inicial antes de bônus e 99 de Éter. O treino tem 11 ondas e não substitui a defesa salva nem rende progresso.
+- Em **Diário → Projetos**, compare os ramos e suas animações. O registro das cinco reações é preenchido nas missões. Uma criatura desconhecida tem os detalhes omitidos na previsão.
+- Antes de uma defesa, escolha de um a seis projetos entre os disponíveis. Na partida, **Planta** identifica as plataformas. Em **Comando**, abra a previsão, reserve ordens por plataforma ou acione a tripulação. A pausa mantém as ordens pendentes até a retomada.
+- Em **Ver mundos**, concluir os quatro setores da Linha de Ferrugem libera a Bacia das Caldeiras. Avançar pela linha libera a Serra dos Cabos e o Distrito do Coração. O Ramal do Eco permanece opcional.
+
+### Campanha e combate implementados
+
+Há um prólogo, quatro regiões com quatro defesas cada e dois desafios do ramal. As doze defesas regionais usam os cenários e as rotas da estação, da ponte e do entroncamento como base provisória. Cada uma tem posto, mudança de objetivo, roteiro de ondas e desfecho. Na Bacia, a umidade do corredor permite condução. A Serra sinaliza voadores na entrada. O Distrito inclui camuflagem temporária e sabotagem. O vento pode acelerar alguns Rastejantes.
+
+Ferrugem Alta passa de dez para cinco ondas nas novas partidas. Preparação livre, velocidades de 0,5× a 3×, pausas nos primeiros contatos de cada tipo na missão, trocas de objetivo e chefes. A opção automática usa dez segundos nas transições compatíveis. Antecipar pode dar até dez de sucata e sobrepor duas ondas em setores de rota fixa. A previsão mostra até três ondas conforme a campanha.
+
+A construção leva dois segundos em combate. Melhorias avançadas requerem serviço e o último nível interrompe a operação por três segundos. A venda restitui sucata investida e Éter de melhorias antes da primeira onda e passa à regra parcial depois. Há foco coletivo e individual, prioridades, placas rompíveis, calor ou reserva própria em tecnologias específicas, panes, reparos, zonas persistentes e oito serviços de emergência liberados progressivamente. Com até 25% de integridade, a última resistência consome um serviço livre. A música de crise reutiliza o tema do chefe.
+
+### Arsenal implementado
+
+A [prancha com as 36 formas supremas](qa/v0.9.23/torres.png) usa o mesmo desenho Canvas da partida. Cada família compartilha I e II, escolhe um ramo em III e segue até V. São 132 combinações de família, nível e ramo. A troca de ramo entre ondas custa 25% da sucata investida, arredondada para cima. Há um encaixe em II e dois em IV. O módulo Leitura do Eco exige a conclusão da Torre do Sinal ou o treino. Habilidades ativas permitem uso automático ou manual sob condições próprias. As passivas respondem aos eventos do combate.
+
+| Família | Ramo 1 | Ramo 2 | Ramo 3 |
+|---|---|---|---|
+| Metralhadora a Vapor | Perfuradora → Agulha de Vhaldria | Turbina de Saturação → Roda de Fogo | Interceptadora → Andorinha de Bronze |
+| Canhão de Pressão | Demolidor → Martelo da Mina | Fornalha → Sol da Fundição | Bombarda Sísmica → Sino das Profundezas |
+| Bobina Tesla | Tempestade → Coroa da Serra | Campo Estático → Gaiola Azul | Sobrecarga → Pulso do Dínamo |
+| Condensador de Lastro | Válvula de Retenção → Âncora do Cais | Compressor Industrial → Maré de Ferro | Névoa Condensada → Orvalho de Latão |
+| Farol de Inspeção | Observatório → Olho da Vigília | Analisador Anatômico → Lente do Cirurgião | Central de Comando → Mesa do Operador |
+| Dispersor Alquímico | Desincrustador → Chave de Escória | Esporos de Vidro → Jardim Selado | Banho de Óxido → Canal Ocre |
+| Estação de Autômatos | Porteiro → Guarda da Estação | Patrulheiro → Ronda do Último Turno | Auxiliar → Enxame de Oficina |
+| Câmara Glacial | Geada → Relógio de Inverno | Piso Vítreo → Passagem de Cristal | Fratura → Catedral de Gelo |
+| Interceptador Celeste | Vigia de Altitude → Pico do Vigia | Rede de Céu → Aurora dos Cabos | Ressonador → Silêncio do Cume |
+| Observatório de Precisão | Astrônomo → Meridiano de Sal | Cartógrafo → Atlas de Cobre | Leitor de Fendas → Estrela Partida |
+| Oficina de Campanha | Equipe de Reparo → Turno Extra | Recicladora → Pátio de Retorno | Casa de Máquinas → Fôlego da Linha |
+| Projetor de Éter | Contágio → Eco do Coração | Estabilizador → Farol do Silêncio | Prisma → Aurora de Vhaldria |
+
+### Validação e limites
+
+- [Testes de engenharia](../tests/resistance.js) exercitam 132 desenhos, 36 caminhos até V, 216 trocas dirigidas com retorno, módulos, reações, treino, proteção de emergência, bônus e retomadas. As partidas antigas continuam sob as regras anteriores até o fim da tentativa. Os novos jogos usam a edição 23.
+- [Simulação de campanha](../tests/campaign23.js) encontrou uma vitória em cada uma das 19 missões sem melhorias permanentes, antecipação ou tripulação. Ferrugem Alta durou 202 segundos de simulação e terminou com integridade 20. Torre do Sinal terminou com 10. A vitória pode incluir perda do posto opcional. Não mede a dificuldade para iniciantes.
+- [Interface por toque](../tests/browser-ui.py) cobre as resoluções de 533×320 a 1280×720, os ramos no treino, o prólogo e a retomada. Comparação da área útil em Ferrugem Alta a 800×360 [antes](qa/v0.9.23/antes.png) e [depois](qa/v0.9.23/depois.png). As ondas mudaram entre versões.
+- **Conteúdo provisório.** As três regiões novas ainda compartilham pinturas, geometria de rotas e criaturas existentes. Faltam arte e chefes próprios, cenas completas e eventos narrativos de cada região. O recrutamento e a pesquisa têm liberação simplificada por progresso. Autômatos executam intervenções locais de duração limitada. A manutenção usa panes temporárias. Ruínas persistentes, redes físicas editáveis de cabos e tubulações, todas as variações de sinergias e animações narrativas dos operários continuam em planejamento. O Diário técnico usa os modelos animados do jogo e ainda requer pranchas ilustradas exclusivas. Medir desempenho e legibilidade em telefone físico.
+- **Distribuição.** A base é a mesma para navegador e Android. A publicação do APK exige validação da assinatura original, instalação limpa e atualização no emulador. Confirmar o resultado na execução da versão no GitHub.

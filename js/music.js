@@ -29,6 +29,7 @@
     if (screen === null || screen === 'pause') {
       const g = UI.game;
       if (!g || g.ended) return '';
+      if(g.modern&&g.integrity<=g.maxIntegrity*.25)return 'boss';
       return g.enemies.some(e => (e.type === 'boss' || e.type === 'signalman') && e.alive !== false) ? 'boss' : 'battle';
     }
     return screen === 'story' ? 'story' : screen === 'workshop' ? 'workshop' : screen === 'codex' ? 'diary' : ['menu','command','brief','settings','profiles','credits'].includes(screen) ? 'menu' : '';

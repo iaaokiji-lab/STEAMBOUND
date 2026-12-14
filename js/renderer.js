@@ -256,7 +256,7 @@
       this.ctx.setTransform(d * k, 0, 0, d * k, d * (this.ox + sx * k), d * (this.oy + sy * k));
     }
     background(time, game, shake) {
-      const map = game ? game.map : SB.MAP;
+      const map = game ? (game.map.scene||game.map) : SB.MAP;
       const artReady = !!game && this.yard.naturalWidth > 0 && this.kit.naturalWidth > 0;
       const useYard = artReady && (map === SB.MAP || map.prologue);
       const useHall = artReady && ((map === SB.STATION && this.hall.naturalWidth > 0) ||
@@ -472,6 +472,7 @@
       if (!this.low) this.shift(game);
       this.fieldDetails(game,ui);
       this.drawStompWarning(game);
+      SB.Forge?.field?.(ctx,game,this.low);
       this.drawSlots(game, ui, time);
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
       for (const t of towers) S.drawTower(ctx, t, time);
@@ -488,6 +489,7 @@
         ctx.restore();
       }
       this.drawProjectiles(game);
+      SB.Forge?.signals?.(ctx,game,this.low);
       for (const e of air) S.drawEnemy(ctx, e, 1, scale(e));
       for (const e of game.enemies) {
         if (e.def.boss) continue;
