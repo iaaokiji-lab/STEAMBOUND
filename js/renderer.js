@@ -17,6 +17,7 @@
       this.far = document.createElement('canvas');
       this.near = document.createElement('canvas');
       this.low = false;
+      this.halos = new Map();
       this.maxDpr = 2; // teto de resolução interna; a adaptação automática pode reduzi-lo em aparelhos lentos
       this.valley = document.getElementById('valley');
       this.yard = document.getElementById('yard-art');
@@ -257,14 +258,9 @@
       }
       if (this.useYard) {
         if (!this.low) {
-          const glow = ctx.createRadialGradient(897,95,1,897,95,42);
-          glow.addColorStop(0,game.integrity <= 5 ? '#ff5019' : '#56ffff');
-          glow.addColorStop(1,'transparent');
           ctx.save();
-          ctx.globalAlpha = .32 + .17*Math.sin(time*3);
           ctx.globalCompositeOperation = 'lighter';
-          ctx.fillStyle = glow;
-          ctx.fillRect(855,53,84,84);
+          this.halo(897,95,42,game.integrity <= 5 ? '#ff5019' : '#56ffff',.32+.17*Math.sin(time*3));
           ctx.restore();
         }
         return { sx, sy };
@@ -296,6 +292,7 @@
     drawGame(game, ui) {
       const ctx = this.ctx, time = game.time;
       this.background(time, game, game.shake);
+      if (!this.low) this.atmosphere(game);
       this.drawSlots(game, ui, time);
       const towers = game.towers.slice().sort((a, b) => a.y - b.y);
       for (const t of towers) S.drawTower(ctx, t, time);
@@ -366,6 +363,53 @@
       ctx.strokeStyle = 'rgba(255,224,140,0.85)'; ctx.lineWidth = 1.8; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(t.x, t.y + 2, 34, 11, 0, 0, TAU); ctx.stroke();
     }
+    // Cache one small feathered brush per palette colour, shared by all frames.
+    halo(x,y,r,color,opacity) {
+      let brush=this.halos.get(color);
+      if (!brush) {
+        brush=document.createElement('canvas');
+        brush.width=brush.height=96;
+        const c=brush.getContext('2d'), gradient=c.createRadialGradient(48,48,0,48,48,48);
+        gradient.addColorStop(0,color);
+        gradient.addColorStop(.42,color+'77');
+        gradient.addColorStop(1,color+'00');
+        c.fillStyle=gradient; c.fillRect(0,0,96,96);
+        this.halos.set(color,brush);
+      }
+      this.ctx.globalAlpha=opacity;
+      this.ctx.drawImage(brush,x-r,y-r,r*2,r*2);
+    }
+    atmosphere(game) {
+      const c=this.ctx, t=game.time;
+      c.save();
+      c.globalCompositeOperation='lighter';
+      const breeze=game.map===SB.WORLD_ONE[2];
+      const mine=game.map===SB.WORLD_ONE[3];
+      if (this.useHall) {
+        const gate=game.map.routes[game.gate].pts[0];
+        this.halo(gate[0]+1,gate[1]-45,23,'#63ffa4',.42+.15*Math.sin(t*4));
+        const dx=game.state==='won' ? Math.min(220,(t-game.departedAt)*75) : 0;
+        this.halo(game.map.base.x+dx-26,game.map.base.y-22,36,'#ffae46',.38+.05*Math.sin(9*t));
+      }
+      // Dust drifting in the station, wind on the bridge, cinders in the mine.
+      if (this.useYard || this.useHall) {
+        for (let i=0;i<24;i++) {
+          const u=(i*.618+t*(.065+.009*(i%6)))%1;
+          const x=breeze ? 1000-1100*u : (i*337)%950+18*Math.sin(t*.8+i);
+          const y=breeze ? 85+(i*173)%320+12*Math.sin(u*12+i) : 429-340*u;
+          const alpha=.65*Math.sin(u*Math.PI);
+          const color=mine||this.useYard ? '#ffa53a' : '#ffdf98';
+          this.halo(x,y,4+i%4,color,alpha*.45);
+          c.globalAlpha=alpha; c.fillStyle=color;
+          c.fillRect(x,y,breeze ? 4 : 1.8,1.6);
+        }
+      }
+      for (const l of game.fx.lights) {
+        const a=l.life/l.max;
+        this.halo(l.x,l.y,l.radius*(1.25-.25*a),l.color,.68*a*a);
+      }
+      c.restore();
+    }
     drawProjectiles(game) {
       const ctx = this.ctx;
       for (const b of game.projectiles.pool) {
@@ -396,11 +440,39 @@
         if (!q.on) continue;
         const a = q.life / q.max;
         switch (q.kind) {
-          case 'smoke': ctx.globalAlpha = a * 0.42; S.circ(ctx, q.x, q.y, q.size, q.color); break;
-          case 'steam': ctx.globalAlpha = a * 0.55; S.circ(ctx, q.x, q.y, q.size, q.color); break;
-          case 'fire': ctx.globalAlpha = Math.min(1, a * 1.6); S.circ(ctx, q.x, q.y, q.size, q.color); break;
-          case 'flash': ctx.globalAlpha = a * 0.85; S.circ(ctx, q.x, q.y, q.size, q.color); break;
-          case 'spark': ctx.globalAlpha = Math.min(1, a * 2); ctx.fillStyle = q.color; ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size); break;
+          case 'smoke':
+          case 'steam': {
+            const steam = q.kind === 'steam';
+            if (this.low) {
+              ctx.globalAlpha=a*.32;
+              S.circ(ctx,q.x,q.y,q.size,q.color);
+            } else {
+              const radius=q.size*1.55;
+              this.halo(q.x,q.y,radius,steam ? '#e1f6ff' : '#56545b',a*.64);
+              this.halo(q.x+Math.cos(q.rot)*q.size*.65,q.y-q.size*.35,radius*.73,
+                steam ? '#f5fbff' : '#948478',a*.44);
+            }
+            break;
+          }
+          case 'fire':
+          case 'flash':
+            if (this.low) {
+              ctx.globalAlpha=a*.8; S.circ(ctx,q.x,q.y,q.size,q.color);
+            } else {
+              this.halo(q.x,q.y,q.size*1.7,q.color,a);
+              this.halo(q.x,q.y,q.size*.88,'#fff3ae',a*a);
+            }
+            break;
+          case 'spark':
+            ctx.globalAlpha=Math.min(1,a*2); ctx.strokeStyle=q.color;
+            ctx.lineWidth=q.size*.72;
+            ctx.beginPath(); ctx.moveTo(q.x,q.y);
+            ctx.lineTo(q.x-q.vx*.041,q.y-q.vy*.041); ctx.stroke();
+            break;
+          case 'cog':
+            ctx.globalAlpha=Math.min(1,a*3);
+            S.gear(ctx,q.x,q.y,q.size,7,q.rot,q.color,'#35291c');
+            break;
           case 'debris':
             ctx.globalAlpha = Math.min(1, a * 2); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
             ctx.fillStyle = q.color; ctx.fillRect(-q.size / 2, -q.size / 3, q.size, q.size * 0.66); ctx.restore(); break;
@@ -412,7 +484,10 @@
       ctx.globalAlpha = 1;
       for (const a of fx.arcs) {
         const f = a.life / a.max;
-        for (const [w, col] of [[7, 'rgba(95,208,255,' + 0.22 * f + ')'], [3.2, 'rgba(140,225,255,' + 0.75 * f + ')'], [1.3, 'rgba(255,255,255,' + f + ')']]) {
+        const layers = a.beacon
+          ? [[8,'rgba(255,170,32,'+.26*f+')'],[2,'rgba(255,237,156,'+f+')']]
+          : [[7, 'rgba(95,208,255,' + 0.22 * f + ')'], [3.2, 'rgba(140,225,255,' + 0.75 * f + ')'], [1.3, 'rgba(255,255,255,' + f + ')']];
+        for (const [w,col] of layers) {
           ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.beginPath();
           a.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
           ctx.stroke();

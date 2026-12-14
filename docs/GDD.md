@@ -1136,3 +1136,13 @@ A regressão no Chrome compara a borda renderizada sob o arco com três pontos d
 **Implementado** — A Ponte recebeu pilares, travessas e escoras sob os trilhos e pontos de construção. A galeria subterrânea do Entroncamento recebeu arcos, fundações, duas entradas e a locomotiva. As estruturas são compostas a partir das coordenadas das rotas e ficam em cache. O vapor acompanha a posição da chaminé durante a defesa. A fase 3 conserva sete ondas e alternância automática. A fase 4 conserva oito ondas e duas trocas de portão. Não há migração de progresso.
 
 **Validação em aparelho pendente** — Conferir a leitura das duas galerias quando muitos inimigos se cruzam e os toques no desvio do último setor.
+
+## 32. Versão 0.9.19 — Efeitos de combate e ambiente
+
+**Implementado** — O Farol marca o alvo com um feixe dourado contínuo durante o pulso. A Tesla mantém descargas azuis ramificadas entre alvos. O Condensador ilumina a área do pulso em verde-água. Disparos e explosões projetam luz local, com faíscas direcionais, fogo, fumaça e vapor de bordas suaves. Na destruição, os Devoradores soltam engrenagens que quicam na altura do piso nos trechos horizontais. Os fragmentos de unidades aéreas e das subidas caem livremente.
+
+O pátio e a mina têm fagulhas, a Estação tem poeira e na Ponte as partículas seguem o vento lateral. Há luzes no portão ativo e na cabine da locomotiva. Mantidos os cenários pintados, os combatentes em Canvas 2D, as ondas, os custos, os danos e o formato do save.
+
+**Desempenho e testes** — Até 16 pontos de luz temporários. Os fragmentos usam o limite existente de 360 partículas. No modo reduzido ficam os avisos de ataque, anéis e trajetórias, com menos partículas e sem luzes extras, engrenagens soltas e poeira ambiente. O teste de regressão cobre os quatro pisos, a queda, os limites e a limpeza entre partidas.
+
+**Validação em aparelho pendente** — Conferir fluidez e legibilidade na última onda, especialmente durante os efeitos simultâneos do Triturador.
