@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · planejamento de 14/12/2026** — [Etapa 5 consolidada](#188--etapa-5-consolidada--design-das-fases) · 5/20 (25% da entrevista). Entrevista pausada antes de Combate e ondas. A seção 35 registra a primeira implementação da Etapa 5 na v0.9.22.
+**Grande Atualização · planejamento de 14/12/2026** — [Etapa 6 consolidada](#189--etapa-6-consolidada--combate-e-ondas) · 6/20 (30% da entrevista). Próxima etapa — Torres e especializações. A [etapa 5](#188--etapa-5-consolidada--design-das-fases) tem sua primeira implementação na seção 35, v0.9.22. A etapa 6 registra decisões e simulações de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -905,14 +905,14 @@ Questões ainda sem resposta: manter nomes/regiões; dimensão da nação; trans
 
 Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa de perguntas, salvar no GDD tudo que foi criado e melhorado antes de avançar para a próxima etapa.** Em cada rodada: (1) registrar escolhas explícitas e delegações; (2) analisar conflitos e propor refinamentos; (3) distinguir aprovação, proposta, pendência e implementação com evidência; (4) atualizar este capítulo ou anexos vinculados, sem apagar histórico; (5) salvar em `docs/GDD.md` no repositório e verificar a gravação/commit; (6) informar o resultado e só então avançar. Se não houver acesso de escrita, declarar o bloqueio e fornecer o texto de atualização, sem alegar gravação. Não confundir revisão documental com versão do APK.
 
-| Etapa | Estado em 12/12/2026 |
+| Etapa | Estado em 14/12/2026 |
 |---|---|
 | 1. Identidade e filosofia | Respondida e consolidada |
 | 2. Universo, história e lore | Respondida e consolidada |
 | 3. Personagens e protagonista | Respondida e consolidada |
 | 4. Mundos e exploração | Respondida e consolidada (18.7) |
-| 5. Design das fases | Questionário aberto |
-| 6. Combate e ondas | Pendente |
+| 5. Design das fases | Respondida e consolidada (18.8) |
+| 6. Combate e ondas | Respondida e consolidada (18.9) |
 | 7. Torres e especializações | Pendente |
 | 8. Inimigos e ecossistema | Pendente |
 | 9. Chefes e batalhas especiais | Pendente |
@@ -1144,6 +1144,129 @@ Manter os dois despachos, a reserva de 80 de sucata em cada um e a descoberta da
 - Interromper uma tentativa longa no ponto de controle, retomar e comparar objetivos, rotas, cargas, recursos, torres e variante de evento. Em outra tentativa, perder após o mesmo ponto e confirmar reinício integral. Repetir sem duplicar recompensas. Abrir perfis antigos antes e depois da reconquista e com o Ramal do Eco completo.
 - Validar o Mundo 1 antes de finalizar a arte dos demais. Decidir a localização do Triturador, a contagem por região e a política de partidas curtas com evidência de teste. A cronologia de dez ou trinta anos continua pendente. Revisar a fala histórica do ramal junto com a abertura.
 - **Próximas decisões.** Etapa 6 define ritmo, previsão, sobreposição, pausa e combate. Etapas 7–10 detalham torres, inimigos, chefes e mecanismos. Etapas 11–12 e 19 fecham economia, progressão e recompensas. A etapa 5 não altera o APK, os saves ou a numeração de versão.
+
+## 18.9 — Etapa 6 consolidada — Combate e ondas
+
+**14/12/2026 · 6 de 20 etapas concluídas · 30% da entrevista.** O responsável confirmou explicitamente as 27 alternativas recomendadas e as marcações próprias nas questões 21, 23 e 28. A tabela registra as decisões de design. As seções de proposta e simulação abaixo servem para orientar novos testes. A [v0.9.22](https://github.com/iaaokiji-lab/STEAMBOUND/releases/tag/v0.9.22) continua sendo a versão publicada. Esta revisão é documental.
+
+### Decisões aprovadas
+
+| Nº | Escolha | Regra de design |
+|---|---|---|
+| 1 | E | Conforme a missão, alternar contemplação, planejamento, combate intenso e tensão de sobrevivência. |
+| 2 | E | Dar tempo para observar o efeito de uma escolha antes de exigir outra decisão importante. |
+| 3 | E | Desenhar uma curva de tensão e recuperação própria para cada missão. |
+| 4 | E | Definir a quantidade de ondas pelo objetivo e pela duração desejada. |
+| 5 | E | Redesenhar as ondas de Ferrugem Alta para 3–5 minutos. Quantidade final e posição do chefe continuam abertas. |
+| 6 | A | Deixar a preparação inicial sem limite de tempo. |
+| 7 | D | Combinar intervalos automáticos e confirmações manuais conforme a missão. |
+| 8 | D | Permitir antecipação somente em missões compatíveis. |
+| 9 | G | Conceder sucata proporcional ao tempo antecipado. |
+| 10 | E | Definir o limite de ondas simultâneas por missão. Usar duas como referência habitual. |
+| 11 | J | Mostrar quantidade, tipos, rotas, resistências e fraquezas conhecidas, ordem de entrada, ameaças especiais, duração estimada, nível de ameaça e recomendações da tripulação. Preservar o mistério das criaturas inéditas. |
+| 12 | E | Vincular o número de ondas futuras visíveis às tecnologias de reconhecimento do trem. |
+| 13 | F | Combinar barra de ícones, planta técnica, marcadores nas entradas, rádio e linha do tempo. Deixar os detalhes opcionais. |
+| 14 | E | Sinalizar uma criatura inédita com leitura anormal dos instrumentos, silhueta com interrogação e informação parcial pelo rádio. |
+| 15 | E | Planejar as ondas principais e admitir variações controladas em situações específicas. |
+| 16 | E | Construir instantaneamente na preparação e gastar tempo de montagem durante o combate. |
+| 17 | D | Ajustar o tempo e a disponibilidade da torre durante uma melhoria à complexidade do trabalho. |
+| 18 | E | Devolver todo o investimento na preparação inicial. Depois de iniciada a batalha, a venda devolve apenas uma parte. |
+| 19 | M | Oferecer as prioridades compatíveis com cada torre. Primeiro e último da rota, mais próximo e mais distante, maior e menor vida, mais veloz, voador, blindado, chefe, maior ameaça ao objetivo e seleção automática por função. |
+| 20 | E | Permitir marcar um alvo para uma torre ou para todas as torres compatíveis. |
+| 21 | A, B, C, D, E, G, I | Sete tipos de dano — físico, explosivo, elétrico, térmico, criogênico, Éter e perfurante. |
+| 22 | F | Combinar redução percentual, armadura fixa, fraquezas e resistências elementais, imunidades específicas e placas destrutíveis conforme a criatura. |
+| 23 | P | Introduzir progressivamente os 15 efeitos — lentidão, congelamento, queimadura, eletrificação, atordoamento, corrosão, envenenamento, vulnerabilidade, empurrão, imobilização, desorientação, marcação de alvo, interrupção de habilidades, sangramento e contaminação por Éter. |
+| 24 | E | Criar reações entre efeitos e registrar descobertas no Diário. |
+| 25 | F | Dar a cada tecnologia comportamento próprio de projétil, incluindo trajetória, velocidade, precisão, interação com obstáculos e travessia de alvos quando aplicável. |
+| 26 | D | Disponibilizar 0,5×, 1×, 2× e 3×. |
+| 27 | E | Pausa tática completa para consultar o campo, construir, melhorar e organizar ordens para a retomada. |
+| 28 | I | Liberar oito intervenções conforme a tripulação e o equipamento — reparo parcial da base, reforço temporário das torres, descarga de vapor, protocolos da locomotiva, reativação de equipamentos, recursos emergenciais, acionamento ambiental e tecnologias experimentais. O Engenheiro continua no comando. |
+| 29 | G | Em situação crítica, combinar alerta visual, sirenes e luzes, rádio urgente, transição musical, danos visuais progressivos na instalação e opção de última resistência. |
+| 30 | H | Fechar a missão com alívio, orgulho pelas escolhas, satisfação com a defesa, curiosidade, vínculo com quem foi salvo, vontade de repetir e sensação de ter participado de uma operação da Resistência. |
+
+### O que a versão publicada já faz
+
+Referência de código em `ff4b8ff`. A [validação Android](https://github.com/iaaokiji-lab/STEAMBOUND/actions/runs/49210649960) aprovou a v0.9.22, inclusive a retomada após atualizar a v0.8.0. A seção 35 preserva o histórico da preparação daquela versão.
+
+- [Ondas](../js/waves.js) e [partida](../js/game.js) permitem antecipar em Ferrugem Alta depois da última entrada da onda. No prólogo e nos mapas com escolha ou alternância de rota, o campo precisa estar livre. Ainda falta o bônus por antecipação e um limite explícito de duas ondas ativas. A conclusão de cada onda já paga recursos próprios.
+- [Configuração](../js/data.js) e [economia](../js/economy.js) usam 1×, 2× e 3×, venda por 60% da sucata investida com arredondamento para baixo e sem restituição de Éter. Hoje, construção e melhoria são imediatas. A [pausa](../js/main.js) ainda precisa incorporar as novas ordens.
+- [Torres](../js/towers.js) escolhem por avanço na rota ou, no Farol de Inspeção, pela maior vida. [Projéteis](../js/projectiles.js) já distinguem trajetória guiada, travessia de alvos e arco. As resistências em [inimigos](../js/enemies.js) usam três categorias internas de dano direto, `bullet`, `explosive` e `electric`. Há lentidão, queimadura e marca do Farol. A Lanterna já perde a proteção contra tiros ao receber eletricidade. Esses casos servem de referência para as novas reações.
+
+### Proposta de funcionamento das ondas
+
+**Preparação e reconhecimento.** Abrir a planta sem contagem regressiva. Mostrar sempre a próxima ameaça que exige resposta, inclusive o risco aéreo. Como hipótese, o reconhecimento básico revela uma onda e dois aprimoramentos ampliam a previsão para duas e três. Um contato desconhecido pode indicar a via aérea e a janela de chegada sem revelar seu nome. Sortear as variações antes de exibir a previsão e conservar o resultado ao retomar a partida. Se uma escolha do jogador alterar o caminho, atualizar a planta antes da confirmação.
+
+**Troca de objetivo.** Na Estação, deixar o jogador conferir o portão antes de confirmar a próxima onda. Na Ponte, anunciar a galeria seguinte. Bloquear a antecipação quando faltar resolver uma troca de objetivo, uma estreia que exija leitura ou uma mudança de rota. Exigir confirmação manual nesses casos. No restante, um intervalo automático pode manter a pressão. Contar como ativa toda onda com entradas pendentes ou criaturas vivas, mesmo se uma onda posterior terminar primeiro.
+
+**Exemplo de antecipação para teste.** Numa sequência compatível, abrir uma janela de dez segundos de simulação depois da última entrada. Se o jogador chamar a onda quando ainda faltarem seis segundos, receberá seis de sucata, a uma unidade por segundo inteiro restante. Limitar o crédito a dez e concedê-lo uma única vez, ao aceitar a chamada. Desabilitar o bônus durante a preparação inicial, em intervalos sem relógio e quando o limite de ondas impedir a chamada. Congelar o relógio na pausa. Verificar se o jogador consegue vencer sem antecipar e se duas chamadas rápidas não duplicam a recompensa. A taxa e a janela dependem dos testes da economia.
+
+**Pausa e construção.** Separar a pausa de sistema da pausa tática. Voltar do segundo plano deve manter a simulação parada até o jogador retomar. Ao planejar, reservar plataforma, sucata e Éter, mostrar o saldo livre e permitir desfazer. Ao retomar, validar as ordens na sequência escolhida e liberar reservas inválidas. Uma obra iniciada em combate continua sujeita ao tempo de montagem. A pausa não adianta construção, disparos, recargas ou efeitos. Tratar melhoria simples como imediata e especialização como uma intervenção com duração visível, a calibrar na etapa 7.
+
+**Venda.** Guardar quanto foi realmente pago em cada recurso para devolver o valor correto antes da primeira onda. Cancelar uma ordem pendente apenas libera a reserva. Depois da primeira onda, testar os 60% atuais de sucata como referência e decidir a fração de Éter na etapa 11. Pausar, reabrir a planta ou carregar o ponto de controle não restaura a condição de reembolso integral.
+
+**Prioridade de alvo.** Testar a seguinte precedência entre alvos válidos — ordem individual, marca coletiva, prioridade escolhida e padrão da torre. Uma ordem não supera alcance, bloqueio ou incompatibilidade com a via aérea. Se o alvo sair do alcance, a torre continua defendendo. Diferenciar a ordem do jogador da marca de vulnerabilidade do Farol para evitar dano extra gratuito. No celular, destacar o alvo e as torres que podem responder antes da ordem coletiva.
+
+### Proposta de reações e limites
+
+**Dano, efeito e trajetória.** Cada impacto declara um tipo de dano e pode aplicar um efeito. Corrosão e envenenamento são estados aprovados. O conjunto de sete tipos permanece fechado nesta etapa. Por exemplo, corrosão pode desgastar uma placa e envenenamento pode causar dano periódico de um tipo já existente, definido na ficha da fonte. A natureza perfurante do dano, a redução de armadura e a capacidade de atravessar vários alvos são propriedades distintas. Durante a migração, mapear o cinético atual para físico e comparar a queimadura atual com uma variante térmica antes de trocar os cálculos.
+
+**Ordem experimental.** Validar a colisão, conferir imunidade ao tipo e ao efeito separadamente, aplicar proteção da placa e redução fixa, calcular resistência ou fraqueza percentual e aplicar vulnerabilidade uma vez. Mostrar no Diário por que um golpe foi bloqueado. Testar especialmente ataques rápidos de dano baixo contra redução fixa e impedir que uma criatura obrigatória exija tecnologia ainda bloqueada.
+
+| Encontro proposto | O que o jogador observa | Limite a testar |
+|---|---|---|
+| Água de uma área alagada + eletricidade | A descarga salta para outro alvo na mesma área. | Um salto adicional, sem gerar nova cadeia. Chuva decorativa sozinha não altera a luta. |
+| Congelamento + impacto físico ou explosivo | A camada de gelo se rompe e amplifica o impacto. | Consumir o gelo uma vez, encerrando a imobilização. |
+| Corrosão + perfurante | A placa exposta se rompe mais cedo. | Restringir o bônus à placa e evitar descontar a mesma proteção duas vezes. |
+| Eletrificação + contaminação por Éter | Uma descarga interrompe uma habilidade em preparação. | Respeitar imunidades anunciadas e expirar a oportunidade após a descarga. |
+| Queimadura + congelamento | O choque térmico cria vapor e encerra os dois estados. | Comparar o ganho imediato com a perda do controle e do dano prolongado. |
+
+Introduzir primeiro os efeitos já visíveis e ensinar uma combinação por vez. Registrar a primeira ocorrência comprovada no Diário com a condição, o resultado e uma exceção. Evitar ciclos infinitos de empurrão, congelamento, imobilização e atordoamento. Testar resistência temporária a controles repetidos, com sinal legível antes de uma habilidade de chefe. Diferenciar a interrupção de uma habilidade da paralisação completa de uma criatura.
+
+### Proposta de emergência e encerramento
+
+Ao atingir, por exemplo, 25% de integridade, destacar o indicador da base, reduzir temporariamente a música para a fala do rádio e mostrar uma única ação contextual, com as demais opções em painel. Usar uma entrada por faixa crítica para evitar sirenes repetidas após pequenos reparos. Com movimento reduzido ou áudio desligado, preservar texto, forma e contraste. Reservar o dano visual progressivo para a instalação ameaçada, mantendo temporárias as marcas no piso definidas na etapa 5.
+
+A tripulação recrutada e os equipamentos determinam quais comandos aparecem. Testar última resistência como ativação manual de uso único por tentativa, consumindo uma intervenção disponível. Um reparo recupera integridade da base, sem restaurar retroativamente o bônus de um posto perdido. A última resistência precisa ser acionada antes de uma derrota e deve respeitar a condição de interceptar o chefe. Ao terminar, ligar o resultado a um fato da partida, como o depósito salvo, o registro recuperado ou a onda em que o posto caiu.
+
+### Ferrugem Alta — ensaio de cinco ondas
+
+**Hipótese testada somente em memória.** Concentrar a aprendizagem em três decisões — cobrir o depósito, responder às Vespas e sustentar a defesa mista da subestação. A proposta encerra a proteção do depósito após a terceira onda e reserva o confronto com o Triturador para o Entroncamento. A v0.9.22 mantém dez ondas, depósito até a quarta, Triturador em Ferrugem Alta e exemplar avariado no Entroncamento. A posição definitiva e o perfil do chefe continuam para a etapa 9.
+
+| Onda | Composição do ensaio | Decisão que a missão pode ensinar |
+|---|---|---|
+| 1 | 10 Rastejantes | Conferir a cobertura da primeira curva e a área encoberta pela caldeira. |
+| 2 | 14 Rastejantes | Escolher entre uma nova plataforma e a primeira melhoria. |
+| 3 | 10 Rastejantes e 2 Blindados | Sustentar o depósito contra os primeiros Blindados. |
+| 4 | 8 Rastejantes e 5 Vespas | Confirmar a mudança de objetivo e cobrir a via aérea. |
+| 5 | 20 Rastejantes, 6 Blindados e 9 Vespas | Dividir a cobertura terrestre e aérea no último avanço. |
+
+**Método reproduzível.** Usar [o simulador](../tests/balance-bot.js) e [o núcleo sem interface](../tests/loadcore.js) de `ff4b8ff`. Antes de iniciar cada partida de teste, atribuir a `SB.MAP.waves` cópias das ondas originais 1, 2, 3, 4 e 8, nessa ordem. Alterar apenas as quantidades de cada espécie conforme a tabela e definir `SB.MAP.assignment.split = 3`. Manter horários de entrada, intervalos dos grupos, Éter, custos e atributos originais. Executar os seis planos sem antecipação a passos de 1/60 s, primeiro sem Oficina e depois com níveis 5 de sucata, 4 de integridade e 5 de dano. Cada célula mostra duração em segundos simulados a 1× e integridade final. Zero indica derrota.
+
+| Plano do simulador | Oficial sem Oficina | Ensaio sem Oficina | Ensaio com Oficina máxima |
+|---|---:|---:|---:|
+| Equilibrado · `balanced` | 589 s / 10 | 257 s / 16 | 200 s / 24 |
+| Metralhadoras · `gatlingOnly` | 554 s / 10 | 213 s / 20 | 189 s / 24 |
+| Canhões e Bobina · `cannonTesla` | 304 s / 0 | 292 s / 3 | 219 s / 13 |
+| Bobinas · `teslaHeavy` | 189 s / 0 | 115 s / 0 | 294 s / 20 |
+| Sem melhorias · `noUpgrades` | 440 s / 0 | 268 s / 4 | 255 s / 10 |
+| Duas torres · `twoTowers` | 563 s / 4 | 264 s / 16 | 210 s / 24 |
+
+**Leitura.** Sem Oficina, cinco planos venceram em 213–292 s. Quatro deles salvaram o depósito. Canhões e Bobina venceram mesmo perdendo o bônus. Com a Oficina máxima, os seis planos venceram em 189–294 s. O plano de Metralhadoras terminou sem danos e o plano sem melhorias venceu por pouco. Antes de escolher a versão final, comparar o custo de entrada das Bobinas e as decisões exigidas por uma composição só de Metralhadoras. Uma execução por plano não mede a taxa de vitória de jogadores.
+
+**Economia.** Com todos os abates e conclusões, a missão original distribui 1.565 de sucata por abates e 265 por ondas, além de 10 de Éter. A variante de 84 inimigos distribui 420 + 95 de sucata e 4 de Éter. Os totais excluem estoque inicial e Oficina. Recursos obtidos no encerramento não financiam a própria defesa final. Comparar quais melhorias ficam disponíveis antes da quinta onda, sem contar com antecipação obrigatória. A redução de ondas também afeta engrenagens por derrota. Rever esse incentivo nas etapas 11 e 19.
+
+**Limites.** A simulação usa as regras atuais de construção instantânea, seleção automática e intervalos. Exclui leitura, ações humanas e as futuras reações, intervenções, montagens temporizadas e ordens de pausa. O ensaio mede ritmo e viabilidade inicial. Ainda faltam testes de toque, compreensão da mudança de objetivo e equilíbrio com as novas regras.
+
+### Critérios de validação para uma futura implementação
+
+1. Comparar saldos, baixas e integridade com a mesma sequência de ordens nas quatro velocidades. Pausar durante construção, alternar aplicativo e retomar sem avançar o relógio nem executar comandos duas vezes.
+2. Tentar chamar uma terceira onda quando o limite for duas. Encerrar a segunda antes da primeira e verificar os pagamentos, a defesa do posto e o momento da vitória. Nenhuma onda pendente pode ser ignorada.
+3. Tentar reservar a mesma plataforma ou gastar o mesmo Éter duas vezes. Cancelar, vender e retomar antes e depois da primeira onda. Conferir reembolso, fila e disponibilidade da torre.
+4. Validar marca individual e coletiva com alvos aéreos, inimigos fora do alcance, obstáculos e morte do alvo. Conferir a reação no Diário uma única vez e evitar ciclos de controle permanente.
+5. Manter os identificadores e registros conquistados. Versionar o roteiro da tentativa antes de trocar dez ondas por cinco. Uma partida antiga salva na onda 8 precisa poder concluir o roteiro anterior. Preservar estrelas, descoberta do Triturador, recompensas e acesso ao Ramal do Eco.
+6. Repetir o ensaio com os novos tempos de obra, sem e com a Oficina máxima. Medir se pelo menos duas composições vencem sem antecipação, sem intervenção desbloqueável e sem salvar o posto opcional. Registrar a duração a 1× em aparelho e navegador.
+
+**Próxima etapa — 7. Torres e especializações.** Definir a função, os alvos compatíveis, a tecnologia, os efeitos e as melhorias de cada torre. As etapas 8–12 detalham criaturas, chefes, mecanismos, economia e progressão. A apresentação no Diário, a interface e a calibragem geral seguem para as etapas 13, 17 e 18.
 
 ## 19 — Candidato v0.9.6: mapa regional Linha de Ferrugem
 
