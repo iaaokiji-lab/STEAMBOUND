@@ -431,6 +431,8 @@ def exercise(page, width, height):
         # Exercita os controles após ambos os resultados sem esperar 31 ondas nesta suíte.
         page.evaluate(f"SB.App.game.finish({str(label == 'won').lower()})")
         expect(find("#screen-result")).to_be_visible()
+        find("#result-view").evaluate("e => e.decode()")
+        assert find("#result-view").evaluate("e => e.currentSrc === document.getElementById('junction-art').src")
         assert find("#result-card").evaluate("e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1")
         assert find("#result-view").evaluate("e => e.naturalWidth > 0")
         shot("derrota" if label == "lost" else "vitoria")
