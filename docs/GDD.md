@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · planejamento de 14/12/2026** — [Etapa 6 consolidada](#189--etapa-6-consolidada--combate-e-ondas) · 6/20 (30% da entrevista). Próxima etapa — Torres e especializações. A [etapa 5](#188--etapa-5-consolidada--design-das-fases) tem sua primeira implementação na seção 35, v0.9.22. A etapa 6 registra decisões e simulações de design.
+**Grande Atualização · planejamento de 14/12/2026** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Próxima etapa — Inimigos e ecossistema. A seção 35 registra a implementação inicial da [etapa 5](#188--etapa-5-consolidada--design-das-fases) na v0.9.22. A [etapa 6](#189--etapa-6-consolidada--combate-e-ondas) e a etapa 7 documentam o planejamento posterior.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -913,7 +913,7 @@ Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa
 | 4. Mundos e exploração | Respondida e consolidada (18.7) |
 | 5. Design das fases | Respondida e consolidada (18.8) |
 | 6. Combate e ondas | Respondida e consolidada (18.9) |
-| 7. Torres e especializações | Pendente |
+| 7. Torres e especializações | Respondida e consolidada (18.10) |
 | 8. Inimigos e ecossistema | Pendente |
 | 9. Chefes e batalhas especiais | Pendente |
 | 10. Engenharia e modificação de terreno | Pendente |
@@ -1267,6 +1267,240 @@ A tripulação recrutada e os equipamentos determinam quais comandos aparecem. T
 6. Repetir o ensaio com os novos tempos de obra, sem e com a Oficina máxima. Medir se pelo menos duas composições vencem sem antecipação, sem intervenção desbloqueável e sem salvar o posto opcional. Registrar a duração a 1× em aparelho e navegador.
 
 **Próxima etapa — 7. Torres e especializações.** Definir a função, os alvos compatíveis, a tecnologia, os efeitos e as melhorias de cada torre. As etapas 8–12 detalham criaturas, chefes, mecanismos, economia e progressão. A apresentação no Diário, a interface e a calibragem geral seguem para as etapas 13, 17 e 18.
+
+## 18.10 — Etapa 7 consolidada — Torres e especializações
+
+**14/12/2026 · 7 de 20 etapas concluídas · 35% da entrevista.** Leitura das respostas no formato combinado — as 28 estrelas indicam escolhas e os dois X delegam a seleção das novas famílias. A tabela distingue o que o responsável escolheu da seleção que coube ao design. Os nomes das supremas, os valores de teste, as fichas detalhadas e a ordem de introdução são propostas. Esta revisão altera somente o GDD. A [v0.9.22](https://github.com/iaaokiji-lab/STEAMBOUND/releases/tag/v0.9.22) continua com cinco famílias, quatro níveis e dois caminhos por família.
+
+### Decisões da entrevista
+
+| Nº | Escolha | Diretriz |
+|---|---|---|
+| 1 | D | Planejar 12 torres-base para a campanha completa. |
+| 2 | C | Preservar as cinco famílias atuais e rever mecânica, arte e especializações quando necessário. |
+| 3 | L | Cobrir dano contínuo, área, precisão de longo alcance, controle de multidões, suporte, defesa antiaérea, produção de recursos, manipulação de terreno, autômatos, manutenção e experimentação com Éter. Uma família pode ter mais de uma função. |
+| 4 | E | O jogador monta seu conjunto antes da missão. O cenário pode fornecer tecnologias próprias. |
+| 5 | H | Combinar história, pesquisa, projetos recuperados, especialistas recrutados, missões secundárias, instalações reconquistadas e segredos. |
+| 6 | C | Cinco níveis de construção em partida. |
+| 7 | C | Três caminhos de especialização por família. |
+| 8 | C | Escolher o caminho ao comprar o nível III. |
+| 9 | E | Manter um caminho principal exclusivo com módulos secundários personalizáveis. |
+| 10 | D | Trocar de especialização apenas entre ondas e pagar a reconstrução. |
+| 11 | G | Metralhadora a Vapor — Perfuradora, Turbina de Saturação e Interceptadora (A, B, E). |
+| 12 | G | Canhão de Pressão — Demolidor, Fornalha e Bombarda Sísmica (A, B, C). |
+| 13 | G | Bobina Tesla — Tempestade, Campo Estático e Sobrecarga (A, B, C). |
+| 14 | G | Condensador de Lastro — Válvula de Retenção, Compressor Industrial e Névoa Condensada (A, C, E). |
+| 15 | G | Farol de Inspeção — Observatório, Analisador Anatômico e Central de Comando (C, D, E). |
+| 16 | J | Seleção das novas famílias ofensivas delegada ao design dentro do limite de 12. |
+| 17 | J | Seleção das novas famílias de suporte delegada ao design dentro do mesmo limite. |
+| 18 | E | A especialização define a função dos autômatos aliados. |
+| 19 | E | Produzir recursos por ações de combate em torres de função híbrida. |
+| 20 | D | Combinar descobertas permanentes com recursos que dependem de infraestrutura regional. |
+| 21 | C | Restringir o superaquecimento a tecnologias específicas. |
+| 22 | E | Torres convencionais autossuficientes. As avançadas têm alimentação própria. |
+| 23 | E | Certas criaturas interferem, sabotam ou danificam torres. Permitir reparos. |
+| 24 | E | Determinar a consequência de uma avaria completa pela gravidade e tecnologia afetada. |
+| 25 | K | Limitar espaços e contemplar módulos de dano, alcance, cadência, elementos, refrigeração, energia, detecção, manutenção, experimentos e componentes raros da exploração. |
+| 26 | D | Distribuir habilidades passivas e ativas conforme o caminho. |
+| 27 | E | Combinar disparo manual, automático e condicionado conforme a habilidade. |
+| 28 | K | Admitir proximidade, efeitos elementais, cabos, tubulações, energia, informações de alvo, habilidades combinadas, máquinas locais, clima e tripulação conforme compatibilidade. |
+| 29 | I | Variar cor, tamanho, componentes, silhueta, animação, materiais e efeitos. Mostrar operários nas melhorias e reparos. Preservar leitura em celular. |
+| 30 | E | Cada nível V recebe nome, aparência, animação, habilidade e registro próprio no Diário. |
+
+### Seleção delegada e distribuição proposta
+
+**Cinco ofensivas** da pergunta 16 — Observatório de Precisão (A), Câmara Glacial (C), Projetor de Éter (D), Interceptador Celeste (F) e Dispersor Alquímico (H). **Duas de suporte** da pergunta 17 — Oficina de Campanha (A) e Estação de Autômatos (E).
+
+Na lista preliminar, o Incinerador disputava com a Fornalha a função de manter fogo na rota. O Dispersor ocupa essa vaga e ensina corrosão e envenenamento. O Interceptador Celeste permaneceu por uma razão diferente. Ele cobre uma faixa de voo inteira, enquanto a Interceptadora da Metralhadora acompanha uma ameaça próxima por vez e ainda defende o solo. O Observatório do Farol revela criaturas. O Observatório de Precisão aproveita a informação para atingir alvos distantes. No menu compacto, testar os rótulos **Farol · Revelação** e **Precisão** para evitar confusão.
+
+| Região | Primeira oportunidade proposta | Aprendizado e acesso |
+|---|---|---|
+| Linha de Ferrugem | Prólogo e Ferrugem Alta | Oferecer Metralhadora, Canhão e Bobina como hoje. A planta explica alcance, bloqueios e cobertura aérea. |
+| Linha de Ferrugem | Estação do Último Turno e Ponte dos Contrapesos | Liberar o Condensador na Estação e o Farol na Ponte. Ensinar como uma torre aumenta o tempo ou a eficácia das demais. |
+| Bacia das Caldeiras | Estação de Bombeamento | Recuperar o Dispersor no sistema de tratamento. Observar as placas das Cracas antes e depois da corrosão. |
+| Bacia das Caldeiras | Casas das Palafitas | Receber a Estação de Autômatos com a equipe do cais. Cobrir uma passarela enquanto o objetivo muda. |
+| Bacia das Caldeiras | Pátio das Cisternas | Recuperar o projeto da Câmara Glacial. Testar a combinação com o Canhão antes do Dique. |
+| Serra dos Cabos | Funicular do Sal | Receber o Interceptador Celeste da equipe do terminal. Ensinar a diferença entre uma curva terrestre e o corredor de voo. |
+| Serra dos Cabos | Jardim das Antenas | Pesquisar o Observatório de Precisão a partir da transmissão recuperada. Priorizar quem acelera as Vespas. |
+| Distrito do Coração | Bairro dos Medidores | Reativar a Oficina de Campanha na subestação. Introduzir reparos em rede e recuperação de peças. |
+| Distrito do Coração | Galeria de Alívio | Encontrar o Projetor de Éter na câmara antiga. Experimentar interrupções antes de chegar ao núcleo. |
+
+**Acesso.** As primeiras cinco disponibilidades respeitam a progressão da v0.9.22. Testar o empréstimo de novas torres na missão de estreia e a incorporação permanente após a vitória. Se a estreia ocorrer no meio de uma fase, oferecer o empréstimo em uma pausa de objetivo, sem substituir a escolha do jogador. Usar o Ramal do Eco, especialistas opcionais e segredos para módulos e desenhos alternativos. Manter o acesso às famílias indispensáveis pela campanha principal.
+
+### Como ler as fichas
+
+Cada torre começa no **I** e recebe uma melhoria comum no **II**. Escolher uma das três linhas no **III**, aperfeiçoá-la no **IV** e concluir com a suprema no **V**. São 36 caminhos e 36 supremas, uma por caminho. Os dois níveis comuns e os nove estados especializados somam 11 configurações por família, 132 ao todo, sem contar módulos ou quadros de animação.
+
+Os custos são de construção em sucata. Alcances usam a escala do campo lógico de 960 × 480. Para as cinco famílias atuais, o custo, o alcance e o intervalo do I vêm de [dados do jogo](../js/data.js). Para as outras sete, são pontos de partida para ensaios. Cada **ativa** aceita comando manual ou automático quando a condição indicada é válida. Cada **passiva** responde ao evento descrito. Uma ativa indisponível deve explicar o motivo antes de consumir carga. Toda a evolução abaixo é uma proposta para o novo sistema, inclusive quando reaproveita uma característica existente.
+
+#### 01 · Metralhadora a Vapor
+
+**I** · 55 de sucata, alcance 120, intervalo 0,17 s. Dano físico em solo e ar. Acompanha o primeiro alvo visível. **II** · Volante maior sustenta a cadência. A caldeira do mapa encobre parte da curva. Posicionar perto do Farol ajuda contra um alvo marcado, mas a marca não atravessa cobertura.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Perfuradora · dano perfurante em fila | Alcança mais um inimigo alinhado dentro do setor livre. | **Agulha de Vhaldria** · passiva. Ao romper uma placa, transfere o impacto restante ao próximo da fila uma vez. | A guia comprida recua em dois tempos. |
+| Turbina de Saturação · acelera enquanto mantém o foco | A ventilação retarda o aquecimento. | **Roda de Fogo** · ativa com alvo visível. Acelera até o limite térmico e abre um período de resfriamento. | A roda lateral gira e as aletas se abrem. |
+| Interceptadora · prioriza voadores próximos | Mantém o acompanhamento ao trocar de direção. | **Andorinha de Bronze** · ativa quando um voador entra na zona final. Acompanha esse alvo até sair do alcance. | O conjunto bascula e um visor em meia-lua acompanha a silhueta. |
+
+#### 02 · Canhão de Pressão
+
+**I** · 90 de sucata, alcance 138, intervalo 2 s. Explosivo terrestre em arco. **II** · Câmara reforçada amplia a área. Grupos imóveis são o melhor alvo. Vespas passam ilesas. Combina com o Condensador nas curvas e com a Câmara Glacial em zonas de ruptura.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Demolidor · amplia o impacto | Reduz a perda de eficácia na borda. | **Martelo da Mina** · ativa sobre um grupo terrestre. Um segundo abalo atinge a borda da área inicial. | Dois anéis de pressão se afastam do centro. |
+| Fornalha · aplica queimadura térmica | Mantém uma faixa de brasas temporária no caminho. | **Sol da Fundição** · ativa sobre um trecho ocupado. Reacende as brasas existentes uma vez, sem acumular áreas iguais. | Portinholas de ferro se abrem sobre o brilho âmbar. |
+| Bombarda Sísmica · provoca um breve atordoamento | Empurra alvos leves para trás na própria rota. | **Sino das Profundezas** · ativa durante uma habilidade interrompível. Um pulso cancela a preparação e respeita imunidades. | O contrapeso desce e a poeira desenha um círculo baixo. |
+
+#### 03 · Bobina Tesla
+
+**I** · 100 de sucata, alcance 108, intervalo 1 s. Eletricidade em solo e ar com saltos entre vizinhos. **II** · Isoladores mais altos ampliam a cobertura. Alvos espaçados reduzem o rendimento da cadeia. A Névoa Condensada cria uma oportunidade de condução.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Tempestade · acrescenta saltos | Aumenta a distância entre vizinhos elegíveis. | **Coroa da Serra** · passiva. O primeiro contato úmido permite uma bifurcação sem repetir alvos. | Duas hastes laterais se iluminam em sequência. |
+| Campo Estático · aplica lentidão | Descargas repetidas imobilizam brevemente. | **Gaiola Azul** · ativa com inimigos reunidos. Forma uma zona de retenção com uma aplicação por alvo. | Aros inclinados se alinham e projetam uma grade curta. |
+| Sobrecarga · concentra energia em um alvo | Acumula carga nos intervalos sem alvo. | **Pulso do Dínamo** · ativa com carga cheia. Consome a reserva para atingir um alvo marcado ou prioritário. | O núcleo sobe entre anéis que se apagam após o pulso. |
+
+#### 04 · Condensador de Lastro
+
+**I** · 75 de sucata, alcance 96, intervalo 2 s. Pulsos de pressão com dano explosivo e lentidão terrestre. **II** · Cilindros maiores ampliam a área. Precisa de uma curva próxima e de outra torre para aproveitar a retenção. A névoa pode alimentar a Bobina.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Válvula de Retenção · intensifica a lentidão | Prolonga o efeito na saída do raio. | **Âncora do Cais** · passiva. O primeiro alvo veloz de cada pulso perde a arrancada se for suscetível. | O manômetro desce e três cilindros comprimem juntos. |
+| Compressor Industrial · recua a dianteira do grupo | Um segundo pulso alcança retardatários. | **Maré de Ferro** · ativa próximo ao posto ameaçado. Afasta o grupo terrestre sem repetir a passagem pelo posto. | Pistões alternam e o vapor se desloca contra o fluxo. |
+| Névoa Condensada · umedece uma zona | O vapor permanece entre pulsos. | **Orvalho de Latão** · ativa numa curva ocupada. Mantém a umidade para uma reação elétrica por alvo durante a janela. | Válvulas altas desenham uma faixa pontilhada sobre o piso. |
+
+#### 05 · Farol de Inspeção
+
+**I** · 85 de sucata, alcance 148, intervalo 1,8 s. O feixe elétrico marca o inimigo terrestre ou aéreo com mais vida. **II** · A lente maior amplia o alcance. Sua contribuição depende de aliados em posição de atacar. O ícone de vulnerabilidade é diferente da ordem coletiva de foco.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Observatório · revela presenças ocultas | Compartilha a detecção com aliados ligados. | **Olho da Vigília** · ativa diante de um contato anômalo. Varre o setor e mantém os contatos visíveis por uma janela curta. | A cúpula abre e o feixe percorre o arco. |
+| Analisador Anatômico · expõe uma fraqueza conhecida | Renova a vulnerabilidade ao encontrar uma placa rompida. | **Lente do Cirurgião** · passiva. O primeiro acerto compatível na fraqueza revelada recebe um bônus único. | Duas lentes convergem sobre um losango vazado. |
+| Central de Comando · transmite prioridades | Melhora a troca de alvo em torres vizinhas. | **Mesa do Operador** · ativa após uma marca coletiva. Coordena o próximo ciclo dos aliados ligados que tenham alvos válidos. | Bandeirolas se erguem e pontos de luz percorrem os cabos. |
+
+#### 06 · Dispersor Alquímico
+
+**I** · Testar 80 de sucata, alcance 105, intervalo 1,6 s. Aplica corrosão a um grupo terrestre, com prioridade para placas intactas. **II** · Um segundo reservatório prolonga a aplicação. É lento contra alvos sem proteção e abre caminho para a Perfuradora. Corrosão e envenenamento são estados, mantendo os sete tipos de dano da etapa 6.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Desincrustador · desgasta placas | Transfere o excedente apenas para outra placa do mesmo alvo. | **Chave de Escória** · passiva. A ruptura revela uma fraqueza temporária que o Farol pode renovar. | A carcaça se divide e o indicador de placa se parte. |
+| Esporos de Vidro · envenenamento com dano periódico físico | Prolonga o efeito em criaturas orgânicas já afetadas. | **Jardim Selado** · ativa com vários alvos suscetíveis. Estende o efeito uma vez aos vizinhos, sem propagação em cadeia. | Um domo facetado sobe e libera pontos de luz verdes. |
+| Banho de Óxido · trata uma faixa do piso | Uma passagem molhada retém a faixa por mais tempo. | **Canal Ocre** · ativa numa zona indicada na planta. O primeiro contato de cada criatura reduz a proteção daquela travessia. | O distribuidor gira e delimita o trecho com duas marcas ocres. |
+
+#### 07 · Estação de Autômatos
+
+**I** · Testar 95 de sucata, raio de serviço 125, reposição em 8 s. Envia uma unidade para um ponto válido da rota terrestre. **II** · Reduz o tempo de retorno. A estação é vulnerável a intervalos sem unidade. Combina com o Canhão ao reunir alvos. A unidade usa um ponto de encontro e nunca cria uma nova plataforma ou desvia a rota.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Porteiro · contém brevemente um inimigo leve | Alterna a guarda com uma unidade reserva. | **Guarda da Estação** · ativa quando há ameaça ao posto. Forma uma barreira temporária com limite de ocupantes e duração. | Os dois autômatos travam as patas, ladeando o trilho. |
+| Patrulheiro · percorre o trecho e causa dano físico | Aplica sangramento somente em criaturas suscetíveis. | **Ronda do Último Turno** · ativa quando há fuga. Faz uma passagem de retorno até o limite da área e volta à estação. | Uma luz de serviço troca de lado antes do retorno. |
+| Auxiliar · envia um drone a uma torre próxima | O drone reduz interferência temporária. | **Enxame de Oficina** · ativa se houver pane. Distribui a assistência por torres distintas, sem reconstruir uma ruína. | Pequenas cápsulas deixam o hangar e retornam às baias. |
+
+#### 08 · Câmara Glacial
+
+**I** · Testar 90 de sucata, alcance 115, intervalo 1,4 s. Dano criogênico terrestre. Prioriza a frente da rota. **II** · Aumenta o tempo de acúmulo de frio antes de ele expirar. Alvos rápidos podem sair antes de congelar. Serve ao impacto do Canhão ou à reação térmica da Fornalha.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Geada · acumula frio num alvo | Congela ao atingir o limiar indicado. | **Relógio de Inverno** · passiva. O primeiro congelamento completo interrompe uma preparação vulnerável. | O ponteiro se detém e o aro cria cristais. |
+| Piso Vítreo · cobre uma curva com gelo | A área persiste depois do pulso. | **Passagem de Cristal** · ativa sobre piso habilitado. Estende o trecho lento até a próxima marca da planta sem trocar a rota. | Placas translúcidas surgem na ordem do avanço. |
+| Fratura · prepara alvos para ruptura | Sinaliza a janela antes do degelo. | **Catedral de Gelo** · passiva. Romper o gelo de um alvo transfere frio parcial aos vizinhos, sem produzir nova ruptura automática. | Três lâminas de cristal se abrem de dentro para fora. |
+
+#### 09 · Interceptador Celeste
+
+**I** · Testar 85 de sucata, alcance 155, intervalo 0,8 s. Cobre uma faixa da via aérea com dano físico. **II** · Alarga o corredor de observação. Uma rota exclusivamente terrestre deixa essa torre ociosa. Diferenciar o trecho de voo na planta antes de confirmar a compra. Aproveita a detecção do Farol e dá tempo à Bobina para alcançar o grupo.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Vigia de Altitude · acompanha o voador mais veloz | Conserva a leitura de velocidade entre contatos. | **Pico do Vigia** · passiva. A primeira arrancada na faixa aciona uma resposta adicional com recarga própria. | O catavento aponta para o contato e recolhe as pás. |
+| Rede de Céu · cobre voadores agrupados | Divide o efeito elétrico entre vizinhos em voo. | **Aurora dos Cabos** · ativa contra um grupo aéreo. Cria uma faixa de eletrificação de uso único por alvo. | Um arco luminoso une dois mastros e se desfaz. |
+| Ressonador · desorienta formações em voo | Reduz por instantes a vantagem de velocidade do grupo. | **Silêncio do Cume** · ativa ao detectar um sinal interrompível. Suspende o reforço aéreo local por uma janela. | Discos de cobre vibram e um anel tracejado se fecha. |
+
+#### 10 · Observatório de Precisão
+
+**I** · Testar 110 de sucata, alcance 205, intervalo 3 s. Dano perfurante de longo alcance contra um alvo visível, terrestre ou aéreo. **II** · Ajusta o foco com mais rapidez. Tem dificuldade contra enxames e cobertura sólida. O Farol revela o contato e o Condensador o mantém na área de observação.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Astrônomo · prioriza a maior ameaça ao objetivo | Conserva parte do foco quando um alvo sai. | **Meridiano de Sal** · ativa com foco completo. Concentra a ação no inimigo selecionado dentro do alcance. | O arco graduado encaixa num disco vertical. |
+| Cartógrafo · acompanha duas curvas visíveis | Compartilha o segundo contato com um aliado. | **Atlas de Cobre** · passiva. Se o alvo cair durante o foco, transfere a leitura a um sucessor válido sem cobrar outro ciclo. | A mesa inferior gira para a nova coordenada. |
+| Leitor de Fendas · prefere placas já comprometidas | Mantém a indicação da placa até a ruptura. | **Estrela Partida** · passiva. O primeiro impacto sobre uma falha exposta abre uma janela de vulnerabilidade, sem duplicar a marca do Farol. | O visor triplo forma uma estrela e depois se separa. |
+
+#### 11 · Oficina de Campanha
+
+**I** · Testar 80 de sucata, raio de serviço 125, inspeção a cada 4 s. Prioriza a torre aliada com avaria mais grave. **II** · Passa a detectar interferências em vizinhas. Ocupa uma plataforma sem aplicar dano direto. Em mapas sem sabotagem, a recuperação de peças precisa justificar o espaço. A Oficina permanente do trem continua sendo um sistema separado.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Equipe de Reparo · reduz o tempo de avaria | Assiste uma segunda vizinha após concluir o primeiro serviço. | **Turno Extra** · ativa em pane grave. Restaura uma torre elegível em potência reduzida até concluir o reparo. | O guindaste se estende e os operários recolhem a lona. |
+| Recicladora · recupera sucata de placas rompidas perto da Oficina | O primeiro abate elegível por um aliado conectado também pode gerar sucata. | **Pátio de Retorno** · passiva. Ao usar as duas fontes na mesma onda, concede um lote adicional dentro do limite daquela onda. | Uma esteira leva peças ao depósito e o contador avança. |
+| Casa de Máquinas · fornece resfriamento por tubulação | Transfere carga excedente a um equipamento compatível. | **Fôlego da Linha** · ativa com reserva disponível. Redistribui a carga armazenada pela rede, descontando o total na origem. | Válvulas se abrem na direção da transferência. |
+
+#### 12 · Projetor de Éter
+
+**I** · Testar 115 de sucata, alcance 145, intervalo 2,4 s. Aplica dano de Éter em solo e ar com uma reserva local recarregável. **II** · Aumenta a capacidade do acumulador. Intervalos de recarga expõem a defesa. Combina com a eletrificação da Bobina e com a Casa de Máquinas.
+
+| III · Caminho | IV · Evolução | V · Suprema e habilidade | Sinal visual em ação |
+|---|---|---|---|
+| Contágio · aplica contaminação por Éter | Avisa quando o contato pode reagir com eletricidade. | **Eco do Coração** · passiva. Uma reação válida interrompe a habilidade em preparação e consome as marcas participantes. | O núcleo pulsa em sentido contrário ao arco elétrico. |
+| Estabilizador · reduz interferência em uma ligação | Armazena parte da carga perdida em uma falha. | **Farol do Silêncio** · ativa diante de sabotagem sinalizada. Protege um circuito de uma interferência e esgota a reserva. | Anéis encaixam ao redor do núcleo e um ponto azul percorre o cabo. |
+| Prisma · divide o dano entre alvos marcados | Redireciona a parcela de um alvo perdido a outro elegível. | **Aurora de Vhaldria** · ativa em carga plena. Reúne as parcelas em um alvo ou as reparte pelos marcados, mantendo o orçamento total de dano. | O prisma abre três faces que voltam a se unir. |
+
+### Regras de integração propostas
+
+**Escolha e montagem.** Testar seis espaços de projeto antes da missão, exibindo apenas os disponíveis quando houver menos de seis. Uma missão com quatro plataformas continua permitindo apenas quatro construções simultâneas. Separar o empréstimo regional dos espaços de projeto. Permitir repetir uma família e simular a cobertura antes de confirmar. Avisar quando o conjunto carecer de resposta para uma via aérea conhecida. Oferecer uma troca acessível na preparação inicial, antes da primeira onda.
+
+**Reconstrução.** Mostrar perda, custo e tempo antes da confirmação. Testar a troca no mesmo nível, por 25% da sucata realmente paga na torre, arredondada para cima. A taxa de serviço fica fora da base de revenda. Entre duas ondas sobrepostas, ainda há combate. Liberar a troca só quando não restarem entradas pendentes nem inimigos vivos e ainda existir outra onda. Congelar o início automático durante a confirmação. Preservar recargas e carga proporcional, devolver módulos incompatíveis ao inventário e impedir duplicação por pausa ou recarga da partida. Antes da primeira onda, desfazer uma montagem permanece gratuito conforme a etapa 6.
+
+**Tempo de serviço.** Como ponto de partida para testes, construir em 2 s de simulação durante combate, aplicar II imediatamente e manter a torre na potência anterior enquanto instala III ou IV em 2 s. Na passagem ao V, sinalizar 3 s de inatividade antes de confirmar. Na pausa tática, reservar saldo e executar na retomada. Se uma pane interromper o trabalho, conservar o progresso sem descontar recursos novamente. Em preparação sem inimigos, cumprir a construção instantânea aprovada.
+
+**Módulos.** Testar um encaixe no II e outro no IV, sem duplicar a mesma família de módulo. Permitir troca na preparação ou em intervalo seguro. Um módulo altera um atributo compatível, sem liberar outro caminho. Um componente raro pode ser uma versão alternativa de qualquer categoria, sempre com um custo de oportunidade. Exibir o valor final previamente, inclusive efeitos de Oficina e limites.
+
+| Grupo | Exemplo de escolha | Limite a conferir |
+|---|---|---|
+| Dano, alcance, cadência | Optar entre impacto, cobertura ou frequência. | Evitar que combinações anulem a recarga ou removam obstáculos. |
+| Elemental, experimental | Aplicar um estado compatível ou testar uma reação inédita. | Manter os sete danos aprovados. Um evento de reação não pode disparar a si mesmo. |
+| Refrigeração, eficiência energética | Adiar o limite térmico ou gastar menos carga local. | Conservar uma janela de repouso nas tecnologias que dependem dela. |
+| Detecção, manutenção | Aumentar o tempo de leitura ou abreviar reparos. | Conservar a utilidade do Farol e da Oficina. |
+| Componente raro | Obter no Ramal do Eco um módulo de leitura com mais alcance e menor frequência. | O segredo amplia escolhas. Toda missão principal precisa admitir uma vitória sem ele. |
+
+**Energia e temperatura.** Usar calor jogável inicialmente na Turbina e na Fornalha, com três sinais no indicador — estável, perto do limite e resfriando. Exibir o tempo de retorno. Manter o calor decorativo das outras variantes separado da simulação. Bobina em Sobrecarga e Projetor têm reserva própria. A energia local se recompõe pelo tempo de simulação e não consome o Éter de compra a cada ataque. Cabos transportam carga e dados entre destinos compatíveis. Tubulações compartilham refrigeração. Testar uma origem por benefício e destino, sem ciclos de amplificação. Uma central pode receber assistência, mas não retransmitir o mesmo bônus para a origem.
+
+**Dano e recuperação.** Interferência curta expira sozinha. Sabotagem persiste até a conclusão do serviço. Em avaria grave, testar retorno com potência parcial para a torre convencional e reconstrução do núcleo na avançada, preservando caminho e módulos. Toda torre atingível deve ter reparo básico acessível pelo próprio painel, inclusive a Oficina. Se faltar sucata, testar reparo lento gratuito para evitar uma partida sem saída. Perder um autômato não equivale a perder sua estação. Operários retornam ao fim do serviço e não alteram a rota.
+
+**Economia e terreno.** Para a Recicladora, começar com 2 de sucata por placa, 2 pelo primeiro abate conectado e 2 pelo lote da suprema, com teto conjunto de 10 por onda em toda a equipe. Cada placa original paga uma única vez. Não recompensar regeneração, desmontagem, aliados ou repetição de eventos carregados do salvamento. Áreas de gelo, brasas e umidade expiram. A Bacia pode prolongar a umidade em canais ativos e a Serra compartilhar leitura por antenas recuperadas. A chuva meramente visual não muda a simulação. Preservar plataformas e entradas fixas e reservar desvios aos mecanismos da etapa 10.
+
+**Exemplo de decisão.** Na Ponte, o jogador usa Névoa Condensada e Tempestade na curva ocupada. Quando a galeria muda, a mesma dupla pode perder cobertura. A planta deve mostrar o novo trecho antes da decisão. O jogador pode guardar sucata, reconstruir uma especialização no intervalo ou usar outra plataforma. Uma equipe treinada em manutenção pode encurtar um reparo. A intervenção emergencial e a Oficina compartilham o estado da avaria para que o mesmo serviço não seja cobrado duas vezes.
+
+### Verificação econômica e visual
+
+**Limite calculado a partir do ensaio da etapa 6.** Sem Oficina, sem antecipação e com todos os abates, os 150 iniciais de sucata chegam a 203, 275, 356 e 440 após as quatro primeiras ondas da variante curta de Ferrugem Alta. O Éter acumulado, incluindo o inicial, chega a 4, 5, 5 e 6. São tetos antes de descontar construções. Os totais atuais do I ao IV, calculados de [js/data.js](../js/data.js), são 495 para Metralhadora, 625 para Canhão, 670 para Bobina, 515 para Condensador e 655 para Farol, sempre com 5 de Éter. Mesmo a mais barata supera o saldo anterior à quinta onda em 55 de sucata.
+
+**Consequência para o desenho.** Ensinar a escolha no III em Ferrugem Alta. Por exemplo, Metralhadora até III custa 235 de sucata e 2 de Éter, deixando até 205 de sucata para a cobertura complementar antes da última onda. O Canhão I e a Bobina I juntos custam 190. Tratar esse plano como conta de viabilidade, ainda sem prova de vitória. Reservar a estreia de V para uma missão mais longa, com empréstimo de demonstração se necessário. Ajustar custos e tempo de acesso nas etapas 11 e 12 com ensaios de múltiplas estratégias. A etapa 7 não fixa uma taxa de vitória.
+
+**Arte e Diário.** Manter a perspectiva lateral em Canvas 2D. De I para II, acrescentar uma peça funcional com aumento de volume contido na plataforma. No III, diferenciar o contorno mesmo em escala de cinza. No IV, mostrar a transmissão em movimento. No V, usar o gesto exclusivo da ficha, com recuperação visível. Integrar ferro escuro, cobre e latão sob luz superior, com brilho azul concentrado no Éter. Limitar a altura para manter a leitura da via aérea. Mostrar operários apenas em serviço, com indicador estático em efeitos reduzidos. Reutilizar peças entre os 132 estados quando o contorno permitir.
+
+A prancha em paisagem de cada família compara I e II e abre três colunas de evolução. Ao consultar uma suprema, mostrar seu nome próprio, silhueta, animação de ação, condição de uso, alvos válidos, limite, sinergia descoberta e uma anotação da tripulação. Exemplo para a Maré de Ferro — “O manômetro caiu. O grupo recuou. As luzes do posto não voltaram.” A regra do posto precisa ser legível antes de uma compra. Proteger descobertas de criaturas inéditas sem esconder informações necessárias para jogar.
+
+### Compatibilidade e critérios de aceite
+
+O código de referência é o da v0.9.22 em `ff4b8ff`. O commit de planejamento `387511a` acrescentou a etapa 6. Os marcos antigos das seções de produção descrevem as respectivas versões. Os testes abaixo orientam uma implementação futura.
+
+1. **Perfis e tentativas.** [js/save.js](../js/save.js) limita o nível a IV e descarta uma torre de nível III ou superior quando a especialização é desconhecida. Introduzir a versão do conjunto de regras antes de alterar identificadores. Preservar tentativas antigas com os dez caminhos originais até o resultado. Guardar também o investimento por recurso, a seleção de projetos, os módulos, as avarias, a carga, as recargas e os limites de recuperação de sucata. Não converter um IV antigo em V por engano.
+2. **Histórico dos caminhos.** Para o Diário, associar `pierce`, `turbo`, `wide`, `fire`, `chain`, `static` e `ballast` aos caminhos sucessores correspondentes. Conservar as descobertas de `piston`, `lens` e `shutter` no histórico. Não converter Pistão Duplo, Lente de Arco ou Obturador Rápido silenciosamente em outra função. Verificar o backup antigo de cada nível III e IV e a retomada sem perda de torre, custo ou descoberta.
+3. **Evolução.** Atualizar em conjunto [dados](../js/data.js), [cálculos](../js/upgrades.js), [partida](../js/game.js), [disponibilidade](../js/map.js), [interface](../js/ui.js) e [Diário](../js/diary.js). Hoje o IV já recebe modificadores supremos. Separar os efeitos de IV e V para evitar aplicação dupla. Testar as 36 rotas de compra, as 72 trocas direcionadas por nível especializado e as recusas por saldo, pausa, sobreposição e incompatibilidade.
+4. **Combate.** Verificar aquisição de alvos, imunidades, empurrão sobre um posto já cruzado, unidades aliadas na troca de rota e interrupção de habilidades. Os sete danos e 15 efeitos da etapa 6 devem manter identidade própria. Comparar a mesma sequência de ordens em 0,5×, 1×, 2× e 3×. Repetir com e sem Oficina máxima e sem exigir itens raros.
+5. **Arte e acessibilidade.** Comparar os 132 estados de [desenho](../js/sprites.js) no campo e no Diário. Validar ao menos 533 × 320 e 1280 × 720, com planta, zoom, quatro torres, via aérea e efeitos reduzidos. Conferir se os três caminhos cabem na tela, se o alvo coletivo se distingue da vulnerabilidade e se a animação de serviço termina ao cancelar uma ordem.
+6. **Primeiro recorte sugerido.** Validar uma torre existente, a Metralhadora, e uma nova, o Dispersor, junto à leitura de saves. Medir se o jogador consegue distinguir focar uma criatura de expor uma placa antes de expandir o sistema às dez famílias restantes.
+
+**Próxima etapa — 8. Inimigos e ecossistema.** Definir quais criaturas têm placas, voo, camuflagem, controle de grupo ou sabotagem, como avisam suas ações e quais respostas estão disponíveis quando aparecem. Chefes e máquinas regionais permanecem nas etapas 9 e 10.
 
 ## 19 — Candidato v0.9.6: mapa regional Linha de Ferrugem
 
