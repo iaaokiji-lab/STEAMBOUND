@@ -4,7 +4,7 @@
   'use strict';
   const SB = (window.SB = window.SB || {});
 
-  SB.VERSION = '0.9.20';
+  SB.VERSION = '0.9.21';
   SB.WORLD = { w: 960, h: 480 };
 
   SB.CONFIG = {
@@ -138,11 +138,28 @@
       lore: 'Voa por cima das rotas. O Canhão não a alcança; descargas elétricas a derrubam.'
     },
     boss: {
+      boss: true,
       id: 'boss', name: 'O Triturador', hp: 4200, speed: 24, r: 36, flying: false,
       reward: { scrap: 150, ether: 2 }, baseDamage: 10, slowResist: 0.5,
       res: { bullet: 0.4, explosive: 0.1, electric: 0.25 },
       stompEvery: 7, stompRadius: 125, stompStun: 2.2,
       lore: 'Quadrúpede de metal e engrenagens. Cada pisada desliga as torres próximas.'
+    },
+    courier: {
+      id:'courier',name:'O Estafeta',hp:160,speed:57,r:14,flying:false,
+      reward:{scrap:7,ether:0},baseDamage:2,res:{bullet:0,explosive:-0.15,electric:0},
+      lore:'Ao perder metade da vida, acelera 70%. A lentidão interrompe a arrancada.'
+    },
+    lantern: {
+      id:'lantern',name:'A Lanterna',hp:125,speed:74,r:13,flying:true,
+      reward:{scrap:8,ether:0},baseDamage:2,res:{bullet:0.5,explosive:0,electric:-0.25},
+      lore:'A luz reduz o dano cinético pela metade até a primeira descarga elétrica.'
+    },
+    signalman: {
+      id:'signalman',name:'O Sinaleiro',boss:true,hp:3600,speed:22,r:34,flying:false,
+      reward:{scrap:130,ether:2},baseDamage:30,slowResist:0.5,res:{bullet:0.3,explosive:0,electric:0.15},
+      signalEvery:6,signalRadius:140,
+      lore:'O sino acelera aliados próximos em 50% por 2,5 s. Se alcançar a base, encerra a defesa.'
     }
   };
 

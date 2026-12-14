@@ -147,14 +147,14 @@
     },
     orders(map) {
       const i = SB.WORLD_ONE.indexOf(map), lv = SB.Save.level(map.id);
-      const [objective,rule,repaired] = posts[i];
+      const [objective,rule,repaired] = map.orders || posts[i];
       const reward = stars => SB.Economy.gearsForResult({won:true,stars},lv.done);
       const known = [...new Set(map.waves.flatMap(w => w.groups.map(g => g.t)))]
         .filter(id => SB.Save.data.seen.enemies[id]).map(id => SB.ENEMIES[id].name);
       $('orders').open = false;
       $('orders').querySelector('summary').textContent = 'Plano de defesa · ' + map.waves.length + ' ondas';
       // Tempos aproximados das vitórias simuladas a 1×, sem pausas de construção.
-      const duration = ['9–10','4–6','5–6','6–7'][i];
+      const duration = map.duration || ['9–10','4–6','5–6','6–7'][i];
       const lines = [objective, rule, 'Combate estimado em 1× · ' + duration + ' min', 'Ameaças vistas · ' + (known.join(', ') || 'Sem registros'),
         'Vitória · ' + reward(1) + ' a ' + reward(3) + ' engrenagens'];
       if (lv.done) lines.push(repaired + ' · Rejogar preserva a conquista.');

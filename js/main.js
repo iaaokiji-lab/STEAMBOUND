@@ -145,15 +145,16 @@
         case 'build': A.play('build'); break;
         case 'upgrade': A.play('upgrade'); break;
         case 'sell': A.play('sell'); UI.toast('Torre vendida: +' + d.value + ' sucata'); break;
-        case 'wave': A.play('wave'); UI.toast('Onda ' + (d + 1) + ' iniciada'); break;
+        case 'wave': A.play('wave'); UI.toast(this.game.map.echo && d === this.game.map.waves.length-1 ? (this.game.map.echo === 1 ? 'O último malote está à vista!' : 'O sino tocou. Proteja a linha!') : 'Onda ' + (d + 1) + ' iniciada'); break;
         case 'waveclear':
           A.play('clear');
           UI.toast('Onda ' + (d.index + 1) + ' concluída: +' + d.scrap + ' sucata' + (d.ether ? ', +' + d.ether + ' Éter' : ''), 'good'); break;
         case 'basehit': A.play('basehit'); UI.toast('A base foi atingida!', 'warn'); break;
+        case 'bell': A.play('bell'); break;
         case 'stomp': A.play('stomp'); break;
         case 'spawn':
           SB.Save.markEnemySeen(d.type);
-          if (d.type === 'boss') { UI.announceBoss(d); A.play('stomp'); }
+          if (d.def.boss) { UI.announceBoss(d); A.play(d.signalT ? 'bell' : 'stomp'); }
           break;
         case 'autosave': if (this.state === 'playing') SB.Save.setRun(d); break;
         case 'end': {

@@ -141,8 +141,56 @@
   junction.waves[4].groups.push({t:'riveter',n:2,gap:3,at:5});
   junction.waves[6].groups.push({t:'sprinter',n:4,gap:1.4,at:4});
   junction.waves[7].groups.push({t:'riveter',n:2,gap:4,at:5});
-  SB.towersFor = map => SB.TOWER_ORDER.filter(id => (SB.TOWERS[id].sector || 1) <= SB.WORLD_ONE.indexOf(map) + 1);
-  SB.mapFor = id => SB.WORLD_ONE.find(map => map.id === id) || SB.MAP;
+  // Desvios opcionais. A reconquista continua vinculada aos quatro postos.
+  function convoy(c, a, w, ...extras) {
+    const round = wave(c, a, w);
+    for (const [t,n,gap,at] of extras) round.groups.push({t,n,gap,at});
+    return round;
+  }
+  const patio = railSector({
+    id:'patio-lua', echo:1, reserve:80, art:'echo', name:'Pátio da Lua', subtitle:'Ramal do Eco · Despacho 01',
+    air:new Path([[-40,213],[234,173],[472,129],[710,166],[855,145]]),
+    scenery:genScenery(5321), automatic:true, objective:'Correio', duration:'4–5',
+    orders:['Recupere o malote do turno da noite.', 'Os portões alternam a cada onda. Use eletricidade contra as Lanternas.', 'Malote recuperado'],
+    brief:'O apito do último trem ainda ecoa quando uma roda vermelha cruza a estação. “É a mala do correio da mina. Eu mesmo lacrei aquilo há dez anos.” O operador aponta para o viaduto. Intercepte os Estafetas antes que acelerem. As Lanternas voam direto à base.',
+    victory:'O lacre cede. Dentro do malote, há uma ordem de retirada para cada noite dos últimos dez anos. Todas têm o mesmo horário e o mesmo furo de agulha. O operador reconhece a marca do relógio da Torre do Sinal.',
+    waves:[
+      convoy(10,0,0,['courier',1,2,7]),
+      convoy(9,0,0,['courier',2,2,7]),
+      convoy(9,0,0,['lantern',3,2,6]),
+      convoy(8,3,3,['courier',5,1,6]),
+      convoy(4,3,4,['lantern',5,1.5,3],['riveter',2,3,6]),
+      convoy(10,5,6,['courier',8,1.1,4],['lantern',6,1.5,9])
+    ]
+  }, [[0,324],[540,324],[540,215],[340,215],[340,145],[855,145]],
+     [[0,402],[690,402],[690,275],[185,275],[185,145],[855,145]],
+     [[421,254],[612,212],[757,192]]);
+  const signal = railSector({
+    id:'torre-sinal', echo:2, reserve:80, art:'signal', name:'Torre do Sinal', subtitle:'Ramal do Eco · Despacho 02',
+    air:new Path([[-40,215],[245,172],[438,153],[660,159],[855,145]]),
+    scenery:genScenery(6631), switches:2, objective:'Silenciar', duration:'5–7',
+    orders:['Destrua o Sinaleiro antes que chegue à base.', 'Duas trocas de portão. O sino acelera a escolta próxima a cada seis segundos.', 'Transmissão interrompida'],
+    brief:'Na torre, o relógio está parado. Só o sino continua batendo. A cada toque, outra ordem cai na bandeja e a escolta acelera. Guarde uma das duas trocas de portão para o caminho mais longo. Se o Sinaleiro alcançar a base, a defesa cai.',
+    victory:'O sino se parte e a impressora para. O operador arranca a última folha. Do outro lado da linha, um telégrafo responde pela primeira vez em dez anos. “Bacia das Caldeiras chamando. Quantos voltaram?”',
+    waves:[
+      convoy(10,0,0,['courier',1,2,6]),
+      convoy(9,1,0,['lantern',1,2,8]),
+      convoy(6,3,0,['courier',6,1,4],['riveter',2,4,6]),
+      convoy(10,2,6,['lantern',5,1.8,3]),
+      convoy(5,5,0,['sprinter',5,1.2,4],['courier',6,1.2,8]),
+      convoy(9,5,7,['riveter',2,3,6],['lantern',6,1.5,5]),
+      convoy(10,6,5,['signalman',1,1,1],['courier',8,2,7],['lantern',6,2,9],['riveter',3,4,4])
+    ]
+  }, [[0,331],[485,331],[485,216],[270,216],[270,145],[855,145]],
+     [[0,405],[740,405],[740,278],[195,278],[195,145],[855,145]],
+     [[378,251],[573,221],[684,193]]);
+  SB.ECHO = [patio, signal];
+  const campaign = [...SB.WORLD_ONE, ...SB.ECHO];
+  SB.availableEcho = () => SB.WORLD_ONE.every(m => SB.Save.level(m.id).done)
+    ? SB.ECHO.slice(0, SB.Save.level(patio.id).done ? 2 : 1) : [];
+  SB.nextSector = map => campaign[campaign.indexOf(map) + 1];
+  SB.towersFor = map => map.echo ? SB.TOWER_ORDER.slice() : SB.TOWER_ORDER.filter(id => (SB.TOWERS[id].sector || 1) <= SB.WORLD_ONE.indexOf(map) + 1);
+  SB.mapFor = id => campaign.find(map => map.id === id) || SB.MAP;
   SB.availableSectors = () => {
     const firstLocked = SB.WORLD_ONE.findIndex(map => !SB.Save.level(map.id).done);
     return SB.WORLD_ONE.slice(0, firstLocked < 0 ? undefined : firstLocked + 1);

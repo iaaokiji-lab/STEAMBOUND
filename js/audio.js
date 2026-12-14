@@ -68,6 +68,7 @@
       sell() { this.tone('square', 880, 880, 0.06, 0.12); this.tone('square', 1320, 1320, 0.12, 0.12, 0.06); },
       wave() { this.tone('sawtooth', 110, 104, 0.9, 0.25); this.tone('sawtooth', 165, 156, 0.9, 0.18); this.hiss(300, 0.5, 0.8, 0.12, 'lowpass'); },
       basehit() { this.tone('sine', 110, 40, 0.5, 0.6); this.tone('square', 440, 440, 0.12, 0.12); this.tone('square', 330, 330, 0.12, 0.12, 0.14); },
+      bell() { this.tone("sine", 523, 522, 1.25, 0.28); this.tone("sine", 1052, 1048, 0.81, 0.17); this.tone("sine", 1420, 1410, 0.36, 0.11); },
       stomp() { this.tone('sine', 70, 28, 0.55, 0.7); this.hiss(200, 0.6, 0.5, 0.5, 'lowpass'); },
       error() { this.tone('square', 150, 120, 0.18, 0.18); },
       click() { this.tone('triangle', 600, 520, 0.05, 0.14); },

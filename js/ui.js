@@ -23,11 +23,16 @@
       $('btn-continue').addEventListener('click', () => { SB.Audio.play('click'); SB.App.continueRun(); });
       $('story-next').addEventListener('click', () => this.storyNext());
       $('story-skip').addEventListener('click', () => this.storyDone());
+      $('atlas-echo').onclick = () => {
+        SB.Audio.play('click');
+        const target = this.atlasEcho ? SB.WORLD_ONE.at(-1) : SB.availableEcho().at(-1);
+        if (target) this.showBrief(target.id);
+      };
       $('atlas-toggle').onclick = () => { SB.Audio.play('click'); this.renderAtlas(SB.App.levelId, !this.atlasWorlds); };
       const syncAtlasMotion = () => document.documentElement.classList.toggle('atlas-motion-paused', document.hidden);
       document.addEventListener('visibilitychange', syncAtlasMotion);
       syncAtlasMotion();
-      $('result-next').onclick = () => { const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1]; SB.App.toMenu(); if (next) this.showBrief(next.id); };
+      $('result-next').onclick = () => { const next = SB.nextSector(this.game.map); SB.App.toMenu(); if (next) this.showBrief(next.id); };
       $('gate-switch').onclick = () => { if (!SB.App.paused && this.game.switchGate()) SB.Audio.play('click'); };
       $('brief-start').addEventListener('click', () => { SB.Audio.play('click'); if (this.atlasWorlds) this.showBrief(SB.App.levelId); else SB.App.requestDefense(); });
       $('codex-story').addEventListener('click', () => this.startStory(() => this.go('codex')));
@@ -171,7 +176,7 @@
       this.railFrame = null;
     },
     syncRegionalRail() {
-      if (this.atlasWorlds || $('screen-brief').hidden) { this.stopRegionalRail(); return; }
+      if (this.atlasWorlds || this.atlasEcho || $('screen-brief').hidden) { this.stopRegionalRail(); return; }
       if (this.railFrame != null) return; // seleção de fase não recria o relógio
       const path = $('regional-rail-route');
       const train = document.querySelector('.regional-train');
@@ -207,7 +212,7 @@
       };
       place();
       const tick = now => {
-        if (this.atlasWorlds || $('screen-brief').hidden) { this.railFrame = null; return; }
+        if (this.atlasWorlds || this.atlasEcho || $('screen-brief').hidden) { this.railFrame = null; return; }
         if (!document.hidden && !document.documentElement.classList.contains('atlas-motion-paused') &&
             !reduced.matches && last !== null) {
           this.regionalArtClock = (this.regionalArtClock || 0) + Math.min(now-last,50);
@@ -225,16 +230,26 @@
       if (!worlds && this.atlasWorlds) { this.atlasWorlds = false; return this.showBrief(selected); }
       this.atlasWorlds = worlds;
       const chart = $('atlas-chart');
-      if (worlds !== chart.classList.contains('worlds')) SB.Command.resetZoom();
+      const branch = SB.availableEcho();
+      const echo = !worlds && branch.some(m => m.id === selected);
+      if (worlds !== chart.classList.contains('worlds') || this.atlasEcho !== echo) SB.Command.resetZoom();
+      this.atlasEcho = echo;
+      chart.classList.toggle('echo', echo);
+      chart.classList.toggle('signal', echo && selected === SB.ECHO[1].id);
+      $('atlas-zoom').hidden = echo;
+      $('atlas-echo').hidden = worlds || !branch.length;
+      $('atlas-echo').textContent = echo ? 'Linha principal' : 'Ramal do Eco';
+      $('atlas-legend').hidden = !worlds && !!branch.length;
       chart.classList.toggle('worlds', worlds);
       this.syncRegionalRail();
 
-      $('atlas-title').textContent = worlds ? 'Vhaldria' : 'Mundo 1 · Linha de Ferrugem';
+      $('atlas-title').textContent = worlds ? 'Vhaldria' : echo ? 'Ramal do Eco' : 'Mundo 1 · Linha de Ferrugem';
       $('atlas-toggle').textContent = worlds ? 'Ver fases' : 'Ver mundos';
       $('atlas-toggle').setAttribute('aria-pressed', String(worlds));
-      const available = SB.availableSectors();
-      const completed = SB.WORLD_ONE.filter(m => SB.Save.level(m.id).done).length;
-      const stars = SB.WORLD_ONE.reduce((sum, m) => sum + (SB.Save.level(m.id).stars || 0), 0);
+      const sectors = echo ? SB.ECHO : SB.WORLD_ONE;
+      const available = echo ? branch : SB.availableSectors();
+      const completed = sectors.filter(m => SB.Save.level(m.id).done).length;
+      const stars = sectors.reduce((sum, m) => sum + (SB.Save.level(m.id).stars || 0), 0);
       $('brief-start').textContent = worlds ? 'Abrir mundo' : 'Iniciar Defesa';
       $('brief-progress').hidden = worlds;
       $('orders').hidden = worlds;
@@ -249,7 +264,7 @@
           'Abra o mundo para escolher uma defesa. As outras regiões ainda estão em planejamento.';
         $('brief-scroll').scrollTop = 0;
       }
-      $('atlas-progress').textContent = completed + '/' + SB.WORLD_ONE.length + ' setores · ' + stars + '/' + (3 * SB.WORLD_ONE.length) + ' estrelas';
+      $('atlas-progress').textContent = completed + '/' + sectors.length + ' setores · ' + stars + '/' + (3 * sectors.length) + ' estrelas';
       $('atlas-legend').textContent = worlds ? 'Regiões futuras: em planejamento' : '★ Concluída · ● Disponível · 🔒 Bloqueada';
       const icons = ['<path d="M5 27V14L13 18V11L21 16V8H27V27Z M24 8V3H29V27" />','<path d="M5 26V12L16 4 27 12V26 M10 26V16H22V26 M16 8V12 M3 28H29" />','<path d="M3 24H29 M6 24V7H10V24 M22 24V7H26V24 M6 10L16 19 26 10 M3 28H29" />','<path d="M4 27V20L16 5 28 20V27 M11 27V18H21V27 M4 27H28 M16 5V2" />'];
       const regions = [
@@ -258,14 +273,14 @@
         {name:'Serra dos Cabos', info:'Em planejamento'},
         {name:'Distrito do Coração', info:'Em planejamento'}
       ];
-      const nodes = worlds ? regions : SB.WORLD_ONE.map((sector, i) => {
+      const nodes = worlds ? regions : sectors.map((sector, i) => {
         const lv = SB.Save.level(sector.id);
-        return {name:sector.name, id:sector.id, open:available.includes(sector), done:lv.done, stars:lv.stars || 0, info:sector.waves.length + ' ondas', number:'1-' + (i+1)};
+        return {name:sector.name, id:sector.id, open:available.includes(sector), done:lv.done, stars:lv.stars || 0, info:sector.waves.length + ' ondas', number:(echo ? 'E' : '1-') + (i+1)};
       });
       // As quatro marcas da ilustração são atalhos de toque; os botões DOM
       // continuam como controles acessíveis com nomes, estrelas e estados reais.
       chart.querySelectorAll('[data-region-pin]').forEach((pin, i) => {
-        const n = !worlds && nodes[i];
+        const n = !worlds && !echo && nodes[i];
         pin.dataset.state = n && n.done ? 'done' : n && n.open ? 'open' : 'locked';
         pin.classList.toggle('selected', Boolean(n && n.id === selected));
         pin.onclick = n && n.open ? () => { SB.Audio.play('click'); this.showBrief(n.id); } : null;
@@ -300,10 +315,10 @@
     },
     showBrief(id) {
       const available = SB.availableSectors();
-      const map = available.find(m => m.id === id) || available[available.length - 1];
+      const map = SB.availableEcho().find(m => m.id === id) || available.find(m => m.id === id) || available[available.length - 1];
       SB.App.levelId = map.id;
       this.atlasWorlds = false;
-      $('brief-sector').textContent = 'Setor ' + (SB.WORLD_ONE.indexOf(map) + 1) + ' de ' + SB.WORLD_ONE.length;
+      $('brief-sector').textContent = map.echo ? 'Ramal opcional · ' + map.echo + ' de 2' : 'Setor ' + (SB.WORLD_ONE.indexOf(map) + 1) + ' de ' + SB.WORLD_ONE.length;
       $('brief-text').textContent = map.brief;
       $('brief-scroll').scrollTop = 0;
       const lv = SB.Save.level(map.id);
@@ -521,10 +536,10 @@
     updateBoss(game) {
       const strip = $('boss-strip');
       if (strip.hidden) return;
-      const boss = game.enemies.find(e => e.alive && e.type === 'boss');
+      const boss = game.enemies.find(e => e.alive && e.def.boss);
       if (!boss || game.ended) { strip.hidden = true; return; }
       const hp = Math.ceil(100*boss.hp/boss.maxHp);
-      const seconds = Math.ceil(boss.stompT);
+      const seconds = Math.ceil(boss.signalT || boss.stompT);
       if (this.cache.bossHP !== hp) {
         this.cache.bossHP = hp;
         $('boss-life').style.width = hp+'%';
@@ -532,7 +547,7 @@
       }
       if (this.cache.stomp !== seconds) {
         this.cache.stomp = seconds;
-        $('boss-impact').textContent = 'Pisada em '+seconds+' s';
+        $('boss-impact').textContent = (boss.signalT ? 'Sino em ' : 'Pisada em ')+seconds+' s';
         strip.classList.toggle('danger', seconds <= 2);
       }
     },
@@ -660,8 +675,8 @@
       $('toast').innerHTML = '';
       const win = res.won, card = $('result-card');
       const sector = SB.WORLD_ONE.indexOf(this.game.map);
-      $('result-view').src = $(['yard-art','station-art','bridge-art','junction-art'][sector]).src;
-      $('result-sector').textContent = '1–'+(sector+1)+'  ·  '+this.game.map.name;
+      $('result-view').src = $(this.game.map.echo ? this.game.map.art+'-art' : ['yard-art','station-art','bridge-art','junction-art'][sector]).src;
+      $('result-sector').textContent = (this.game.map.echo ? 'E'+this.game.map.echo : '1–'+(sector+1))+'  ·  '+this.game.map.name;
       $('result-stars').hidden = !win;
       $('result-stars').setAttribute('aria-label',res.stars+' de 3 estrelas');
       $('boss-strip').hidden = true;
@@ -677,13 +692,14 @@
         ];
         $('result-sub').textContent = sector===0 && res.wave===10
           ? 'O Triturador causa 10 de dano à base. Espalhe suas torres para evitar que a pisada paralise todas de uma vez.'
-          : 'A base caiu. '+hints[sector];
+          : 'A base caiu. '+(hints[sector] || (this.game.map.echo === 1 ? 'Use a Tesla para apagar as Lanternas e a Metralhadora para derrubá-las.' : 'Desvie a última onda para o corredor. O Sinaleiro precisa cair antes de chegar à base.'));
       }
-      const next = SB.WORLD_ONE[SB.WORLD_ONE.indexOf(this.game.map) + 1];
+      const next = SB.nextSector(this.game.map);
       $('result-next').hidden = !win || !next;
       if (next) $('result-next').textContent = 'Avançar · ' + next.name;
       if (win && this.game.map.victory) $('result-sub').textContent = this.game.map.victory;
-      if (win && !next) $('result-title').textContent = 'Mundo 1 concluído';
+      if (win && sector === 3) $('result-title').textContent = 'Mundo 1 concluído';
+      if (win && !next) $('result-title').textContent = 'Ramal concluído';
       if (win && this.game.map === SB.STATION) $('result-sub').textContent = 'Os mineiros chegam a Ferrugem Alta. No livro de circulação, uma composição recebeu ordem de entrar na mina onze minutos após a parada geral. O operador reconhece a assinatura. “É minha letra. Só me deixa tirar o pessoal do trem primeiro.”';
       $('result-stars').innerHTML = win ? this.starsHtml(res.stars) : '';
       const rows = win

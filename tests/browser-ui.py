@@ -431,6 +431,8 @@ def exercise(page, width, height):
         # Exercita os controles após ambos os resultados sem esperar 31 ondas nesta suíte.
         page.evaluate(f"SB.App.game.finish({str(label == 'won').lower()})")
         expect(find("#screen-result")).to_be_visible()
+        find("#result-view").evaluate("e => e.decode()")
+        assert find("#result-view").evaluate("e => e.currentSrc === document.getElementById('junction-art').src")
         assert find("#result-card").evaluate("e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1")
         assert find("#result-view").evaluate("e => e.naturalWidth > 0")
         shot("derrota" if label == "lost" else "vitoria")
@@ -444,6 +446,14 @@ def exercise(page, width, height):
     tap("#command-atlas")
     expect(find("[data-post]")).to_have_count(4)
     shot("reconquistada")
+    tap("#atlas-echo")
+    expect(find("#atlas-title")).to_have_text("Ramal do Eco")
+    expect(find("#atlas-nodes button")).to_have_count(2)
+    expect(find("[data-sector=torre-sinal]")).to_be_disabled()
+    expect(find("#brief-name")).to_have_text("Pátio da Lua")
+    expect(find(".atlas-regional-scene")).to_be_hidden()
+    shot("ramal")
+    tap("#atlas-echo")
     tap("#atlas-toggle")
     expect(find("#brief-sub")).to_have_text("Reconquistada")
     expect(find("#atlas-nodes button:disabled")).to_have_count(3)
@@ -531,6 +541,30 @@ def exercise(page, width, height):
           g.finish(true);
         }""", killed)
         expect(find("#result-sub")).to_contain_text("caiu" if killed else "resistiu")
+    page.evaluate("""() => {
+      SB.App.levelId=SB.ECHO[0].id;
+      SB.App.startLevel();
+      SB.App.game.finish(true);
+    }""")
+    tap("#result-next")
+    expect(find("#brief-name")).to_have_text("Torre do Sinal")
+    expect(find("#atlas-progress")).to_contain_text("1/2 setores")
+    tap("#brief-start")
+    page.wait_for_function("SB.App.renderer.useHall && SB.App.renderer.map === SB.ECHO[1]")
+    page.evaluate("""() => {
+      const g=SB.App.game;
+      g.waves.next=7;
+      g.spawnEnemy('signalman',6);
+      const boss=g.enemies[0];
+      boss.d=290; boss.place(); boss.signalT=1.5;
+      SB.App.paused=true;
+    }""")
+    expect(find("#boss-impact")).to_have_text("Sino em 2 s")
+    expect(find("#boss-name")).to_have_text("O Sinaleiro")
+    shot("sinaleiro")
+    page.evaluate("SB.App.game.finish(true)")
+    expect(find("#result-title")).to_have_text("Ramal concluído")
+    expect(find("#result-next")).to_be_hidden()
     page.evaluate("async () => { await navigator.serviceWorker.ready; }")
     page.reload()
     page.wait_for_function("!!navigator.serviceWorker.controller")

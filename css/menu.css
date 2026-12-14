@@ -273,3 +273,10 @@
 #screen-profiles.compact { padding-block:2px; }
 #screen-profiles.compact .panel-head { padding-block:2px; }
 #screen-profiles.compact .card-title { font-size:15px; }
+
+#screen-brief .atlas-footer { align-items:center; }
+#screen-brief #atlas-echo { min-height:40px; padding:4px 12px; font-size:13px; }
+#screen-brief .atlas-chart.echo:not(.worlds) { background: center / cover url('../assets/images/echo.webp'); }
+#screen-brief .atlas-chart.echo.signal:not(.worlds) { background-image:url('../assets/images/signal.webp'); }
+#screen-brief .atlas-chart.echo:not(.worlds) > svg { display:none; }
+#screen-brief .atlas-chart.echo .atlas-nodes { grid-template-columns:repeat(2,minmax(0,1fr)); }
