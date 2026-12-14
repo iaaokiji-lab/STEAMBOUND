@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Planejamento futuro — Grande Atualização (12/12/2026):** consultar [capítulo 18](#18-grande-atualização--planejamento-vivo-da-entrevista-de-game-design), etapas 1–4 consolidadas, etapa 5 aberta. Não representa conteúdo entregue no APK.
+**Grande Atualização · planejamento de 14/12/2026** — [Etapa 5 consolidada](#188--etapa-5-consolidada--design-das-fases) · 5/20 (25% da entrevista). Próxima etapa — Combate e ondas. A seção 34 descreve o Ramal do Eco na v0.9.21.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -812,6 +812,8 @@ Escopo: mapa geral ilustrado (regional mantém v0.9.4), camadas WebP 1280×720, 
 
 # 18. Grande Atualização — planejamento vivo da entrevista de Game Design
 
+**Situação em 14/12/2026** — Etapas 1 a 5 consolidadas. A seção 18.8 atualiza as decisões de design das fases. Os registros datados anteriores preservam o histórico.
+
 **Registro: 10/12/2026. Etapas 1–3 respondidas; etapa 4 aberta, sem respostas.** Este capítulo é planejamento futuro, não descrição do APK nem substituição automática do cânone implementado. Aprovado = escolha explícita do responsável; proposta = elaboração de design ainda sujeita a revisão; delegado = decisão de elaboração confiada ao designer. O código, os saves e as releases permanecem intactos.
 
 ## 18.1 — Escopo e identidade (Etapa 1: decisões aprovadas)
@@ -1004,6 +1006,144 @@ Geografia: ferrovias, comércio e energia conectam biomas; natureza recupera ru�
 - Definir orçamento de arte e desempenho, inventário de OST, economia de exploração, escala de territórios, nomes de futuras regiões, quantidade de pontos opcionais e mecânicas especiais em etapas próprias.
 - Etapa 4 respondida e consolidada; etapa 5 aberta após verificação do registro. Progresso de entrevista 4/20 (20%), não de implementação.
 
+
+## 18.8 — Etapa 5 consolidada — Design das fases
+
+**14/12/2026 · 5 de 20 etapas da entrevista concluídas (25%).** Fonte primária desta seção — 30 respostas do responsável, na ordem do questionário. A etapa 6 trata de combate e ondas. O percentual mede decisões de design. A referência para comparar as propostas é o código v0.9.21 em `c2ca6fc`. Esta revisão altera apenas o documento.
+
+### Decisões aprovadas
+
+| Nº | Escolha | Diretriz |
+|---|---|---|
+| 1 | E | Combinar caminhos lineares, independentes, cruzados, convergentes e mutáveis de acordo com a missão. |
+| 2 | B | Usar arenas médias com pequenos movimentos de câmera. |
+| 3 | C | Permitir aproximar e afastar a visão. |
+| 4 | A | Construir exclusivamente em plataformas predeterminadas. |
+| 5 | B | Obstáculos bloqueiam determinados tipos de ataque. |
+| 6 | A | Manter as entradas fixas e conhecidas pelo jogador. |
+| 7 | D | Variar o número de pontos de defesa de acordo com a missão. |
+| 8 | B | Dar lógica geográfica e industrial ao cenário com liberdade artística. |
+| 9 | A, D, E, F, K | Usar defesa tradicional, resgate de sobreviventes, recuperação de instalações, proteção de estruturas e confrontos com chefes. |
+| 10 | D | Os objetivos mudam durante a partida. |
+| 11 | Todas | Combinar recursos, estrelas adicionais, documentos secretos, tecnologias, cosméticos, diálogos exclusivos e recrutamentos opcionais ao longo da campanha. |
+| 12 | A | Permitir vitória com tarefas incompletas e recompensas reduzidas. |
+| 13 | Todas | Combinar desabamentos, falhas mecânicas, inundações, mudanças climáticas, descobertas subterrâneas, interferência de facções e aparições de criaturas desconhecidas. |
+| 14 | D | Misturar eventos roteirizados, aleatórios e condicionados às ações do jogador, com limites de balanceamento. |
+| 15 | E | Ajustar a duração de cada missão ao que ela pede. |
+| 16 | D | Não fixar duração para confrontos com chefes. |
+| 17 | C, D | Preparar em modo blueprint com prévia das rotas. |
+| 18 | D | Variar os intervalos entre ondas conforme a missão. |
+| 19 | D | Prever pontos de controle em fases longas. |
+| 20 | A, D, E | Após derrota, reiniciar a missão inteira. Mostrar análise dos erros e sugestões da tripulação. |
+| 21 | Todas | Animar vegetação, água, máquinas, vapor e fumaça, trabalhadores e sobreviventes, veículos e trens, animais, iluminação, estruturas distantes e partículas. |
+| 22 | A | Limitar a reação visual ao combate a marcas temporárias de impacto. |
+| 23 | B, C | Compor o cenário com campo de batalha e fundo animado. |
+| 24 | B, D, E | Usar rádio, pequena cinemática ilustrada ou ambos de acordo com o peso narrativo da estreia. |
+| 25 | E | Mostrar a instalação de bandeiras da Resistência ao vencer. |
+| 26 | E | Variar a quantidade de missões por mundo. |
+| 27 | E | Manter somente o Ramal do Eco. |
+| 28 | A | Organizar cada mundo em introdução, desenvolvimento, desafio e chefe. |
+| 29 | B | Abrir com prólogo jogável sobre o recrutamento do Engenheiro. |
+| 30 | C | Ampliar os quatro mapas principais existentes e acrescentar objetivos. |
+
+### Como as decisões se encaixam
+
+- **Rotas e câmera.** A entrada permanece no mesmo lugar. Uma bifurcação depois dela pode mudar o caminho. O blueprint mostra todas as entradas, destinos, plataformas e variantes. A visão geral deve permitir decidir sem mover a câmera. Ao aproximar, pequenos ajustes mantêm o ponto selecionado visível. A navegação livre do Atlas é independente. Arrasto livre na arena, preparo ilimitado e reembolso gratuito continuam sem decisão.
+- **Vitória e perda parcial.** Cada fase informa qual condição é indispensável, qual tarefa rende bônus e quando o objetivo muda. A falha de uma tarefa secundária reduz a recompensa daquela tarefa. A história principal e os recursos essenciais para a próxima missão permanecem acessíveis. A distribuição das estrelas extras ainda depende da etapa 19.
+- **Interrupção e derrota.** O ponto de controle permite continuar uma tentativa interrompida em fase longa. Uma derrota encerra a tentativa. O relatório deve associar um fato observado a uma ação possível. Exemplo proposto para a Estação, apenas se confirmado pelos dados da partida — “Duas Vespas chegaram à plataforma na onda 4. O portão muda a rota terrestre. Cubra também a linha de voo.” Sem evidência da causa, mostrar a onda e a perda observada.
+- **Limites da reação ambiental.** Marcas de impacto desaparecem sem alterar colisão, rota ou cenário. Um evento de missão pode mudar uma passagem prevista no projeto. Um disparo comum não derruba uma estrutura. A bandeira encerra a vitória em campo. A reconstrução mais ampla continua na visita segura ao mapa regional, conforme 18.7.
+- **Campanha.** A quantidade por região passa a ser variável. As quatro partes são funções narrativas, podendo ocupar mais de uma missão. A regra anterior de quatro marcadores e chefe necessariamente na quarta missão deixa de ser universal. A referência de 16 missões da etapa 1 orienta estas fichas. Falta decidir se a redistribuição manterá esse total. O prólogo tem ficha própria. O Ramal do Eco permanece opcional e separado da reconquista. Não criar outro ramal.
+
+### Diferenças em relação ao jogo atual
+
+Referências em [mapas e roteiros](../js/map.js), [elenco e ondas iniciais](../js/data.js), [partida e retomada](../js/game.js), [controle de ondas](../js/waves.js) e [história da Linha de Ferrugem](MUNDO-1-v0.7.0.md).
+
+| Setor e ID atuais | Evidência na v0.9.21 | Orientação de projeto |
+|---|---|---|
+| Ferrugem Alta · `ferrugem-alta-01` | 10 ondas, três plataformas, Triturador no fim. Simulações anteriores a 1× registraram 554–589 s em planos vitoriosos. | Comparar a abertura atual com uma introdução mais curta após o prólogo. |
+| Estação do Último Turno · `estacao-ultimo-turno-02` | 6 ondas, escolha de portão a partir da segunda, Vespas em linha direta. | Manter a decisão do portão e a descoberta dos onze minutos. |
+| Ponte dos Contrapesos · `ponte-contrapesos-03` | 7 ondas, alternância automática de galerias e ordem de retirada. | Ampliar a área dos guinchos e tornar visível qual precisa de proteção. |
+| Entroncamento da Mina · `entroncamento-mina-04` | 8 ondas, duas cargas de desvio e desfecho do Operador. Não há chefe na composição atual. | Fechar com chefe sem substituir o resgate e a explicação do desvio. |
+| Pátio da Lua · `patio-lua` e Torre do Sinal · `torre-sinal` | 6 e 7 ondas, respectivamente. O Sinaleiro termina o ramal. | Preservar acesso após quatro vitórias principais e as seis estrelas próprias. A Bacia deve poder começar sem o ramal. |
+
+Hoje a partida grava estados seguros sem inimigos ou surgimentos pendentes antes da última onda. O resultado usa integridade para calcular estrelas. Preservar os salvamentos existentes enquanto se define a política de fases curtas. Campos futuros para objetivo ativo, evento sorteado e bônus já obtidos exigem migração e teste. Preservar os IDs acima, as vitórias, o Diário, as estrelas e as campanhas já reconquistadas. Não reutilizar índices de fases para salvar progresso novo.
+
+### Propostas de funcionamento para protótipo
+
+As soluções e fichas abaixo são propostas de design. Números, nomes novos, desbloqueios, inimigos, diálogos e mudanças na localização de chefes aguardam validação. As letras das fichas servem ao planejamento e não são IDs de salvamento.
+
+1. **Leitura das plataformas.** Ao selecionar a torre, exibir os trechos da rota que ela alcança e hachurar a sombra de um obstáculo. Comparar uma torre de trajetória direta com outra de trajetória em arco. Testar oclusão por estrutura sólida, sem usar fumaça, fundo ou animais como bloqueadores. Definir quais ataques atravessam cada obstáculo nas etapas 6 e 7.
+2. **Eventos.** Avisar com ícone, mensagem curta e prévia da próxima rota antes da confirmação da onda. Sortear apenas variações com o mesmo impacto estratégico, como o lado do fundo em que a chuva começa. Vincular mudanças de percurso a roteiro ou ação anunciada. Gravar a variante escolhida para que a retomada não repita nem troque o evento. Evitar combinar uma troca de objetivo inédita e uma nova habilidade de chefe no mesmo instante.
+3. **Ritmo.** Pausa para leitura nas estreias, intervalos curtos em sequências conhecidas e confirmação após uma mudança de destino. Marcar pontos de controle em transições seguras de missões longas. As durações abaixo estimam combate a 1×, sem leitura, pausa, cinemática ou preparação. Chefes terminam por condição de jogo, sem meta de minutos. Quantidades de ondas são hipóteses para a etapa 6.
+4. **Cenário.** Reservar o campo para caminhos, estruturas que interferem na visão, unidades e sinais. Animar o fundo em ritmo mais lento, com movimento reduzido opcional. Usar apenas elementos que façam sentido no local. A bandeira aparece junto ao equipamento recuperado, sem cobrir o último instante da defesa.
+5. **Escopo.** Começar com as 16 fichas de 18.4 e o prólogo. Como variante de teste, dividir o desenvolvimento da Bacia em duas missões se resgate e pressão juntos sobrecarregarem a aprendizagem. Isso daria 4 / 5 / 4 / 4 principais. A distribuição e o total ainda estão abertos. Não condicionar conquistas ao número quatro no código futuro.
+
+### Fichas propostas de missão
+
+Em cada ficha, a seta indica a mudança de objetivo. O número de alvos conta os pontos a proteger, inclusive os opcionais identificados no texto. A coluna final descreve um bônus por tarefa, além da progressão principal. As bandeiras assinalam a recuperação em campo. Perder um alvo indispensável, perder todos os alvos alternativos ou deixar o chefe atingir o destino encerra a tentativa, salvo condição específica indicada na ficha. O chefe precisa ser vencido para fechar o mundo.
+
+#### Prólogo — A convocação
+
+**P · Pátio de recrutamento.** Uma ilustração mostra o trem parado diante da oficina. Pelo rádio, o Operador pede que o candidato indique por onde os Devoradores chegarão. Objetivo inicial — escolher uma das duas plataformas fixas na curva à frente do depósito. Depois da primeira onda, defender a oficina até o embarque da equipe. Uma entrada conhecida, um destino, duas ondas de Rastejantes e 2–3 minutos de combate. Uma caixa d’água demonstra o bloqueio de trajetória na prévia antes da construção. Ao fundo, o maquinista testa as rodas e uma correia começa a girar. A vitória confirma o recrutamento junto à bandeira da oficina. Manter a oficina intacta rende uma conversa com o mecânico. Um perfil antigo pode revisitar o prólogo sem perder acesso ao mapa. Não fixar a data do Grande Silêncio nesta cena.
+
+#### Linha de Ferrugem — ampliar o que já existe
+
+**Proposta central.** Testar o deslocamento do Triturador para o Entroncamento. Ele passa a disputar a passagem com o último grupo de mineiros, enquanto o jogador decide quando gastar as duas cargas. Preservar a descoberta anterior do chefe no Diário. Comparar com uma alternativa que mantém o encontro inicial e apresenta outro chefe no fim. Nenhuma troca foi aprovada ou aplicada.
+
+| Missão e abertura | Objetivo em sequência e risco | Arena ampliada e decisão | Ameaças e ritmo | Bônus, pista e vitória |
+|---|---|---|---|---|
+| F1 · Ferrugem Alta · introdução por rádio | Proteger o depósito → manter a subestação ligada até o último ataque. Um alvo essencial por vez. | Estender a rua fabril até a curva do depósito. Uma entrada, três plataformas existentes e uma proposta atrás da caldeira. A chaminé limita a visão direta. | Rastejantes, Blindados e uma incursão de Vespas anunciada. 5 ondas, 3–5 min. | Evitar dano na transição rende sucata. As correias giram ao fundo. A bandeira da subestação enquadra o primeiro chamado da Estação. |
+| F2 · Estação do Último Turno · rádio | Proteger o embarque → segurar a locomotiva até completar a pressão. Plataforma essencial e armazém opcional. | Ampliar o pátio com a ala de bagagens. Quatro plataformas, duas vias conhecidas e uma aproximação aérea visível. A cobertura do galpão cria um ponto cego. | Enxame terrestre, Blindados e Vespas. 6 ondas, 4–6 min. Confirmar portão a partir da segunda. | Salvar a bagagem libera uma carta. Os mineiros embarcam ao fundo. A bandeira marca o cais. A autorização com onze minutos de atraso aparece em toda vitória. |
+| F3 · Ponte dos Contrapesos · ilustração e rádio | Defender o guincho de margem → proteger a trava central. Cada mecanismo é essencial durante sua etapa. | Estender as cabeceiras. Duas galerias fixas alternam a passagem, quatro plataformas cobrem a junção e os guinchos. Um pilar separa os campos de visão. | Sibilantes, Blindados e Vespas. 7 ondas, 5–7 min. Uma falha mecânica sinalizada transfere a defesa para a trava. | Concluir a troca sem dano rende um emblema. Os cabos se movem ao fundo. A bandeira sobe na ponte e a placa revela a ordem do comboio. |
+| F4 · Entroncamento da Mina · ilustração e rádio | Proteger a saída do abrigo → deter o Triturador antes da locomotiva. O trem é essencial, o elevador de minério rende bônus. | Abrir a plataforma do elevador no mapa. Duas galerias conhecidas, cinco plataformas e duas cargas. A prévia é gratuita e só a troca confirmada ao iniciar a onda consome carga. | Rebitadores, Blindados e Triturador proposto. 8 ondas, sem tempo fixo. Ponto de controle antes do trecho final. | Preservar o elevador rende pesquisa. A gaiola sobe ao fundo. A bandeira da mina acompanha a volta do último grupo. O Operador explica o desvio e os nomes entram no livro. |
+
+#### Ramal do Eco — única continuação opcional
+
+Manter os dois despachos, a reserva de 80 de sucata em cada um e a descoberta das pranchas por encontro. A seção 34 descreve a implementação de partida. As tarefas extras e encenações abaixo são propostas.
+
+| Missão | Defesa e leitura | Continuidade |
+|---|---|---|
+| R1 · Pátio da Lua | Rádio sobre o malote. Defender o pátio → proteger a triagem. Um destino, galerias alternadas, plataformas fixas em torno da convergência. Estafetas aceleram, Lanternas chegam pelo ar. 6 ondas, estimativa atual de 4–5 min. | Uma roda de correio gira no viaduto. Evitar dano na última onda libera o desenho do lacre. Bandeira na triagem. A data repetida aponta para a Torre do Sinal mesmo sem o desenho. |
+| R2 · Torre do Sinal | Ilustração do relógio parado. Proteger a linha → impedir a passagem do Sinaleiro. Uma base, duas trocas de portão e plataformas na curva da escolta. 7 ondas. O sino anuncia a aceleração. Sem limite de tempo para o chefe. | Conservar uma carga rende uma gravação opcional. A impressora para e a bandeira sobe na torre. O telégrafo pergunta quantos voltaram. Quem pula o ramal recebe o pedido de socorro da Bacia pelo canal principal. |
+
+#### Bacia das Caldeiras — decidir o que manter seco
+
+**Questão narrativa proposta.** Quem ainda opera a rede de água de uma cidade que todos julgavam vazia? O canal principal traz uma leitura de pressão impossível de obter com as bombas desligadas. Se o jogador concluiu o ramal, a tripulação reconhece a voz do telégrafo. A pista é um detalhe adicional.
+
+| Missão e abertura | Objetivo em sequência e risco | Geografia e plataformas | Ameaças e ritmo | Bônus, pista e vitória |
+|---|---|---|---|---|
+| B1 · Estação de Bombeamento · rádio | Proteger a admissão → manter a primeira bomba em operação. Um alvo por etapa. | Um canal bifurcado, quatro plataformas nos passadiços e uma casa de bombas que bloqueia a visão. A comporta muda o trecho seco depois da entrada. | Rastejantes e Cracas de Caldeira. 5 ondas, 4–6 min. Comparar as placas na água e em piso seco. | Preservar a admissão intacta rende pesquisa. Espuma e juncos mostram a corrente. Bandeira na casa de bombas. Um registro manual confirma que alguém manteve a rede funcionando. |
+| B2 · Casas das Palafitas · ilustração e rádio | Resgatar famílias no cais → defender o abrigo elevado. Proteger a enfermaria é opcional. | Duas passarelas chegam ao mesmo cais. Cinco plataformas fixas. O jogador vê antes da onda qual passagem uma cheia vai encurtar. | Cracas, Vespas e Rastejantes. 6 ondas, 5–7 min. Pausa na mudança para o abrigo. | Salvar a enfermaria permite recrutar um auxiliar local. Barcos, garças e moradores ao fundo. Bandeira no cais. Os resgatados indicam a cisterna ainda potável. |
+| B3 · Pátio das Cisternas · rádio | Recuperar o reservatório → defender a distribuição. Um coletor essencial e um tanque de reserva opcional. | Duas entradas, anel em torno dos reservatórios e cinco plataformas. Os tanques projetam sombras de cobertura. A rota confirmada decide qual trecho drena. | Draga Cega emerge na própria rota marcada, sem criar entrada nova. Cracas e Blindados. 7 ondas, 6–8 min. Ponto de controle após a drenagem. | Preservar o tanque reserva libera um esquema hidráulico. Vapor escapa pelas juntas. Bandeira no coletor. Um medidor aponta refluxo vindo do dique. |
+| B4 · Dique das Três Bocas · ilustração e rádio | Segurar as comportas → proteger a sala de comando contra uma Draga matriarca. Dois mecanismos no início, basta manter um. Depois, a sala é indispensável. | Três bocas cartografadas, seis plataformas sobre pilares e dois canais que se unem. O aviso de cheia mostra qual braço passará a receber a escolta. | Draga matriarca proposta, Cracas e Vespas. 8 ondas, sem tempo fixo. Ponto de controle antes da convergência. | Salvar as duas comportas rende uma estrela de desafio proposta. A água baixa ao fundo. Bandeira na sala de comando. O rádio capta um pedido vindo da Serra. |
+
+**Variante de quantidade, somente para teste.** Se a transição de B2 para B3 exigir duas explicações simultâneas, inserir **Casa das Válvulas** entre B2 e B3 como segunda parte do desenvolvimento. Por rádio, a equipe pede a recuperação do regulador e depois a proteção de uma válvula essencial. Uma entrada, dois caminhos internos, quatro plataformas e quatro ondas de Cracas e Rastejantes em 3–4 min. Um manômetro animado anuncia a troca. Preservar a vedação libera uma nota da equipe. Bandeira no regulador. Transferir a primeira lição de pressão para essa missão e evitar repeti-la em B3. Descartar a divisão se ela não melhorar a compreensão.
+
+#### Serra dos Cabos — cobrir o chão e o céu
+
+| Missão e abertura | Objetivo em sequência e risco | Geografia e plataformas | Ameaças e ritmo | Bônus, pista e vitória |
+|---|---|---|---|---|
+| S1 · Funicular do Sal · rádio | Proteger a casa de tração → resgatar a equipe no terminal superior. Um alvo ativo por vez. | Uma via em zigue-zague e uma linha aérea declarada. Quatro plataformas nas curvas. A torre do cabo encobre parte da subida. | Vespas e Blindados. 5 ondas, 4–6 min. O aviso de troca coincide com a chegada da cabine. | Manter a cabine intacta rende suprimentos. Cabos e nuvens se movem ao fundo. Bandeira no terminal. A equipe reconhece um código das antenas. |
+| S2 · Jardim das Antenas · rádio | Recuperar a central → sustentar uma transmissão. Um mastro obrigatório e um retransmissor auxiliar. | Duas cristas, cinco plataformas e cabos aéreos sobrepostos às trilhas. A prévia diferencia os dois percursos por símbolo e traço. | Fiandeiras aceleram Vespas em trechos visíveis. 6 ondas, 5–7 min. A tempestade ilumina o fundo sem ocultar o campo. | Salvar o retransmissor abre uma conversa reservada. Bandeira na central. A equipe identifica um pedido de retirada arquivado na montanha. |
+| S3 · Arquivo Suspenso · pequena cinemática | Resgatar os arquivistas → proteger o elevador de documentos. A cabine com pessoas é essencial, a caixa de registros é opcional. | Duas pontes convergem sob o arquivo. Cinco plataformas. Uma facção fecha uma passagem após aviso, levando o fluxo pela outra ponte conhecida. | Sibilantes, Fiandeiras e Vespas. 7 ondas, 6–8 min. Ponto de controle antes da mudança de passagem. | Recuperar a caixa revela uma página censurada. Roldanas e folhas ao vento. Bandeira na varanda. O índice principal aponta para a torre mesmo com a caixa perdida. |
+| S4 · Torre do Vendaval · ilustração e rádio | Defender a alimentação da torre → impedir que a Rainha de Fuligem alcance o transmissor. Um gerador precisa resistir entre dois, depois defender a antena. | Duas linhas aéreas e uma trilha terrestre fixas. Seis plataformas em arco. As revoadas usam aproximações mostradas no blueprint. | Rainha de Fuligem proposta, Fiandeiras e Vespas. 8 ondas, sem tempo fixo. Ponto de controle antes da revoada principal. | Preservar ambos os geradores rende uma pintura para o trem. Nuvens se abrem. Bandeira na torre. A transmissão revela consumo de energia na capital. |
+
+#### Distrito do Coração — descobrir quem ainda usa a rede
+
+| Missão e abertura | Objetivo em sequência e risco | Geografia e plataformas | Ameaças e ritmo | Bônus, pista e vitória |
+|---|---|---|---|---|
+| D1 · Bairro dos Medidores · rádio | Recuperar o quadro de distribuição → proteger a ligação com a capital. Um nó essencial e um posto auxiliar. | Duas ruas industriais, quatro plataformas nas esquinas e uma subestação que corta a linha direta. | Carregadores de Escória e Rebitadores. 6 ondas, 5–7 min. As placas anunciam a aproximação da equipe de reparo. | Salvar o posto rende um mapa da rede. Medidores oscilam em prédios vazios. Bandeira no quadro. O consumo vem de uma galeria subterrânea. |
+| D2 · Galeria de Alívio · ilustração e rádio | Proteger o sistema de alívio → resgatar técnicos presos. O elevador é indispensável após a troca. | Duas entradas, corredor externo e desvio interno com cinco plataformas. Um desabamento roteirizado revela a câmara antiga e fecha uma conexão previamente marcada. | Sibilantes, Blindados e primeiro vislumbre de uma criatura desconhecida ao fundo. 7 ondas, 6–8 min. Ponto de controle após a abertura. | Preservar o registrador libera um áudio da escavação. Poeira ao fundo e bandeira no elevador. A equipe confirma uma ligação com o reator. |
+| D3 · Coração de Vhaldria · ilustração | Recuperar os reguladores → manter o núcleo estável. Dos dois reguladores, ao menos um deve funcionar. O núcleo torna-se o destino final. | Dois anéis se cruzam junto ao reator. Seis plataformas. A escolha do regulador ativo define o caminho interno antes da próxima onda. | Carregadores, Rebitadores e criaturas alteradas pelo Éter. 8 ondas, 7–10 min. Ponto de controle na estabilização. | Manter os dois reguladores libera uma tecnologia lateral. As luzes pulsam em sequência. Bandeira na sala de controle. O registro central revela participação dos engenheiros, preservando o mistério da origem. |
+| D4 · O Primeiro Turno · ilustração e rádio | Proteger a rede reativada → deter o comandante antes que chegue ao núcleo. Um núcleo indispensável e uma antena auxiliar. | Três aproximações conhecidas convergem numa praça industrial. Seis plataformas. O blueprint reapresenta desvios, cobertura e ameaça aérea antes do ataque. | NEXAR, o Regente, como candidato a chefe, com escolta terrestre e aérea. 9 ondas, sem tempo fixo. Ponto de controle antes do confronto. | Preservar a antena permite ouvir a mensagem externa inteira. Janelas acendem no fundo. Bandeira no núcleo. Mesmo sem bônus, a Resistência vence parcialmente e recebe sinal além das fronteiras. |
+
+### Verificação antes de produzir
+
+- Prototipar primeiro o prólogo e a ampliação de Ferrugem Alta. Comparar a abertura atual com a proposta em duas telas de celular em paisagem e em PC. Medir duração a 1×, erros de leitura, cobertura por plataforma e capacidade de explicar por que um ataque foi bloqueado.
+- Testar duas composições viáveis por missão, inclusive com o bônus perdido. Confirmar cada transição de alvo, o aviso ao aproximar a câmera e a possibilidade de vencer sem recompensas opcionais. Conferir se nenhum bloqueio visual depende apenas de cor.
+- Interromper uma tentativa longa no ponto de controle, retomar e comparar objetivos, rotas, cargas, recursos, torres e variante de evento. Em outra tentativa, perder após o mesmo ponto e confirmar reinício integral. Repetir sem duplicar recompensas. Abrir perfis antigos antes e depois da reconquista e com o Ramal do Eco completo.
+- Validar o Mundo 1 antes de finalizar a arte dos demais. Decidir a localização do Triturador, a contagem por região e a política de partidas curtas com evidência de teste. A cronologia de dez ou trinta anos continua pendente. Revisar a fala histórica do ramal junto com a abertura.
+- **Próximas decisões.** Etapa 6 define ritmo, previsão, sobreposição, pausa e combate. Etapas 7–10 detalham torres, inimigos, chefes e mecanismos. Etapas 11–12 e 19 fecham economia, progressão e recompensas. A etapa 5 não altera o APK, os saves ou a numeração de versão.
 
 ## 19 — Candidato v0.9.6: mapa regional Linha de Ferrugem
 
