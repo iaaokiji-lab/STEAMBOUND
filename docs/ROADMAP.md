@@ -2,6 +2,10 @@
 
 Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento para decidir o próximo trabalho, o GDD para regras e cânone, e a última release para saber o que está disponível no Android. Atualizar o estado de um marco somente quando houver evidência de entrega. Os marcos futuros representam propostas de escopo, em ordem de prioridade.
 
+## Versão 0.9.25 · 15/12/2026
+
+A [seção 38 do GDD](GDD.md) registra as sete famílias regionais, 21 caminhos e sete pranchas técnicas do Diário. O segundo lote completa a revisão das doze famílias em Canvas 2D com [sete modelos e suas supremas](qa/v0.9.25/depois.png). Conferir fluidez e leitura no telefone. Próximo lote proposto para inimigos e chefes. A entrevista permanece em 7/20.
+
 ## Versão 0.9.24 · 15/12/2026
 
 O primeiro lote aproxima as cinco torres originais das pranchas do Diário. A arte definitiva continua em Canvas 2D. Conferir [as formas iniciais e supremas](qa/v0.9.24/depois.png) e a seção 37 do [GDD](GDD.md). Próximo lote proposto para revisão visual das sete famílias adicionais. A entrevista segue em 7/20.

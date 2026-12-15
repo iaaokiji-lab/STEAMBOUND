@@ -120,6 +120,17 @@ def exercise(page, width, height):
     tap("#diary-prev")
     page.wait_for_function("!document.querySelector('.diary-turn')")
     assert "condenser.webp" in find("#diary-page img").get_attribute("src")
+    for idx in range(5, 12):
+        for _ in range(2 if idx == 5 else 1):
+            tap("#diary-next")
+            page.wait_for_function("!document.querySelector('.diary-turn')")
+        expect(find("#diary-page .diary-blueprint")).to_be_visible()
+        expect(find("#diary-page h3")).to_have_text(catalog[idx][0])
+        if idx in (5, 11):
+            tap("#diary-page .diary-art")
+            page.wait_for_function("document.querySelector('#plate img').naturalWidth === 1200")
+            shot("prancha-"+str(idx+1))
+            tap("#plate button")
     if width == 533:
         tap("#codex-story")
         page.wait_for_function("SB.UI.storyVideo?.currentTime > 0")

@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 15/12/2026 · v0.9.24** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Entrevista em pausa. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 15/12/2026 · v0.9.25** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Entrevista em pausa. A seção 38 registra o segundo lote de arte e as sete novas pranchas. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -1773,3 +1773,30 @@ A [prancha com as 36 formas supremas](qa/v0.9.23/torres.png) usa o mesmo desenho
 - Modelos I e V de cada família, [antes](qa/v0.9.24/antes.png) e [depois](qa/v0.9.24/depois.png).
 - Treino a 800 × 360, [antes](qa/v0.9.24/fase-antes.png) e [depois](qa/v0.9.24/fase-depois.png). O [roteiro de captura](../tests/towers-canvas.py) usa a mesma semente e 580 passos a 60 Hz. Há quatro postos nessa cena. A prancha mostra as cinco famílias.
 - Não houve alteração de atributos, economia, progressão, regras das ondas ou formato de salvamento. As outras sete famílias conservam os desenhos da v0.9.23. O próximo lote é uma proposta de refinamento dessas famílias. A validação em telefone físico permanece aberta.
+
+## 38 · Oficina de Vhaldria · segundo lote de arte · v0.9.25
+
+**15/12/2026 · Etapa 7 de 20.** As sete famílias regionais já eram jogáveis. Na v0.9.24, três acabamentos laterais repetiam-se entre famílias e encobriam diferenças funcionais. O efeito de ligação saía de uma altura fixa para seis das sete máquinas. O capítulo Torres do Diário listava apenas as cinco originais. Esta revisão mantém a seção 37 como direção de arte e preserva os custos, estatísticas, desbloqueios, regras e dados salvos.
+
+### Da partida ao Diário
+
+O [desenho em Canvas 2D](../js/sprites.js) usa a mesma base rebitada, os metais e a escala das cinco torres da Linha de Ferrugem. O nível II acrescenta componentes. A escolha no III altera a forma da máquina, o IV reforça a base e o V completa o conjunto. O brilho de saída e a linha até o alvo compartilham uma origem. As panes suspendem os efeitos de atividade. Os gestos dos trabalhadores e o segundo plano industrial são sinais visuais, sem unidades ou custos adicionais.
+
+| Máquina | Leitura em combate | Elementos dos três caminhos |
+| --- | --- | --- |
+| Dispersor Alquímico | Líquido graduado, bolhas e manômetro | Carcaça móvel, domo, distribuidor |
+| Estação de Autômatos | Esteira e baia vazia quando a unidade sai | Patas de apoio, luz de patrulha, cápsulas aéreas |
+| Câmara Glacial | Cristais com cintas de latão | Relógio, placas sequenciais, lâminas móveis |
+| Interceptador Celeste | Antenas sobre suporte em V | Catavento, rede entre mastros, discos de cobre |
+| Observatório de Precisão | Lente orientada para o ponto do impacto | Disco graduado, mesa giratória, visor triplo |
+| Oficina de Campanha | Roldana, gancho e sinal de manutenção | Lona e operários, esteira com contador, válvulas |
+| Projetor de Éter | Núcleo suspenso | Condutores pulsantes, anéis de contenção, prisma articulado |
+
+O [Diário](../js/diary.js) reúne as 25 páginas anteriores e sete [pranchas técnicas ampliáveis](qa/v0.9.25/observatorio.png), em paisagem, totalizando 32 páginas. Cada nova prancha usa o modelo real, dois recortes técnicos e as três tecnologias supremas com nomes do catálogo. As pranchas são desenhadas ao abrir a página e funcionam sem baixar ilustrações. As cinco pranchas ilustradas originais continuam no livro. O catálogo mostra os projetos, sem liberar sua construção antecipadamente.
+
+### Evidências e limites
+
+- Visão geral dos modelos I e V [antes](qa/v0.9.25/antes.png) e [depois](qa/v0.9.25/depois.png). Treino a 800 × 360 [antes](qa/v0.9.25/fase-antes.png) e [depois](qa/v0.9.25/fase-depois.png), com a mesma semente e 580 passos. [Outro conjunto de quatro máquinas](qa/v0.9.25/oficina.png) inclui as três restantes.
+- Executar `python tests/towers-canvas.py depois25 --lot2` com Chromium e Playwright. Em 80 desenhos após 10 de aquecimento, com quatro torres e dois inimigos a 800 × 360, o tempo mediano de emissão dos comandos de desenho passou de 0,5 para 0,6 ms. O percentil 95 passou de 0,7 para 2,3 ms na última amostra. Houve variação entre execuções. A medição local não inclui toda a composição de tela nem prevê o desempenho em Android.
+- `npm test` passou. O [contexto instrumentado](../tests/art-smoke.js) cobre 132 configurações, quatro direções, duas densidades e cinco estados, num total de 5.280 combinações. Verifica ainda a origem da luz do Observatório em quatro quadrantes. O [teste por toque](../tests/browser-ui.py) percorre as pranchas e testa ampliação nas telas de 533 × 320 a 1280 × 720. Teste físico de legibilidade, aquecimento e fluidez segue pendente.
+- Proposta para o próximo lote de arte, com a entrevista ainda pausada, é revisar os inimigos e chefes do jogo.
