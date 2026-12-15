@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 15/12/2026 · v0.9.25** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Entrevista em pausa. A seção 38 registra o segundo lote de arte e as sete novas pranchas. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 15/12/2026 · v0.9.26** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Entrevista em pausa. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -1800,3 +1800,46 @@ O [Diário](../js/diary.js) reúne as 25 páginas anteriores e sete [pranchas t�
 - Executar `python tests/towers-canvas.py depois25 --lot2` com Chromium e Playwright. Em 80 desenhos após 10 de aquecimento, com quatro torres e dois inimigos a 800 × 360, o tempo mediano de emissão dos comandos de desenho passou de 0,5 para 0,6 ms. O percentil 95 passou de 0,7 para 2,3 ms na última amostra. Houve variação entre execuções. A medição local não inclui toda a composição de tela nem prevê o desempenho em Android.
 - `npm test` passou. O [contexto instrumentado](../tests/art-smoke.js) cobre 132 configurações, quatro direções, duas densidades e cinco estados, num total de 5.280 combinações. Verifica ainda a origem da luz do Observatório em quatro quadrantes. O [teste por toque](../tests/browser-ui.py) percorre as pranchas e testa ampliação nas telas de 533 × 320 a 1280 × 720. Teste físico de legibilidade, aquecimento e fluidez segue pendente.
 - Proposta para o próximo lote de arte, com a entrevista ainda pausada, é revisar os inimigos e chefes do jogo.
+
+## 39 · Devoradores e Diário do Arsenal · v0.9.26
+
+**15/12/2026 · Entrevista em pausa na etapa 7 de 20.** O terceiro lote revisa as nove criaturas já presentes nas ondas, incluindo os dois chefes. As regiões adicionais continuam usando esse elenco. Inimigos e chefes exclusivos de cada região permanecem em planejamento. Vida, dano, alcance, economia, progressão e salvamentos permanecem iguais.
+
+### As ilustrações do engenheiro
+
+As 32 páginas têm arte própria em paisagem. As nove pranchas de campo e as cinco primeiras do Arsenal permanecem intactas. As sete seguintes usam como referência o Condensador de Lastro e o Farol de Inspeção. Cada folha tem uma ilustração em cores, desenho de linha, anotação manuscrita e três detalhes. As imagens WebP de 1200 × 900 estão no pacote e no cache do navegador. A numeração no papel identifica o projeto dentro do Arsenal. A capa conta como página do livro.
+
+| Projeto | Detalhe para reconhecer na partida |
+| --- | --- |
+| [06 · Dispersor Alquímico](../assets/images/diary/alchemy.webp) | Frascos graduados com líquido verde |
+| [07 · Estação de Autômatos](../assets/images/diary/automata.webp) | Baia e esteira de saída |
+| [08 · Câmara Glacial](../assets/images/diary/ice.webp) | Cristais presos por aros de latão |
+| [09 · Interceptador Celeste](../assets/images/diary/sky.webp) | Duas antenas abertas em V |
+| [10 · Observatório de Precisão](../assets/images/diary/scope.webp) | Luneta inclinada e roda de foco |
+| [11 · Oficina de Campanha](../assets/images/diary/repair.webp) | Roldana, gancho e caixa de ferramentas |
+| [12 · Projetor de Éter](../assets/images/diary/aether.webp) | Cristal suspenso entre duas hastes |
+
+No [Diário](qa/v0.9.26/diario.png), tocar a imagem abre a [ilustração inteira](qa/v0.9.26/ampliacao.png). **Ver montagem e supremas** abre a ficha em Canvas da seção 38 com os três caminhos. A ficha também substitui a imagem se o arquivo falhar. Os registros de criaturas continuam ocultos até o primeiro encontro.
+
+### Arte em combate
+
+O Sibilante reutilizava o Rastejante e o Rebitador reutilizava o Blindado. A mandíbula do Triturador era representada por duas engrenagens. Os [novos modelos em Canvas](../js/sprites.js) mantêm a escala do mundo e usam o relógio da simulação. A inclinação acompanha as rampas sem girar a máquina inteira na vertical. A miniatura de cada criatura usa o mesmo desenho da partida.
+
+| Registro | Sinal visual |
+| --- | --- |
+| Sibilante | Perfil baixo, sifões inclinados e rastro durante a arrancada |
+| Rebitador | Pinça articulada e indicador do ciclo de reparo. O anel no aliado confirma a cura |
+| Rastejante | Placas vermelhas, espinhos e mandíbulas móveis |
+| Blindado | Juntas incandescentes e escória visível quando a placa se rompe |
+| Vespa | Asas nervuradas articuladas pela raiz e abdômen listrado |
+| O Triturador | Quatro apoios, fornalha e mandíbula dentada. Ergue a dianteira antes da pisada |
+| O Estafeta | Roda raiada, envelope, bandeira e farol mais claro ao acelerar |
+| A Lanterna | Hélices laterais e vidro que escurece após a descarga elétrica |
+| O Sinaleiro | Esteira, volante, cabo e sino. O instante do toque evita balanço ao surgir ou ao reiniciar a contagem por interrupção |
+
+### Verificação
+
+- [Modelos anteriores](qa/v0.9.26/antes.png) e [revisados](qa/v0.9.26/depois.png). Na [cena anterior](qa/v0.9.26/fase-antes.png) e na [revisada](qa/v0.9.26/fase-depois.png), quatro torres e nove criaturas ocupam as mesmas posições de teste. A cena reúne os dois chefes para comparação. Ela não representa uma onda da campanha.
+- O [roteiro de captura](../tests/enemies-canvas.py) confere miniaturas de 48 e 96 px. Em Chromium 133 a 800 × 360, após dez desenhos de aquecimento e 80 amostras, o tempo mediano de emissão dos comandos passou de 0,7 para 1,0 ms e o percentil 95 de 2,4 para 2,9 ms. O ensaio local exclui parte da composição e não mede fluidez no aparelho.
+- A suíte local passou, incluindo [864 poses de inimigos e 5.280 estados de torres](../tests/art-smoke.js), campanha, salvamento, [Diário](../tests/diary.js) e cache. Os [testes por toque](../tests/browser-ui.py) passaram em 533 × 320, 640 × 320, 800 × 360 e 1280 × 720. O HTML portátil abriu as doze ilustrações, as sete fichas e a alternativa em caso de imagem ausente em três resoluções sem rede.
+- A publicação do APK depende da execução de distribuição, verificação do certificado e retomada no emulador. A medição em telefone físico continua pendente.

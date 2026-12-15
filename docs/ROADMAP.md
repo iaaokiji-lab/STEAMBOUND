@@ -2,6 +2,10 @@
 
 Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento para decidir o próximo trabalho, o GDD para regras e cânone, e a última release para saber o que está disponível no Android. Atualizar o estado de um marco somente quando houver evidência de entrega. Os marcos futuros representam propostas de escopo, em ordem de prioridade.
 
+## Versão 0.9.26 · 15/12/2026
+
+A [seção 39 do GDD](GDD.md) registra a revisão em Canvas 2D dos [sete inimigos e dois chefes](qa/v0.9.26/depois.png), as sete ilustrações do Arsenal e o acesso às fichas técnicas no [Diário](qa/v0.9.26/diario.png). Conferir legibilidade durante ondas densas no telefone. Os elencos exclusivos das regiões futuras continuam em planejamento. Entrevista pausada em 7/20.
+
 ## Versão 0.9.25 · 15/12/2026
 
 A [seção 38 do GDD](GDD.md) registra as sete famílias regionais, 21 caminhos e sete pranchas técnicas do Diário. O segundo lote completa a revisão das doze famílias em Canvas 2D com [sete modelos e suas supremas](qa/v0.9.25/depois.png). Conferir fluidez e leitura no telefone. Próximo lote proposto para inimigos e chefes. A entrevista permanece em 7/20.

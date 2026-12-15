@@ -65,3 +65,13 @@
   #diary-page .diary-paper {padding:5px 9px 8px 13px;line-height:1.22}
   #diary-page .diary-paper h3 {margin:1px 0 4px}
 }
+.diary-paper .diary-technical {
+  display:block;max-width:100%;margin:5px 0 8px;padding:7px 12px;min-height:36px;
+  color:#ffedc2;background:#163e43;border:1px solid #402612;border-radius:5px;
+  box-shadow:inset 0 0 0 2px #cc9e58;cursor:pointer;font:700 13px var(--sans);
+}
+.diary-paper .diary-technical:focus-visible {outline:3px solid #963711;outline-offset:2px}
+/* O número do projeto ocupa o canto superior direito da gravura. */
+#plate img {box-sizing:border-box;padding-inline:calc(50px + var(--sl)) calc(50px + var(--sr))}
+#plate button {width:44px;min-width:44px;padding:0;font-size:0}
+#plate button::after {content:'×';font:24px/1 var(--sans)}
