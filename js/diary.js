@@ -33,7 +33,7 @@
   const ASSET='assets/images/diary/';
   const number=n=>String(n).replace('.',',');
   function pages(){
-    return [{kind:'cover',id:'cover'},...SB.TOWER_ORDER.map(id=>({kind:'tower',id})),{kind:'arsenal',id:'arsenal'},...Object.keys(SB.ENEMIES).map(id=>({kind:'enemy',id})),{kind:'workshop-overview',id:'work-overview'},...SB.WORKSHOP.map(up=>({kind:'workshop',id:up.id})),{kind:'world',id:'world'},...RECORDS.map(([sector])=>({kind:'dispatch',id:sector}))];
+    return [{kind:'cover',id:'cover'},...(SB.Forge?.ids||SB.TOWER_ORDER).map(id=>({kind:'tower',id})),{kind:'arsenal',id:'arsenal'},...Object.keys(SB.ENEMIES).map(id=>({kind:'enemy',id})),{kind:'workshop-overview',id:'work-overview'},...SB.WORKSHOP.map(up=>({kind:'workshop',id:up.id})),{kind:'world',id:'world'},...RECORDS.map(([sector])=>({kind:'dispatch',id:sector}))];
   }
   // Função pura: nenhuma entrada oculta expõe nome, arte ou estatísticas.
   function describe(page,seen,levels = {}){
@@ -51,6 +51,14 @@
       return {kind,chapter:'Caderno da linha',title:record[1],art:id,description:record[2]};
     }
     if(kind==='enemy'&&!(seen&&seen[id]))return {kind:'locked',chapter:'Devoradores',title:'Registro desconhecido',description:'Enfrente esta criatura em batalha para registrá-la no diário.'};
+    if(kind==='tower'&&plates[id]){
+      const d=SB.TOWERS[id],l=d.levels[0],paths=Object.values(SB.Forge.book[id].paths);
+      const target=id==='repair'?'Torres aliadas':d.air?(d.ground?'Solo e ar':'Ar'):'Solo';
+      return {kind,chapter:'Arsenal • Torres',title:d.name,blueprint:id,description:d.desc,
+        stats:[['Custo',d.cost+' Sucata'],['Alcance I',l.range],['Recarga I',number(l.cd)+' s'],['Alvos',target],
+               ['Tipo',d.damageLabel],...(l.dmg?[['Dano I',l.dmg]]:[])],
+        heading:'Do nível III ao V',items:paths.map(p=>p.name+' → '+p.ult+' · '+p.desc+'.')};
+    }
     if(kind==='tower'){
       const d=SB.TOWERS[id], l=d.levels[0];
       return {kind,chapter:'Arsenal • Torres',title:d.name,art:id,sketch:kind==='tower'||kind==='enemy'?id:null,note:NOTES[id],description:d.desc,stats:[['Custo',d.cost+' Sucata'],['Dano I',l.dmg],['Recarga I',number(l.cd)+' s'],['Alcance I',l.range],['Alvos',d.air?'Solo e ar':'Solo'],['Dano',d.damageLabel]],heading:'Especializações • nível III',items:Object.values(SB.Forge?.book[id].paths||d.specs).map(s=>s.name)};
@@ -62,17 +70,90 @@
       if(d.slowResist)res.push('Resistência à lentidão: '+Math.round(d.slowResist*100)+'%.');
       return {kind,chapter:'Devoradores',title:d.name,art:id,sketch:kind==='tower'||kind==='enemy'?id:null,note:NOTES[id],description:d.lore,tactic:TACTICS[id],stats:[['Vida',d.hp],['Velocidade',d.speed],['Rota',d.flying?'Voadora':'Terrestre'],['Dano à base',d.baseDamage],['Recompensa',d.reward.scrap+' Sucata'+(d.reward.ether?' + '+d.reward.ether+' Éter':'')]],heading:'Resistências e fraquezas',items:res.length?res:['Sem resistências especiais.']};
     }
-    if(kind==='arsenal')return {kind,chapter:'Arsenal • Estratégia',title:'Arsenal de defesa',art:id,sketch:kind==='tower'||kind==='enemy'?id:null,note:NOTES[id],description:'A prancha mostra as cinco máquinas da Linha de Ferrugem. Em Projetos, consulte as 12 famílias, os cinco níveis e as 36 tecnologias supremas.',heading:'Caminhos de especialização',items:SB.TOWER_ORDER.map(t=>SB.TOWERS[t].short+' — '+Object.values(SB.Forge?.book[t].paths||SB.TOWERS[t].specs).map(s=>s.name).join(' / '))};
+    if(kind==='arsenal')return {kind,chapter:'Arsenal • Estratégia',title:'Arsenal de defesa',art:id,sketch:kind==='tower'||kind==='enemy'?id:null,note:NOTES[id],description:'A prancha mostra as cinco máquinas da Linha de Ferrugem. Em Projetos, consulte as 12 famílias, os cinco níveis e as 36 tecnologias supremas.',heading:'Caminhos de especialização',items:(SB.Forge?.ids||SB.TOWER_ORDER).map(t=>SB.TOWERS[t].short+' — '+Object.values(SB.Forge?.book[t].paths||SB.TOWERS[t].specs).map(s=>s.name).join(' / '))};
     if(kind==='world')return {kind,chapter:'Vhaldria',title:'O mundo após o Silêncio',art:'world',description:'Éter — energia extraída das profundezas, combustível de cidades, trens e autômatos.',items:['O Grande Silêncio — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.','Cidades-fortaleza — em Ferrugem Alta, a troca de turno começa quando o aro de uma roda bate no portão. O telégrafo e as fichas de ponto voltaram ao serviço antes dos relógios da praça.',
       'Oficina — na bancada há três gavetas. A Sucata volta à fundição para a defesa desta operação. Os recipientes de Éter ficam lacrados até uma especialização. As Engrenagens pagam ajustes que ficam na bancada para o turno seguinte.',
       'Linha de Ferrugem — o engenheiro guarda depoimentos na ordem em que consegue verificá-los. As quatro folhas seguintes se completam quando cada setor é salvo.']};
-    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',art:'cover',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — cinco torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Oficina — três melhorias permanentes.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
+    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',art:'cover',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Oficina — três melhorias permanentes.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
   }
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+  // Dois recortes técnicos por prancha em coordenadas locais do desenho de nível I.
+  const plates={
+    alchemy:[['Frasco graduado',16,-30],['Manômetro',0,-26]],
+    automata:[['Porta da baia',0,-35],['Esteira de saída',-6,-15]],
+    ice:[['Cristal central',0,-50],['Câmara de frio',0,-25]],
+    sky:[['Antena lateral',20,-54],['Rotor inferior',0,-21]],
+    scope:[['Lente frontal',22,-50],['Ajuste do foco',0,-41]],
+    repair:[['Roldana',-16,-51],['Gancho móvel',13,-26]],
+    aether:[['Núcleo suspenso',0,-39],['Condutor',18,-53]]
+  };
+  function blueprint(id){
+    const cv=el('canvas','diary-blueprint'), def=SB.TOWERS[id], book=SB.Forge.book[id];
+    cv.width=1200;cv.height=840;
+    cv.setAttribute('role','img');cv.setAttribute('aria-label','Prancha técnica de '+book.name);
+    const c=cv.getContext('2d'), gold='#edb961',paper='#ffe5ae',cyan='#aee5df';
+    function text(str,x,y,font,col=paper,align='left',width=1100){
+      c.font=font;c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y,width);
+    }
+    function rule(x,y,u,v,col=gold,w=2){
+      c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+    }
+    function model(x,y,z,spec){
+      c.save();c.translate(x,y);c.scale(z,z);
+      SB.Sprites.drawTower(c,{x:0,y:0,type:id,level:spec?5:1,spec,aim:-.38,ringAngle:1.3,charge:.4},1.3);
+      c.restore();
+    }
+    const bg=c.createLinearGradient(0,0,1200,840);
+    bg.addColorStop(0,'#0b4146');bg.addColorStop(.6,'#0b303b');bg.addColorStop(1,'#061d2a');
+    c.fillStyle=bg;c.fillRect(0,0,1200,840);
+    for(let i=0;i<60;i++){
+      const hue=i%5?'#94e6db15':'#94e6db2b';
+      rule(20*i,0,20*i,840,hue,1);rule(0,20*i,1200,20*i,hue,1);
+    }
+    for(const n of [12,21]){
+      c.strokeStyle=gold;c.lineWidth=n===12?6:1;c.strokeRect(n,n,1200-2*n,840-2*n);
+    }
+    for(const x of [24,1176])for(const y of [24,816]){
+      SB.Sprites.gear(c,x,y,16,10,.4,gold,'#4f3022');SB.Sprites.rivet(c,x,y,4);
+    }
+    const serial=String(SB.Forge.ids.indexOf(id)+1).padStart(2,'0');
+    text('STEAMBOUND    /    DIÁRIO DO ARSENAL    /    Nº '+serial,56,63,'bold 25px Georgia',gold);
+    text(book.name,54,118,'bold 54px Georgia',paper,'left',870);
+    rule(46,162,1154,162);
+    // Vista completa, linhas de centro e marcações de montagem.
+    c.save();c.setLineDash([12,6,2,6]);
+    rule(295,179,295,538,cyan,1);rule(85,514,505,514,cyan,1);
+    c.beginPath();c.arc(295,356,165,0,Math.PI*2);c.stroke();c.restore();
+    for(let i=0;i<=30;i++)rule(68,202+i*10,i%5?76:90,202+i*10,cyan,1.5);
+    model(295,514,4.65);
+    text('Nível I   ·   '+def.cost+' de sucata',295,567,'bold 24px Georgia',paper,'center');
+    rule(533,192,533,554,'#98d7cc77');
+    text('DETALHES DE MONTAGEM',586,216,'bold 26px Georgia',gold);
+    plates[id].forEach(([part,x,y],j)=>{
+      const u=706+j*288;
+      c.save();c.beginPath();c.arc(u,363,106,0,Math.PI*2);c.fillStyle='#072431';c.fill();c.clip();
+      model(u-x*10,363-y*10,10);c.restore();
+      for(const r of [107,113]){
+        c.beginPath();c.arc(u,363,r,0,Math.PI*2);c.lineWidth=r===107?4:1;c.strokeStyle=gold;c.stroke();
+      }
+      text(part,u,520,'italic 29px Georgia',cyan,'center',270);
+    });
+    rule(46,590,1154,590);
+    for(const [j,[key,path]] of Object.entries(book.paths).entries()){
+      const x=40+j*374;
+      if(j)rule(x,616,x,790,'#98d7cc77');
+      model(x+78,751,1.74,key);
+      text('III   /   '+path.name,x+146,657,'bold 21px Georgia',cyan,'left',215);
+      text('NÍVEL V',x+146,704,'bold 18px Georgia',gold);
+      text(path.ult,x+146,747,'bold 26px Georgia',paper,'left',215);
+    }
+    return cv;
+  }
   function fill(root,model){
     const art=el('div','diary-leaf diary-art'), paper=el('article','diary-leaf diary-paper');
     const emblem=()=>{const a=el('div','diary-cover-art');const seal=el('span','diary-emblem-icon '+(model.kind==='locked'?'locked':model.kind==='world'?'world':model.kind==='dispatch'?'dispatch':'cover'));seal.setAttribute('aria-hidden','true');a.append(seal,el('strong','',model.kind==='locked'?'Não catalogado':'STEAMBOUND'),el('span','',model.kind==='locked'?'Aguardando descoberta':model.kind==='world'?'VHALDRIA':'DIÁRIO DE CAMPO'));art.replaceChildren(a);};
-    if(model.art){const img=el('img');img.alt='Prancha ilustrada: '+model.title;img.src=ASSET+model.art+'.webp';img.addEventListener('error',()=>{if(model.sketch){const cv=el('canvas','diary-sketch');cv.width=cv.height=220;cv.setAttribute('role','img');cv.setAttribute('aria-label',model.title);const draw=model.kind==='tower'?SB.Sprites.towerIcon:SB.Sprites.enemyIcon;draw(cv.getContext('2d'),model.sketch,220);art.replaceChildren(cv);}else emblem();},{once:true});art.append(img);}else if(model.sketch){
+    if(model.blueprint)art.append(blueprint(model.blueprint));
+    else if(model.art){const img=el('img');img.alt='Prancha ilustrada: '+model.title;img.src=ASSET+model.art+'.webp';img.addEventListener('error',()=>{if(model.sketch){const cv=el('canvas','diary-sketch');cv.width=cv.height=220;cv.setAttribute('role','img');cv.setAttribute('aria-label',model.title);const draw=model.kind==='tower'?SB.Sprites.towerIcon:SB.Sprites.enemyIcon;draw(cv.getContext('2d'),model.sketch,220);art.replaceChildren(cv);}else emblem();},{once:true});art.append(img);}else if(model.sketch){
       const cv=el('canvas','diary-sketch'); cv.width=cv.height=220;
       cv.setAttribute('role','img'); cv.setAttribute('aria-label',model.title);
       const draw=model.kind==='tower'?SB.Sprites.towerIcon:SB.Sprites.enemyIcon;
@@ -86,7 +167,7 @@
     if(model.heading)paper.append(el('h4','',model.heading));
     if(model.items){const list=el('ul');for(const value of model.items)list.append(el('li','',value));paper.append(list);}
     if(model.tactic)paper.append(el('p','diary-note',model.tactic));
-    if (art.querySelector('img')) {
+    if (art.querySelector('img,.diary-blueprint')) {
       art.tabIndex=0;
       art.setAttribute('role','button');
       art.setAttribute('aria-label','Ampliar ilustração de '+model.title);
@@ -165,10 +246,12 @@
     plate.onclose=()=>plate.querySelector('img').removeAttribute('src');
     const enlarge = event => {
       if(active || performance.now()<ignoreUntil) return;
-      const img=event.target.closest('.diary-art')?.querySelector('img');
-      if(!img?.naturalWidth) return;
+      const leaf=event.target.closest('.diary-art');
+      const img=leaf?.querySelector('img'), cv=leaf?.querySelector('.diary-blueprint');
+      if(!cv&&!img?.naturalWidth)return;
       const large=plate.querySelector('img');
-      large.src=img.src; large.alt=img.alt;
+      large.src=cv?cv.toDataURL():img.src;
+      large.alt=cv?cv.getAttribute('aria-label'):img.alt;
       plate.showModal();
     };
     let ignoreUntil=0;

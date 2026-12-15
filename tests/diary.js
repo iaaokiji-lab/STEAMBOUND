@@ -30,3 +30,19 @@ console.log('Atlas secundário e quatro pranchas da Oficina verificados.');
 const imageNames=pages.map(p=>Diary.describe(p,{[p.id]:true},{[p.id]:{done:true}}).art);assert.equal(new Set(imageNames).size,25);
 assert.ok(fs.readFileSync('css/diary.css','utf8').includes('.diary-back'));
 console.log('25 pranchas independentes, sem vazamento de registros bloqueados.');
+
+// Com o catálogo moderno, as sete pranchas em Canvas somam-se às 25 anteriores.
+const modern = require('./loadcore')(process.cwd(),true);
+const book = {window:{SB:modern}};
+vm.runInNewContext(fs.readFileSync('js/diary.js','utf8'),book);
+const entries=modern.Diary.pages();
+assert.equal(entries.length,32);
+const technical=entries.filter(p=>p.kind==='tower').map(p=>modern.Diary.describe(p,{}));
+assert.equal(technical.length,12);
+assert.equal(technical.filter(p=>p.blueprint).length,7);
+for(const m of technical.filter(p=>p.blueprint)){
+  const family=modern.Forge.book[m.blueprint];
+  assert.equal(m.title,family.name);
+  for(const path of Object.values(family.paths))assert(m.items.some(line=>line.includes(path.ult)));
+}
+console.log('32 páginas na campanha atual, 12 torres e 21 supremas nas sete novas pranchas.');

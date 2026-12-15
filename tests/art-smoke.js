@@ -110,7 +110,7 @@ for(const type of Object.keys(SB.ENEMIES)){
 
 console.log('Quatro cenários e 108 estados de inimigos verificados.');
 
-// As cinco máquinas originais ainda usam o mesmo desenho nos ícones e na partida.
+// O mesmo desenho atende às miniaturas e à partida nas doze famílias.
 const modern = require('./loadcore')(path.resolve(__dirname, '..'), true);
 modern.Save.load();
 const arena = new modern.Defense();
@@ -123,7 +123,7 @@ function render(t) {
   assert.equal(detailed.globalAlpha,1);
   return JSON.stringify(trace);
 }
-for (const type of SB.TOWER_ORDER) {
+for (const type of modern.Forge.ids) {
   const paths = Object.keys(modern.Forge.book[type].paths);
   const models = new Set();
   for (let level=1; level<=5; level++) {
@@ -156,5 +156,29 @@ for (const type of SB.TOWER_ORDER) {
   }
   assert.equal(models.size,11,type+' níveis e ramos visuais');
 }
-assert.equal(checked,2200);
-console.log(checked+' estados visuais das cinco torres em Canvas 2D verificados.');
+assert.equal(checked,5280);
+console.log(checked+' estados visuais das doze torres em Canvas 2D verificados.');
+
+// A luz do Observatório acompanha a lente mesmo se o alvo muda entre quadros.
+global.window={SB:modern};
+delete require.cache[require.resolve('../js/sprites')];
+require('../js/sprites');
+const scope=new modern.Tower(arena,arena.map.slots[0],'scope',5,'crack');
+arena.towers=[scope];
+for(const dx of [-80,80])for(const dy of [-45,45]){
+  scope.link={x:scope.x+dx,y:scope.y-41+dy};
+  scope.aim=1.4;
+  scope.flash=.18;
+  trace.length=0;
+  modern.Forge.signals(detailed,arena,false);
+  const [,x,y]=trace.find(([k])=>k==='moveTo');
+  const length=Math.hypot(dx,dy);
+  assert(Math.abs(x-scope.x-25*dx/length)<1e-6);
+  assert(Math.abs(y-scope.y+41-25*dy/length)<1e-6);
+  scope.fault=1;
+  trace.length=0;
+  modern.Forge.signals(detailed,arena,true);
+  assert(!trace.some(([k,u,v])=>k==='lineTo'&&u===scope.link.x&&v===scope.link.y));
+  scope.fault=0;
+  assert.equal(stack.length,0);
+}
