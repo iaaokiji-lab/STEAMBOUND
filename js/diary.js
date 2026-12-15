@@ -54,7 +54,7 @@
     if(kind==='tower'&&plates[id]){
       const d=SB.TOWERS[id],l=d.levels[0],paths=Object.values(SB.Forge.book[id].paths);
       const target=id==='repair'?'Torres aliadas':d.air?(d.ground?'Solo e ar':'Ar'):'Solo';
-      return {kind,chapter:'Arsenal • Torres',title:d.name,blueprint:id,description:d.desc,
+      return {kind,chapter:'Arsenal • Torres',title:d.name,art:id,blueprint:id,description:d.desc,
         stats:[['Custo',d.cost+' Sucata'],['Alcance I',l.range],['Recarga I',number(l.cd)+' s'],['Alvos',target],
                ['Tipo',d.damageLabel],...(l.dmg?[['Dano I',l.dmg]]:[])],
         heading:'Do nível III ao V',items:paths.map(p=>p.name+' → '+p.ult+' · '+p.desc+'.')};
@@ -152,14 +152,32 @@
   function fill(root,model){
     const art=el('div','diary-leaf diary-art'), paper=el('article','diary-leaf diary-paper');
     const emblem=()=>{const a=el('div','diary-cover-art');const seal=el('span','diary-emblem-icon '+(model.kind==='locked'?'locked':model.kind==='world'?'world':model.kind==='dispatch'?'dispatch':'cover'));seal.setAttribute('aria-hidden','true');a.append(seal,el('strong','',model.kind==='locked'?'Não catalogado':'STEAMBOUND'),el('span','',model.kind==='locked'?'Aguardando descoberta':model.kind==='world'?'VHALDRIA':'DIÁRIO DE CAMPO'));art.replaceChildren(a);};
-    if(model.blueprint)art.append(blueprint(model.blueprint));
-    else if(model.art){const img=el('img');img.alt='Prancha ilustrada: '+model.title;img.src=ASSET+model.art+'.webp';img.addEventListener('error',()=>{if(model.sketch){const cv=el('canvas','diary-sketch');cv.width=cv.height=220;cv.setAttribute('role','img');cv.setAttribute('aria-label',model.title);const draw=model.kind==='tower'?SB.Sprites.towerIcon:SB.Sprites.enemyIcon;draw(cv.getContext('2d'),model.sketch,220);art.replaceChildren(cv);}else emblem();},{once:true});art.append(img);}else if(model.sketch){
-      const cv=el('canvas','diary-sketch'); cv.width=cv.height=220;
-      cv.setAttribute('role','img'); cv.setAttribute('aria-label',model.title);
+    function fallback(){
+      if(model.blueprint){art.replaceChildren(blueprint(model.blueprint));return;}
+      if(!model.sketch){emblem();return;}
+      const cv=el('canvas','diary-sketch');
+      cv.width=cv.height=220;
+      cv.setAttribute('role','img');cv.setAttribute('aria-label',model.title);
       const draw=model.kind==='tower'?SB.Sprites.towerIcon:SB.Sprites.enemyIcon;
-      draw(cv.getContext('2d'),model.sketch,220); art.append(cv);
-    }else emblem();
+      draw(cv.getContext('2d'),model.sketch,220);art.replaceChildren(cv);
+    }
+    if(model.art){
+      const img=el('img');
+      img.alt='Prancha ilustrada de '+model.title;
+      img.addEventListener('error',fallback,{once:true});
+      img.src=ASSET+model.art+'.webp';
+      art.append(img);
+    }else fallback();
     paper.append(el('div','diary-kicker',model.chapter),el('h3','',model.title));
+    if(model.blueprint){
+      // A folha de montagem continua disponível sem ocupar uma segunda página.
+      const button=el('button','diary-technical','Ver montagem e supremas');
+      button.type='button';button.setAttribute('aria-haspopup','dialog');
+      button.addEventListener('click',()=>{
+        if(!active)showPlate(null,blueprint(model.blueprint));
+      });
+      paper.append(button);
+    }
     if(model.note)paper.append(el('p','diary-note','“'+model.note+'”'));
     paper.append(el('p','',model.description));
     if(model.stats){const grid=el('div','diary-stats');for(const [key,value] of model.stats){const stat=el('div');stat.append(el('small','',key),el('b','',String(value)));grid.append(stat);}paper.append(grid);}
@@ -236,6 +254,12 @@
     if(reduce()){SB.Audio.play('click');render(n);return;}
     if(begin(n))settle(true);
   }
+  function showPlate(img,cv){
+    const plate=$('plate'),large=plate.querySelector('img');
+    large.src=cv?cv.toDataURL():img.src;
+    large.alt=cv?cv.getAttribute('aria-label'):img.alt;
+    plate.showModal();
+  }
   function init(){
     if(bound)return;bound=true;
     $('diary-prev').addEventListener('click',()=>navigate(index-1));
@@ -249,15 +273,12 @@
       const leaf=event.target.closest('.diary-art');
       const img=leaf?.querySelector('img'), cv=leaf?.querySelector('.diary-blueprint');
       if(!cv&&!img?.naturalWidth)return;
-      const large=plate.querySelector('img');
-      large.src=cv?cv.toDataURL():img.src;
-      large.alt=cv?cv.getAttribute('aria-label'):img.alt;
-      plate.showModal();
+      showPlate(img,cv);
     };
     let ignoreUntil=0;
     $('diary-page').addEventListener('click',enlarge);
     $('diary-page').addEventListener('keydown',e=>{
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();enlarge(e);}
+      if(e.target.closest('.diary-art')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enlarge(e);}
     });
     const book=$('diary-book');
     book.addEventListener('pointerdown',e=>{if(!active&&e.isPrimary&&e.button===0)start={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false};});

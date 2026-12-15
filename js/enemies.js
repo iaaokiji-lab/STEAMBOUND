@@ -76,6 +76,7 @@
       this.hasteT = Math.max(0, this.hasteT - dt);
       if (this.signalT && (this.signalT -= dt) <= 0) {
         this.signalT = this.def.signalEvery;
+        this.bellAt = this.anim; // Apenas visual. A entrada na rota e uma interrupção também reiniciam signalT.
         this.game.emit("bell", this);
         this.game.fx.ring(this.x,this.y,this.def.signalRadius,'#ffd35f',0.65);
         for (const ally of this.game.enemies) {

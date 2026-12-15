@@ -124,12 +124,20 @@ def exercise(page, width, height):
         for _ in range(2 if idx == 5 else 1):
             tap("#diary-next")
             page.wait_for_function("!document.querySelector('.diary-turn')")
-        expect(find("#diary-page .diary-blueprint")).to_be_visible()
+        page.wait_for_function("document.querySelector('#diary-page img')?.naturalWidth === 1200")
+        identifier = page.evaluate("i=>SB.Forge.ids[i]", idx)
+        assert find("#diary-page img").get_attribute("src").endswith("/"+identifier+".webp")
+        expect(find("#diary-page .diary-technical")).to_be_visible()
         expect(find("#diary-page h3")).to_have_text(catalog[idx][0])
         if idx in (5, 11):
             tap("#diary-page .diary-art")
             page.wait_for_function("document.querySelector('#plate img').naturalWidth === 1200")
+            assert find("#plate img").get_attribute("src").endswith("/"+identifier+".webp")
             shot("prancha-"+str(idx+1))
+            tap("#plate button")
+            tap("#diary-page .diary-technical")
+            page.wait_for_function("document.querySelector('#plate img').naturalHeight === 840")
+            assert find("#plate img").get_attribute("src").startswith("data:image/png;base64,")
             tap("#plate button")
     if width == 533:
         tap("#codex-story")

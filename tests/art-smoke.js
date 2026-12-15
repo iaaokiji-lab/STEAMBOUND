@@ -25,6 +25,7 @@ const detailed=new Proxy({globalAlpha:1},{
     if(key in obj) return obj[key];
     return (...args)=>{
       for(const a of args) if(typeof a==='number') assert(Number.isFinite(a),String(key));
+      if(key==='arc'||key==='ellipse')assert(args[2]>=0&&(key!=='ellipse'||args[3]>=0),key);
       if(key==='save') stack.push({...obj});
       if(key==='restore') {
         assert(stack.length>0);
@@ -182,3 +183,44 @@ for(const dx of [-80,80])for(const dy of [-45,45]){
   scope.fault=0;
   assert.equal(stack.length,0);
 }
+
+// Bestiário. Uma pose imóvel deve produzir os mesmos comandos inclusive em pausa.
+function enemyFrame(e,alpha=1,scale=1){
+  const state=JSON.stringify({...e,game:null,path:null});
+  trace.length=0;
+  SB.Sprites.drawEnemy(detailed,e,alpha,scale);
+  assert.equal(stack.length,0);assert.equal(detailed.globalAlpha,1);
+  assert.equal(JSON.stringify({...e,game:null,path:null}),state);
+  return JSON.stringify(trace);
+}
+const actions={
+  crawler:{walk:2.6},sprinter:{abilityTime:3.25},armored:{thick:true,plate:0},
+  riveter:{abilityTime:2.86},wasp:{anim:1.2},courier:{hp:70},
+  lantern:{discharged:true},boss:{stompT:.23},signalman:{bellAt:.9}
+};
+let poses=0;
+for(const type of Object.keys(SB.ENEMIES)){
+  for(const density of [.5,1])for(const ang of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+    game.fx.density=density;
+    const e=Object.assign(new SB.Enemy(game,1,type,0),{ang,walk:.4,anim:1});
+    const base=enemyFrame(e);
+    const action=Object.assign({},e,actions[type]);
+    assert.notEqual(base,enemyFrame(action),type+' em ação');
+    for(const instance of [e,action,{...action,hit:.1,markTime:1,burnT:1},
+      {...action,hasteT:.4},{...action,slowT:.2},{...action,affliction:{freeze:.5,stun:.5}}]){
+      for(const zoom of [1,1.32]){
+        const alpha=zoom===1?1:.43;
+        assert.equal(enemyFrame(instance,alpha,zoom),enemyFrame(instance,alpha,zoom),type);
+        poses++;
+      }
+    }
+  }
+  SB.Sprites.enemyIcon(detailed,type,48);assert.equal(stack.length,0);
+}
+assert.equal(poses,864);
+const signal=new SB.Enemy(game,3,'signalman',0);
+assert.equal(signal.bellAt,undefined);
+signal.signalT=.01;signal.update(1/60);
+assert.equal(signal.bellAt,signal.anim);
+assert.equal(signal.signalT,signal.def.signalEvery);
+console.log(poses+' poses de Devoradores e chefes, incluindo o toque real do sino.');

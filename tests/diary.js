@@ -31,7 +31,7 @@ const imageNames=pages.map(p=>Diary.describe(p,{[p.id]:true},{[p.id]:{done:true}
 assert.ok(fs.readFileSync('css/diary.css','utf8').includes('.diary-back'));
 console.log('25 pranchas independentes, sem vazamento de registros bloqueados.');
 
-// Com o catálogo moderno, as sete pranchas em Canvas somam-se às 25 anteriores.
+// As sete ilustrações adicionais mantêm a vista técnica em Canvas.
 const modern = require('./loadcore')(process.cwd(),true);
 const book = {window:{SB:modern}};
 vm.runInNewContext(fs.readFileSync('js/diary.js','utf8'),book);
@@ -41,8 +41,17 @@ const technical=entries.filter(p=>p.kind==='tower').map(p=>modern.Diary.describe
 assert.equal(technical.length,12);
 assert.equal(technical.filter(p=>p.blueprint).length,7);
 for(const m of technical.filter(p=>p.blueprint)){
+  assert.equal(m.art,m.blueprint);
+  const path='assets/images/diary/'+m.art+'.webp', data=fs.readFileSync(path);
+  assert.equal(data.toString('ascii',0,4),'RIFF');
+  assert.equal(data.toString('ascii',8,12),'WEBP');
+  assert.equal(data.readUInt32LE(4)+8,data.length);
+  assert.deepEqual(fs.readFileSync('www/'+path),data);
+  assert.ok(fs.readFileSync('service-worker.js','utf8').includes(path));
+  assert(!imageNames.includes(m.art));imageNames.push(m.art);
   const family=modern.Forge.book[m.blueprint];
   assert.equal(m.title,family.name);
   for(const path of Object.values(family.paths))assert(m.items.some(line=>line.includes(path.ult)));
 }
-console.log('32 páginas na campanha atual, 12 torres e 21 supremas nas sete novas pranchas.');
+assert.equal(new Set(imageNames).size,32);
+console.log('32 ilustrações offline, 12 torres e 21 supremas nas sete fichas técnicas.');
