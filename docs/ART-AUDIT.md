@@ -1,3 +1,5 @@
+> **Direção de arte vigente desde a v0.9.24** — As torres são desenhadas e animadas em Canvas 2D. As propostas antigas de folhas de sprites para substituir as torres foram encerradas. Ver a seção 37 do [GDD](GDD.md) e a [comparação visual](qa/v0.9.24/depois.png). O conteúdo abaixo é histórico.
+
 # Auditoria visual — v0.3.3
 Escopo: protótipo atual (README, js/data.js, js/map.js e index.html). GDD completo não disponível para inspeção direta; inventário abaixo não representa conferência exaustiva do documento.
 

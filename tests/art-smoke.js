@@ -109,3 +109,52 @@ for(const type of Object.keys(SB.ENEMIES)){
 }
 
 console.log('Quatro cenários e 108 estados de inimigos verificados.');
+
+// As cinco máquinas originais ainda usam o mesmo desenho nos ícones e na partida.
+const modern = require('./loadcore')(path.resolve(__dirname, '..'), true);
+modern.Save.load();
+const arena = new modern.Defense();
+arena.newRun({mapId: modern.Forge.training.id});
+let checked = 0;
+function render(t) {
+  trace.length = 0;
+  SB.Sprites.drawTower(detailed,t,1.8);
+  assert.equal(stack.length,0);
+  assert.equal(detailed.globalAlpha,1);
+  return JSON.stringify(trace);
+}
+for (const type of SB.TOWER_ORDER) {
+  const paths = Object.keys(modern.Forge.book[type].paths);
+  const models = new Set();
+  for (let level=1; level<=5; level++) {
+    for (const spec of level<3 ? [null] : paths) {
+      const t = new modern.Tower(arena,arena.map.slots[0],type,level,spec);
+      models.add(render(t));
+      SB.Sprites.towerIcon(detailed,type,64,level,spec);
+      assert.equal(stack.length,0);
+      for (const density of [0.5,1]) {
+        arena.fx.density = density;
+        for (const aim of [-2.6,-0.4,0.7,2.2]) {
+          const frames=[];
+          for (const [charge,kick,flash,stun,ability] of [
+            [0,0,0,0,0],[.8,0,0,0,0],[.8,1,.05,0,0],[.8,1,.05,1,0],[0,0,0,0,1]
+          ]) {
+            Object.assign(t,{aim,charge,kick,flash,stun,ability,spinAngle:charge,ringAngle:charge});
+            const snapshot = () => JSON.stringify({...t,game:null});
+            const before = snapshot();
+            frames.push(render(t));
+            assert.equal(snapshot(),before);
+            checked++;
+          }
+          assert.notEqual(frames[0],frames[2],type+' pulso');
+          assert.notEqual(frames[2],frames[3],type+' pane');
+          assert.notEqual(frames[0],frames[4],type+' habilidade');
+          assert.equal(render(t),frames[4],type+' quadro estável');
+        }
+      }
+    }
+  }
+  assert.equal(models.size,11,type+' níveis e ramos visuais');
+}
+assert.equal(checked,2200);
+console.log(checked+' estados visuais das cinco torres em Canvas 2D verificados.');

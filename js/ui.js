@@ -354,13 +354,12 @@
 
     /* ---------- oficina ---------- */
     towerIconBadge(type) {
-      if (SB.TOWERS[type].sector) {
-        const cv = document.createElement('canvas'); cv.width = cv.height = 64;
-        cv.className = 'tower-badge'; SB.Sprites.towerIcon(cv.getContext('2d'),type,64); return cv;
-      }
-      const el = document.createElement('span');
-      el.className = 'ico sb-icon sb-i-' + type + ' tower-badge'; el.setAttribute('aria-hidden', 'true');
-      return el;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 64;
+      cv.className = 'tower-badge';
+      cv.setAttribute('aria-hidden', 'true');
+      SB.Sprites.towerIcon(cv.getContext('2d'),type,64);
+      return cv;
     },
     renderWorkshop() {
       const d = SB.Save.data;

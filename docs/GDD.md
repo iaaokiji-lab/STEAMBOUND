@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 14/12/2026 · v0.9.23** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Entrevista em pausa. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 15/12/2026 · v0.9.24** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Entrevista em pausa. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -1753,3 +1753,23 @@ A [prancha com as 36 formas supremas](qa/v0.9.23/torres.png) usa o mesmo desenho
 - [Interface por toque](../tests/browser-ui.py) cobre as resoluções de 533×320 a 1280×720, os ramos no treino, o prólogo e a retomada. Comparação da área útil em Ferrugem Alta a 800×360 [antes](qa/v0.9.23/antes.png) e [depois](qa/v0.9.23/depois.png). As ondas mudaram entre versões.
 - **Conteúdo provisório.** As três regiões novas ainda compartilham pinturas, geometria de rotas e criaturas existentes. Faltam arte e chefes próprios, cenas completas e eventos narrativos de cada região. O recrutamento e a pesquisa têm liberação simplificada por progresso. Autômatos executam intervenções locais de duração limitada. A manutenção usa panes temporárias. Ruínas persistentes, redes físicas editáveis de cabos e tubulações, todas as variações de sinergias e animações narrativas dos operários continuam em planejamento. O Diário técnico usa os modelos animados do jogo e ainda requer pranchas ilustradas exclusivas. Medir desempenho e legibilidade em telefone físico.
 - **Distribuição.** A base é a mesma para navegador e Android. A publicação do APK exige validação da assinatura original, instalação limpa e atualização no emulador. Confirmar o resultado na execução da versão no GitHub.
+
+## 37 · Arte das torres em Canvas 2D · v0.9.24
+
+**Decisão aprovada em 15/12/2026.** O desenho procedural em Canvas 2D é a arte definitiva das torres. Usar as pranchas do Diário como referência de silhueta, materiais e peças. Preservar o movimento de cada componente, a base ancorada no posto e os sinais de combate. As ilustrações do Diário ficam nas páginas próprias. Esta decisão substitui as propostas históricas de produzir folhas de sprites para as torres.
+
+**Primeiro lote implementado.** O [desenho do jogo](../js/sprites.js) também gera as miniaturas da [Oficina e da barra de construção](../js/ui.js). A base inclinada combina aço, rebites e latão. Os reforços ganham cor no nível III, ferragens no IV e placas laterais no V. A ativação destaca a base. Manter as diferenças de forma visíveis com efeitos reduzidos.
+
+| Família | Referência do Diário | Diferenças entre os três caminhos |
+| --- | --- | --- |
+| Metralhadora a Vapor | Engrenagem frontal, manômetro e conjunto giratório | Guias da Perfuradora, rotor da Turbina, aletas da Interceptadora |
+| Canhão de Pressão | Reservatório vermelho e braços articulados | Aros do Demolidor, chaminés da Fornalha, pés da Bombarda Sísmica |
+| Bobina Tesla | Núcleo azul entre anéis de latão | Terminais da Tempestade, órbitas do Campo Estático, acumuladores da Sobrecarga |
+| Condensador de Lastro | Três reservatórios, tubulação e indicador de pressão | Válvulas superiores, pistões laterais, saídas de névoa |
+| Farol de Inspeção | Lente em cruzeta e suporte articulado | Arco do Observatório, lentes do Analisador, bandeiras da Central de Comando |
+
+**Verificação.** O [teste de desenho](../tests/art-smoke.js) verifica 55 configurações das cinco famílias em quatro direções, duas densidades de efeitos e cinco estados, totalizando 2.200 combinações. Confere comandos finitos, equilíbrio do contexto, repetibilidade e preservação dos dados da torre. A distinção de comandos ainda precisa de avaliação visual na escala real do telefone.
+
+- Modelos I e V de cada família, [antes](qa/v0.9.24/antes.png) e [depois](qa/v0.9.24/depois.png).
+- Treino a 800 × 360, [antes](qa/v0.9.24/fase-antes.png) e [depois](qa/v0.9.24/fase-depois.png). O [roteiro de captura](../tests/towers-canvas.py) usa a mesma semente e 580 passos a 60 Hz. Há quatro postos nessa cena. A prancha mostra as cinco famílias.
+- Não houve alteração de atributos, economia, progressão, regras das ondas ou formato de salvamento. As outras sete famílias conservam os desenhos da v0.9.23. O próximo lote é uma proposta de refinamento dessas famílias. A validação em telefone físico permanece aberta.
