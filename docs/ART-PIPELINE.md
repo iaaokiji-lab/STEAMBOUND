@@ -1,3 +1,5 @@
+> **Direção de arte vigente desde a v0.9.24** — As torres são desenhadas e animadas em Canvas 2D. As propostas antigas de folhas de sprites para substituir as torres foram encerradas. Ver a seção 37 do [GDD](GDD.md) e a [comparação visual](qa/v0.9.24/depois.png). O conteúdo abaixo é histórico.
+
 # STEAMBOUND — Pipeline visual v0.4.0 (M2)
 
 Base: [GDD mestre 2.0](GDD.md), capítulos 9, 10, 13, 14 e 15.

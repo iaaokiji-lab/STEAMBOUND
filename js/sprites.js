@@ -7,7 +7,6 @@
     brass: '#c9923f', brassL: '#e6b866', brassD: '#8a5f26', copper: '#b8602a', copperD: '#7a3d1a',
     iron: '#4a5559', ironD: '#272e32', steel: '#9aa8ac', gold: '#f2c14e', ether: '#5fd0ff', red: '#d9442b'
   };
-  const ACCENT = { pierce: '#ff9a3c', turbo: '#ff4a3c', wide: '#ffb347', fire: '#ff5a2a', chain: '#7fd8ff', static: '#b69cff' };
 
   function rr(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -41,7 +40,6 @@
     ctx.closePath(); ctx.fillStyle = c1; ctx.fill();
     circ(ctx, x, y, r * 0.4, c2);
   }
-  const accent = (t) => (t.spec && t.level >= 3 ? ACCENT[t.spec] : null);
 
   /* ---- utilidades de animação (determinísticas: nada de Math.random no desenho) ---- */
   const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
@@ -55,156 +53,336 @@
   }
 
   /* ---------------- TORRES (origem = base da torre; y negativo = para cima) ---------------- */
-  function gatling(ctx, t, time) {
-    const lv = t.level, ac = accent(t);
-    const sa = t.spinAngle || 0, run = Math.min(1, (t.spinSpeed || 0) / 26), heat = t.heat || 0;
-    ctx.translate(run > 0.3 ? Math.sin(time * 64) * 0.3 * run : 0, 0); // trepidação mecânica em alta rotação
-    // caldeira lateral com êmbolo e manômetro animados
-    fillRR(ctx, -25, -36, 13, 32, 5, C.copper, C.copperD);
-    ctx.fillStyle = C.brassL; ctx.fillRect(-25, -28, 13, 2.4); ctx.fillRect(-25, -14, 13, 2.4);
-    const pist = Math.sin(sa * 0.5) * run * 2.2;
-    ctx.fillStyle = C.steel; ctx.fillRect(-20.2, -41 - pist, 3.4, 6 + pist);
-    fillRR(ctx, -22, -43.5 - pist, 7, 3, 1, C.brass, '#4a3010');
-    circ(ctx, -18.5, -32, 3.4, '#f6e7c1');
-    const na = -0.9 + run * 1.7 + heat * 0.4 + Math.sin(time * 28) * 0.06 * run;
-    ctx.strokeStyle = '#7a2a1a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-18.5, -32); ctx.lineTo(-18.5 + Math.sin(na) * 2.8, -32 - Math.cos(na) * 2.8); ctx.stroke();
-    // casa
-    ctx.beginPath(); ctx.moveTo(-18, 2); ctx.lineTo(18, 2); ctx.lineTo(12, -15); ctx.lineTo(-12, -15); ctx.closePath();
-    const g = ctx.createLinearGradient(-18, 0, 18, 0); g.addColorStop(0, C.brassD); g.addColorStop(0.45, C.brassL); g.addColorStop(1, C.brassD);
-    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#4a3010'; ctx.lineWidth = 1.2; ctx.stroke();
-    rivet(ctx, -13, -2); rivet(ctx, 13, -2); rivet(ctx, -8, -11); rivet(ctx, 8, -11);
-    if (lv >= 2) { fillRR(ctx, -9, -9, 18, 5, 2, C.ironD, '#000'); }
-    ctx.strokeStyle = C.brassD; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-19, -10); ctx.quadraticCurveTo(-14, -22, -6, -22); ctx.stroke();
-    // torre giratória (sobe levemente a cada tiro)
-    ctx.save(); ctx.translate(0, -25 + (t.kick || 0) * 0.7);
-    const cs = Math.cos(t.aim); ctx.rotate(t.aim); if (cs < 0) ctx.scale(1, -1);
-    const rec = t.recoilPx ? t.recoilPx() : 0, len = 22 + (lv >= 2 ? 4 : 0) + (lv >= 4 ? 4 : 0);
-    // três canos orbitando o eixo; desenhados do fundo para a frente, com brilho por profundidade
-    const bs = [0, 1, 2].map((k) => { const a = sa + k * 2.094; return { oy: Math.sin(a) * 3.6, d: Math.cos(a) }; }).sort((p, q) => p.d - q.d);
-    for (const b of bs) fillRR(ctx, 6 - rec, b.oy - (1.2 + 0.35 * b.d), len, 2.4 + 0.7 * b.d, 1, b.d > 0.2 ? '#6a777b' : b.d > -0.4 ? '#4a5559' : C.ironD);
-    if (heat > 0.4) { ctx.fillStyle = 'rgba(255,110,40,' + Math.min(0.55, (heat - 0.4) * 0.9) + ')'; ctx.fillRect(6 + len * 0.45 - rec, -5.2, len * 0.55, 10.4); }
-    ctx.fillStyle = C.brass; ctx.fillRect(6 + len * 0.55 - rec, -5, 3, 10);
-    if (ac) { ctx.fillStyle = ac; ctx.fillRect(6 + len * 0.78 - rec, -5.5, 3, 11); }
-    fillRR(ctx, -9, -7, 17, 14, 3, C.iron, '#111');
-    circ(ctx, -6, 0, 6.2, C.brass); circ(ctx, -6, 0, 3, C.ironD);
-    for (let k = 0; k < 3; k++) { const a = sa + k * 2.094; circ(ctx, -6 + Math.cos(a) * 4.7, Math.sin(a) * 4.7, 0.9, '#f0c66a'); }
-    gear(ctx, 1, -9.6, 3.4, 8, sa * 0.8, C.brassL, '#4a3010', false);
-    if (t.flash > 0) { const f = t.flash / 0.05; burst(ctx, 8 + len - rec, 0, 6 + f * 6, '#ffb347', '#fff6c2'); }
-    ctx.restore();
+  // Linha de Ferrugem · as cinco pranchas do Diário traduzidas em formas vetoriais.
+  const edge = '#170f0c', glint = '#ffdf92';
+  const goldBand = ['#653018','#eda946','#fff2ae','#ae6026','#522314','#db8839'];
+  const gunmetal = ['#211e20','#656471','#b5a99b','#51494a','#23212a','#564536'];
+  const enamel = ['#4d1815','#bd482a','#fa8f4b','#a63620','#62201a','#d16b32'];
+  const glass = ['#042b62','#0bbaff','#e6ffff','#209dff','#073e8f','#36eaff'];
+  const branchInk = {
+    pierce:'#ffd475',turbo:'#ff764e',intercept:'#94efff',wide:'#ffcc72',fire:'#ff6930',quake:'#c7abff',
+    chain:'#70edff',static:'#c390ff',surge:'#fff398',ballast:'#80f2dc',push:'#ffab53',mist:'#9ddfff',
+    detect:'#7bfbff',analyze:'#fa8e60',relay:'#96ffb2'
+  };
+
+  const stops=[0,.14,.28,.49,.86,1];
+  function stripe(c,x,y,w,h,tones){
+    const gradient=c.createLinearGradient(x,y,x+w,y+h);
+    for(let i=0;i<6;i++)gradient.addColorStop(stops[i],tones[i]);
+    return gradient;
   }
-  function cannon(ctx, t, time) {
-    const lv = t.level, ac = accent(t), rc = t.kick || 0;
-    const rec = t.recoilPx ? t.recoilPx() : 0;
-    ctx.save(); ctx.scale(1 + rc * 0.025, 1 - rc * 0.03); // a estrutura "afunda" no coice
-    // tanque de pressão: manômetro e válvula reagem ao disparo
-    fillRR(ctx, -26, -37, 13, 26, 5, C.copper, C.copperD);
-    ctx.fillStyle = C.brassL; ctx.fillRect(-26, -30, 13, 2.2); ctx.fillRect(-26, -19, 13, 2.2);
-    ctx.fillStyle = C.steel; ctx.fillRect(-20.5, -41 - rc * 2.5, 2.6, 5 + rc * 2.5);
-    circ(ctx, -19.5, -26, 2.6, '#f6e7c1');
-    const na = -0.8 + rc * 1.5; ctx.strokeStyle = '#7a2a1a'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(-19.5, -26); ctx.lineTo(-19.5 + Math.sin(na) * 2.2, -26 - Math.cos(na) * 2.2); ctx.stroke();
-    fillRR(ctx, -20, -21, 40, 19, 4, C.ironD, '#000');
-    rivet(ctx, -15, -17); rivet(ctx, 15, -17); rivet(ctx, 0, -6);
-    for (const sx of [-15, 15]) {
-      circ(ctx, sx, -7, 9, '#1d2427'); circ(ctx, sx, -7, 6.5, C.brassD); circ(ctx, sx, -7, 2, C.brassL);
-      ctx.strokeStyle = C.brassL; ctx.lineWidth = 1;
-      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + t.shots * 0.2 + rc * 0.5; ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * 6, -7 + Math.sin(a) * 6); ctx.lineTo(sx - Math.cos(a) * 6, -7 - Math.sin(a) * 6); ctx.stroke(); }
-    }
-    ctx.save(); ctx.translate(0, -24);
-    const cs = Math.cos(t.aim); ctx.rotate(t.aim); if (cs < 0) ctx.scale(1, -1);
-    const L = 26 + (lv >= 3 ? 4 : 0) + (lv >= 4 ? 4 : 0), W = 11 + (lv >= 2 ? 2 : 0) + (lv >= 4 ? 2 : 0);
-    // pistões hidráulicos laterais: cilindro fixo, haste recolhe no recuo, cabeça presa ao cano
-    for (const sy of [-1, 1]) {
-      const y = sy * (W / 2 + 3.4);
-      fillRR(ctx, -9, y - 1.9, 15, 3.8, 1.5, '#7f8d91', '#1a2023');
-      ctx.fillStyle = C.brassL; ctx.fillRect(-9, y - 2.1, 2, 4.2);
-      ctx.fillStyle = C.steel; ctx.fillRect(6, y - 0.8, Math.max(1, 6 - rec), 1.6);
-      fillRR(ctx, 12 - rec, y - 2.3, 3.6, 4.6, 1, C.brassD, '#2a1706');
-    }
-    circ(ctx, -7 - rec, 0, W * 0.78, C.ironD); circ(ctx, -7 - rec, 0, W * 0.4, C.brass);
-    fillRR(ctx, -4 - rec, -W / 2, L + 4, W, 3, C.iron, '#0b0f10');
-    ctx.fillStyle = C.brass; ctx.fillRect(2 - rec, -W / 2 - 1, 4, W + 2); ctx.fillRect(13 - rec, -W / 2 - 1, 4, W + 2);
-    fillRR(ctx, L - 3 - rec, -W / 2 - 2.5, 7, W + 5, 2, C.brassL, '#5a3c14');
-    if (ac) { ctx.fillStyle = ac; ctx.fillRect(L - 9 - rec, -W / 2 + 1, 3, W - 2); }
-    if (t.flash > 0) {
-      const f = t.flash / 0.12;
-      ctx.globalAlpha = f * 0.55; circ(ctx, L + 8 - rec, 0, 12 + 12 * f, '#ffcf70'); ctx.globalAlpha = 1;
-      burst(ctx, L + 6 - rec, 0, 8 + 16 * f, '#ff9a2e', '#fff2c0');
-    }
-    ctx.restore(); ctx.restore();
+  function casting(c,x,y,w,h,r,tones=goldBand,horizontal=false){
+    fillRR(c,x,y,w,h,r,stripe(c,x,y,horizontal?0:w,horizontal?h:0,tones),edge);
   }
-  function tesla(ctx, t, time) {
-    const lv = t.level, ac = accent(t) || C.ether, stun = t.stun > 0, low = isLow(t);
-    const ch = stun ? 0 : (t.charge || 0), fl = t.flash > 0 ? t.flash / 0.2 : 0, ra = t.ringAngle || 0;
-    const en = Math.min(1, ch * 0.85 + fl);                       // intensidade de energia (carga + descarga)
-    fillRR(ctx, -16, -17, 32, 19, 4, C.brassD, '#3a2410');
-    const g = ctx.createLinearGradient(-16, 0, 16, 0); g.addColorStop(0, '#6e4a1e'); g.addColorStop(0.5, C.brassL); g.addColorStop(1, '#6e4a1e');
-    rr(ctx, -14, -15, 28, 15, 3); ctx.fillStyle = g; ctx.fill();
-    rivet(ctx, -10, -8); rivet(ctx, 10, -8); rivet(ctx, 0, -4);
-    ctx.fillStyle = C.steel; ctx.fillRect(-1.8, -52, 3.6, 36);
-    const rings = 5 + (lv >= 3 ? 1 : 0), ys = [];
-    for (let i = 0; i < rings; i++) {
-      const y = -20 - i * 5.6, w = 13.5 - i * 1.5, dir = i % 2 ? 1 : -1;
-      ys.push([y, w]);
-      ell(ctx, 0, y, w, 3.3, i % 2 ? C.copper : C.copperD);
-      ell(ctx, -w * 0.25, y - 0.8, w * 0.6, 1.1, 'rgba(255,220,160,0.4)');
-      // brilho que contorna o anel + rebites orbitando (sentidos alternados; aceleram ao carregar)
-      const a0 = ra * dir + i * 1.3;
-      ctx.strokeStyle = en > 0.35 ? 'rgba(190,240,255,0.9)' : 'rgba(255,225,170,0.8)'; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.ellipse(0, y, w, 3.3, 0, a0, a0 + 0.9); ctx.stroke();
-      for (let k = 0; k < 2; k++) {
-        const a = a0 + k * Math.PI + 1.6, c = Math.cos(a);
-        if (c > 0) circ(ctx, Math.sin(a) * w * 0.9, y + c * 2.6, 0.95, en > 0.35 ? '#bff0ff' : '#f0c66a');
+  function rod(c,x,y,u,v,w,col){
+    c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=col;c.stroke();
+  }
+  function face(c,points,col){
+    c.beginPath();c.moveTo(points[0],points[1]);
+    for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+    c.closePath();c.fillStyle=col;c.fill();c.lineWidth=1;c.strokeStyle=edge;c.stroke();
+  }
+  function bolt(c,x,y,r=1.2){
+    circ(c,x,y,r+.5,'#261811');circ(c,x,y,r,C.brass);circ(c,x-.25*r,y-.35*r,.55*r,glint);
+  }
+  function flange(c,x,y,r,fill){
+    circ(c,x,y,r+1,edge);circ(c,x,y,r,stripe(c,x-r,y,2*r,0,goldBand));circ(c,x,y,r*.72,edge);circ(c,x,y,r*.54,fill);
+  }
+  function joint(c,x,y,u,v){
+    rod(c,x,y,u,v,6,edge);rod(c,x,y,u,v,4.2,C.brass);rod(c,x-1,y,u-1,v,1,glint);
+    bolt(c,x,y,3);bolt(c,u,v,3);
+  }
+  function furnace(c,x,y,count,h,on){
+    fillRR(c,x-2*count-.5,y-1,4*count+1,h+2,1.5,edge,'#875329');
+    for(let i=0;i<count;i++){
+      const dx=x+4*i-2*(count-1);
+      rod(c,dx,y,dx,y+h,2.6,on?'#ef521e':'#55372a');
+      if(on)rod(c,dx,y+1,dx,y+h-1,1.45,'#ffed81');
+    }
+  }
+  // Longarinas inclinadas, sapatas, grelha e uma faixa discreta de especialização.
+  function plinth(c,t,w,h){
+    const top=w-8,ink=branchInk[t.spec];
+    ell(c,0,1,w+1,3.5,'#130e0dc0');
+    face(c,[-w,1,-top,-h,top,-h,w,1],stripe(c,0,-h,0,h,gunmetal));
+    casting(c,-top-1,-h-2,top*2+2,4,1,goldBand,true);
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      const x=top-5;
+      face(c,[x,-h+2,x+6,-h+2,w,-1,w-8,-1],stripe(c,x,0,11,0,t.level>=4?goldBand:gunmetal));
+      casting(c,w-10,-4,10,5,1,goldBand,true);
+      bolt(c,x+3,-h+4);bolt(c,w-5,-1.6);
+      if(t.level>=2)rod(c,x-1,-h+2,w-10,-3,1.5,ink||C.brassL);
+      if(t.level>=4)bolt(c,x+5,-h*.5);
+      c.restore();
+    }
+    if(t.type==='gatling'){
+      gear(c,0,-5,8,11,t.spinAngle||0,C.brass,edge);flange(c,0,-5,4,C.iron);
+    }else furnace(c,0,-h+4,t.level>=4?4:3,h-7,!(t.stun>0));
+    casting(c,-w-1,-2,2*w+2,4,1,gunmetal,true);
+    if(ink)rod(c,-7,.2,7,.2,1.4,ink);
+    if(t.level===5&&ink){
+      for(const d of [-1,1]){
+        face(c,[d*9,0,d*17,-5,d*(w+3),-5,d*(w-1),1],C.brass);
+        rod(c,d*16,-1.6,d*(w-1),-3,1.8,t.ability>0?'#fff':ink);
       }
     }
-    if (!stun) { // núcleo de energia visível entre os anéis
-      ctx.globalAlpha = 0.18 + 0.5 * en; ctx.fillStyle = '#9fe6ff'; ctx.fillRect(-0.9, -52, 1.8, 34); ctx.globalAlpha = 1;
+  }
+  function boiler(c,x,y,r,h,lit){
+    casting(c,x-r,y,r*2,h,r,enamel);
+    for(const at of [y+5,y+h-6]){
+      casting(c,x-r-1,at,2*r+2,3.5,1);
+      bolt(c,x-r*.58,at+1.7,.72);bolt(c,x+r*.58,at+1.7,.72);
     }
-    for (const sx of [-1, 1]) {
-      ctx.strokeStyle = C.brassD; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(sx * 4, -32); ctx.lineTo(sx * 17, -34); ctx.stroke();
-      circ(ctx, sx * 17, -35, 3.2 + en * 0.8, stun ? '#444' : en > 0.4 ? '#bff0ff' : ac);
+    if(lit)furnace(c,x,y+10,2,h-17,true);
+  }
+  function stack(c,x,y){
+    casting(c,x-3,y,6,10,1,gunmetal);
+    casting(c,x-4,y-1,8,3,1);
+    ell(c,x,y,2.6,.7,edge);
+  }
+  function rotor(c,x,y,r,phase){
+    gear(c,x,y,r,12,phase,C.brass,edge);circ(c,x,y,r*.68,edge);
+    for(let j=0;j<6;j++){
+      const a=phase+j*TAU/6;
+      rod(c,x,y,x+r*.6*Math.cos(a),y+r*.6*Math.sin(a),1.45,C.copper);
     }
-    // pequenos arcos entre os anéis: raros em repouso, frequentes ao carregar/descarregar
-    if (!stun) {
-      const step = Math.floor(time * 16), chance = 0.05 + en * 0.75, maxA = low ? 1 : rings - 1;
-      let n = 0;
-      for (let i = 0; i < rings - 1 && n < maxA; i++) {
-        if (hash(step * 1.37 + i * 5.1 + (t.slot ? t.slot.id : 0) * 11) > chance) continue;
-        const side = hash(step + i * 9.3) < 0.5 ? -1 : 1, a = ys[i], b = ys[i + 1];
-        if (!low) zap(ctx, side * a[1] * 0.95, a[0], side * b[1] * 0.95, b[0], step * 3 + i, 4 + en * 3, 'rgba(95,208,255,0.35)', 3.2);
-        zap(ctx, side * a[1] * 0.95, a[0], side * b[1] * 0.95, b[0], step * 3 + i, 4 + en * 3, 'rgba(210,248,255,0.95)', 1.1);
-        n++;
-      }
+    bolt(c,x,y,r*.25);
+  }
+  function discharge(c,t,x,duration,r){
+    if(t.stun>0||!(t.flash>0))return;
+    const f=Math.min(1,t.flash/duration);
+    c.save();c.globalAlpha*=f;
+    burst(c,x,0,r*(.5+f*.5),'#ff8d22','#ffef9e');circ(c,x,0,r*.23,'#fffbe4');c.restore();
+  }
+  function gatling(c,t,time){
+    const sa=t.spinAngle||0, run=Math.min(1,(t.spinSpeed||0)/26), heat=t.heat||0;
+    const ultimate=t.level===5,k=t.spec;
+    const lift=run*Math.sin(sa)*1.6;
+    pipe(c,-19,-13,-6,-24,-17,-26);
+    stack(c,-19,-43-lift);
+    boiler(c,-19,-36,6.6,25,!(t.stun>0));
+    if(t.level>=2)stack(c,-10,-46+lift);
+    if(k==='pierce'){
+      casting(c,-25,-40,13,5,1,gunmetal,true);
+      for(let j=0;j<(ultimate?3:2);j++)casting(c,-26+5*j,-48-j*2,5,10+j*2,2);
     }
-    // esfera de Éter: pulsação, carregamento e brilho de descarga
-    const sy = -55, pulse = 0.5 + 0.5 * Math.sin(time * (5 + en * 9));
-    const glow = stun ? 0.12 : 0.4 + 0.25 * pulse + 0.35 * en + fl * 0.5, R = 24 + en * 10 + fl * 16;
-    const rg = ctx.createRadialGradient(0, sy, 1, 0, sy, R);
-    rg.addColorStop(0, 'rgba(160,230,255,' + Math.min(1, glow) + ')'); rg.addColorStop(1, 'rgba(95,208,255,0)');
-    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, sy, R + 2, 0, TAU); ctx.fill();
-    circ(ctx, 0, sy, 8.4 + pulse * en * 0.7, '#2a4d58');
-    circ(ctx, 0, sy, 6.6 + pulse * en * 1.2, stun ? '#556' : en > 0.6 ? '#eafcff' : '#bff0ff'); circ(ctx, -2, sy - 2, 2.2, '#fff');
-    if (!stun) {
-      for (let k = 0; k < 2; k++) { const a = ra * 2.2 + k * Math.PI; circ(ctx, Math.cos(a) * 3.6, sy + Math.sin(a) * 3.6, 1.1, 'rgba(255,255,255,0.9)'); }
-      ctx.strokeStyle = 'rgba(190,240,255,0.85)'; ctx.lineWidth = 1.2;
-      for (let k = 0; k < 2; k++) { // arcos ao redor da esfera (determinísticos por tempo)
-        const a = time * 4 + k * 3.3 + Math.sin(time * 9 + k) * 0.5; ctx.beginPath();
-        let px = Math.cos(a) * 8, py = sy + Math.sin(a) * 8; ctx.moveTo(px, py);
-        for (let s = 1; s <= 3; s++) { px = Math.cos(a) * (8 + s * 4) + Math.sin(time * 40 + s * k) * 2; py = sy + Math.sin(a) * (8 + s * 4) + Math.cos(time * 37 + s) * 2; ctx.lineTo(px, py); }
-        ctx.stroke();
-      }
-      if (ch > 0.08 && !low) { // energia convergindo para a esfera antes da descarga
-        for (let k = 0; k < 4; k++) {
-          const a = ra * 1.6 + k * 1.571, rr2 = 9 + (1 - ch) * 20;
-          ctx.globalAlpha = Math.min(1, ch * 1.2); circ(ctx, Math.cos(a) * rr2, sy + Math.sin(a) * rr2 * 0.8, 1.4, '#bff0ff');
+    if(k==='intercept'){
+      for(let i=0;i<(ultimate?3:2);i++)face(c,[-9,-28-i*4,-27,-40-i*5,-23,-32-i*4],i%2?C.brassL:'#94efff');
+    }
+    plinth(c,t,24,15);
+    casting(c,-11,-25,22,10,3,gunmetal);
+    if(k==='turbo')rotor(c,-18,-31,ultimate?12:9,sa*.65);
+    else dial(c,-15,-24,4.1,.28+run*.5+heat*.1);
+    c.save();c.translate(0,-26);c.rotate(t.aim);if(Math.cos(t.aim)<0)c.scale(1,-1);
+    const length=20-(t.recoilPx?.()||0),r=t.level>=4?8:7;
+    casting(c,-11,-r,13,r*2,3,gunmetal,true);
+    casting(c,-10,-r-1,3,2*r+2,1,goldBand,true);
+    casting(c,-2,-r-1.2,5,2*r+2.4,1,goldBand,true);
+    for(let i=0;i<4;i++){
+      const a=sa+i*TAU/4,y=Math.sin(a)*(r-2);
+      fillRR(c,3,y-1.4,length-3,2.8,1,Math.cos(a)>0?'#999597':'#3c383a',edge);
+    }
+    if(heat>.35){
+      c.save();c.globalAlpha*=Math.min(.63,heat*.65);
+      fillRR(c,5,-r+1,length-6,r*2-2,1,'#ff5c23');c.restore();
+    }
+    casting(c,length-5,-r,4,r*2,1,goldBand,true);
+    ell(c,length-1,0,4,r,edge);ell(c,length-1,0,3.6,r-.6,C.brass);
+    for(let j=0;j<6;j++){
+      const a=sa+j*TAU/6;
+      ell(c,length-1+2.1*Math.cos(a),Math.sin(a)*(r-2.1),1.1,1.85,edge);
+    }
+    ell(c,length-1,0,1.1,2,edge);
+    if(k==='pierce'){
+      for(const d of [-1,1])casting(c,1,d*r-1.5,length-1,3,1,ultimate?goldBand:gunmetal,true);
+    }
+    flange(c,-3,0,4.6,C.iron);bolt(c,-3,0);
+    discharge(c,t,length,.05,12);c.restore();
+  }
+  function cannon(c,t,time){
+    const k=t.spec,v=t.level===5,kick=t.kick||0,rec=t.recoilPx?.()||0;
+    pipe(c,-22,-24,-9,-35,-23,-42);
+    boiler(c,-19,-37,7.7,26,false);
+    dial(c,-14,-38,4.4,.42+kick*.5);
+    if(t.level>=2)stack(c,-23,-44);
+    if(k==='wide'){
+      for(let j=0;j<(v?3:2);j++)casting(c,-25+j*5,-30+j,4,15,1);
+    }
+    if(k==='quake')for(const d of [-1,1]){
+      const x=d*26,y=-37+(v?5:2)*kick;
+      casting(c,x-2,y,4,19,1,gunmetal);casting(c,x-4,y+11,8,9,1);
+      casting(c,x-6,y+18,12,v?8:5,1,gunmetal,true);
+      rod(c,x-5,y+20,x+5,y+20,2,branchInk.quake);
+    }
+    plinth(c,t,25,17);
+    for(const d of [-1,1])joint(c,15*d,-15,9*d,-24+kick*2);
+    if(k==='fire'){
+      furnace(c,0,-13,v?4:3,8,!(t.stun>0));
+      for(const d of [-1,1]){
+        const y=-45-kick*3;
+        stack(c,d*19,y);
+        if(!(t.stun>0)){
+          const h=(v?11:7)+2*Math.sin(time*9+d);
+          face(c,[d*19-4,y,d*19-2,y-h,d*19+4,y],'#fb6327');
+          circ(c,d*19,y-2,2.2,'#fff2a0');
         }
-        ctx.globalAlpha = 1;
       }
     }
-    if (fl > 0) { // descarga: anel de choque + núcleo branco
-      ctx.strokeStyle = 'rgba(225,250,255,' + fl + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, sy, 10 + (1 - fl) * 24, 0, TAU); ctx.stroke();
-      ctx.globalAlpha = fl; circ(ctx, 0, sy, 7, '#fff'); ctx.globalAlpha = 1;
+    c.save();c.translate(0,-26);c.rotate(t.aim);if(Math.cos(t.aim)<0)c.scale(1,-1);
+    const L=24-rec,W=(k==='wide'?10:8)+(t.level>=4?1:0);
+    casting(c,-10-rec,-W,32,2*W,4,gunmetal,true);
+    for(const x of [-6-rec,4-rec,L-6])casting(c,x,-W-1,4,2*W+2,1,goldBand,true);
+    if(k==='wide'&&v)casting(c,L-10,-W-2.5,3,2*W+5,1,goldBand,true);
+    if(k==='fire')rod(c,8-rec,-2,L-7,-2,3,t.stun>0?C.iron:'#ff8a1a');
+    ell(c,L-2,0,5.3,W+1.5,edge);ell(c,L-2,0,4.6,W+1,stripe(c,0,-W,0,W*2,goldBand));
+    ell(c,L-1,0,3.5,W-1.6,edge);ell(c,L,0,2.2,W-3,'#393134');
+    flange(c,-3,0,6.2,C.iron);bolt(c,-3,0,1.8);
+    discharge(c,t,L,.12,23);c.restore();
+  }
+  function tesla(c,t,time){
+    const off=t.stun>0,ch=off?0:t.charge||0,f=off?0:Math.max(0,t.flash||0)*5;
+    const k=t.spec,phase=t.ringAngle||0,v=t.level===5,low=isLow(t);
+    const ink=branchInk[k]||C.ether;
+    const power=Math.min(1,ch+f);
+    for(const d of [-1,1]){
+      pipe(c,d*14,-14,d*6,-32,d*15,-30);
+      if(t.level>=2)for(let j=0;j<3;j++)casting(c,d*(14-j)-3,-20-j*3,6,3,1,enamel);
+      if(k==='chain'){
+        const x=d*(v?24:21);
+        casting(c,x-2,-46,4,35,1,gunmetal);flange(c,x,-46,4,off?C.iron:ink);
+        if(power>.3)zap(c,x,-46,0,-55,Math.floor(time*15)+d,9,'#dbffff',1.3);
+      }
     }
+    plinth(c,t,24,17);
+    casting(c,-7,-39,14,22,1,off?gunmetal:glass);
+    for(const y of [-38,-21])casting(c,-10,y,20,4,1);
+    if(!off){
+      const n=Math.floor(time*18);
+      zap(c,0,-35,0,-22,n,6+ch*5,'#c6ffff',1.8);
+      if(!low){
+        const halo=c.createRadialGradient(0,-30,1,0,-30,16+power*10);
+        halo.addColorStop(0,'#6cefff99');halo.addColorStop(1,'#0b88ff00');
+        circ(c,0,-30,16+power*10,halo);
+      }
+    }
+    casting(c,-3,-56,6,19,1,off?gunmetal:glass);
+    for(let i=0;i<2;i++){
+      const y=-40-i*10,w=14+i*3+(t.level>=4?2:0),a=phase*(i?1:-1);
+      ell(c,0,y,w+1,5.4,edge);ell(c,0,y,w,4.8,stripe(c,-w,y,2*w,0,goldBand));
+      ell(c,0,y-1.4,w-3,2.4,'#2f1f1b');ell(c,0,y-1,w-5,1.8,off?C.iron:'#1379ac');
+      if(!off){
+        c.strokeStyle=ink;c.lineWidth=1.45;c.beginPath();c.ellipse(0,y,w,4.5,0,a,a+1.3);c.stroke();
+        if(power>.15)zap(c,(i?1:-1)*w,y,0,-55,Math.floor(time*20)+i,6,'#eaffff',1.25);
+      }
+    }
+    if(k==='static'){
+      for(const d of [-1,1]){
+        c.beginPath();c.ellipse(0,-36,v?26:21,7,d*(.48+Math.sin(phase)*.14),0,TAU);
+        c.strokeStyle=off?C.steel:ink;c.lineWidth=1.7;c.stroke();
+      }
+    }
+    if(k==='surge')for(let i=0;i<3;i++){
+      const a=phase+i*TAU/3;
+      flange(c,(v?19:15)*Math.cos(a),-49+10*Math.sin(a),v?4:3,off?C.iron:ink);
+    }
+    flange(c,0,-55,k==='surge'?6:4.5,power>.25?'#edffff':C.brassL);
+    if(!off&&power>.12){
+      c.save();c.globalAlpha*=power;
+      if(!low)burst(c,0,-55,7+power*6,'#70ebff','#fff');
+      for(const d of [-1,1])zap(c,0,-55,d*(18+power*8),-53+3*Math.sin(phase),Math.floor(time*23)+d,12,'#dcfaff',1.4);
+      c.restore();
+    }
+  }
+  function condenser(c,t,time){
+    const k=t.spec,v=t.level===5,off=t.stun>0;
+    const phase=t.ringAngle||0,ch=off?0:t.charge||0,f=off?0:Math.max(0,t.flash||0)*5;
+    const pressure=Math.min(1,ch+f);
+    pipe(c,-18,-40,-5,-52,-18,-52);pipe(c,-5,-52,10,-40,10,-52);
+    pipe(c,10,-40,21,-33,24,-49);
+    stack(c,21,-51);if(t.level>=2)stack(c,14,-53);
+    for(let i=0;i<3;i++){
+      const x=-17+12*i,y=-42-(i===1?3:0);
+      const h=pressure*3+Math.sin(phase+i)*.7;
+      if(k==='ballast'||k==='piston'){
+        casting(c,x-2,y-10+h,4,13,1,gunmetal);
+        casting(c,x-5,y-12+h,10,v?6:4,1);
+      }
+      boiler(c,x,y,5.9,-14-y,!off);
+      if(k==='mist')rod(c,x,y+10,x,-22,3,'#a5f9ff');
+    }
+    pipe(c,-21,-20,10,-19,-13,-15);
+    casting(c,14,-36,13,24,3,gunmetal);
+    furnace(c,20,-27,2,9,!off);
+    dial(c,20,-36,5.3,.2+pressure*.8);
+    if(k==='push')for(const d of [-1,1]){
+      const y=-49+(6+3*Math.sin(phase)*d)*pressure;
+      casting(c,d*26-2,y-3,4,29,1,gunmetal);casting(c,d*26-5,y-5,10,v?10:6,2);
+      casting(c,d*26-6,y+24,12,5,1,gunmetal,true);
+    }
+    if(k==='mist'&&!off)for(const d of [-1,1]){
+      pipe(c,d*21,-39,d*25,-50,d*28,-43);
+      for(let n=0;n<(v?4:2);n++){
+        const q=(phase*.32+n*.25)%1;
+        circ(c,d*(25+3*Math.sin(q*5)),-51-q*12,2.8-q*2,'#c4f8ffb5');
+      }
+    }
+    plinth(c,t,28,13);
+    if(f>0&&!isLow(t)){
+      c.save();c.globalAlpha*=f;
+      for(const d of [-1,1])for(let j=0;j<3;j++)ell(c,d*(21+6*j+10*(1-f)),-14-j*2,6,3,'#d6faffb0');
+      c.restore();
+    }
+  }
+  function beacon(c,t,time){
+    const k=t.spec,v=t.level===5,off=t.stun>0,phase=t.ringAngle||0;
+    const ch=off?0:t.charge||0,f=off?0:Math.max(0,t.flash||0)*5;
+    const ink=branchInk[k]||C.ether;
+    pipe(c,-19,-15,-9,-46,-25,-31);
+    casting(c,-25,-20,12,16,2,gunmetal);furnace(c,-19,-16,2,8,!off);
+    if(k==='relay')for(const d of [-1,1]){
+      rod(c,d*22,-15,d*22,-53,2.4,C.brass);
+      face(c,[d*22,-53,d*(v?34:29),-51+Math.sin(phase),d*22,-43],ink);
+      flange(c,d*22,-54,2.5,t.ability>0?'#fff':ink);
+    }
+    for(const d of [-1,1]){
+      joint(c,9*d,-16,16*d,-30);joint(c,16*d,-30,4*d,-46);
+      if(t.level>=2)rod(c,7*d,-17,4*d,-33,2,C.steel);
+    }
+    if(k==='analyze'||k==='lens'){
+      for(const d of [-1,1]){
+        const x=d*(11-3*ch);
+        joint(c,d*14,-21,x,-32);flange(c,x,-32,v?6:4,off?C.iron:ink);
+      }
+    }
+    plinth(c,t,22,14);
+    casting(c,-12,-20,24,5,2);
+    if(k==='detect'&&!off){
+      c.beginPath();c.arc(0,-44,22,Math.PI,TAU);c.strokeStyle=ink;c.lineWidth=v?2.5:1.2;c.stroke();
+      circ(c,22*Math.cos(phase),-44-22*Math.abs(Math.sin(phase)),2.8,'#dcffff');
+    }
+    c.save();c.translate(0,-48);c.rotate(t.aim);if(Math.cos(t.aim)<0)c.scale(1,-1);
+    pipe(c,-5,-5,-5,7,-29,-10);
+    casting(c,-14,-7,22,14,4,gunmetal,true);furnace(c,-8,-4,2,8,!off);
+    casting(c,3,-10,13,20,3,goldBand,true);
+    casting(c,6,-11,5,22,2,gunmetal,true);
+    flange(c,0,0,4.5,C.iron);bolt(c,0,0);
+    const r=t.level>=4?12:10;
+    ell(c,16,0,7,r+1,edge);ell(c,16,0,6,r,stripe(c,0,-r,0,r*2,goldBand));
+    ell(c,17,0,5,r-2,edge);ell(c,18,0,4,r-3,off?C.iron:stripe(c,14,0,8,0,glass));
+    rod(c,15,0,22,0,.9,glint);rod(c,18,-r+3,18,r-3,.8,glint);
+    // O foco corresponde a Tower.beaconLens. O feixe só aparece durante o pulso.
+    if(!off){
+      if(f>0&&!isLow(t)){
+        const beam=c.createLinearGradient(20,0,66,0);
+        beam.addColorStop(0,'#c9faff');beam.addColorStop(1,'#63dafa00');
+        c.save();c.globalAlpha*=f*.74;c.fillStyle=beam;
+        c.beginPath();c.moveTo(20,-4);c.lineTo(66,-17);c.lineTo(66,17);c.lineTo(20,4);c.fill();c.restore();
+      }
+      ell(c,20,0,1.5+ch,2+4*ch+f*2,'#eeffff');
+      if(f)burst(c,20,0,5+f*6,ink,'#fff');
+    }
+    c.restore();
   }
   // Ferragens e acabamento das novas máquinas: a mesma paleta e escala das torres originais.
   function metal(ctx, x, w, dark, light) {
@@ -232,115 +410,6 @@
     fillRR(ctx,-w/2,-11,w,14,4,metal(ctx,-w/2,w,C.brassD,C.brassL),'#352419');
     fillRR(ctx,-w/2+3,-9,w-6,7,2,C.ironD,'#171c1f');
     for(const s of [-1,1]) { rivet(ctx,s*(w/2-3),0); rivet(ctx,s*(w/2-11),0); }
-  }
-  function condenser(ctx,t,time) {
-    const lv=t.level, stun=t.stun>0, low=isLow(t);
-    const ch=stun?0:Math.max(0,Math.min(1,t.charge||0)), fl=stun?0:Math.max(0,Math.min(1,(t.flash||0)/0.2));
-    const phase=stun?0:(t.ringAngle||0), color=lv>=3&&t.spec==='ballast'?'#a7dbed':'#bde7e2';
-    // Lastro rebitado, coletor e bocais de descarga.
-    machineBase(ctx,46);
-    for(const s of [-1,1]) {
-      fillRR(ctx,s*19-4,-17,8,13,2,C.iron,'#161d20');
-      pipe(ctx,s*19,-13,s*12,-35,s*26,-32);
-      ell(ctx,s*22,-13,3,4,C.brassD); ell(ctx,s*23,-13,1.5,2.7,'#252c2d');
-    }
-    // Três cilindros de pressão, conforme o diário, com pistões que respondem ao ciclo real.
-    for(const x of [-14,14,0]) {
-      const top=(x===0?-44:-38)-(lv>=4?2:0);
-      const lift=stun?0:Math.sin(phase*(lv>=3&&t.spec==='piston'?2.4:1.4)+x*0.15)*0.65+ch*3+fl*4;
-      fillRR(ctx,x-6.7,top,13.4,-10-top,5,metal(ctx,x-7,14,C.copperD,C.copper),'#39271d');
-      fillRR(ctx,x-4.5,top+4,9,-17-top,3,metal(ctx,x-5,10,'#29474a','#64928d'),'#263637');
-      fillRR(ctx,x-1.4,top+7,2.8,-22-top,1,stun?'#52605c':color);
-      if(!stun) {
-        ctx.save(); ctx.globalAlpha*=0.35+ch*0.55+fl*0.1;
-        fillRR(ctx,x-2.1,-20-ch*11,4.2,3+ch*11,1,'#e8fff8'); ctx.restore();
-      }
-      for(const y of [top+5,-16]) {
-        fillRR(ctx,x-7.6,y,15.2,3.5,1.4,C.brass,'#4a3010');
-        rivet(ctx,x-5.5,y+1.7,0.8); rivet(ctx,x+5.5,y+1.7,0.8);
-      }
-      fillRR(ctx,x-2,top-5-lift,4,8+lift,1,C.steel,'#303a3b');
-      fillRR(ctx,x-6,top-7-lift,12,4,1.4,C.brassL,'#4a3010');
-      rivet(ctx,x,top-5.2-lift,0.8);
-    }
-    fillRR(ctx,-10,-19,20,16,4,metal(ctx,-10,20,C.ironD,C.iron),'#141a1c');
-    dial(ctx,0,-13,4.2,Math.min(1,ch+fl));
-    for(const s of [-1,1]) rivet(ctx,s*7,-6,1);
-    gear(ctx,-15,-5,4.4,8,phase,C.brassL,'#4a3010');
-    gear(ctx,15,-5,4.4,8,-phase,C.brass,'#4a3010');
-    if(lv>=2) for(const s of [-1,1]) fillRR(ctx,s*17-3,-25,6,7,2,C.iron,'#222a2b');
-    if(lv>=3) {
-      if(t.spec==='piston') for(const s of [-1,1]) {
-        fillRR(ctx,s*10-2,-31-ch*2,4,13+ch*2,1,C.steel,'#323a3c');
-        fillRR(ctx,s*10-3,-33-ch*2,6,3,1,C.brassL,'#4a3010');
-      } else {
-        fillRR(ctx,-5,-34,10,3,1,color,'#29474a');
-        if(t.spec==='ballast') { circ(ctx,0,-28,3.5,C.brassD); circ(ctx,0,-28,2.1,color); }
-      }
-    }
-    if(lv>=4) { for(const x of [-18,18]) rivet(ctx,x,-9,1.7); fillRR(ctx,-8,-3,16,2,1,C.gold); }
-    // Vapor local somente no disparo; o anel de alcance existente permanece no FX.
-    if(fl>0) {
-      ctx.save(); ctx.globalAlpha*=fl*0.65;
-      for(const s of [-1,1]) for(let k=0;k<(low?2:4);k++) {
-        const p=1-fl,d=5+p*(8+k*4);
-        ell(ctx,s*(22+d),-13-k*1.4-p*5,4+p*4,2.2+p*3,'#e8f0f0');
-      }
-      ctx.restore();
-    }
-  }
-  function beacon(ctx,t,time) {
-    const lv=t.level, stun=t.stun>0, low=isLow(t);
-    const ch=stun?0:Math.max(0,Math.min(1,t.charge||0)), fl=stun?0:Math.max(0,Math.min(1,(t.flash||0)/0.2));
-    const phase=stun?0:(t.ringAngle||0), aim=Number.isFinite(t.aim)?t.aim:-Math.PI/2;
-    const color=lv>=3&&t.spec==='lens'?'#a8edff':lv>=3&&t.spec==='shutter'?'#bce6e0':C.ether;
-    machineBase(ctx,42);
-    // Pedestal, contraventamentos, cabos e transmissão articulada.
-    for(const s of [-1,1]) {
-      pipe(ctx,s*13,-7,s*5,-35,s*19,-27);
-      ctx.strokeStyle=C.ironD; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(s*16,-9); ctx.lineTo(s*6,-34); ctx.stroke();
-      ctx.strokeStyle=C.steel; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(s*16,-9); ctx.lineTo(s*6,-34); ctx.stroke();
-      rivet(ctx,s*15,-10); rivet(ctx,s*7,-32);
-    }
-    fillRR(ctx,-7,-45,14,35,3,metal(ctx,-7,14,C.ironD,C.steel),'#22292a');
-    for(const y of [-36,-23,-13]) fillRR(ctx,-9,y,18,3.5,1,C.brass,'#4a3010');
-    fillRR(ctx,-3,-33,6,13,2,'#2d515e','#182a2d'); fillRR(ctx,-1.2,-32,2.4,11,1,stun?'#52666a':color);
-    dial(ctx,0,-12,3.4,Math.min(1,ch+fl));
-    gear(ctx,-10,-39,5,9,phase,C.brassL,'#4a3010'); gear(ctx,10,-39,5,9,-phase,C.brass,'#4a3010');
-    if(lv>=2) for(const s of [-1,1]) fillRR(ctx,s*10-2,-31,4,12,1,C.copper,'#4a3010');
-    if(lv>=4) fillRR(ctx,-10,-5,20,2,1,C.gold);
-    // Centro da lente em x=20, alinhado a beaconLens() em towers.js.
-    ctx.save(); ctx.translate(0,-48); ctx.rotate(aim);
-    if(Math.cos(aim)<0) ctx.scale(1,-1);
-    fillRR(ctx,-15,-8,25,16,4,metal(ctx,-15,25,C.ironD,C.iron),'#182021');
-    fillRR(ctx,-17,-5,7,10,2,C.copperD,'#39271d');
-    for(const y of [-5,5]) {
-      fillRR(ctx,-9,y-1,15,2,1,C.brassL,'#4a3010');
-      for(const x of [-9,2]) rivet(ctx,x,y,0.9);
-    }
-    fillRR(ctx,-7,-3.2,10,6.4,2,'#183640','#16282b');
-    fillRR(ctx,-6,-2.2,Math.max(1,8*(0.15+ch*0.85)),4.4,1,stun?'#4d6266':color);
-    fillRR(ctx,8,-10,8,20,3,metal(ctx,8,8,C.brassD,C.brassL),'#432b16');
-    fillRR(ctx,13,-11,5,22,2,C.brass,'#422a13');
-    ell(ctx,18,0,3.5,9.3,'#1a343f'); ell(ctx,19,0,2.5,7.6,stun?'#52666a':color); ell(ctx,19.4,-2,1,3,'#e4fbff');
-    if(lv>=3&&t.spec==='lens') {
-      ell(ctx,18.6,0,3,9.2,'rgba(145,226,255,0.45)');
-      ctx.strokeStyle=C.brassL; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(18,0,3.7,10,0,0,TAU); ctx.stroke();
-    } else if(lv>=3&&t.spec==='shutter') {
-      const opening=2.2+ch*2.3+fl*2.5;
-      for(const s of [-1,1]) fillRR(ctx,16,s*opening-(s<0?3:0),4,3,1,C.iron,'#1a2023');
-    } else if(lv>=3) { rivet(ctx,10,-8); rivet(ctx,10,8); }
-    if(!stun) {
-      const strength=Math.min(1,0.25+ch*0.55+fl*0.75);
-      if(!low) {
-        const r=12+ch*5+fl*8, rg=ctx.createRadialGradient(20,0,1,20,0,r);
-        rg.addColorStop(0,'rgba(160,230,255,'+strength+')'); rg.addColorStop(1,'rgba(95,208,255,0)');
-        circ(ctx,20,0,r,rg);
-      }
-      ctx.save(); ctx.globalAlpha*=strength; ell(ctx,20,0,1.5+fl*2,3+ch*2+fl*3,'#eafcff'); ctx.restore();
-      if(fl>0) { ctx.save(); ctx.globalAlpha*=fl; burst(ctx,20,0,4+fl*5,color,'#fff'); ctx.restore(); }
-    }
-    ctx.restore();
   }
   // Estruturas locais em coordenadas do campo. A mesma montagem atende aos retratos e à arena.
   const inks={alchemy:'#b4ed77',automata:'#ffd479',ice:'#9befff',sky:'#ffbd68',scope:'#6ce6cc',repair:'#ff8c55',aether:'#b4a4ff'};
@@ -430,39 +499,6 @@
     const bar=(x,y,w,b,col)=>fillRR(c,x,y,w,b,2,col,dark);
     const pair=[-1,1];
     switch(t.spec){
-      case 'pierce':
-        c.save();c.translate(0,-33);c.rotate(t.aim||0);bar(7-(t.kick||0)*4,-5,26,8,C.steel);
-        line(10,-2,31,-2,h,2);bar(27,-7,4,12,gold);c.restore();break;
-      case 'turbo':
-        rim(-15,-35,14,p*2);for(let j=0;j<3;j++)line(-24+j*5,-44,-30+j*6,-52-v*2,gold,3);break;
-      case 'intercept':
-        for(const d of pair)for(let i=0;i<3;i++)line(d*14,-31-i*4,d*(27+i*2),-34-i*7-v*2,h,2.6);break;
-      case 'wide':
-        for(const d of pair)ring(0,-24,25+d*(3+v*2),10+d*2,0,d>0?h:gold);break;
-      case 'fire':
-        bar(-16,-36,32,20,C.copperD);
-        for(let i=-2;i<=2;i++)bar(i*5-2,-32,4,13,i%2?'#ff813c':'#ffda66');
-        for(let i=-1;i<=1;i++)spike(i*8,-34,9+4*Math.sin(p*2+i),'#ff802e');break;
-      case 'quake':
-        for(const d of pair){const x=d*22,y=-36+v*3*d;bar(x-5,y-3,10,16,C.brass);bar(x-8,y+11,16,4,C.steel);gem(x,y,3);}break;
-      case 'chain':
-        for(const d of pair){line(d*14,-25,d*19,-56,C.steel,3);gem(d*19,-55,4,'#a3ebff');line(d*19,-55,d*12,-50+v*4,h);line(d*12,-50+v*4,0,-55,'#fff');}break;
-      case 'static':
-        for(const d of pair)ring(0,-40,25,7,d*(.55+.24*v));break;
-      case 'surge':
-        ring(0,-51,14+v,14+v,0);for(let i=0;i<3;i++)gem(18*Math.cos(p+i*TAU/3),-47+16*Math.sin(p+i*TAU/3),2.8);break;
-      case 'ballast':
-        for(let i=-1;i<=1;i++){bar(10*i-4,-54+2*v,8,20,C.copper);bar(i*10-5,-57+2*v,10,5,gold);}break;
-      case 'push':
-        for(const d of pair){const y=-57+d*v*6;bar(d*21-3,y,6,26,C.steel);bar(d*21-7,y-2,14,7,C.copper);}break;
-      case 'mist':
-        for(const d of pair){pipe(c,d*16,-30,d*20,-53,d*24,-38);for(let i=0;i<3;i++)circ(c,d*(19+Math.sin(i+p)*3),-53-i*5+v*2,3-i*.55,'#b0efff');}break;
-      case 'detect':
-        ring(0,-39,24,22,0);line(0,-39,22*Math.cos(p),-39+21*Math.sin(p),'#bffcff',2);break;
-      case 'analyze':
-        for(const d of pair){const x=d*(14+v*3);gem(x,-37,6);line(x,-37,0,-51,h,1.5);line(x,-37,0,-25,h,1.5);}break;
-      case 'relay':
-        for(const d of pair){line(d*21,-25,d*21,-61);line(d*21,-57,d*32,-54+v*2,h,6);gem(d*21,-61,2);}break;
       case 'acid':
         for(const d of pair){bar(d*20-5,-48,10,24,C.copper);line(d*18,-45,d*24,-31+v*3,'#c7ff76',3);}break;
       case 'poison':
@@ -612,8 +648,17 @@
     if (t.vib > 0) ctx.translate(Math.sin(time * 90) * t.vib * 1.1, Math.cos(time * 71) * t.vib * 0.8); // vibração do coice
     if (t.level >= 4) { ell(ctx, 0, 2, 30 + Math.sin(time * 3) * 2, 7, 'rgba(242,193,78,0.28)'); }
     if (t.stun > 0) ctx.globalAlpha = 0.72;
+    if(TOWER_DRAW[t.type])ctx.lineJoin='round';
     (TOWER_DRAW[t.type]||assembly)(ctx,t,time);
-    if(SB.Forge&&t.spec&&(t.game?.modern||!t.game))trim(ctx,t,time);
+    if(TOWER_DRAW[t.type]&&t.ability>0&&!(t.stun>0)){
+      const phase=time*4;
+      for(const d of [-1,1]){
+        const a=phase+d*Math.PI;
+        ctx.beginPath(); ctx.ellipse(0,-6,32,8,0,a,a+1.5);
+        ctx.strokeStyle=branchInk[t.spec]||C.gold;ctx.lineWidth=2.1;ctx.stroke();
+      }
+    }
+    if(!TOWER_DRAW[t.type]&&SB.Forge&&t.spec&&(t.game?.modern||!t.game))trim(ctx,t,time);
     ctx.globalAlpha = 1;
     for (let i = 0; i < t.level; i++) circ(ctx, -((t.level - 1) * 4) + i * 8, 5.5, 2.1, t.level >= 4 ? '#ffe28a' : C.gold);
     if (t.stun > 0) {
@@ -628,8 +673,11 @@
   function towerIcon(ctx, type, size, level,spec=null,time=1) {
     ctx.clearRect(0, 0, size, size);
     ctx.save();
-    const s = (size / 78);
-    ctx.translate(size / 2, size * 0.9); ctx.scale(s, s);
+    // O espaço útil das miniaturas acompanha a altura de cada família.
+    const short = type==='gatling'||type==='cannon';
+    const box = short ? (spec?72:64) : type==='condenser' ? (spec?78:72) : TOWER_DRAW[type]?82:78;
+    const s = size / box;
+    ctx.translate(size / 2, size * (short ? .84 : .9)); ctx.scale(s, s);
     drawTower(ctx, { x: 0, y: 0, type, level: level || 1, spec, aim: -0.5, recoil: 0, flash: 0, shots: 0, stun: 0,ringAngle:time,spinAngle:time }, time);
     ctx.restore();
   }
