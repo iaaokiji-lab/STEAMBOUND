@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 15/12/2026 · v0.9.26** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 7/20 (35% da entrevista). Entrevista em pausa. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 15/12/2026 · v0.9.26** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 8/20 (40% da entrevista). Etapa 8 aprovada em 17/12/2026; ver seção 40. Próxima etapa: chefes e minichefes. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -1843,3 +1843,50 @@ O Sibilante reutilizava o Rastejante e o Rebitador reutilizava o Blindado. A man
 - O [roteiro de captura](../tests/enemies-canvas.py) confere miniaturas de 48 e 96 px. Em Chromium 133 a 800 × 360, após dez desenhos de aquecimento e 80 amostras, o tempo mediano de emissão dos comandos passou de 0,7 para 1,0 ms e o percentil 95 de 2,4 para 2,9 ms. O ensaio local exclui parte da composição e não mede fluidez no aparelho.
 - A suíte local passou, incluindo [864 poses de inimigos e 5.280 estados de torres](../tests/art-smoke.js), campanha, salvamento, [Diário](../tests/diary.js) e cache. Os [testes por toque](../tests/browser-ui.py) passaram em 533 × 320, 640 × 320, 800 × 360 e 1280 × 720. O HTML portátil abriu as doze ilustrações, as sete fichas e a alternativa em caso de imagem ausente em três resoluções sem rede.
 - A publicação do APK depende da execução de distribuição, verificação do certificado e retomada no emulador. A medição em telefone físico continua pendente.
+
+
+## 40. Etapa 8 consolidada — Inimigos e Bestiário (17/12/2026)
+
+**Estado: design aprovado pelo responsável; implementação e validação pendentes.** A entrevista passa a 8/20 (40%). Preservar o catálogo e os assets existentes, inclusive os nove Devoradores da seção 39; não confundir o objetivo de 32 inimigos-base com conteúdo já jogável.
+
+| Pergunta | Decisão aprovada |
+|---|---|
+| 1 | E — 32 inimigos-base, excluindo variantes e chefes |
+| 2 | D — reformular mecânicas, artes e animações preservando identidades |
+| 3 | C+D (E) — comuns, exclusivos e variantes regionais |
+| 4 | E — categorias conforme necessidades estratégicas |
+| 5 | M — infantaria, velozes, blindados, aéreos, suporte, cerco, sabotadores, infiltradores, transportadores, regenerativos, comandantes e experimentais |
+| 6 | E — habilidades condicionais, comportamentos individuais e reações |
+| 7 | C — ataques às torres por sabotadores e especializados |
+| 8 | E — desativação, redução de eficiência e superaquecimento/interferência temporários |
+| 9 | E — desvios programados, obstáculos e caminhos alternativos de unidades específicas |
+| 10 | E — bônus próximos, proteção e grupos estratégicos |
+| 11 | E — formações conforme composição das ondas |
+| 12 | E — transporte, liberação ao morrer e produção de unidades, com limites |
+| 13 | D — vida, armadura, escudo e resistências específicas |
+| 14 | E — fraquezas a dano, controle e componentes |
+| 15 | C — imunidades específicas em unidades especiais |
+| 16 | E — perda visual e funcional de componentes em unidades selecionadas |
+| 17 | E — Diário, ícones, painel de seleção e sinais visuais |
+| 18 | E — variantes regionais, visuais e mecânicas |
+| 19 | E — elites com atributos, habilidades e designs exclusivos |
+| 20 | E — elites em ondas planejadas e missões especiais |
+| 21 | E — modificadores em eventos, dificuldades superiores e missões específicas |
+| 22 | E — steampunk, dieselpunk, máquinas corrompidas e autômatos experimentais diferenciados por facção/região |
+| 23 | H — movimento, ataque, dano, destruição, habilidades, falhas e mecanismos animados |
+| 24 | E — desmontagem e destruição específica por inimigo |
+| 25 | B — destroços decorativos temporários, sem bloquear rotas ou reciclagem |
+| 26 | E — facções diferenciadas por cores, símbolos, materiais e arquitetura |
+| 27 | D — blueprints de todos, inclusive variantes e chefes |
+| 28 | I — nome, classificação, origem, fabricante, componentes, resistências, fraquezas, habilidades, comportamento, anotações, recomendações e lore |
+| 29 | E — desbloqueio gradual por encontros, derrotas, descobertas e missões |
+| 30 | E — estatísticas de encontros, derrotas, missões e fraquezas descobertas |
+| 31 | E — interferência econômica apenas por especialistas sinalizados |
+| 32 | E — interferência elétrica, térmica e de distribuição conforme a unidade |
+| 33 | E — estados específicos conforme função |
+| 34 | D — reação a terreno, clima e eventos ambientais |
+| 35 | E — desenvolvimento por arquétipo, Campo de Provas e integração progressiva |
+
+**Direção de arte:** inimigos e torres permanecem renderizados em Canvas 2D, aproximados das blueprints; Diário em paisagem com anotações manuscritas. Não substituir arte de combate por imagens estáticas.
+
+**Entregáveis pendentes:** catálogo dos 32 inimigos com distribuição nos quatro mundos, facções, atributos, habilidades, resistências, variantes, elites, inventário de assets/ícones/blueprints, animações, matriz torre × inimigo e testes de balanceamento. Valores numéricos, nomes novos e distribuição exata ainda não definidos. Próxima entrevista: Etapa 9/20 — Chefes e Minichefes. Nenhum APK ou mudança de gameplay resulta desta consolidação documental.
