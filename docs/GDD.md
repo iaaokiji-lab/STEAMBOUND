@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 19/12/2026 · v0.9.27** — Diário revisado na seção 41 · 8/20 (40% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026. A próxima entrevista trata de chefes e minichefes. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 19/12/2026 · v0.9.27** — Diário revisado na seção 41 · 9/20 (45% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 em 19/12/2026. Próxima entrevista: engenharia e modificação de terreno. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -914,8 +914,8 @@ Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa
 | 5. Design das fases | Respondida e consolidada (18.8) |
 | 6. Combate e ondas | Respondida e consolidada (18.9) |
 | 7. Torres e especializações | Respondida e consolidada (18.10) |
-| 8. Inimigos e ecossistema | Pendente |
-| 9. Chefes e batalhas especiais | Pendente |
+| 8. Inimigos e ecossistema | Respondida e consolidada (40) |
+| 9. Chefes e batalhas especiais | Respondida e consolidada (42) |
 | 10. Engenharia e modificação de terreno | Pendente |
 | 11. Economia e gerenciamento | Pendente |
 | 12. Progressão e habilidades | Pendente |
@@ -1910,3 +1910,91 @@ O número impresso na ilustração identifica o projeto. A Câmara Glacial, por 
 **Verificação.** A [suíte do Diário](../tests/diary.js) confere os títulos ocultos, o índice e 1.616 posições da dobra. Os [testes de interface](../tests/browser-ui.py) passaram em 533 × 320, 640 × 320, 800 × 360 e 1280 × 720. O ensaio de gestos no HTML portátil sem rede também passou nos quatro tamanhos. Falta avaliar fluidez e conforto de leitura no aparelho físico.
 
 O lote mantém combate em Canvas 2D, progressão e formato dos salvamentos. As novas famílias da etapa 8 continuam no planejamento.
+
+
+## 42. Etapa 9 consolidada — Chefes, Minichefes e Batalhas Especiais
+
+**19/12/2026 · 9 de 20 etapas concluídas (45% da entrevista).** O responsável aprovou todas as alternativas marcadas com estrela nas 55 perguntas. O quadro abaixo registra as decisões aprovadas. A seção 41 preserva a situação técnica da v0.9.27; esta consolidação é planejamento e não modifica o jogo.
+
+### Decisões aprovadas
+
+| Nº | Escolha | Diretriz |
+|---|---|---|
+| 1 | A | 4 chefes principais, um por mundo; o quarto é o chefe final. |
+| 2 | B | 8 minichefes, dois por mundo. |
+| 3 | C | 4 chefes opcionais, um por mundo; preservar o Ramal do Eco como único ramal independente. |
+| 4 | B | 1 chefe secreto na campanha inicial. |
+| 5 | G | Classificações: minichefe, regional, opcional, secreto, final e de evento. |
+| 6 | D | Preservar o Triturador com versão menor como minichefe e colossal como chefe regional. |
+| 7 | C | Preservar o Sinaleiro como chefe opcional do Ramal do Eco e aprimorar suas mecânicas. |
+| 8 | K | Contemplar criaturas primitivas, máquinas corrompidas, organismos alterados, fusões, veículos militares, autômatos, criaturas aéreas e aquáticas, humanos comandando máquinas e entidades desconhecidas. |
+| 9 | D | Nome, título, classificação e codinome técnico conforme origem. |
+| 10 | D | Personalidade e objetivos individuais conforme inteligência e natureza. |
+| 11 | A | Aprovar integralmente o conceito do Triturador — Colosso da Mina. |
+| 12 | A | Aprovar integralmente o conceito da Matriarca — Draga das Profundezas. |
+| 13 | A | Aprovar integralmente o conceito da Rainha de Fuligem — Soberana dos Céus. |
+| 14 | A | Aprovar integralmente o conceito de NEXAR — O Regente. |
+| 15 | B + E | Existem ameaças maiores desconhecidas; preservar o mistério sobre sua natureza e a posição de NEXAR na hierarquia. |
+| 16 | E | Quantidade de fases variável conforme complexidade. |
+| 17 | F | Transições por vida, componentes, tempo, ações do jogador e ambiente conforme encontro. |
+| 18 | J | Transições podem alterar aparência, ataques, velocidade, resistências, rotas, comportamento, arena, música e objetivos. |
+| 19 | E | Combinar rotas convencionais e próprias, paradas e deslocamento entre pontos. |
+| 20 | D | Escoltas específicas que complementam habilidades. |
+| 21 | E | Invocações em transições e habilidades, limitadas em quantidade e frequência. |
+| 22 | C | Dois chefes simultâneos apenas em encontros especiais ou opcionais. |
+| 23 | D | Componentes destrutíveis individualmente conforme anatomia. |
+| 24 | J | Pernas, locomoção, armas, placas, geradores, reservatórios, sensores, turbinas, asas, núcleos e antenas quando aplicáveis. |
+| 25 | E | Mira por toque, painel, prioridade e seleção automática. |
+| 26 | G | Dano adicional, perda de habilidades, lentidão, exposição de fraqueza, mudanças de comportamento e visuais durante a batalha. |
+| 27 | C | Reparo apenas em chefes específicos, com preparação visível e interrompível. |
+| 28 | E | Invulnerabilidade breve, específica e com neutralização clara. |
+| 29 | D | Múltiplas estratégias combinando torres, ambiente, tripulação e componentes. |
+| 30 | M | Pisadas, artilharia, pulsos eletromagnéticos, Éter, sabotagem, invocação, drenagem, pressão e temperatura, camuflagem, ondas sonoras, interferência ambiental e absorção de aliados. |
+| 31 | G | Avisar por área, contagem, preparação, som, rádio e indicação de torres ameaçadas conforme gravidade. |
+| 32 | E | Tempo de reação variável conforme gravidade, dificuldade e velocidade; preservar janela útil. |
+| 33 | A | Chefes provocam panes temporárias; sem destruição permanente de torres na missão. |
+| 34 | E | Interromper por componentes, efeitos, tripulação e mecanismos ambientais. |
+| 35 | D | Combinar arenas exclusivas e transformação de fases existentes. |
+| 36 | J | Portões, guindastes, comportas, caldeiras, válvulas, geradores, trilhos móveis, antenas e reatores distribuídos por região. |
+| 37 | D | Ambiente causa dano ou expõe vulnerabilidades conforme mecanismo. |
+| 38 | F | Recursos, objetivos secundários, estruturas preservadas e decisões anteriores influenciam a luta. |
+| 39 | E | Estreia por cinemática ilustrada pulável, rádio e animação de entrada. |
+| 40 | E | Antecipação por pistas, diálogos, documentos e instrumentos anômalos. |
+| 41 | D | Comunicação por chefes inteligentes específicos e meios distintos. |
+| 42 | D | Temas exclusivos dos principais, com variações dinâmicas por fase. |
+| 43 | E | Derrota com desmontagem, animação própria ou cinemática conforme relevância. |
+| 44 | D | Sobrevivência/fuga somente quando justificada pela narrativa e reencontro. |
+| 45 | I | HUD inclui nome, título, vida, proteção, componentes, fase, próxima habilidade, efeitos e fraquezas conhecidas; informações secundárias recolhíveis. |
+| 46 | D | Quantidade de páginas do Diário variável conforme importância. |
+| 47 | D | Descoberta gradual por encontros, componentes rompidos, vitórias e investigação. |
+| 48 | G | Registrar tentativas, vitórias, derrotas, menor tempo, integridade, componentes destruídos e estratégias. |
+| 49 | I | Engrenagens, tecnologias, blueprints, componentes raros, cosméticos, documentos, pesquisas e decoração do Último Motor distribuídos por encontro. |
+| 50 | D | Reencontros por repetição de missão, Campo de Provas e modo exclusivo. |
+| 51 | D | Boss Rush após a conclusão da campanha. |
+| 52 | E | Versões pós-campanha com componentes, ataques, comportamentos e visuais novos. |
+| 53 | G | Desafios opcionais de integridade, sem intervenções, componentes, tecnologias específicas, estruturas preservadas e tempo. |
+| 54 | D | Derrota reinicia missão da campanha; treinar chefe descoberto separadamente no Campo de Provas. |
+| 55 | D | Produzir e validar um mundo por vez, incluindo arte, áudio, animação e balanceamento. |
+
+### Escopo e chefes regionais aprovados
+
+A campanha inicial prevê 17 confrontos especiais: quatro principais (incluindo NEXAR), oito minichefes, quatro opcionais (incluindo o Sinaleiro) e um secreto adicional. Chefes de evento, versões pós-campanha e Boss Rush são categorias previstas; quantidade adicional e composição exata permanecem abertas. O chefe opcional da Linha de Ferrugem é o Sinaleiro. O Triturador menor e o colossal ocupam categorias diferentes. Os 32 inimigos-base da etapa 8 excluem chefes e variantes. Os demais opcionais podem aparecer em missões existentes, sem criar novos ramais independentes.
+
+| Região / arena | Chefe | Classificação e aparência | Fases | Mecânica e vulnerabilidade |
+|---|---|---|---:|---|
+| Linha de Ferrugem / Entroncamento da Mina | O Triturador — O Colosso da Mina | Devorador de cerco quadrúpede, escavadeira industrial fundida a organismo; incorpora caldeiras e estruturas ferroviárias | 2 | Desativa defesas; fornalha dorsal vulnerável; trilhos tremem e mandíbula anuncia chegada |
+| Bacia das Caldeiras / Dique das Três Bocas | A Matriarca — A Draga das Profundezas | Devorador anfíbio colossal, crustáceo com bombas hidráulicas em território de reprodução | 3 | Inundações e controle de rotas; câmaras de pressão expostas por comportas |
+| Serra dos Cabos / Torre do Vendaval | Rainha de Fuligem — A Soberana dos Céus | Comandante aéreo, inseto colossal com turbinas e asas metálicas; usa antenas antigas para coordenar enxames | 3 | Revoadas e interferência elétrica; turbinas laterais vulneráveis; ruptura pode forçar aterrissagem |
+| Distrito do Coração / O Primeiro Turno | NEXAR — O Regente | Comandante de colmeia, organismo fundido a reator de Éter; locomoção variável | 4 | Coordenação coletiva e interferência energética; núcleos de sincronização vulneráveis; revela parte do Grande Silêncio, preservando mistério |
+
+### Integração e propostas de refinamento
+
+- Preservar IDs e descobertas do Diário das criaturas existentes. O GDD registra o Triturador já jogável, inclusive um exemplar avariado, e o Sinaleiro. A classificação futura não implica transformação já realizada. Mapear os dois encontros do Triturador para os novos papéis após rever ondas e narrativa; preservar a habilidade de pisada e a contagem do sino enquanto se prototipam novos comportamentos.
+- Exemplos aprovados como direção de encontro: elevador salvo permite derrubar minério sobre o Triturador; bombas preservadas ajudam a baixar a água contra a Matriarca; antenas recuperadas permitem interromper a Rainha; estabilização do reator enfraquece escudos de NEXAR; equipe técnica resgatada pode fornecer intervenção adicional. O jogador continua capaz de vencer se perder bônus opcionais. A etapa 10 detalha os mecanismos, custos, limitações e geometria.
+- Proposta técnica: separar vida central, placas e integridade de componente, com regiões selecionáveis no painel e toque preciso. A mira automática continua disponível. Toda ruptura altera o modelo em Canvas 2D e as habilidades correspondentes, sem contabilizar dano duas vezes nem bloquear a vitória por uma tecnologia ainda indisponível. A recuperação excepcional de componentes precisa ter sinal e oportunidade de cancelamento. Limitar controles sucessivos e invocações para impedir atordoamento permanente ou ondas infinitas.
+- Proposta de fases: Triturador avança com pisada e depois expõe a fornalha; Matriarca alterna imersão protegida, exposição de pressão e investida terrestre; Rainha alterna revoada, interferência e possibilidade de aterrissagem; NEXAR alterna defesa sincronizada, comandos de escolta, interferência e exposição do núcleo. Valores, condições exatas, duração e comportamentos alternativos aguardam fichas de combate e teste. Permitir diferentes composições de torres; não impor tempo máximo à vitória normal.
+- A interface deve anunciar áreas, torres ameaçadas e janela de reação com forma, texto e som quando habilitado. Pausa tática congela a simulação; testar a leitura em velocidades 0,5× a 3×, com efeitos reduzidos, telas pequenas e teclado/mouse. Informações desconhecidas podem continuar ocultas, mantendo indicação suficiente de perigo e contramedida disponível. Nenhum chefe deve destruir permanentemente uma torre; amarrar panes aos sistemas de reparo e emergência já existentes sem duplicar cobrança.
+- Diário em paisagem, com blueprints fiéis às animações procedurais Canvas 2D, identificação, anatomia, combate e arquivo confidencial nos chefes de maior peso; número de páginas variável. Nomes de componentes e lore devem distinguir observação de hipótese da Resistência. Preservar segredos narrativos, especialmente NEXAR e o chefe secreto. Registrar descoberta incremental e estatísticas sem conceder progresso de campanha no treino. Produzir ícones, ilustrações, sons, temas musicais, animações de entrada/ruptura/derrota e cenas próprias conforme ficha de cada chefe.
+- Proposta de testes: validar por mundo, comparar duas ou mais composições disponíveis sem melhorias raras nem recompensas opcionais, testar chegada ao objetivo, interrupções, troca de rota, limites de escolta/absorção, transições de fase, pausa, tentativa interrompida, derrota e repetição; medir legibilidade e desempenho em Android e navegador. Preservar assinatura original, saves, IDs e recompensas únicas. Boss Rush segue para a etapa 14; preços, recompensas e desbloqueios para as etapas 11–12 e 19; áudio para a etapa 16.
+
+**Pendências de produção:** fichas dos 17 confrontos, incluindo os demais minichefes, opcionais e o secreto; atributos numéricos, agendas de habilidades, nomes ainda abertos, matriz de componentes, inventário de assets e testes de balanceamento. As quatro fichas regionais acima estão aprovadas conceitualmente. Nenhum código, APK ou release foi alterado por esta revisão. Próxima entrevista: etapa 10 — Engenharia e modificação de terreno.
