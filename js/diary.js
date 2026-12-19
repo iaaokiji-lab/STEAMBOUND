@@ -74,7 +74,7 @@
     if(kind==='world')return {kind,chapter:'Vhaldria',title:'O mundo após o Silêncio',art:'world',description:'Éter — energia extraída das profundezas, combustível de cidades, trens e autômatos.',items:['O Grande Silêncio — a reação em cadeia do Coração de Vhaldria que parou as máquinas há dez anos.','Cidades-fortaleza — em Ferrugem Alta, a troca de turno começa quando o aro de uma roda bate no portão. O telégrafo e as fichas de ponto voltaram ao serviço antes dos relógios da praça.',
       'Oficina — na bancada há três gavetas. A Sucata volta à fundição para a defesa desta operação. Os recipientes de Éter ficam lacrados até uma especialização. As Engrenagens pagam ajustes que ficam na bancada para o turno seguinte.',
       'Linha de Ferrugem — o engenheiro guarda depoimentos na ordem em que consegue verificá-los. As quatro folhas seguintes se completam quando cada setor é salvo.']};
-    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',art:'cover',description:'Registros de defesa das cidades-fortaleza, dez anos após o Grande Silêncio.',heading:'Índice',items:['Arsenal — torres e suas especializações.','Devoradores — registros desbloqueados em combate.','Oficina — três melhorias permanentes.','Vhaldria — memória do mundo.'],tactic:'Use os capítulos, os botões ou deslize para virar a página.'};
+    return {kind,chapter:'Arquivo do engenheiro',title:'Diário de campo',art:'cover',description:'Escolha um capítulo para consultar os registros.'};
   }
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   // Dois recortes técnicos por prancha em coordenadas locais do desenho de nível I.
@@ -149,9 +149,9 @@
     }
     return cv;
   }
-  function fill(root,model){
+  function fill(root,model,position){
     const art=el('div','diary-leaf diary-art'), paper=el('article','diary-leaf diary-paper');
-    const emblem=()=>{const a=el('div','diary-cover-art');const seal=el('span','diary-emblem-icon '+(model.kind==='locked'?'locked':model.kind==='world'?'world':model.kind==='dispatch'?'dispatch':'cover'));seal.setAttribute('aria-hidden','true');a.append(seal,el('strong','',model.kind==='locked'?'Não catalogado':'STEAMBOUND'),el('span','',model.kind==='locked'?'Aguardando descoberta':model.kind==='world'?'VHALDRIA':'DIÁRIO DE CAMPO'));art.replaceChildren(a);};
+    const emblem=()=>{const a=el('div','diary-cover-art');const seal=el('span','diary-emblem-icon '+(model.kind==='locked'||model.kind==='dispatch'?'locked':model.kind==='world'?'world':model.kind==='dispatch'?'dispatch':'cover'));seal.setAttribute('aria-hidden','true');a.append(seal,el('strong','',model.kind==='locked'?'Não catalogado':model.kind==='dispatch'?'Sem testemunho':'STEAMBOUND'),el('span','',model.kind==='locked'?'Aguardando descoberta':model.kind==='dispatch'?'Caderno da linha':model.kind==='world'?'VHALDRIA':'DIÁRIO DE CAMPO'));art.replaceChildren(a);};
     function fallback(){
       if(model.blueprint){art.replaceChildren(blueprint(model.blueprint));return;}
       if(!model.sketch){emblem();return;}
@@ -163,12 +163,31 @@
     }
     if(model.art){
       const img=el('img');
+      img.draggable=false;
+      img.addEventListener('load',()=>art.classList.toggle('panoramic',img.naturalWidth/img.naturalHeight>1.55),{once:true});
       img.alt='Prancha ilustrada de '+model.title;
       img.addEventListener('error',fallback,{once:true});
       img.src=ASSET+model.art+'.webp';
       art.append(img);
     }else fallback();
-    paper.append(el('div','diary-kicker',model.chapter),el('h3','',model.title));
+    paper.tabIndex=0;
+    paper.setAttribute('aria-label',model.title);
+    const kicker=el('div','diary-kicker',model.chapter);
+    kicker.append(el('span','diary-folio','F. '+folio(position)));
+    paper.append(kicker,el('h3','',model.title));
+    if(model.kind==='cover'){
+      paper.classList.add('diary-foreword');
+      const rows=el('div','diary-contents');
+      for(const section of sections.slice(1)){
+        const button=el('button','diary-row');
+        button.type='button';
+        button.setAttribute('aria-haspopup','dialog');
+        button.append(el('span','',section.key==='towers'?'Torres e estratégia':section.name),el('small','',section.available+' / '+section.list.length));
+        button.addEventListener('click',()=>openCatalog(section));
+        rows.append(button);
+      }
+      paper.append(rows,el('p','diary-note','Deslize para folhear. Toque na prancha para ampliá-la.'));
+    }
     if(model.blueprint){
       // A folha de montagem continua disponível sem ocupar uma segunda página.
       const button=el('button','diary-technical','Ver montagem e supremas');
@@ -179,7 +198,7 @@
       paper.append(button);
     }
     if(model.note)paper.append(el('p','diary-note','“'+model.note+'”'));
-    paper.append(el('p','',model.description));
+    if(model.kind!=='cover')paper.append(el('p','',model.description));
     if(model.stats){const grid=el('div','diary-stats');for(const [key,value] of model.stats){const stat=el('div');stat.append(el('small','',key),el('b','',String(value)));grid.append(stat);}paper.append(grid);}
     if(model.kind==='world')paper.append(el('p','diary-note','Mapa de campo esquemático; não estabelece fronteiras ou distâncias canônicas.'));
     if(model.heading)paper.append(el('h4','',model.heading));
@@ -192,66 +211,163 @@
     }
     root.replaceChildren(art,paper);
   }
-  let index=0, entries=[], bound=false, active=null, timer=null, start=null;
-  const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const folio=i=>String(i+1).padStart(2,'0');
+  // Nunca usar o id do inimigo ou do setor como rótulo, nem mesmo em aria-label.
+  function chapters(entries,seen,levels){
+    const groups=[
+      ['cover','Capa',['cover']], ['towers','Torres',['tower','arsenal']],
+      ['enemies','Devoradores',['enemy']], ['workshop','Oficina',['workshop-overview','workshop']],
+      ['world','Vhaldria',['world','dispatch']]
+    ];
+    return groups.map(([key,name,kinds])=>{
+      const list=[];
+      entries.forEach((page,i)=>{
+        if(!kinds.includes(page.kind))return;
+        const model=describe(page,seen,levels);
+        list.push({i,title:model.title,locked:!model.art});
+      });
+      return {key,name,list,available:list.filter(r=>!r.locked).length};
+    });
+  }
+
+  let index=0, entries=[], sections=[], bound=false, active=null, start=null;
+  const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const modelAt=n=>describe(entries[n],SB.Save.data.seen.enemies,SB.Save.data.levels);
-  function removeTurn(){if(timer!==null){clearTimeout(timer);timer=null;}if(active){active.layer.remove();active=null;}}
-  function controls(model){
-    $('diary-count').textContent=(index+1)+' / '+entries.length+' · '+model.chapter;
-    $('diary-prev').disabled=!!active||index===0;$('diary-next').disabled=!!active||index===entries.length-1;
-    const chapter=model.kind==='tower'||model.kind==='arsenal'?'towers':model.kind==='enemy'||model.kind==='locked'?'enemies':model.kind==='dispatch'?'world':model.kind==='workshop-overview'?'workshop':model.kind;
-    for(const c of ['cover','towers','enemies','workshop','world']){const b=$('diary-'+c);b.setAttribute('aria-pressed',String(c===chapter));b.disabled=!!active;}
+  const sectionAt=n=>sections.find(s=>s.list.some(r=>r.i===n));
+  function openCatalog(selected=sectionAt(index)){
+    const dialog=$('diary-catalog'), tabs=$('catalog-tabs'), rows=$('catalog-entries');
+    if(active||dialog.open)return;
+    function select(section){
+      for(const [i,b] of Array.from(tabs.children).entries())
+        b.setAttribute('aria-pressed',String(sections[i]===section));
+      const {list,available,name}=section;
+      $('catalog-summary').textContent=section.key==='towers'?
+        'Arsenal · '+(list.length-1)+' torres e 1 guia de defesa':
+        name+' · '+available+' de '+list.length+' '+(list.length===1?'registro disponível':'registros disponíveis');
+      rows.replaceChildren();
+      for(const item of list){
+        const b=el('button','catalog-item');
+        b.type='button';
+        b.append(el('span','catalog-number',folio(item.i)),el('span','',item.title));
+        if(item.locked){
+          b.classList.add('unseen');
+          b.append(el('span','catalog-lock'));
+        }
+        if(item.i===index)b.setAttribute('aria-current','page');
+        b.onclick=()=>{dialog.close();navigate(item.i);};
+        rows.append(b);
+      }
+      rows.scrollTop=0;
+      rows.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
+    }
+    tabs.replaceChildren();
+    for(const section of sections){
+      const b=el('button','',section.name);
+      b.type='button';b.onclick=()=>select(section);tabs.append(b);
+    }
+    dialog.showModal();
+    select(selected);
+  }
+  function controls(){
+    const section=sectionAt(index);
+    $('diary-count').textContent=folio(index)+' / '+entries.length;
+    $('diary-search').disabled=!!active;
+    $('diary-prev').disabled=!!active||index===0;
+    $('diary-next').disabled=!!active||index===entries.length-1;
+    for(const s of sections){
+      const b=$('diary-'+s.key);
+      b.setAttribute('aria-pressed',String(s===section));b.disabled=!!active;
+    }
   }
   function render(target){
-    removeTurn();index=target;const m=modelAt(index);fill($('diary-page'),m);controls(m);
+    index=target;
+    fill($('diary-page'),modelAt(index),index);
+    controls();
   }
-  function copyLeaf(leaf){
-    const clone=leaf.cloneNode(true);
-    // O fallback procedural também precisa preservar o bitmap.
-    const source=leaf.querySelector('canvas'), dest=clone.querySelector('canvas');
-    if(source&&dest)dest.getContext('2d').drawImage(source,0,0);
-    return clone;
+
+  // O vinco passa por (top,0) e (bottom,h), medidos a partir da lombada.
+  // Refletir a folha nesse eixo e na lombada dá uma rotação + translação.
+  // O verso conserva a escala, a escrita fica legível nos dois sentidos.
+  function fold(p,w,h,corner,direction){
+    const lift=Math.sin(Math.PI*p);
+    const tilt=corner*lift*Math.min(h*.125,w*.19,h*h*.105/w);
+    const top=w*(1-p)+tilt/2, bottom=w*(1-p)-tilt/2;
+    const slope=(bottom-top)/h, d=1+slope*slope;
+    const a=(1-slope*slope)/d,b=-direction*2*slope/d;
+    return {top,bottom,lift,angle:direction*Math.atan(slope),
+      matrix:[a,b,-b,a,direction*2*top/d,-2*slope*top/d]};
   }
-  function begin(target){
+  function setProgress(value){
+    const t=active,p=t.progress=Math.min(1,Math.max(0,value));
+    const {w,h,direction,corner,sheet,back,front,cast}=t;
+    const {top,bottom,lift,angle,matrix}=fold(p,w,h,corner,direction);
+    const right=direction===1;
+    function mask(face,x,y,anchor,angle){
+      const a=anchor?w:0;
+      face.style.clipPath='polygon('+a+'px 0,'+x+'px 0,'+y+'px 100%,'+a+'px 100%)';
+      face.style.setProperty('--crease',(x+y)/2+'px');
+      face.style.setProperty('--tilt',-angle+'rad');
+    }
+    // A frente cobre a página de destino. O verso cobre a página que ficou aberta.
+    mask(front,right?top:w-top,right?bottom:w-bottom,!right,angle);
+    mask(back,right?w-top:top,right?w-bottom:bottom,!right,-angle);
+    back.style.transform=cast.style.transform='matrix('+matrix.join(',')+')';
+    sheet.style.setProperty('--lift',String(lift));
+  }
+  function begin(target,corner=1){
     if(active||target<0||target>=entries.length||target===index)return false;
-    const page=$('diary-page'),book=$('diary-book'),forward=target>index;
-    const old=Array.from(page.children);if(old.length!==2)return false;
-    const next=el('div');fill(next,modelAt(target));
-    const incoming=Array.from(next.children),layer=el('div','diary-turn '+(forward?'forward':'backward'));
-    layer.setAttribute('aria-hidden','true');layer.inert=true;
-    const held=el('div','diary-held '+(forward?'left':'right'));
-    const stationary=old[forward?0:1];held.append(copyLeaf(stationary));
-    const sheet=el('div','diary-sheet'),front=el('div','diary-face diary-front'),back=el('div','diary-face diary-back');
-    const turning=old[forward?1:0];front.append(copyLeaf(turning));back.append(copyLeaf(incoming[forward?0:1]));
-    sheet.append(front,back);layer.append(held,sheet);
-    page.replaceChildren(...incoming);book.append(layer);
-    held.firstChild.scrollTop=stationary.scrollTop;front.firstChild.scrollTop=turning.scrollTop;
-    active={target,layer,sheet,forward,progress:0,settling:false,oldScroll:old.map(n=>n.scrollTop)};
-    controls(modelAt(index));setProgress(0);return true;
+    const page=$('diary-page'), book=$('diary-book'),forward=target>index;
+    const old=Array.from(page.children),box=page.getBoundingClientRect();
+    if(old.length!==2||!box.width||!box.height)return false;
+    const next=el('div');fill(next,modelAt(target),target);
+    const incoming=Array.from(next.children);
+    // Guardar a rolagem antes de mover os nós. Reusar o DOM preserva também os canvas.
+    const scroll=old[1].scrollTop;
+    const layer=el('div','diary-turn '+(forward?'forward':'backward'));
+    const sheet=el('div','diary-sheet'),front=el('div','diary-face diary-front');
+    const back=el('div','diary-face diary-back'),cast=el('div','diary-cast');
+    layer.setAttribute('aria-hidden','true');layer.inert=true;page.inert=true;
+    const side=forward?1:0;
+    front.append(old[side]);back.append(incoming[1-side]);
+    sheet.append(cast,front,back);layer.append(sheet);
+    page.replaceChildren(forward?old[0]:incoming[0],forward?incoming[1]:old[1]);
+    book.append(layer);
+    old[1].scrollTop=scroll;
+    active={target,layer,sheet,back,front,cast,old,incoming,scroll,corner,
+      direction:forward?1:-1,w:box.width/2,h:box.height,progress:0,settling:false};
+    controls();setProgress(0);return true;
   }
-  function setProgress(p){
-    if(!active)return;
-    p=Math.max(0,Math.min(1,p));active.progress=p;
-    const angle=(active.forward?-1:1)*180*p;
-    active.sheet.style.transform='rotateY('+angle+'deg)';
-    active.layer.style.setProperty('--shade',String(Math.sin(Math.PI*p)*0.72));
+  function finish(commit){
+    const t=active;if(!t)return;
+    cancelAnimationFrame(t.frame);
+    const page=$('diary-page');
+    if(commit)index=t.target;
+    page.replaceChildren(...(commit?t.incoming:t.old));
+    t.layer.remove();page.inert=false;
+    if(!commit)t.old[1].scrollTop=t.scroll;
+    active=null;controls();
   }
   function settle(commit){
-    const a=active;if(!a||a.settling)return;a.settling=true;
-    if(commit)SB.Audio.play('click');
-    a.layer.classList.add('settling');const duration=Math.max(130,Math.round(620*Math.abs((commit?1:0)-a.progress)));
-    a.layer.style.setProperty('--turn-duration',duration+'ms');
-    // Force layout so the browser animates from the actual drag position.
-    void a.sheet.offsetWidth;setProgress(commit?1:0);
-    timer=setTimeout(()=>{
-      if(active!==a)return;
-      if(commit){index=a.target;removeTurn();controls(modelAt(index));}
-      else{const scroll=a.oldScroll;render(index);Array.from($('diary-page').children).forEach((n,i)=>n.scrollTop=scroll[i]);}
-    },duration+45);
+    const t=active;if(!t||t.settling)return;
+    t.settling=true;t.commit=commit;
+    if(commit)SB.Audio.play('paper');
+    const initial=t.progress,distance=(commit?1:0)-initial;
+    if(reduced()||Math.abs(distance)<.002){finish(commit);return;}
+    const duration=(commit?520:350)*Math.sqrt(Math.abs(distance));
+    const origin=performance.now();
+    const step=now=>{
+      if(active!==t)return;
+      const x=Math.max(0,(now-origin)/duration);
+      if(x>=1){finish(commit);return;}
+      const ease=initial===0?x*x*(3-2*x):1-Math.pow(1-x,2.4);
+      setProgress(initial+distance*ease);
+      t.frame=requestAnimationFrame(step);
+    };
+    t.frame=requestAnimationFrame(step);
   }
   function navigate(n){
     if(active||n<0||n>=entries.length||n===index)return;
-    if(reduce()){SB.Audio.play('click');render(n);return;}
+    if(reduced()){SB.Audio.play('paper');render(n);return;}
     if(begin(n))settle(true);
   }
   function showPlate(img,cv){
@@ -260,47 +376,93 @@
     large.alt=cv?cv.getAttribute('aria-label'):img.alt;
     plate.showModal();
   }
+  function resetMotion(){
+    start=null;finish(!!active?.commit);
+  }
   function init(){
     if(bound)return;bound=true;
     $('diary-prev').addEventListener('click',()=>navigate(index-1));
     $('diary-next').addEventListener('click',()=>navigate(index+1));
-    for(const [c,k] of [['cover','cover'],['towers','tower'],['enemies','enemy'],['workshop','workshop-overview'],['world','world']])$('diary-'+c).addEventListener('click',()=>navigate(entries.findIndex(p=>p.kind===k)));
-    const plate=$('plate');
+    $('diary-search').onclick=()=>openCatalog();
+    $('catalog-close').onclick=()=>$('diary-catalog').close();
+    for(const {key} of sections)$('diary-'+key).onclick=()=>{
+      const section=sections.find(s=>s.key===key);
+      navigate(section.list[0].i);
+    };
+    const plate=$('plate'),book=$('diary-book');
     plate.onclick=()=>plate.close();
-    plate.onclose=()=>plate.querySelector('img').removeAttribute('src');
-    const enlarge = event => {
-      if(active || performance.now()<ignoreUntil) return;
+    plate.onclose=()=>{if(!plate.open)plate.querySelector('img').removeAttribute('src');};
+    function enlarge(event){
+      if(active)return;
       const leaf=event.target.closest('.diary-art');
       const img=leaf?.querySelector('img'), cv=leaf?.querySelector('.diary-blueprint');
       if(!cv&&!img?.naturalWidth)return;
       showPlate(img,cv);
-    };
-    let ignoreUntil=0;
+    }
     $('diary-page').addEventListener('click',enlarge);
     $('diary-page').addEventListener('keydown',e=>{
       if(e.target.closest('.diary-art')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enlarge(e);}
     });
-    const book=$('diary-book');
-    book.addEventListener('pointerdown',e=>{if(!active&&e.isPrimary&&e.button===0)start={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false};});
+    let suppressClick=false;
+    book.addEventListener('click',e=>{
+      if(suppressClick&&e.detail){e.preventDefault();e.stopPropagation();suppressClick=false;}
+    },true);
+    book.addEventListener('pointerdown',e=>{
+      if(active||!e.isPrimary||e.button!==0)return;
+      suppressClick=false;
+      const box=book.getBoundingClientRect();
+      start={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false,corner:e.clientY<box.top+box.height*.4?-1:1};
+    });
     book.addEventListener('pointermove',e=>{
       if(!start||start.id!==e.pointerId)return;
       const dx=e.clientX-start.x,dy=e.clientY-start.y;
-      if(!start.drag&&!reduce()&&Math.abs(dx)>15&&Math.abs(dx)>Math.abs(dy)*1.5){
-        const n=index+(dx<0?1:-1);
-        if(!begin(n)){start=null;return;}
-        start.drag=true;try{book.setPointerCapture(e.pointerId);}catch(_){}
+      if(!start.drag){
+        if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){start=null;return;}
+        if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;
+        suppressClick=true;
+        if(!reduced()&&!begin(index+(dx<0?1:-1),start.corner)){start=null;return;}
+        start.drag=true;
+        try{book.setPointerCapture(e.pointerId);}catch(_){}
       }
-      if(start.drag&&active&&!active.settling){e.preventDefault();setProgress((active.forward?-dx:dx)/Math.max(100,book.clientWidth*.48));}
+      if(active&&!active.settling){
+        e.preventDefault();
+        setProgress(-active.direction*dx/(active.w*1.4));
+      }
     },{passive:false});
-    book.addEventListener('pointercancel',()=>{if(start?.drag)settle(false);start=null;});
+    function cancel(e){
+      if(e.pointerId!==start?.id)return;
+      if(start.drag)settle(false);
+      start=null;
+    }
+    book.addEventListener('pointercancel',cancel);
+    book.addEventListener('lostpointercapture',e=>{if(e.target===book)cancel(e);});
     book.addEventListener('pointerup',e=>{
       if(!start||start.id!==e.pointerId)return;
       const dx=e.clientX-start.x,dy=e.clientY-start.y,drag=start.drag;start=null;
-      if(drag || Math.abs(dx)>15 || Math.abs(dy)>15) ignoreUntil=performance.now()+350;
-      if(drag&&active){settle(active.progress>.20);return;}
-      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)navigate(index+(dx<0?1:-1));
+      if(drag&&active){settle(-active.direction*dx>active.w*.34);return;}
+      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5){
+        suppressClick=true;navigate(index+(dx<0?1:-1));
+      }
     });
-    document.addEventListener('keydown',e=>{if(plate.open||$('screen-codex').hidden||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();navigate(index+(e.key==='ArrowLeft'?-1:1));}});
+    window.addEventListener('resize',resetMotion);
+    window.addEventListener('blur',resetMotion);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)resetMotion();});
+    document.addEventListener('keydown',e=>{
+      if($('screen-codex').hidden||document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();navigate(index+(e.key==='ArrowLeft'?-1:1));
+      }
+    });
   }
-  SB.Diary={pages,describe,open(){init();removeTurn();start=null;entries=pages();render(0);}};
+  SB.Diary={pages,describe,chapters,fold,
+    open(){
+      resetMotion();entries=pages();
+      sections=chapters(entries,SB.Save.data.seen.enemies,SB.Save.data.levels);
+      init();render(0);
+    },
+    close(){
+      resetMotion();
+      for(const id of ['diary-catalog','plate'])if($(id).open)$(id).close();
+    }
+  };
 })();

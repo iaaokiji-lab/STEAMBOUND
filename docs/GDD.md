@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 15/12/2026 · v0.9.26** — [Etapa 7 consolidada](#1810--etapa-7-consolidada--torres-e-especializações) · 8/20 (40% da entrevista). Etapa 8 aprovada em 17/12/2026; ver seção 40. Próxima etapa: chefes e minichefes. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 19/12/2026 · v0.9.27** — Diário revisado na seção 41 · 8/20 (40% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026. A próxima entrevista trata de chefes e minichefes. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -1890,3 +1890,23 @@ O Sibilante reutilizava o Rastejante e o Rebitador reutilizava o Blindado. A man
 **Direção de arte:** inimigos e torres permanecem renderizados em Canvas 2D, aproximados das blueprints; Diário em paisagem com anotações manuscritas. Não substituir arte de combate por imagens estáticas.
 
 **Entregáveis pendentes:** catálogo dos 32 inimigos com distribuição nos quatro mundos, facções, atributos, habilidades, resistências, variantes, elites, inventário de assets/ícones/blueprints, animações, matriz torre × inimigo e testes de balanceamento. Valores numéricos, nomes novos e distribuição exata ainda não definidos. Próxima entrevista: Etapa 9/20 — Chefes e Minichefes. Nenhum APK ou mudança de gameplay resulta desta consolidação documental.
+
+## 41 · Diário de campo · lote 4 · v0.9.27
+
+**19/12/2026 · Implementado.** A capa mostra quantos registros estão disponíveis em cada capítulo do perfil ativo. Toque em uma linha da capa ou em **Índice** para escolher uma folha. As abas do livro levam ao início de cada capítulo. O botão Voltar do Android fecha primeiro o índice ou a ampliação.
+
+| Folhas | Conteúdo |
+| --- | --- |
+| 01 | Capa e atalhos |
+| 02 a 14 | Doze torres e o guia de defesa |
+| 15 a 23 | Nove Devoradores, identificados após o primeiro encontro |
+| 24 a 27 | Oficina central e três melhorias |
+| 28 a 32 | Vhaldria e quatro testemunhos liberados por setor concluído |
+
+O número impresso na ilustração identifica o projeto. A Câmara Glacial, por exemplo, é o projeto 08 na folha 09. As 32 ilustrações e as sete fichas de montagem continuam disponíveis conforme as regras de descoberta. A ampliação preserva a proporção da arte.
+
+**Virada.** A dobra acompanha o arrasto horizontal a partir do canto superior ou inferior. Soltar após percorrer 34% da largura de uma folha confirma a troca e toca o som de papel. Recuar antes de soltar conserva a posição do texto. O gesto vertical rola a leitura. Com movimento reduzido, a troca é imediata. As setas do teclado ficam inativas durante os diálogos.
+
+**Verificação.** A [suíte do Diário](../tests/diary.js) confere os títulos ocultos, o índice e 1.616 posições da dobra. Os [testes de interface](../tests/browser-ui.py) passaram em 533 × 320, 640 × 320, 800 × 360 e 1280 × 720. O ensaio de gestos no HTML portátil sem rede também passou nos quatro tamanhos. Falta avaliar fluidez e conforto de leitura no aparelho físico.
+
+O lote mantém combate em Canvas 2D, progressão e formato dos salvamentos. As novas famílias da etapa 8 continuam no planejamento.

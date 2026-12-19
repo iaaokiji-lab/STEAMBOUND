@@ -26,6 +26,14 @@
 <body>
 <dialog id="desk" aria-label="Comando da Resistência"></dialog>
 <dialog id="plate" aria-label="Ilustração ampliada"><img alt=""><button class="btn dark small" aria-label="Fechar ilustração">Fechar ×</button></dialog>
+<dialog id="diary-catalog" aria-labelledby="catalog-title">
+  <header><h2 id="catalog-title">Índice do Diário</h2>
+    <button id="catalog-close" type="button" aria-label="Fechar índice" autofocus>×</button>
+  </header>
+  <nav id="catalog-tabs" aria-label="Consultar capítulo"></nav>
+  <div id="catalog-summary" aria-live="polite"></div>
+  <div id="catalog-entries"></div>
+</dialog>
 <div id="app">
   <button id="save-warning" role="alert" hidden>Progresso só nesta sessão · Tentar salvar</button>
   <img id="rail-kit" src="assets/images/rail-kit.webp" hidden alt="">
@@ -237,8 +245,11 @@
   <section id="screen-codex" class="screen dim" hidden>
     <div class="panel-screen diary-shell">
       <header class="panel-head">
-        <button class="btn dark small" data-go="menu">‹ Voltar</button>
-        <h2 class="card-title">Diário</h2>
+        <div class="diary-tools">
+          <button class="btn dark small" data-go="menu">Voltar</button>
+          <button class="btn dark small" id="tech">Projetos</button>
+        </div>
+        <h2>Diário <span>de campo</span></h2>
         <button id="codex-story" class="btn dark small">Rever história</button>
       </header>
       <nav class="diary-index" aria-label="Capítulos do diário">
@@ -252,10 +263,11 @@
         <div id="diary-page" class="diary-spread"></div>
       </div>
       <footer class="diary-nav">
-        <button class="btn dark" id="tech">Projetos</button>
-        <button id="diary-prev" class="btn dark" aria-label="Página anterior">‹ Anterior</button>
-        <span id="diary-count" aria-live="polite"></span>
-        <button id="diary-next" class="btn" aria-label="Próxima página">Próxima ›</button>
+        <button id="diary-prev" class="btn dark" aria-label="Página anterior">Anterior</button>
+        <button id="diary-search" type="button" aria-haspopup="dialog" aria-controls="diary-catalog">
+          <span>Índice</span><span id="diary-count" aria-live="polite" aria-atomic="true"></span>
+        </button>
+        <button id="diary-next" class="btn" aria-label="Próxima página">Próxima</button>
       </footer>
     </div>
   </section>

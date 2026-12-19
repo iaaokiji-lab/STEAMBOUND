@@ -71,6 +71,11 @@
       bell() { this.tone("sine", 523, 522, 1.25, 0.28); this.tone("sine", 1052, 1048, 0.81, 0.17); this.tone("sine", 1420, 1410, 0.36, 0.11); },
       stomp() { this.tone('sine', 70, 28, 0.55, 0.7); this.hiss(200, 0.6, 0.5, 0.5, 'lowpass'); },
       error() { this.tone('square', 150, 120, 0.18, 0.18); },
+      paper() {
+        this.hiss(1650, 0.7, 0.22, 0.055);
+        this.hiss(2700, 0.9, 0.27, 0.07, 'bandpass', 0.075);
+        this.hiss(730, 0.6, 0.16, 0.09, 'lowpass', 0.22);
+      },
       click() { this.tone('triangle', 600, 520, 0.05, 0.14); },
       win() { [392, 494, 587, 784, 988].forEach((f, i) => this.tone('triangle', f, f, 0.3, 0.25, i * 0.13)); },
       lose() { [330, 277, 233, 165].forEach((f, i) => this.tone('sawtooth', f, f * 0.96, 0.45, 0.2, i * 0.22)); },

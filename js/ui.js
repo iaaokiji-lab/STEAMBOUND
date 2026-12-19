@@ -70,6 +70,7 @@
 
     /* ---------- telas ---------- */
     showScreen(name) {
+      if (name !== 'codex' && !$('screen-codex').hidden) SB.Diary.close();
       if (name !== 'story' && this.storyVideo) { this.stopStoryVideo(); this.storyDone_ = null; }
       if (name !== 'profiles' && !$('screen-profiles').hidden) SB.CloudUI.leave();
       for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
