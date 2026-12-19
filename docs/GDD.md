@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 19/12/2026 · v0.9.28** — Efeitos de combate na seção 44 e Diário na seção 41 · 10/20 (50% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026. Próxima entrevista: economia e gerenciamento. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 19/12/2026 · v0.9.29** — Cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 10/20 (50% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026. Próxima entrevista: economia e gerenciamento. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -2091,3 +2091,13 @@ As tecnologias são introduzidas gradualmente, podendo reaparecer combinadas nos
 **Desempenho e leitura.** Os efeitos avançam com a simulação. A pausa mantém o quadro e o reinício limpa os sinais. Limites simultâneos de 32 impactos breves, 24 arcos, 48 ondas e 16 focos de luz. No modo reduzido, permanecem os contatos, trajetórias e ativações. Ramificações, pontos da parábola, aros secundários e iluminação adicional ficam desativados.
 
 **Verificação.** Os [testes de efeitos](../tests/combat-fx.js) verificam os 24 sinais de ativação, saturação, expiração e posição dos contatos. A [cena de treino](../tests/fx-canvas.py) combina quatro torres e nove inimigos em posições de teste, com duas qualidades gráficas. Reproduzir com `python tests/fx-canvas.py lote5` em Chromium com Playwright. A cena é uma composição de verificação e não corresponde a uma onda da campanha. A fluidez em aparelho físico ainda precisa de avaliação.
+
+## 45 · Cenários de batalha · lote 6 · v0.9.29
+
+**Implementado em Canvas 2D.** O piso de Ferrugem Alta conserva a referência da linha 575 da pintura. Os apoios dos pontos de montagem da estação chegam às plataformas e o arco inferior respeita a face inferior do tabuleiro superior. O sinal de entrada usa a altura do próprio arco. A ponte e o entroncamento mantêm as treliças e a fundação alinhada ao trilho inferior.
+
+Uma bomba suspensa liga manivela, biela e pistão. O manômetro acompanha o ciclo na estação e no pátio. A ponte move um contrapeso e a mina ilumina a grelha. Chuva em Ferrugem Alta e na Bacia, rajadas na ponte e na Serra, luz quente na mina e no Distrito. As doze fases regionais reutilizam as estruturas da campanha. São efeitos visuais sem influência em alcance, velocidade ou dano.
+
+A estrutura fixa fica em cache. O relógio da partida rege movimento, vapor e luz. No modo econômico a máquina fica parada e os novos efeitos atmosféricos são omitidos. Rotas, posições de construção, unidades e progressão permanecem intactas.
+
+**Verificação reproduzível.** Executar `python tests/scenery-canvas.py` com Chromium e Playwright. O teste percorre 16 fases em três resoluções nos dois modos, verifica o espaço livre dos arcos e a estabilidade da pausa e mede o tempo de desenho com e sem a camada animada. O resultado local não representa o desempenho de um celular físico.
