@@ -11,13 +11,14 @@
       this.p = [];
       for (let i = 0; i < cap; i++) this.p.push({ on: false });
       this.cursor = 0;
+      this.impacts = [];
       this.lights = [];
       this.arcs = [];
       this.rings = [];
     }
     clear() {
       for (const q of this.p) q.on = false;
-      this.lights.length = 0; this.arcs.length = 0; this.rings.length = 0;
+      this.impacts.length = 0; this.lights.length = 0; this.arcs.length = 0; this.rings.length = 0;
     }
     spawn(kind, x, y, vx, vy, life, size, color, o) {
       const q = this.p[this.cursor];
@@ -71,9 +72,21 @@
         part.floor = floor;
       }
     }
+    // Sinais de curta duração. Não disputam o pool de partículas com textos de recompensa.
+    impact(x,y,kind,angle=0) {
+      if(this.impacts.length>=32)this.impacts.shift();
+      this.impacts.push({x,y,kind,angle,age:0,duration:kind==='bullet'||kind==='pierce' ? .12 : .24});
+    }
+    ultimate(t) {
+      const colors={gatling:'#ffd785',cannon:'#ff9656',tesla:'#79ccff',condenser:'#87ffe6',
+        beacon:'#ffe494',alchemy:'#b4ed77',automata:'#ffd479',ice:'#9befff',sky:'#ffbd68',
+        scope:'#6ce6cc',repair:'#ff8c55',aether:'#c4a4ff'};
+      const path=Object.keys(SB.Forge.book[t.type].paths).indexOf(t.spec);
+      this.ring(t.x,t.y-24,53,colors[t.type],.68,'ultimate',path);
+    }
     explosion(x, y, r) {
       this.light(x,y,r*1.8,'#ff7724',0.34);
-      this.rings.push({ x, y, r: 6, max: r * 1.05, life: 0.38, t: 0, color: '#ffb347' });
+      this.ring(x,y,r,'#ffb347',.38,'blast');
       this.spawn('flash', x, y, 0, 0, 0.18, r * 0.8, '#fff2c0');
       const n = Math.ceil((8 + r * 0.25) * this.density);
       for (let i = 0; i < n; i++) {
@@ -106,14 +119,22 @@
         this.spawn('smoke', x, y, Math.cos(ang) * s + (rnd() - 0.5) * 12, Math.sin(ang) * s - 12 - rnd() * 10, 1.2 + rnd() * 0.6, 5 + rnd() * 3, '#5c5f60', { grow: 9, drag: 1.1 });
       }
     }
-    ring(x, y, r, color, life) { this.rings.push({ x, y, r: 4, max: r, life: life || 0.4, t: 0, color: color || '#fff' }); }
+    ring(x, y, r, color, life, kind='pulse', path=0) {
+      if(this.rings.length>=48){
+        const i=this.rings.findIndex(v=>v.kind==='blast');
+        if(i<0 && kind==='blast')return;
+        this.rings.splice(Math.max(0,i),1);
+      }
+      this.rings.push({x,y,r:4,max:r,life:life||.4,t:0,color:color||'#fff',kind,path});
+    }
     text(x, y, txt, color) { this.spawn('text', x, y, 0, -26, 0.9, 11, color || '#ffd25a', { txt, drag: 0.8 }); }
     arc(points, beacon = false) {
       for (const pt of points) this.light(pt.x,pt.y,34,beacon ? '#ffc747' : '#67ceff',0.23);
-      if (this.arcs.length > 24) this.arcs.shift();
-      const pts = [];
+      if (this.arcs.length >= 24) this.arcs.shift();
+      const pts = [], contacts=[];
       for (let i = 1; i < points.length; i++) {
         const a = points[i - 1], b = points[i];
+        contacts.push({x:b.x,y:b.y});
         const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
         const n = Math.max(3, Math.ceil(len / 9));
         pts.push({ x: a.x, y: a.y });
@@ -123,9 +144,13 @@
         }
       }
       pts.push({ x: points[points.length - 1].x, y: points[points.length - 1].y });
-      this.arcs.push({ pts, beacon, life: 0.2, max: 0.2 });
+      this.arcs.push({ pts, contacts, beacon, life: 0.2, max: 0.2 });
     }
     update(dt) {
+      for(let i=this.impacts.length-1;i>=0;i--){
+        const hit=this.impacts[i];
+        if((hit.age+=dt)>=hit.duration)this.impacts.splice(i,1);
+      }
       for (let i=this.lights.length-1;i>=0;i--) {
         if ((this.lights[i].life -= dt) <= 0) this.lights.splice(i,1);
       }

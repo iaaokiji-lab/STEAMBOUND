@@ -68,6 +68,7 @@
         }
         if (SB.blocked(g.map,b.x,b.y,b.x+b.vx*dt,b.y+b.vy*dt)) {
           b.on=false;
+          g.fx.impact(b.x,b.y,'block',Math.atan2(b.vy,b.vx));
           g.fx.sparks(b.x,b.y,3,'#ffc566');
           continue;
         }
@@ -75,6 +76,7 @@
         if (b.home) {
           const t = b.target;
           if (Math.hypot(t.x - b.x, t.y - b.y) <= t.r + 3) {
+            g.fx.impact(b.x,b.y,'bullet',Math.atan2(b.vy,b.vx));
             t.damage(b.dmg, 'bullet', b); g.fx.sparks(b.x, b.y, 2, '#ffd25a'); b.on = false;
           }
         } else {
@@ -82,6 +84,7 @@
             if (!e.alive || b.hits.indexOf(e.id) >= 0) continue;
             if (Math.hypot(e.x - b.x, e.y - b.y) <= e.r + 3) {
               const impact=b.dmg+b.carry; b.carry=0;
+              g.fx.impact(b.x,b.y,'pierce',Math.atan2(b.vy,b.vx));
               e.damage(impact, 'bullet', b); b.hits.push(e.id);
               g.fx.sparks(b.x, b.y, 2, '#ffb86b');
               if (--b.left <= 0) { b.on = false; break; }

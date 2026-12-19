@@ -7,7 +7,6 @@
     if (e.alive) e.affliction[key] = Math.max(e.affliction[key] || 0, n);
   };
   const around = (t, e) => e.alive && Math.hypot(t.x - e.x, t.y - 26 - e.y) <= t.stats.range + e.r * 0.5;
-  const pulse = (t, r, color) => t.game.fx.ring(t.x, t.y - 24, r, color, 0.42);
   const note = (e, i) => {
     const g = e.game;
     if (!g.discoveries) g.discoveries = new Set();
@@ -382,7 +381,7 @@
     }
     t.cool = 18;
     t.ability = 4;
-    pulse(t, 85, '#ffda78');
+    g.fx.ultimate(t);
     g.fx.text(t.x, t.y - 64, p.ult, '#ffed9b');
     return true;
   };
@@ -536,6 +535,7 @@
       e.damage(s.dmg, s.type);
     }
     t.link = { x: e.x, y: e.y - (e.slot ? 22 : 0) };
+    g.fx.impact(t.link.x,t.link.y,t.type);
     g.fx.sparks(e.x, t.link.y, 5, t.type === 'alchemy' ? '#dafa74' : '#8ee3fc');
     g.emit('shot', { type: 'tesla' });
     return true;

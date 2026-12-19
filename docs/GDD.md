@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 19/12/2026 · v0.9.27** — Diário revisado na seção 41 · 10/20 (50% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026. Próxima entrevista: economia e gerenciamento. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 19/12/2026 · v0.9.28** — Efeitos de combate na seção 44 e Diário na seção 41 · 10/20 (50% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026. Próxima entrevista: economia e gerenciamento. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -2075,3 +2075,19 @@ As tecnologias são introduzidas gradualmente, podendo reaparecer combinadas nos
 - Comparar vitórias com no mínimo duas composições viáveis, com e sem uso do mecanismo opcional, sem depender de itens raros. Testar a estratégia centrada em engenharia nas missões destinadas a ela, sem exigir que toda missão dispense torres. Verificar limites de efeitos ambientais por área, duração e recarga, e interação com inimigos resistentes, imunes ou favorecidos. Testar interface e toque no Android e navegador, pausas, velocidades de 0,5× a 3×, modo reduzido e legibilidade durante ondas cheias. Preservar IDs, saves, assinatura e atualizador; jogo permanece acessível offline.
 
 **Pendências de produção:** fichas detalhadas de instalações e armadilhas, lista de mecanismos por missão, valores de carga, pressão, custo, recarga e reparo, regras de conexão, matriz de reações ambientais, inventário de artes e sons, protótipos e validação de balanceamento. Os números de uso e custos não foram aprovados nesta etapa. Esta revisão somente documenta o planejamento. Próxima entrevista: etapa 11 — Economia e gerenciamento.
+
+## 44 · Efeitos de combate em Canvas 2D · lote 5 · v0.9.28
+
+**19/12/2026 · Implementado.** As regras de dano, custo, trajetória, alcance, ativação e salvamento continuam as da versão anterior. As etapas 8 a 10 permanecem como decisões de design. O lote trabalha com os inimigos e as torres disponíveis.
+
+| Situação | Sinal na partida |
+| --- | --- |
+| Metralhadora | Rastro afilado e núcleo claro. A perfurante tem uma marca em V. Lascas para trás indicam contato comum, para a frente indicam perfuração e uma barra de metal sinaliza o bloqueio. |
+| Canhão | A granada gira pela tangente da parábola. Os pontos quentes seguem posições anteriores do arco. A elipse converge no destino previsto. Uma frente de pressão e fragmentos radiais marcam a explosão. |
+| Tesla e Farol | A descarga azul tem ramificações curtas. Cada contato real recebe um anel. O feixe dourado do Farol continua reto. |
+| Equipamentos regionais | Bolhas para alquimia, cantos para autômatos, cristal para gelo, mira aberta para defesa aérea, retículo circular para precisão, cruz verde para reparo e losango para éter. |
+| Supremas | As 24 ativas mostram o nome e um aro interrompido na cor da família. Os caminhos do catálogo usam três, quatro ou cinco segmentos na ordem de apresentação. O aro indica a ativação da torre. As 12 passivas mantêm seus sinais próprios. |
+
+**Desempenho e leitura.** Os efeitos avançam com a simulação. A pausa mantém o quadro e o reinício limpa os sinais. Limites simultâneos de 32 impactos breves, 24 arcos, 48 ondas e 16 focos de luz. No modo reduzido, permanecem os contatos, trajetórias e ativações. Ramificações, pontos da parábola, aros secundários e iluminação adicional ficam desativados.
+
+**Verificação.** Os [testes de efeitos](../tests/combat-fx.js) verificam os 24 sinais de ativação, saturação, expiração e posição dos contatos. A [cena de treino](../tests/fx-canvas.py) combina quatro torres e nove inimigos em posições de teste, com duas qualidades gráficas. Reproduzir com `python tests/fx-canvas.py lote5` em Chromium com Playwright. A cena é uma composição de verificação e não corresponde a uma onda da campanha. A fluidez em aparelho físico ainda precisa de avaliação.

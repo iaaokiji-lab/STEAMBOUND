@@ -2,6 +2,10 @@
 
 Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento para decidir o próximo trabalho, o GDD para regras e cânone, e a última release para saber o que está disponível no Android. Atualizar o estado de um marco somente quando houver evidência de entrega. Os marcos futuros representam propostas de escopo, em ordem de prioridade.
 
+## Versão 0.9.28 · 19/12/2026
+
+A seção 44 do [GDD](GDD.md) reúne os novos efeitos de disparo, impacto, explosão, descarga e ativação das supremas. Verificar o desempenho em ondas densas no celular. A entrevista está em 10/20, com a etapa 10 preservada na seção 43.
+
 ## Versão 0.9.27 · 19/12/2026
 
 A seção 41 do [GDD](GDD.md) registra a virada de folha, o índice e a revisão visual do Diário. Conferir a leitura e o arrasto no aparelho físico. A etapa 8 está consolidada na seção 40, com 8 de 20 etapas de entrevista concluídas. A próxima trata de chefes e minichefes.
