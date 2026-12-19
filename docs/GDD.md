@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 19/12/2026 · v0.9.27** — Diário revisado na seção 41 · 9/20 (45% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 em 19/12/2026. Próxima entrevista: engenharia e modificação de terreno. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 19/12/2026 · v0.9.27** — Diário revisado na seção 41 · 10/20 (50% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026. Próxima entrevista: economia e gerenciamento. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -916,7 +916,7 @@ Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa
 | 7. Torres e especializações | Respondida e consolidada (18.10) |
 | 8. Inimigos e ecossistema | Respondida e consolidada (40) |
 | 9. Chefes e batalhas especiais | Respondida e consolidada (42) |
-| 10. Engenharia e modificação de terreno | Pendente |
+| 10. Engenharia e modificação de terreno | Respondida e consolidada (43) |
 | 11. Economia e gerenciamento | Pendente |
 | 12. Progressão e habilidades | Pendente |
 | 13. Diário e colecionáveis | Pendente |
@@ -1998,3 +1998,80 @@ A campanha inicial prevê 17 confrontos especiais: quatro principais (incluindo 
 - Proposta de testes: validar por mundo, comparar duas ou mais composições disponíveis sem melhorias raras nem recompensas opcionais, testar chegada ao objetivo, interrupções, troca de rota, limites de escolta/absorção, transições de fase, pausa, tentativa interrompida, derrota e repetição; medir legibilidade e desempenho em Android e navegador. Preservar assinatura original, saves, IDs e recompensas únicas. Boss Rush segue para a etapa 14; preços, recompensas e desbloqueios para as etapas 11–12 e 19; áudio para a etapa 16.
 
 **Pendências de produção:** fichas dos 17 confrontos, incluindo os demais minichefes, opcionais e o secreto; atributos numéricos, agendas de habilidades, nomes ainda abertos, matriz de componentes, inventário de assets e testes de balanceamento. As quatro fichas regionais acima estão aprovadas conceitualmente. Nenhum código, APK ou release foi alterado por esta revisão. Próxima entrevista: etapa 10 — Engenharia e modificação de terreno.
+
+
+## 43. Etapa 10 consolidada — Engenharia e modificação de terreno
+
+**19/12/2026 · 10 de 20 etapas concluídas (50% da entrevista).** O responsável aprovou explicitamente todas as 38 alternativas marcadas com estrela. As decisões abaixo definem o planejamento da campanha. Não representam mecânicas novas já implementadas no APK. Preservam-se as decisões das etapas 1–9 e o histórico da v0.9.27.
+
+### Decisões aprovadas
+
+| Nº | Escolha | Diretriz |
+|---|---|---|
+| 1 | C | Engenharia como pilar central, introduzida com complexidade progressiva. |
+| 2 | C | Modificar o terreno por estruturas e mecanismos em pontos predeterminados. |
+| 3 | D | Operação na preparação, intervalos e combate, conforme o mecanismo. |
+| 4 | F | Desbloqueios por campanha, pesquisas, especialistas recrutados e instalações recuperadas. |
+| 5 | G | Portões industriais, pontes móveis, trilhos giratórios, comportas, elevadores de carga e passarelas retráteis podem alterar caminhos. |
+| 6 | C | Alterar rotas durante ondas com tempo de acionamento e limitações. |
+| 7 | E | Limites por quantidade de usos, recarga, consumo de recursos/energia e condições da missão conforme equipamento. |
+| 8 | C | Bloquear uma rota somente quando existir outra rota válida. |
+| 9 | C | Inimigos já na rota recalculam o percurso a partir da próxima conexão acessível. |
+| 10 | J | Caldeiras, guindastes, reservatórios, geradores, bombas hidráulicas, antenas, subestações, elevadores e reatores de Éter interativos. |
+| 11 | D | Instalações podem estar intactas, danificadas ou inoperantes, conforme a estrutura. |
+| 12 | E | Reparo pelo Engenheiro (comando), tripulação, autômatos e Oficinas de Campanha conforme equipamento. |
+| 13 | D | Melhorias temporárias e permanentes conforme instalação. |
+| 14 | C | Redes energéticas locais para instalações e tecnologias avançadas específicas. |
+| 15 | F | Fontes: vapor, eletricidade, Éter, pressão hidráulica e energia mecânica. |
+| 16 | E | Conexões automáticas e redes predeterminadas editáveis, incluindo cabos, tubulações, eixos e transmissões. |
+| 17 | E | Falta de energia gera desativação temporária, redução de eficiência ou uso de reserva emergencial conforme tecnologia. |
+| 18 | C | Redirecionamento de energia entre instalações conectadas, respeitando capacidade e prioridades. |
+| 19 | C | Pressão jogável em tecnologias e missões específicas. |
+| 20 | D | Manipular água, vapor e outros fluidos industriais conforme a instalação. |
+| 21 | G | Efeitos de alagamento, vapor, congelamento, superaquecimento, eletrificação e contaminação por Éter. |
+| 22 | B | Efeitos ambientais podem favorecer inimigos conforme suas características. |
+| 23 | D | Armadilhas existentes no cenário e construíveis em locais predeterminados, independentes das torres. |
+| 24 | I | Minas de pressão, descargas elétricas, jatos de vapor, prensas industriais, barreiras mecânicas, redes antiaéreas, superfícies criogênicas e equipamentos experimentais de Éter. |
+| 25 | C | Armadilhas descartáveis ou recarregáveis conforme equipamento. |
+| 26 | D | Ativação automática, manual ou condicionada conforme armadilha. |
+| 27 | B | Defesas ambientais podem afetar múltiplos inimigos dentro de limites de área, potência e recarga. |
+| 28 | A | Aprovar integralmente a distribuição temática de engenharia entre os quatro mundos. |
+| 29 | B | Tecnologias dos mundos anteriores retornam em combinação com novas mecânicas. |
+| 30 | D | Desafios de engenharia integrados às missões e ao Campo de Provas. |
+| 31 | D | Operação por toque direto, painel de comando e planta técnica. |
+| 32 | G | Mostrar estado, energia, recarga, custo, área de influência e consequências previstas. |
+| 33 | C | Animar componentes individuais: engrenagens, pistões, válvulas, cabos e mecanismos. |
+| 34 | C | Prévia de rotas, áreas e estruturas afetadas antes de confirmar operação. |
+| 35 | H | Integração com torres, inimigos/chefes, tripulação, economia, pesquisas, clima/terreno e objetivos narrativos. |
+| 36 | C | Sabotagem por unidades especializadas e chefes com aviso e possibilidade de reparo. |
+| 37 | C | Permitir vitória com estratégias baseadas em engenharia em determinados encontros, com equilíbrio e alternativas às torres. |
+| 38 | C | Desenvolver e validar um mundo por vez, incluindo jogabilidade, animações e balanceamento. |
+
+### Distribuição regional aprovada
+
+| Mundo | Identidade | Mecanismos característicos |
+|---|---|---|
+| Linha de Ferrugem | Engenharia ferroviária e mecânica | Portões, trilhos, guindastes, prensas e caldeiras |
+| Bacia das Caldeiras | Engenharia hidráulica | Comportas, bombas, reservatórios, pressão e vapor |
+| Serra dos Cabos | Engenharia elétrica | Antenas, geradores, redes elétricas e teleféricos |
+| Distrito do Coração | Engenharia experimental | Reatores, anomalias, estabilizadores e energia de Éter |
+
+As tecnologias são introduzidas gradualmente, podendo reaparecer combinadas nos mundos seguintes. A manipulação ocorre exclusivamente pelos pontos e mecanismos definidos no projeto da arena. Preservar construção de torres em plataformas predeterminadas, entradas conhecidas, lógica industrial do cenário e limites de reação visual das etapas anteriores. O Engenheiro comanda o reparo e a operação; não se torna um combatente controlado diretamente.
+
+### Integração com as etapas anteriores
+
+- **Rotas:** os portões, desvios e alternância de galerias já descritos nas versões da Linha de Ferrugem são referências existentes. As demais estruturas, operação durante ondas e redes editáveis seguem para protótipo. O caminho alternativo deve estar disponível antes de confirmar mudança. A conexão usada por uma criatura depende de sua posição e tipo de locomoção; a via aérea não é bloqueada por portão terrestre. Uma mudança não transporta de volta à entrada nem repete recompensas ou perdas já registradas. A planta apresenta o caminho e o tempo de acionamento.
+- **Energia:** preservar a autonomia de torres convencionais da etapa 7. A rede é local, com fontes e conexões compatíveis. Redirecionar carga disponível respeita capacidade, prioridade e reserva. O recurso Éter usado para comprar melhorias continua distinto da energia local de um equipamento. Regras de custo, recuperação e uso em partida serão detalhadas nas etapas 11 e 12.
+- **Água, pressão e clima:** os efeitos de terreno são situacionais e sinalizados. Um canal alagado pode atrasar criaturas terrestres e beneficiar anfíbias, como previsto na etapa 8. Chuva decorativa sozinha não cria uma penalidade mecânica. Usar os sete tipos de dano e os quinze efeitos aprovados na etapa 6 para as interações; não criar um novo tipo de dano apenas para um mecanismo. Zonas temporárias cessam conforme seus estados e duração.
+- **Armadilhas:** estruturas independentes das doze famílias de torres, posicionadas em locais próprios. Cada ficha deve informar disparo manual/automático/condicionado, alvo válido, área, condição de ativação, potência, usos e recarga. Ativação e custo devem ser previstos antes de confirmar; efeitos não podem ser acionados repetidamente de maneira ilimitada. A economia e os valores de teste permanecem em aberto.
+- **Chefes:** integrar as situações da etapa 9 — elevador e minério contra o Triturador, bombas/comportas contra a Matriarca, antenas contra a Rainha de Fuligem e estabilização do reator diante de NEXAR. As vantagens obtidas ao proteger instalações opcionais ampliam as estratégias de combate; perder o bônus não inviabiliza a vitória principal. Sabotagem de especialistas e chefes deve ter preparação/aviso e forma de recuperação. Preservar a regra de panes temporárias das torres nos confrontos com chefes; o estado inoperante de uma instalação não equivale a destruir permanentemente uma torre construída.
+- **Arte:** manter torres, inimigos e animações de combate em Canvas 2D aproximadas das blueprints. Cenários pintados conservam a direção aprovada. Elementos móveis devem ser separados do fundo quando necessário e sincronizados com as mudanças reais de rota e estados de operação. Exibir sinais de estado também em efeitos reduzidos, sem depender apenas da cor. Planejar ícones, pranchas técnicas em paisagem, arte e animações de instalações, sinais de acionamento, falha, reparo, efeitos, áudio e interfaces. O inventário específico será produzido por mundo.
+
+### Propostas de funcionamento e validação (a testar)
+
+- Começar com um desvio ferroviário acionável em ondas na Linha de Ferrugem. Ao inspecionar, indicar rota atual, futura, custo e recarga. Antes da ação, verificar cada destino obrigatório alcançável para os tipos de inimigo afetados; impedir a troca inválida, preservar o estado de combate e oferecer outra opção. Usar a mesma geometria de rota para desenho, prévia e simulação. A criatura já em trânsito continua até a próxima conexão válida, sem teletransporte. Conferir transição entre duas ondas sobrepostas e mudanças de objetivos.
+- Prototipar bomba/comporta na Bacia: escolher uma zona de água, prever o efeito nas vias e criaturas, sinalizar quando a pressão mudar. Comparar comportamentos de anfíbio e terrestre. Na Serra, prototipar gerador e antena conectados com reserva, redirecionamento e capacidade. No Distrito, usar estabilizador e reserva de Éter para introduzir interferência e recuperação. As condições e o custo de cada equipamento serão definidos após testes; os mecanismos ilustrados na entrevista são conceitos de design e não assets já integrados.
+- Propor registro estável por mecanismo incluindo localização, conexões, estado, capacidade, recursos, operações, temporizador, usos, reparo, alteração de rota e alvos afetados. Guardar no ponto de controle da tentativa os estados necessários à retomada, sem apagar conquistas, duplicar custos/recompensas ou converter saves antigos silenciosamente. Pausar e retomar sem avançar a simulação. Testar integridade dos mecanismos, operações que falham, reserva esgotada, prioridades de energia e recuperação após sabotagem.
+- Comparar vitórias com no mínimo duas composições viáveis, com e sem uso do mecanismo opcional, sem depender de itens raros. Testar a estratégia centrada em engenharia nas missões destinadas a ela, sem exigir que toda missão dispense torres. Verificar limites de efeitos ambientais por área, duração e recarga, e interação com inimigos resistentes, imunes ou favorecidos. Testar interface e toque no Android e navegador, pausas, velocidades de 0,5× a 3×, modo reduzido e legibilidade durante ondas cheias. Preservar IDs, saves, assinatura e atualizador; jogo permanece acessível offline.
+
+**Pendências de produção:** fichas detalhadas de instalações e armadilhas, lista de mecanismos por missão, valores de carga, pressão, custo, recarga e reparo, regras de conexão, matriz de reações ambientais, inventário de artes e sons, protótipos e validação de balanceamento. Os números de uso e custos não foram aprovados nesta etapa. Esta revisão somente documenta o planejamento. Próxima entrevista: etapa 11 — Economia e gerenciamento.
