@@ -134,6 +134,118 @@
         steel(x+32,y+3,x,y+36,10);
       }
     }
+    // A suspended pump hangs from the deck, clear of the last lift.
+    pumpFrame(c, x, y, deck) {
+      this.pump={x,y};
+      c.save();
+      c.translate(x,y);
+      const edge='#160f0d', brass=c.createLinearGradient(-15,0,15,0);
+      for(const [stop,color] of [[0,'#492917'],[.2,'#b46c2e'],[.32,'#ffd982'],[.48,'#a85b22'],[.85,'#482317'],[1,'#98582a']])
+        brass.addColorStop(stop,color);
+      const iron=c.createLinearGradient(-27,0,27,0);
+      iron.addColorStop(0,'#111317');iron.addColorStop(.25,'#525253');iron.addColorStop(1,'#16181d');
+      for (const u of [-33,33]) {
+        c.fillStyle=edge; c.fillRect(u-4,deck-y,8,y-deck+34);
+        c.fillStyle='#72533a'; c.fillRect(u-3,deck-y,2,y-deck+34);
+        for(const v of [deck-y+7,30]) S.fillRR(c,u-6,v-4,12,8,2,brass,edge);
+      }
+      S.fillRR(c,-43,31,86,8,2,'#65412c',edge);
+      S.fillRR(c,-28,-30,56,61,7,iron,edge);
+      for(let i=-22;i<=23;i+=9) {
+        c.fillStyle='#383738';c.fillRect(i,-26,3,53);
+        S.rivet(c,i,34,1.4);
+      }
+      S.fillRR(c,-12,-58,24,29,3,brass,edge);
+      c.fillStyle='#d38d49';c.fillRect(-8,-56,4,26);
+      for(const v of [-59,-34]) S.fillRR(c,-16,v,32,6,2,brass,edge);
+      S.fillRR(c,13,-50,9,22,2,'#71482f',edge);
+      S.fillRR(c,10,-53,15,6,2,brass,edge);
+      for(const v of [-56,-31,-24,27]){
+        c.fillStyle='#f6bf686e';c.fillRect(-14,v-2,28,1);
+        for(const u of [-12,12]) S.rivet(c,u,v,1);
+      }
+      for(const u of [-33,33]){
+        for(let v=deck-y+12;v<29;v+=18) {
+          S.fillRR(c,u-5,v,10,4,1,'#523a2b',edge);
+          S.rivet(c,u,v+1,1);
+        }
+      }
+      S.circ(c,0,7,24,edge);
+      S.circ(c,0,7,22,'#544131');
+      c.restore();
+    }
+    industry(game) {
+      const c=this.ctx, t=game.time, {x,y}=this.pump;
+      const bridge=this.map===SB.WORLD_ONE[2], mine=this.map===SB.WORLD_ONE[3];
+      const phase=t*(bridge?1.5:mine?3:2.4);
+      const angle=this.low?0:phase;
+      c.save(); c.translate(x,y);
+      S.gear(c,0,7,20,12,angle,'#a16a37','#211916');
+      S.circ(c,0,7,13,'#392e28');
+      S.circ(c,0,7,5,'#d3954e');
+      // Fixed 28-unit rod, crank pin and vertically constrained piston.
+      const px=11*Math.cos(angle), py=7+11*Math.sin(angle);
+      const piston=py-Math.sqrt(28*28-px*px);
+      c.fillStyle='#aa9580';c.fillRect(-3,-28,6,piston+28);
+      c.beginPath();c.moveTo(0,piston);c.lineTo(px,py);
+      c.strokeStyle='#201918';c.lineWidth=8;c.stroke();
+      c.strokeStyle='#b79569';c.lineWidth=4;c.stroke();
+      S.circ(c,px,py,3,'#ffd481');
+      if(bridge){
+        const bottom=64+18*Math.sin(angle);
+        for(const u of [-12,12]) {
+          c.fillStyle='#1d1510';c.fillRect(u-2,39,4,bottom-39);
+          c.fillStyle='#936640';c.fillRect(u-1,39,1,bottom-39);
+        }
+        for(let j=0;j<3;j++) {
+          S.fillRR(c,-20,bottom+j*6,40,6,1,'#463329','#100e0d');
+          c.fillStyle='#b88753';c.fillRect(-18,bottom+j*6+1,36,1);
+        }
+      } else if(mine) {
+        c.fillStyle='#ff873f';
+        for(let j=-2;j<=2;j++) c.fillRect(j*7-2,32,4,5);
+      } else {
+        S.circ(c,-20,-19,9,'#1b120f');
+        S.circ(c,-20,-19,7,'#e1be79');
+        c.translate(-20,-19);c.rotate(.8*Math.sin(angle));
+        c.fillStyle='#441711';c.fillRect(-1,-6,2,8);
+      }
+      c.restore();
+      if(this.low) return;
+      c.save();
+      c.globalCompositeOperation='lighter';
+      const region=game.map.region;
+      const warm=region===3 || (!region && mine);
+      const wind=region===2 || (!region && bridge);
+      const wet=region===1 || (!region && this.useYard);
+      const tint=warm?'#ff7430':wind?'#ffd591':'#95d9ff';
+      if(mine) this.halo(x,y+35,37,'#ff6123',.32+.12*Math.cos(phase));
+      this.halo(x,y-45,55,tint,.16+.09*Math.cos(angle));
+      for(let i=0;i<8;i++){
+        const u=(phase/TAU+i*.048)%1;
+        this.halo(x+17+(wind?-56:13)*u+6*Math.sin(9*u+i)*u,y-54-65*u,
+          6+22*u,'#c2d8df',.24*(1-u));
+      }
+      // Distant light and mist, behind the train, route markers and units.
+      for(let i=0;i<3;i++){
+        const u=(t*(wind ? .04:.019)+i/3)%1;
+        const cx=wind?950-1020*u:285+i*219+20*Math.cos(t*.5+i);
+        this.halo(cx,wind?338+25*Math.sin(i*5):94,wind?111:126,tint,
+          wind ? .18*Math.sin(Math.PI*u):.1+.035*Math.sin(i+t));
+      }
+      if(wet || wind) {
+        c.globalAlpha=wet ? .28:.38;
+        c.strokeStyle=wet?'#acd5ed':'#ffe2af'; c.lineWidth=1.3;c.beginPath();
+        for(let i=0;i<54;i++){
+          const u=(i*.38197+t*(.45+.07*(i%5)))%1;
+          const a=wind?1010-1120*u:(i*157)%1100-45-65*u;
+          const b=wind?64+(i*137)%362+9*Math.sin(8*u+i):30+440*u;
+          c.moveTo(a,b);c.lineTo(a-(wind?12:1.6),b+(wind?1:11));
+        }
+        c.stroke();
+      }
+      c.restore();
+    }
     drawHall(c, ext) {
       const w = Math.max(1120,ext.x1-ext.x0+8);
       const x = (ext.x0+ext.x1-w)/2;
@@ -156,6 +268,13 @@
       c.fillRect(x,supported ? ext.y0-4 : roof,w,supported ? ext.y1-ext.y0+8 : 485-roof);
       // Brick plinth below the lower freight line.
       if (!supported) for(let i=x;i<ext.x1;i+=230) c.drawImage(this.yard,590,596,320,175,i,413,231,126);
+      this.pumpFrame(c,810,311,163);
+      if(!supported) {
+        for(const {x,y} of this.map.slots) {
+          const floor=y>300 ? 416 : 286;
+          c.drawImage(this.yard,439,201,57,203,x-10,y,20,floor-y);
+        }
+      }
       const routes = Object.values(this.map.routes);
       for (const {pts} of routes) {
         for (let i=1; i<pts.length; i++) {
@@ -163,7 +282,9 @@
           if (a===u) c.drawImage(this.yard,439,201,57,203,a-17,v-4,34,b-v+25);
           else if (b!==145) this.platform(c, Math.min(a,u)-(a===0?38:12),Math.max(a,u)+12,b);
         }
-        this.portal(c,...pts[0],68);
+      }
+      for(const route of routes) {
+        this.portal(c,...route.pts[0],SB.Scene.archSize(this.map,route));
       }
       this.platform(c,173,ext.x1+5,145);
       for (const {x,y} of this.map.slots) {
@@ -214,6 +335,7 @@
       c.drawImage(this.yard,336,550,1475-336,782-550,
         -55,yardY(550),end+55,yardY(782)-yardY(550));
       this.portal(c,...SB.MAP.ground.pts[0],106,treadOffset);
+      this.pumpFrame(c,738,348,284);
       const dock = this.map.slots[3];
       c.drawImage(this.yard,583,285,134,82,dock.x-42,dock.y-7,84,52);
       // Dim the masonry slightly behind moving units.
@@ -278,6 +400,7 @@
       ctx.drawImage(this.far, px, py);
       this.world(sx, sy);
       const painted = map === SB.MAP && this.valley.naturalWidth > 0;
+      if(this.useHall || this.useYard) this.industry(game);
       if (this.useHall) {
         SB.Scene.drawStation(ctx,time,game,this.low,this.kit);
         return {sx,sy};
@@ -569,11 +692,11 @@
       const c=this.ctx, t=game.time;
       c.save();
       c.globalCompositeOperation='lighter';
-      const breeze=game.map===SB.WORLD_ONE[2];
-      const mine=game.map===SB.WORLD_ONE[3];
+      const breeze=game.map.region===2 || (!game.map.region && this.map===SB.WORLD_ONE[2]);
+      const mine=game.map.region===3 || (!game.map.region && this.map===SB.WORLD_ONE[3]);
       if (this.useHall) {
         const gate=game.map.routes[game.gate].pts[0];
-        this.halo(gate[0]+1,gate[1]-45,23,'#63ffa4',.42+.15*Math.sin(t*4));
+        this.halo(gate[0]+1,SB.Scene.signalY(game.map,game.map.routes[game.gate]),23,'#63ffa4',.42+.15*Math.sin(t*4));
         const dx=game.state==='won' ? Math.min(220,(t-game.departedAt)*75) : 0;
         this.halo(game.map.base.x+dx-26,game.map.base.y-22,36,'#ffae46',.38+.05*Math.sin(9*t));
       }
@@ -584,7 +707,7 @@
           const x=breeze ? 1000-1100*u : (i*337)%950+18*Math.sin(t*.8+i);
           const y=breeze ? 85+(i*173)%320+12*Math.sin(u*12+i) : 429-340*u;
           const alpha=.65*Math.sin(u*Math.PI);
-          const color=mine||this.useYard ? '#ffa53a' : '#ffdf98';
+          const color=game.map.region===1 ? '#a8deff' : mine||this.useYard ? '#ffa53a' : '#ffdf98';
           this.halo(x,y,4+i%4,color,alpha*.45);
           c.globalAlpha=alpha; c.fillStyle=color;
           c.fillRect(x,y,breeze ? 4 : 1.8,1.6);

@@ -2,6 +2,10 @@
 
 Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento para decidir o próximo trabalho, o GDD para regras e cânone, e a última release para saber o que está disponível no Android. Atualizar o estado de um marco somente quando houver evidência de entrega. Os marcos futuros representam propostas de escopo, em ordem de prioridade.
 
+## Versão 0.9.29 · 19/12/2026
+
+Lote 6 implementado. Apoios na estação, folga dos arcos, bombas a vapor, contrapeso, iluminação e clima regional. Teste de pausa e composição das 16 fases em Chromium. Pendente medir fluidez em aparelho físico durante ondas densas.
+
 ## Versão 0.9.28 · 19/12/2026
 
 A seção 44 do [GDD](GDD.md) reúne os novos efeitos de disparo, impacto, explosão, descarga e ativação das supremas. Verificar o desempenho em ondas densas no celular. A entrevista está em 10/20, com a etapa 10 preservada na seção 43.

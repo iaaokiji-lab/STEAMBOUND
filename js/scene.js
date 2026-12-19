@@ -246,6 +246,14 @@
     ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
   }
 
+  // Leave the underside of the upper deck clear, including on the short bridge span.
+  function archSize(map,route) {
+    const gap=route.pts[0][1]-map.routes.yard.pts[0][1];
+    return gap>0 ? Math.min(68,gap-18) : 68;
+  }
+  function signalY(map,route) {
+    return route.pts[0][1]+13-archSize(map,route)*.85;
+  }
   function drawStation(ctx, time, game, low, kit) {
     const map = game.map;
     ctx.save();
@@ -262,7 +270,7 @@
     for (const [gate, path] of Object.entries(map.routes)) {
       const y = path.pts[0][1];
       if (kit) {
-        S.circ(ctx,1,y-45,4,gate===game.gate?'#98ff98':'#ff7052');
+        S.circ(ctx,1,signalY(map,path),4,gate===game.gate?'#98ff98':'#ff7052');
         continue;
       }
       ctx.fillStyle = '#352a20'; ctx.fillRect(18, y - 36, 7, 36);
@@ -314,5 +322,5 @@
     for (let i = 0; i < 4; i++) if (hp < 0.4 && Math.sin(time * 6 + i) > 0.2) S.circ(ctx, b.x + i * 28 + 7, b.y - 29, 3, '#ff4a2a');
   }
 
-  SB.Scene = { drawFar, drawNear, drawFarDynamic, drawNearDynamic, drawStation, TIERS };
+  SB.Scene = { archSize, signalY, drawFar, drawNear, drawFarDynamic, drawNearDynamic, drawStation, TIERS };
 })();
