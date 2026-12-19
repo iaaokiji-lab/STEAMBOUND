@@ -54,6 +54,65 @@ def assert_atlas_layout(page):
       }
     }""")
 
+def diary_gestures(page, session):
+    find = page.locator
+    tap = lambda selector: find(selector).tap()
+    idle = lambda: page.wait_for_function("!document.querySelector('.diary-turn')")
+    counter = find('#diary-count')
+    # Todos os capítulos da capa devem caber ao abrir, inclusive no modo compacto.
+    assert find('.diary-foreword').evaluate('n=>n.scrollHeight<=n.clientHeight+1')
+    tap('.diary-row:nth-child(2)')
+    expect(find('#diary-catalog')).to_be_visible()
+    assert find('#catalog-entries .unseen').count()==9
+    assert 'Triturador' not in find('#diary-catalog').inner_text()
+    page.keyboard.press('ArrowRight')
+    assert page.evaluate('SB.Native.handleBack()')=='diary-index'
+    expect(counter).to_have_text('01 / 32')
+    tap('#diary-search')
+    tap('#catalog-tabs button:nth-child(2)')
+    assert find('.catalog-item').count()==13
+    tap('.catalog-item:nth-child(8)')
+    idle()
+    expect(counter).to_have_text('09 / 32')
+    expect(find('#diary-page h3')).to_have_text('Câmara Glacial')
+    paper=find('#diary-page .diary-paper')
+    scroll=paper.evaluate('n=>{n.scrollTop=68;return n.scrollTop}')
+    box=find('#diary-page').bounding_box()
+    x=box['x']+box['width']*.89
+    y=box['y']+box['height']*.78
+    drag(page,session,x,y,-box['width']*.09,1)
+    idle()
+    expect(counter).to_have_text('09 / 32')
+    assert paper.evaluate('n=>n.scrollTop')==scroll
+    drag(page,session,x,y,-box['width']*.46,3)
+    idle()
+    expect(counter).to_have_text('10 / 32')
+    drag(page,session,box['x']+box['width']*.12,box['y']+40,box['width']*.4,1)
+    idle()
+    expect(counter).to_have_text('09 / 32')
+    expect(find('#plate')).not_to_be_visible()
+    tap('#diary-search')
+    expect(find('.catalog-item[aria-current]')).to_contain_text('Câmara Glacial')
+    tap('#catalog-tabs button:last-child')
+    assert find('#catalog-entries .unseen').count()==4
+    tap('.catalog-item:last-child')
+    idle()
+    expect(counter).to_have_text('32 / 32')
+    expect(find('#diary-next')).to_be_disabled()
+    expect(find('#diary-page h3')).to_have_text('Folha por preencher')
+    page.emulate_media(reduced_motion='reduce')
+    try:
+        tap('#diary-cover')
+        assert find('.diary-turn').count()==0
+        expect(counter).to_have_text('01 / 32')
+        expect(find('#diary-prev')).to_be_disabled()
+        drag(page,session,x,y,-box['width']*.45,0)
+        expect(counter).to_have_text('02 / 32')
+        tap('#diary-cover')
+    finally:
+        page.emulate_media(reduced_motion='no-preference')
+
+
 def exercise(page, width, height):
     session = page.context.new_cdp_session(page)
     find = page.locator
@@ -91,6 +150,8 @@ def exercise(page, width, height):
     tap('[data-go="credits"]')
     tap('#screen-credits [data-go="menu"]')
     tap('[data-go="codex"]')
+    if width in (533,800):
+        diary_gestures(page,session)
     tap("#diary-towers")
     page.wait_for_function("!document.querySelector('.diary-turn')")
     paper = find("#diary-page .diary-paper")

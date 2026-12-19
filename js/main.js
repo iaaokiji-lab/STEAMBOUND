@@ -107,7 +107,7 @@
     cycleSpeed() { this.speedIdx = (this.speedIdx + 1) % SB.CONFIG.speeds.length; SB.Audio.play('click'); },
     speedLabel() { return SB.CONFIG.speeds[this.speedIdx] + 'x'; },
     onKey(e) {
-      if (document.getElementById('desk').open)return;
+      if (document.querySelector('dialog[open]')) return;
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (!document.getElementById('modal').hidden) {
         if (e.key === 'Escape') { e.preventDefault(); SB.UI.closeModal(false); }

@@ -55,3 +55,38 @@ for(const m of technical.filter(p=>p.blueprint)){
 }
 assert.equal(new Set(imageNames).size,32);
 console.log('32 ilustrações offline, 12 torres e 21 supremas nas sete fichas técnicas.');
+
+const sections=modern.Diary.chapters(entries,{},{});
+assert.equal(sections.length,5);
+assert.deepEqual(Array.from(sections,s=>s.list.length),[1,13,9,4,5]);
+assert.deepEqual(Array.from(sections,s=>s.available),[1,13,0,4,1]);
+assert.deepEqual(Array.from(sections.flatMap(s=>s.list),r=>r.i),Array.from(entries,(_,i)=>i));
+for(const item of sections[2].list){
+  assert.equal(item.title,'Registro desconhecido');
+  assert.deepEqual(Object.keys(item),['i','title','locked']);
+}
+const one=modern.Diary.chapters(entries,{wasp:true},{'ponte-contrapesos-03':{done:true}});
+assert.equal(one[2].available,1);
+assert.equal(one[4].available,2);
+assert.equal(one[2].list.filter(r=>!r.locked)[0].title,modern.ENEMIES.wasp.name);
+assert.equal(one[4].list[3].title,'Duas marcas de giz');
+assert.equal(one[4].list[4].title,'Folha por preencher');
+assert(!JSON.stringify(one).includes(modern.ENEMIES.boss.name));
+assert(!JSON.stringify(one).includes('A última ficha'));
+
+// O verso não deve espelhar a escrita, nem deixar um vão entre as faces do vinco.
+for(const [w,h] of [[250.5,175],[380,216],[551,512],[550,145]]){
+  for(const direction of [1,-1])for(const corner of [1,-1])for(let k=0;k<=100;k++){
+    const {top,bottom,matrix}=modern.Diary.fold(k/100,w,h,corner,direction);
+    const [a,b,c,d,e,f]=matrix;
+    assert(Math.abs(a*d-b*c-1)<1e-8);
+    for(const [x,y] of [[top,0],[bottom,h]]){
+      assert(x>=-1e-8&&x<=w+1e-8);
+      assert(Math.abs(-direction*x*a+c*y+e-direction*x)<1e-8);
+      assert(Math.abs(-direction*x*b+d*y+f-y)<1e-8);
+      if(k===100)assert(Math.abs(x)<1e-8);
+      if(k===0)assert.equal(x,w);
+    }
+  }
+}
+console.log('Índice de 32 registros, descobertas por perfil e 1.616 posições de dobra verificadas.');

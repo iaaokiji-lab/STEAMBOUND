@@ -91,6 +91,7 @@
     decideBack() {
       const App = SB.App, UI = SB.UI, el = (id) => document.getElementById(id);
       if(SB.Dispatch?.closeOpen())return 'panel';
+      if (el('diary-catalog')?.open) { el('diary-catalog').close(); return 'diary-index'; }
       if (el('plate')?.open) { el('plate').close(); return 'plate'; }
       if (!el('modal').hidden) { UI.closeModal(false); return 'modal'; }
       if (App.state === 'playing') {
