@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 13/20 (65% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. Próxima entrevista: Modos de jogo. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 14/20 (70% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. Próxima entrevista: Direção artística e animações. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -2472,3 +2472,139 @@ Estas combinações são exemplos de design sujeitos a ficha e testes. Respeitar
 - Planejar catálogo dos 80 documentos, distribuição regional, fichas, atlas, mural, visualizadores, ícones, animações, sons e transcrições. Testar navegação por toque/mouse/teclado, zoom, recortes, proporções, virada de páginas, redução de movimento, desempenho em celular, persistência, recuperação de colecionáveis, ausência de spoilers e duplicação de recompensas.
 
 **Pendências:** inventário real dos assets, textos e artes definitivos, critérios de descoberta, valores das recompensas, implementação e testes. Nenhum código, APK ou release alterado nesta consolidação. Próxima entrevista: etapa 14 — Modos de jogo.
+
+
+## 50. Etapa 14 consolidada — Modos de jogo
+
+**20/12/2026 · 14 de 20 etapas concluídas (70% da entrevista).** Aprovação explícita das 110 recomendações marcadas com estrela. Diretrizes de design, não funcionalidades implementadas. Preservar histórico e estado de produção da v0.9.30.
+
+| Questão | Decisão aprovada |
+|---|---|
+| 1 | Dez modos desenvolvidos progressivamente: Campanha, Sobrevivência, Infinito, Boss Rush, Campo de Provas, Desafios Táticos, Expedições, Defesa Ferroviária, Operações Personalizadas e Cooperativas. |
+| 2 | Campanha e Campo de Provas inicialmente; demais desbloqueados progressivamente. |
+| 3 | Perfil compartilhado com recompensas, economia e classificações específicas por modo. |
+| 4 | Contextualizar cada modo como atividade da Resistência. |
+| 5 | Modos secundários opcionais. |
+| 6 | Campanha como prioridade principal. |
+| 7 | Missões principais, secundárias, secretas, regionais e confrontos especiais. |
+| 8 | Repetir missões após primeira conclusão sem perder progresso narrativo. |
+| 9 | Repetir capítulos pelo arquivo de operações sem apagar progresso. |
+| 10 | Nova Campanha+ com tecnologias conquistadas, novas ondas e desafios. |
+| 11 | Nova Campanha+ em linha separada no perfil. |
+| 12 | Objetivos, variantes e modificadores inéditos sem exigir repetição para conhecer o final principal. |
+| 13 | Sobrevivência por tempo ou quantidade de ondas conforme operação. |
+| 14 | Operações curtas, médias e prolongadas. |
+| 15 | Proteger instalações, manter mecanismos, escoltar unidades e cumprir objetivos especiais. |
+| 16 | Falhas industriais, clima, reforços, sabotagens e oportunidades estratégicas. |
+| 17 | Adaptar mapas existentes e criar arenas exclusivas. |
+| 18 | Minichefes intermediários e chefes finais em operações específicas. |
+| 19 | Salvar estado e retomar operações com segurança. |
+| 20 | Infinito sem limite predeterminado de ondas e dificuldade progressiva. |
+| 21 | Escalar atributos, formações, variantes, habilidades, sinergias e eventos. |
+| 22 | Minichefes intermediários e chefes em ondas de marco, com intervalos progressivos. |
+| 23 | Combinações de modificadores compatíveis e testadas para evitar situações impossíveis. |
+| 24 | Desbloquear setores, postos e mecanismos previamente planejados no mapa. |
+| 25 | Melhorias temporárias de operação com limites e escolhas estratégicas. |
+| 26 | Controlar geração de recursos, limites e custos progressivos. |
+| 27 | Recordes de ondas, pontuação, tempo e desempenho por mapa e configuração. |
+| 28 | Encerrar voluntariamente em intervalos seguros com recompensas proporcionais. |
+| 29 | Limitar entidades, efeitos e complexidade; compensar com desafios estratégicos. |
+| 30 | Boss Rush após campanha; prática individual no Campo de Provas. |
+| 31 | Sequências regionais, chefes principais, minichefes, opcionais descobertos e maratona completa. |
+| 32 | Intervalos de preparação, reparo e reorganização conforme modalidade. |
+| 33 | Manter parte dos recursos entre confrontos, com reservas e recompensas específicas. |
+| 34 | Chefes aprimorados com ataques, fases e comportamentos adicionais e sinais adequados. |
+| 35 | Chefes simultâneos em desafios com combinações previamente testadas. |
+| 36 | Módulos alternativos, cosméticos, títulos, pesquisas e registros especiais. |
+| 37 | Classificação por tempo, integridade, objetivos e desempenho técnico. |
+| 38 | Campo de Provas disponível inicialmente. |
+| 39 | Testar torres bloqueadas sem revelar segredos narrativos. |
+| 40 | Configurar torres, especializações, inimigos, quantidades, recursos, ondas, terreno, mecanismos, habilidades e especialistas. |
+| 41 | Alvos imóveis, móveis, blindados, aéreos e regenerativos com atributos configuráveis. |
+| 42 | Dano total, DPS, precisão, eficiência econômica, tempo de neutralização, controle, energia e desempenho operacional. |
+| 43 | Pausa, câmera lenta, aceleração e avanço por etapas. |
+| 44 | Salvar configurações de teste completas. |
+| 45 | Sem recursos permanentes no treino livre; exceção para recompensas únicas de tutoriais e desafios oficiais associados. |
+| 46 | Diagnóstico separado da interface normal: hitboxes, trajetórias, IA, alcance, eventos e desempenho. |
+| 47 | Desafios de recursos limitados, torres específicas, defesa sem perdas, mecanismos obrigatórios, ondas especiais, limite de construções, resgate e proteção. |
+| 48 | 40 desafios oficiais iniciais. |
+| 49 | Aproximadamente dez por mundo, desbloqueados progressivamente. |
+| 50 | Quebra-cabeças com condições e recursos fixos e múltiplas soluções quando possível. |
+| 51 | Modificadores de regras das torres informados previamente. |
+| 52 | Desafios diários e semanais opcionais, sem penalidade por ausência. |
+| 53 | Arquivo de desafios anteriores com regras de recompensas recorrentes. |
+| 54 | Compartilhar soluções por códigos e registros de estratégia quando viável. |
+| 55 | Expedições com preparação, rotas, eventos narrativos e defesa. |
+| 56 | Mapas próprios com pontos de interesse, alternativas e locais de operação. |
+| 57 | Escolher equipe, especialistas, ferramentas e suprimentos conforme objetivos. |
+| 58 | Recuperação de recursos, investigação científica, resgate, ruínas, reconhecimento militar e recuperação tecnológica. |
+| 59 | Eventos aleatórios contextualizados por região, equipe e condições. |
+| 60 | Escolher rotas e riscos com informações suficientes sobre perigos e recompensas. |
+| 61 | Operações logísticas automatizadas secundárias avançam por progresso jogável, sem substituir expedições principais. |
+| 62 | Sem morte permanente de especialistas por fracasso; ferimentos, recuperação temporária ou perda parcial de materiais investidos. |
+| 63 | Descobertas exclusivas: documentos, tecnologias, locais secretos e confrontos opcionais. |
+| 64 | Trem participa em operações estacionárias e em movimento. |
+| 65 | Defesa de estações, escolta, defesa em movimento, recuperação de trilhos e travessia hostil. |
+| 66 | Torres em pontos de montagem de vagões com limites de peso, espaço e energia. |
+| 67 | Vagões ofensivos, defensivos, energéticos e de suporte. |
+| 68 | Reorganizar vagões na preparação e em estações compatíveis. |
+| 69 | Inimigos específicos atacam vagões, energia e mecanismos defensivos. |
+| 70 | Danos podem desativar sistemas e causar derrota, sem destruir permanentemente a base conquistada. |
+| 71 | Movimento automático sobre trilhos com decisões de velocidade, parada, desvio e mecanismos. |
+| 72 | Pontes, túneis, montanhas, estações, áreas industriais e regiões contaminadas. |
+| 73 | Simulação visual coerente de trilhos, rodas, vagões, cenário e inimigos, com alinhamento ferroviário. |
+| 74 | Partidas personalizadas com mapa, ondas, recursos, inimigos e regras. |
+| 75 | Modificadores de recursos, velocidade inimiga, torres, energia, clima, visibilidade e terreno. |
+| 76 | Sementes reproduzíveis de geração. |
+| 77 | Compartilhar configurações por códigos de operação. |
+| 78 | Editor completo de terreno, rotas, postos, mecanismos e ondas em atualização posterior. |
+| 79 | Recompensas permanentes apenas em configurações oficiais ou validadas; partidas livres sem recompensas exploráveis. |
+| 80 | Cooperativo em grande atualização posterior. |
+| 81 | Começar com dois jogadores e preparar arquitetura para até quatro. |
+| 82 | Setores individuais, objetivos compartilhados e funções complementares. |
+| 83 | Reservas individuais e recursos coletivos para mecanismos e objetivos comuns. |
+| 84 | Transferências controladas e mecanismos de suporte. |
+| 85 | Cooperativo progressivo em Sobrevivência primeiro, depois Campanha, Infinito, Boss Rush e Defesa Ferroviária. |
+| 86 | Salas privadas, códigos de convite e busca pública quando houver infraestrutura. |
+| 87 | Sinais táticos, mensagens rápidas e chat opcional com controles de segurança. |
+| 88 | Reconexão e controle automatizado temporário de funções essenciais. |
+| 89 | Sem PvP inicialmente; avaliar após consolidar individual e cooperativo. |
+| 90 | Cooperativo não obrigatório para campanha, tecnologias essenciais ou progressão principal. |
+| 91 | Rankings opcionais por modo, mapa, dificuldade e categoria. |
+| 92 | Pontuação por inimigos, ondas, integridade, objetivos, eficiência e tempo quando relevante, com fórmulas por modo. |
+| 93 | Cinco classificações industriais temáticas. |
+| 94 | Recordes históricos permanentes e temporadas opcionais futuras. |
+| 95 | Validar regras, versão, eventos e resultados; verificação no servidor para rankings competitivos. |
+| 96 | Participação opcional nos rankings, preservando recordes pessoais e modos individuais. |
+| 97 | Eventos sazonais, operações especiais e acontecimentos de Vhaldria. |
+| 98 | Variantes, chefes e condições especiais temporários. |
+| 99 | Eventos comunitários futuros com objetivos coletivos e contribuições opcionais. |
+| 100 | Recompensas exclusivas retornam por arquivos, novas edições ou atividades equivalentes. |
+| 101 | Conexão obrigatória apenas para funções comunitárias, sincronização ou validação online. |
+| 102 | Sala de Comando de O Último Motor com painel de operações e atalhos diretos. |
+| 103 | Mostrar objetivos, dificuldade, duração, recompensas, regras, modificadores e tecnologias disponíveis. |
+| 104 | Pausar e retomar modos individuais, inclusive longos, com salvamento Android e navegador. |
+| 105 | Modos individuais offline, exceto funções necessariamente dependentes de servidor. |
+| 106 | Tutoriais breves, contextuais e revisáveis por modo. |
+| 107 | Relatórios finais com desempenho, recompensas, torres, inimigos, eficiência e objetivos. |
+| 108 | Reinício rápido preserva configuração inicial e evita consumo duplicado. |
+| 109 | Identidade artística comum; torres e inimigos em Canvas 2D, cenários, interfaces e efeitos temáticos. |
+| 110 | Implementar por prioridade, estabilizando sistemas compartilhados antes dos modos complexos. |
+
+### 50.1. Organização e propostas complementares
+
+Nomes temáticos propostos: Operações de Cerco (Sobrevivência), A Última Resistência (Infinito), Protocolo Colosso (Boss Rush), Laboratório de Engenharia (Campo de Provas), Ordens Especiais (Desafios Táticos), Reconhecimento de Vhaldria (Expedições), O Último Motor (Defesa Ferroviária). Duração estimada dos cercos: 10–15, 20–30 e 40–60 minutos. Classificações propostas: Ferro, Bronze, Aço, Latão e Éter. Emblemas da entrevista são esboços, não assets finais. Preservar os 17 confrontos planejados na etapa 9 e os segredos do Diário.
+
+### 50.2. Lotes de produção propostos
+
+1. Fundamentos: Campanha, Campo de Provas, salvamento, estatísticas e infraestrutura compartilhada.
+2. Expansão da jogabilidade: Sobrevivência, Infinito e Desafios Táticos.
+3. Expansão de Vhaldria: Expedições, Defesa Ferroviária e operações regionais.
+4. Pós-campanha: Boss Rush, Nova Campanha+, operações personalizadas e desafios avançados.
+5. Expansão online: cooperativo, rankings, eventos comunitários e compartilhamento.
+
+### 50.3. Integração, riscos e validação
+
+Proposta técnica: regras versionadas por modo, sementes e configurações reproduzíveis, isolamento de treino e partidas livres da economia permanente, recompensas idempotentes, migração de saves e retomada segura. Preservar assinatura Android original, atualizador, perfil e campanha. Testar offline, Android e navegador, suspensão e retomada, reinício sem duplicar custos, limites de entidades, ondas avançadas, acessibilidade e legibilidade Canvas 2D. Validar alinhamento de locomotiva, rodas e vagões aos trilhos em curvas e transições, sem reinício visual indevido. Para online futuro, avaliar autoridade de servidor, reconexão, sincronização, validação de resultados, privacidade e moderação antes de publicar. Não tornar online requisito para progressão principal.
+
+**Pendências de produção:** especificações dos dez modos, catálogo dos 40 desafios, geradores de ondas e eventos, mapas, regras e valores de pontuação, recompensas, expedições, vagões, editor, diagnóstico, arquitetura online, inventário de assets e testes. Multiplayer, editor e combate ferroviário móvel são riscos de maior complexidade; não há promessa de entrega simultânea. Nenhum código, APK ou release alterado nesta consolidação. Próxima entrevista: etapa 15 — Direção artística e animações.
