@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 16/20 (80% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. Próxima entrevista: Interface e experiência. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 17/20 (85% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. A seção 54 consolida a etapa 17 em 20/12/2026. Próxima entrevista: Dificuldade e balanceamento. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -3255,3 +3255,533 @@ Compartimentos: Oficina (ferramentas), Laboratório (vidros e experimentos), Com
 Lotes propostos: 1 inventário; 2 gerenciador e mixer; 3 correções atuais; 4 torres; 5 Devoradores; 6 ambientação regional; 7 música regional/adaptativa; 8 trem e mecanismos; 9 chefes; 10 Diário/interface/menus; 11 personagens/dublagem; 12 cinemáticas/modos; 13 acessibilidade/otimização; 14 revisão/testes/publicação. Prioridades: 1–3 críticas, 4–10 altas, 11–12 intermediárias, 13–14 obrigatórias.
 
 Documentos complementares propostos, ainda não criados: AUDIO-BIBLE.md, OST-CATALOG.md, SFX-REGISTRY.md, VOICE-BIBLE.md, SUNO-PROMPTS.md, ELEVENLABS-PROMPTS.md, AUDIO-ARCHITECTURE.md, AUDIO-QA.md, AUDIO-ROADMAP.md. Pendências: inventário real, direitos, disponibilidade de stems, parâmetros técnicos, produção, integração e testes auditivos. Nenhum crédito consumido, áudio gerado, código, APK ou release alterado nesta consolidação. Preservar saves e assinatura original. Próxima entrevista: etapa 17 — Interface e experiência.
+
+
+## 54. Etapa 17 consolidada — Interface e experiência
+
+**20/12/2026 · 17/20 etapas (85%).** Aprovação explícita das 354 recomendações marcadas com estrela, em 28 áreas. Design aprovado, não implementação. Preservar histórico e estado da v0.9.31.
+
+### 54.1. Identidade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 1 | Industrial steampunk inspirada em instrumentos e painéis mecânicos |
+| 2 | Molduras detalhadas e informações funcionais limpas |
+| 3 | Interface diegética quando apropriado |
+| 4 | Sistema reutilizável de componentes, cores, fontes, ícones e espaçamentos |
+| 5 | Animações mecânicas discretas e funcionais |
+| 6 | Legibilidade prioritária |
+| 7 | Evolução visual com campanha sem alterar consistência dos controles |
+| 8 | Ícones e textos nos controles importantes, opções compactas |
+| 9 | Bíblia UI/UX oficial |
+
+### 54.2. Inicialização
+
+| Questão | Decisão aprovada |
+|---|---|
+| 10 | Apresentação breve do estúdio e jogo |
+| 11 | Cinemática na primeira experiência narrativa, revisável |
+| 12 | Conta opcional, jogo local primeiro |
+| 13 | Offline nos modos individuais compatíveis |
+| 14 | Idioma, qualidade sugerida e acessibilidade inicial |
+| 15 | Detectar dispositivo e sugerir configurações editáveis |
+| 16 | Carregamento com artes, blueprints, narrativa e progresso real quando mensurável |
+| 17 | Dicas sem spoilers conforme desbloqueios |
+| 18 | Diagnóstico compreensível e recuperação na inicialização |
+
+### 54.3. Menu
+
+| Questão | Decisão aprovada |
+|---|---|
+| 19 | Preservar cenário e aprimorar camadas e animações |
+| 20 | Continuar como ação principal quando houver save |
+| 21 | Acesso direto aos modos conforme desbloqueios |
+| 22 | Versão discreta |
+| 23 | Estado do perfil local, conectado ou sincronizando |
+| 24 | Novidades e histórico |
+| 25 | Créditos e atribuições |
+| 26 | Configurações antes da partida |
+| 27 | Variações de cenário por progresso |
+| 28 | Troca entre cenários conquistados |
+
+### 54.4. Navegação
+
+| Questão | Decisão aprovada |
+|---|---|
+| 29 | Hierarquia e atalhos contextuais |
+| 30 | O Último Motor como central da campanha |
+| 31 | Retorno consistente incluindo Voltar Android |
+| 32 | Preservar filtros, páginas, posição e seleção quando apropriado |
+| 33 | Atalhos entre sistemas relacionados |
+| 34 | Confirmação apenas em ações importantes, irreversíveis ou custos relevantes |
+| 35 | Requisitos de bloqueios sem spoilers |
+| 36 | Poucas interações para funções frequentes |
+| 37 | Notificações agrupadas por importância e categoria |
+| 38 | Marcadores de novidades removidos após visualização |
+
+### 54.5. HUD
+
+| Questão | Decisão aprovada |
+|---|---|
+| 39 | Recursos em barra superior acessível |
+| 40 | Recursos, onda, integridade, velocidade, objetivos essenciais e alertas |
+| 41 | Próxima onda conforme conhecimento |
+| 42 | Construção em barra ou painel rápido |
+| 43 | HUD compacto para telas pequenas |
+| 44 | Ocultar elementos secundários sem perder críticos |
+| 45 | Integridade em barra, percentual e estado |
+| 46 | Objetivos secundários com acompanhamento opcional |
+| 47 | Minimapa em fases grandes ou complexas úteis |
+| 48 | Ameaças relevantes fora da visão |
+| 49 | Animações discretas de recursos sem atrasar valores |
+| 50 | Painéis contextuais expansíveis |
+| 51 | HUD adaptado aos modos com componentes comuns |
+| 52 | Escala personalizável dentro de limites funcionais |
+
+### 54.6. Mobile
+
+| Questão | Decisão aprovada |
+|---|---|
+| 53 | Toques e gestos contextuais |
+| 54 | Toque simples seleciona torre com destaque e painel |
+| 55 | Arrastar cenário sem interferir na seleção |
+| 56 | Pinça e controles alternativos de zoom |
+| 57 | Toque prolongado opcional para informações e ações secundárias |
+| 58 | Prévia e confirmação contextual da construção |
+| 59 | Arrastar torre como alternativa à seleção e toque |
+| 60 | Partidas em paisagem |
+| 61 | Avaliar retrato administrativo futuramente |
+| 62 | Áreas seguras e recortes |
+| 63 | Alvos confortáveis preferencialmente 48 dp nos controles frequentes |
+| 64 | Modo canhoto para controles compatíveis |
+| 65 | Vibração opcional discreta |
+| 66 | Distinguir seleção, construção, arraste e zoom |
+
+### 54.7. PC
+
+| Questão | Decisão aprovada |
+|---|---|
+| 67 | Mouse e teclado |
+| 68 | Arraste, WASD ou setas configuráveis |
+| 69 | Roda e atalhos de zoom |
+| 70 | Teclas numéricas e atalhos de torres configuráveis |
+| 71 | Atalhos de pausa, velocidade, habilidades e onda |
+| 72 | Botão direito cancela seleção ou construção |
+| 73 | Remapeamento com conflitos e restauração |
+| 74 | Descrições ao passar mouse com atraso e alternativa por seleção |
+| 75 | Tela cheia conforme navegador |
+| 76 | Controle físico futuro após validar entradas principais |
+
+### 54.8. Torres
+
+| Questão | Decisão aprovada |
+|---|---|
+| 77 | Atributos completos incluindo efeitos e consumo |
+| 78 | DPS teórico distinto de desempenho real |
+| 79 | Prévia de alcance e limitações |
+| 80 | Posição inválida com cor, símbolo e motivo |
+| 81 | Todos os custos antes de construir |
+| 82 | Comparar atributos atuais e futuros |
+| 83 | Especializações com arte, descrição, atributos, vantagens, limites e custo |
+| 84 | Árvore de cinco níveis e caminhos aplicáveis |
+| 85 | Prioridades de alvo conforme capacidades |
+| 86 | Eficiência, energia, estados e modificadores |
+| 87 | Estatísticas individuais de dano, eliminações e suporte |
+| 88 | Atalho para blueprint |
+| 89 | Venda com reembolso e confirmação quando necessária |
+| 90 | Seleção múltipla para operações compatíveis |
+| 91 | Fixar painel opcionalmente |
+| 92 | Indicadores e explicações de sinergias |
+
+### 54.9. Ameaças
+
+| Questão | Decisão aprovada |
+|---|---|
+| 93 | Barras de vida configuráveis |
+| 94 | Vida, armadura e escudo distintos |
+| 95 | Selecionar inimigos para informações descobertas |
+| 96 | Fraquezas e resistências conforme Diário |
+| 97 | Indicadores de elites, comandantes, sabotadores e ameaças |
+| 98 | HUD de chefe com vida, fase, componentes e estados |
+| 99 | Componentes vulneráveis conforme mecânica e conhecimento |
+| 100 | Ataques perigosos com áreas, animações, símbolos e áudio |
+| 101 | Categoria aérea e altitude quando necessário |
+| 102 | Bestiário durante partida com pausa individual quando apropriado |
+| 103 | Indicador de ameaça por composição conhecida |
+| 104 | Priorizar e agrupar indicadores |
+
+### 54.10. Ondas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 105 | Linha do tempo com progresso e eventos conhecidos |
+| 106 | Início manual quando compatível |
+| 107 | Início automático opcional conforme missão |
+| 108 | Pausa tática individual compatível |
+| 109 | Velocidades 1x, 2x, 3x sujeitas a validação e regras |
+| 110 | Reduzir velocidade manualmente sem mudar regras |
+| 111 | Avisos de ondas especiais sem spoilers |
+| 112 | Tempo de preparação quando limitado |
+| 113 | Painel de objetivos durante operação |
+| 114 | Distinguir obrigatórios e opcionais com consequências |
+| 115 | Falha secundária informada sem encerrar quando permitido |
+| 116 | Histórico de eventos importantes com filtros |
+
+### 54.11. Engenharia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 117 | Símbolos, destaque e representação ambiental de mecanismos |
+| 118 | Visão técnica de redes, conexões e estados |
+| 119 | Energia com linhas, fluxos, capacidade e consumo |
+| 120 | Prévia de rotas e consequências conhecidas |
+| 121 | Custos de ativação antes da confirmação |
+| 122 | Indicadores de duração e recarga |
+| 123 | Instalações com estado, integridade, causa conhecida e reparo |
+| 124 | Sobrecarga com capacidade, consumo e consequências |
+| 125 | Painéis de prioridade de distribuição |
+| 126 | Filtros de energia, rotas, mecanismos, armadilhas e instalações |
+| 127 | Validar rotas antes de executar e explicar bloqueios |
+| 128 | Retorno rápido à visão normal |
+
+### 54.12. Mapas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 129 | Mapas de mundos e fases distintos em identidade, escala e função |
+| 130 | Arraste, zoom e seleção de regiões |
+| 131 | Fases geográficas conectadas por rotas |
+| 132 | Preservar posição e continuidade do trem quando aplicável |
+| 133 | Centralização opcional no trem |
+| 134 | Bloqueios com requisitos sem spoilers |
+| 135 | Conclusão com símbolos, desempenho e estado narrativo |
+| 136 | Progresso regional de missões, instalações e descobertas |
+| 137 | Filtros de missões, instalações, comércio, desafios e pontos |
+| 138 | Legenda contextual |
+| 139 | Atalho à missão principal |
+| 140 | Mudanças geográficas após reconquista |
+| 141 | Prévia de ambiente, objetivos, recompensas, ameaças conhecidas e condições |
+| 142 | Revisar habilidades, equipamentos e especialistas antes da missão |
+
+### 54.13. Diário
+
+| Questão | Decisão aprovada |
+|---|---|
+| 143 | Acesso pelo trem e atalhos contextuais |
+| 144 | Pranchas principais em paisagem |
+| 145 | Virada com curvatura, sombras, continuidade e desempenho |
+| 146 | Gestos, botões e teclado |
+| 147 | Índice dos 12 capítulos com subcategorias e progresso |
+| 148 | Marcadores personalizados |
+| 149 | Pesquisa por nomes, termos, categorias e descobertas |
+| 150 | Zoom preservando proporções |
+| 151 | Ampliação e transcrição acessível |
+| 152 | Visualizadores animados Canvas 2D |
+| 153 | Selecionar movimentos, ataques, funcionamento e estados |
+| 154 | Cinco níveis de conhecimento |
+| 155 | Lacunas e trechos confidenciais sem spoilers |
+| 156 | Salvar última página |
+| 157 | Anotações pessoais associadas a registros |
+| 158 | Quadro de investigação interativo |
+| 159 | Reduzir ou desativar animação de páginas |
+
+### 54.14. Progressão
+
+| Questão | Decisão aprovada |
+|---|---|
+| 160 | Árvore blueprint interativa ramificada |
+| 161 | Seis especialidades separadas com visão geral |
+| 162 | Requisitos de bloqueios salvo segredos |
+| 163 | Descrição, efeito, nível, custo, condições e recarga |
+| 164 | Pontos disponíveis visíveis |
+| 165 | Prévia antes de investir |
+| 166 | Comparar configurações |
+| 167 | Cinco configurações com nome, ícone e resumo |
+| 168 | Redefinir no trem conforme regras |
+| 169 | Testar habilidades bloqueadas no Campo de Provas compatível |
+| 170 | Habilidades equipadas no painel e atalhos de combate |
+| 171 | Nível, XP, título, pontos e marcos |
+
+### 54.15. Trem
+
+| Questão | Decisão aprovada |
+|---|---|
+| 172 | Vista ilustrada com seleção e atalhos |
+| 173 | Interiores com equipamentos, personagens e atividades |
+| 174 | Estado operacional, melhorias, capacidade e atividades |
+| 175 | Indicadores discretos de projetos concluídos |
+| 176 | Especialistas pela tripulação e compartimentos |
+| 177 | Visão de profissões, atribuições, níveis e condições |
+| 178 | Saúde, descanso e moral simplificados com detalhes |
+| 179 | Painel geral de produção, pesquisa, recursos e atividades |
+| 180 | Gestos, botões e atalhos entre compartimentos |
+| 181 | Requisitos conhecidos de novos vagões |
+| 182 | Melhorias refletem equipamentos e tecnologias visualmente |
+| 183 | Atalho à próxima missão pelo Comando e navegação geral |
+
+### 54.16. Economia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 184 | Inventário com categorias, filtros, busca e ordenação |
+| 185 | Fontes conhecidas dos recursos |
+| 186 | Capacidade distingue recursos limitados e permanentes |
+| 187 | Mostrar faltantes e fontes conhecidas |
+| 188 | Receitas com resultado, materiais, requisitos, função e progresso |
+| 189 | Filas com ordem, progresso e ações |
+| 190 | Cancelar projetos quando permitido com consequências e reembolsos |
+| 191 | Árvore tecnológica com categorias, conexões e requisitos |
+| 192 | Pesquisa avançada mostra progresso jogável exigido |
+| 193 | Segredos apenas com pistas narrativas autorizadas |
+| 194 | Lojas temáticas com estoque, categorias e identidade |
+| 195 | Preços, trocas e condições claras |
+| 196 | Confirmar transações importantes |
+| 197 | Histórico econômico relevante |
+
+### 54.17. Narrativa
+
+| Questão | Decisão aprovada |
+|---|---|
+| 198 | Retratos, nomes, expressões e caixas industriais |
+| 199 | Retratos discretamente animados |
+| 200 | Velocidade de texto e exibição instantânea |
+| 201 | Reprodução automática opcional conforme leitura e fala |
+| 202 | Histórico de diálogo |
+| 203 | Pular diálogos com registros posteriores disponíveis |
+| 204 | Escolhas claras preservando consequências desconhecidas |
+| 205 | Missões pessoais associadas a personagens e requisitos |
+| 206 | Relações narrativas descobertas sem expor cálculos ocultos |
+| 207 | Legendas com tamanho, contraste e falante |
+| 208 | Rever cinemáticas pelo Diário |
+
+### 54.18. Modos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 209 | Cartões dos dez modos com identidade, descrição e requisitos |
+| 210 | Duração estimada quando confiável |
+| 211 | Dificuldade recomendada por progresso e características |
+| 212 | Recompensas conhecidas e condições |
+| 213 | Recordes individuais por métricas do modo |
+| 214 | Indicar disponibilidade offline |
+| 215 | Configurações específicas por regras |
+| 216 | Revanche ou nova tentativa rápida |
+| 217 | Modificadores antes e durante quando necessário |
+| 218 | Campo de Provas com seleção de entidades, condições e análise |
+
+### 54.19. Tutoriais
+
+| Questão | Decisão aprovada |
+|---|---|
+| 219 | Missões introdutórias narrativas |
+| 220 | Introduzir sistemas ao desbloquear |
+| 221 | Demonstrações e ações práticas |
+| 222 | Intervenções breves em momentos apropriados |
+| 223 | Dicas por progresso e situação |
+| 224 | Desativar dicas por categoria quando possível |
+| 225 | Repetir pelo Diário ou Campo de Provas |
+| 226 | Pular com acesso posterior |
+| 227 | Glossário no Diário |
+| 228 | Explicar ações indisponíveis e soluções |
+| 229 | Recomendações após derrota baseadas na partida sem estratégia única |
+| 230 | Ajuda pesquisável de controles, regras e sistemas desbloqueados |
+
+### 54.20. Relatórios
+
+| Questão | Decisão aprovada |
+|---|---|
+| 231 | Vitória com desempenho, objetivos, recompensas e descobertas |
+| 232 | Derrota com causas conhecidas, progresso e opções |
+| 233 | Estatísticas de dano, eliminações, suporte e eficiência das torres |
+| 234 | Estatísticas de inimigos conforme descobertas |
+| 235 | Recursos obtidos, usados e recuperados |
+| 236 | Desempenho de especialistas participantes |
+| 237 | Recordes por métricas equivalentes |
+| 238 | Recompensas separadas por tipo |
+| 239 | Pular animações sem perder informações ou recompensas |
+| 240 | Relatórios anteriores relevantes no Diário |
+| 241 | Atalho à próxima missão disponível |
+| 242 | Retornar ao trem ou repetir conforme regras |
+
+### 54.21. Contas e saves
+
+| Questão | Decisão aprovada |
+|---|---|
+| 243 | Perfis locais independentes da internet |
+| 244 | Três espaços independentes de campanha inicialmente, expansão futura possível |
+| 245 | Autosave em pontos seguros e eventos importantes |
+| 246 | Save manual em contextos compatíveis |
+| 247 | Suspender partidas individuais quando restauração segura for possível |
+| 248 | Contas opcionais para sincronização e recuperação |
+| 249 | Aproveitar Supabase após auditoria |
+| 250 | E-mail e Google conforme segurança e plataformas |
+| 251 | Vincular perfil local sem perda |
+| 252 | Nuvem para contas vinculadas |
+| 253 | Comparar progresso, datas e versões em conflitos, escolha informada quando necessário |
+| 254 | Backups válidos anteriores |
+| 255 | Exportar formato versionado e validado |
+| 256 | Importar com integridade, compatibilidade e segurança |
+| 257 | Confirmar exclusão de perfil com consequências |
+| 258 | Excluir conta e dados com procedimento seguro |
+| 259 | Estado, última sincronização, pendências e falhas |
+| 260 | Migrações versionadas e regressão entre atualizações |
+
+### 54.22. Atualizações
+
+| Questão | Decisão aprovada |
+|---|---|
+| 261 | Preservar assinatura original e identidade APK |
+| 262 | Verificação interna em fonte oficial |
+| 263 | GitHub Releases com distribuição autorizada |
+| 264 | Versão, mudanças e tamanho antes de atualizar quando disponível |
+| 265 | Obrigatória apenas por segurança ou compatibilidade indispensável |
+| 266 | Adiar enquanto funcional e compatível |
+| 267 | Progresso real quando mensurável |
+| 268 | Hash confiável, versão e assinatura verificada pelo sistema |
+| 269 | Instalador Android autorizado com permissões e confirmação |
+| 270 | Retomar download quando suportado ou repetir com segurança |
+| 271 | Preservar instalação e dados em falha, diagnóstico e alternativas |
+| 272 | Canal estável padrão e experimental voluntário |
+| 273 | Verificar requisitos, versão e identidade |
+| 274 | Cache web e aviso de nova versão |
+| 275 | Testar upgrade preservando progresso, configurações e Continuar |
+| 276 | Histórico e versão instalada |
+
+### 54.23. Configurações
+
+| Questão | Decisão aprovada |
+|---|---|
+| 277 | Categorias jogo, controles, gráficos, áudio, interface, acessibilidade, conta e armazenamento |
+| 278 | Aplicação imediata quando possível, informar reinício |
+| 279 | Econômico, equilibrado, alto e personalizado |
+| 280 | 30, 60 FPS e automático conforme compatibilidade |
+| 281 | Partículas, sombras, iluminação e atmosfera ajustáveis |
+| 282 | Sete categorias de volume aprovadas |
+| 283 | Idiomas de texto e voz separados conforme disponibilidade |
+| 284 | Sensibilidade, zoom e tremor de câmera |
+| 285 | Escala de interface com prévia |
+| 286 | Restaurar padrões por categoria e globalmente |
+| 287 | Armazenamento distingue arquivos, cache e saves |
+| 288 | Limpar cache sem apagar dados essenciais |
+
+### 54.24. Acessibilidade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 289 | Categoria exclusiva |
+| 290 | Ampliar texto com layout adaptado |
+| 291 | Alto contraste funcional |
+| 292 | Paletas, símbolos, padrões e formas para daltonismo |
+| 293 | Reduzir animações preservando informação |
+| 294 | Desativar tremor de câmera |
+| 295 | Reduzir flashes e evitar excessos por padrão |
+| 296 | Conforto sonoro conforme Bíblia Sonora |
+| 297 | Legendas opcionais de efeitos importantes |
+| 298 | Jogar sem áudio com equivalentes visuais |
+| 299 | Navegação por teclado com foco e ordem lógica |
+| 300 | HTML acessível e alternativas semânticas ao Canvas quando possível |
+| 301 | Alternativas simples a gestos complexos |
+| 302 | Áreas adequadas e assistência sem precisão excessiva |
+| 303 | Tempo de leitura ajustável em contextos não competitivos |
+| 304 | Perfis sugeridos e personalização |
+
+### 54.25. Feedback
+
+| Questão | Decisão aprovada |
+|---|---|
+| 305 | Feedback proporcional à importância |
+| 306 | Resposta visual imediata, som e vibração opcionais |
+| 307 | Estados de processamento, espera e conclusão |
+| 308 | Impedir comandos duplicados em processamento |
+| 309 | Erros compreensíveis com solução e detalhes opcionais |
+| 310 | Notificações de sucesso apenas úteis |
+| 311 | Alertas informativo, atenção, perigo e crítico |
+| 312 | Agrupar repetições preservando urgentes |
+| 313 | Histórico de notificações importantes |
+| 314 | Vibração ajustável e desativável |
+
+### 54.26. Arquitetura
+
+| Questão | Decisão aprovada |
+|---|---|
+| 315 | Manter HTML5 e Canvas 2D |
+| 316 | Menus combinam HTML/CSS semântico e Canvas conforme função |
+| 317 | Componentes reutilizáveis de botões, painéis, diálogos, indicadores e controles |
+| 318 | Layouts flexíveis com limites e pontos de adaptação |
+| 319 | Preservar proporções das artes com recortes planejados |
+| 320 | Reorganizar telas pequenas em vez de apenas reduzir |
+| 321 | Densidade de pixels equilibrada com desempenho |
+| 322 | Validar limites e rolagem apropriada |
+| 323 | Separar estado UI e combate com sincronização controlada |
+| 324 | Preservar estado ao minimizar conforme ciclo Android |
+| 325 | Adaptar resolução sem perder progresso ou seleção quando possível |
+| 326 | Atualizar apenas componentes necessários por quadro |
+
+### 54.27. Online
+
+| Questão | Decisão aprovada |
+|---|---|
+| 327 | Painel de conexão e reconexão |
+| 328 | Salas cooperativas conforme implementação futura |
+| 329 | Convites por código e privacidade |
+| 330 | Participantes com prontidão, conexão e função |
+| 331 | Sinais, marcações e mensagens predefinidas |
+| 332 | Silenciar, bloquear e denunciar quando houver interação |
+| 333 | Reconexão e recuperação conforme modo |
+| 334 | Indicar dependência de internet antecipadamente |
+| 335 | Indisponibilidade clara e alternativas offline |
+| 336 | Perfis públicos com dados mínimos e privacidade |
+
+### 54.28. Qualidade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 337 | Testes automatizados dos fluxos principais |
+| 338 | Testar todos os botões e disponibilidade essencial |
+| 339 | Celulares, tablets e computadores de vários tamanhos |
+| 340 | Regressão visual por capturas de referência |
+| 341 | Aparelhos físicos complementam automação |
+| 342 | Fluxo iniciante da instalação à primeira vitória |
+| 343 | Testes de jogadores experientes, atalhos e gerenciamento |
+| 344 | Acessibilidade de texto, foco, gestos, áudio, movimento e alternativas |
+| 345 | Simular interrupções e falhas de salvamento |
+| 346 | Upgrade com assinatura, identidade e progresso |
+| 347 | Distinguir falha de teste e jogo, corrigir causa raiz |
+| 348 | Diagnóstico de limites, toque, camadas, foco e estados |
+| 349 | Medir interações frequentes e críticas |
+| 350 | Métricas mínimas transparentes com consentimento quando exigido |
+| 351 | Feedback voluntário dentro do jogo |
+| 352 | Bloquear publicação com navegação crítica, perda de progresso ou controles inacessíveis |
+| 353 | Roadmap com evidência, prioridade, estado e critérios |
+| 354 | Preservar funcional, padronizar e implementar em lotes validados |
+
+### 54.29. Arquitetura e referências de produção
+
+Fluxo conceitual: menu principal → modos, O Último Motor ou configurações; trem → gerenciamento, mapa regional ou Diário; operação → relatório, nova tentativa ou próxima missão. Atalhos contextuais conectam sistemas relacionados. Oito pilares: identidade industrial, mobile e PC, legibilidade, acessibilidade, aprendizado, persistência, atualizações e qualidade. Preservar Canvas 2D das torres e Devoradores e suas blueprints. Os oito compartimentos são Oficina, Laboratório, Sala de Comando, Armazém, Casa de Máquinas, Enfermaria, Alojamentos e Comunicações; ordem física não definida. Protótipos de menu, HUD, torre, trem, relatório e configurações são conceituais, não assets finais; atributos e recompensas ilustrativos não são balanceamento oficial.
+
+### 54.30. Roadmap proposto
+
+| Lote | Área | Prioridade |
+|---|---|---|
+| 1 | Auditoria das interfaces existentes | Crítica |
+| 2 | Componentes reutilizáveis e responsividade | Crítica |
+| 3 | Salvamentos e atualização automática | Crítica |
+| 4 | Menu principal e navegação | Alta |
+| 5 | HUD e controles de combate | Alta |
+| 6 | Torres, inimigos e chefes | Alta |
+| 7 | Engenharia e mecanismos | Alta |
+| 8 | Mapas e seleção de missões | Alta |
+| 9 | Diário do Engenheiro | Alta |
+| 10 | Habilidades e pesquisas | Alta |
+| 11 | O Último Motor e tripulação | Alta |
+| 12 | Economia, fabricação e comércio | Alta |
+| 13 | Diálogos e narrativa | Intermediária |
+| 14 | Modos de jogo e relatórios | Alta |
+| 15 | Tutoriais e ajuda | Alta |
+| 16 | Contas e sincronização | Alta |
+| 17 | Interfaces online e cooperativas | Conforme implementação |
+| 18 | Configurações e acessibilidade | Obrigatória |
+| 19 | Otimização e testes de usabilidade | Obrigatória |
+| 20 | Validação final e publicação | Obrigatória |
+
+Documentos complementares propostos, ainda não criados: UI-UX-BIBLE.md, DESIGN-SYSTEM.md, SCREEN-REGISTRY.md, NAVIGATION-FLOW.md, INPUT-STANDARDS.md, ACCESSIBILITY.md, SAVE-SYSTEM.md, ACCOUNT-SYSTEM.md, UPDATE-SYSTEM.md, ONBOARDING.md, UX-QA.md, UI-ROADMAP.md. Pendências: auditoria efetiva de interfaces, Supabase, saves e autoupdate; validar três espaços de campanha, velocidades, autenticação, alvos de toque, escalas e desempenho. Distribuição de APK de repositório privado exige acesso autorizado sem expor credenciais. Nenhum código, APK, configuração de conta, serviço ou release alterado. Próxima entrevista: etapa 18 — Dificuldade e balanceamento.
