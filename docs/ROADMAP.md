@@ -2,6 +2,10 @@
 
 Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento para decidir o próximo trabalho, o GDD para regras e cânone, e a última release para saber o que está disponível no Android. Atualizar o estado de um marco somente quando houver evidência de entrega. Os marcos futuros representam propostas de escopo, em ordem de prioridade.
 
+## Versão 0.9.30 · 20/12/2026
+
+Lote 7 implementado. Previsão consultável de ondas, navegação no arsenal, faixa de montagem e feedback de recursos, estados de manutenção e relatórios de vitória e derrota. Teste de interface dedicado e regressão de layout. Pendente teste físico.
+
 ## Versão 0.9.29 · 19/12/2026
 
 Lote 6 implementado. Apoios na estação, folga dos arcos, bombas a vapor, contrapeso, iluminação e clima regional. Teste de pausa e composição das 16 fases em Chromium. Pendente medir fluidez em aparelho físico durante ondas densas.

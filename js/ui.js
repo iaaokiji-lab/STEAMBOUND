@@ -50,7 +50,19 @@
         const slot = this.game.map.slots.find(s=>s.id===this.game.selectedSlot);
         r.camera(r.zoom > 1 ? 1 : 1.45,slot);
       };
-      $('btn-wave').addEventListener('click', () => SB.App.startWave());
+      $('btn-wave').addEventListener('click', () => { this.closeManifest(); SB.App.startWave(); });
+      $('wave-intel').onclick = () => {
+        if (!$('wave-manifest').hidden) this.closeManifest();
+        else { $('wave-manifest').hidden = false; $('wave-intel').setAttribute('aria-expanded','true'); this.manifestSig=''; this.updateManifest(this.game); }
+      };
+      $('manifest-close').onclick=()=>this.closeManifest();
+      $('build-cancel').onclick=()=>{this.armed=null;this.game.deselect();this.update(this.game,true);};
+      $('tower-scroll').onclick=()=>{
+        const bar=$('tower-bar');
+        bar.scrollBy({left:bar.scrollLeft+bar.clientWidth>=bar.scrollWidth-2 ? -bar.scrollWidth : Math.max(60,bar.clientWidth*.8),behavior:'auto'});
+      };
+      $('tower-bar').addEventListener('scroll',()=>this.syncTray(),{passive:true});
+      if (window.ResizeObserver) new ResizeObserver(()=>this.syncTray()).observe($('tower-tray'));
       $('btn-speed').addEventListener('click', () => SB.App.cycleSpeed());
       $('btn-pause').addEventListener('click', () => SB.App.setPaused(true));
       $('pause-resume').addEventListener('click', () => SB.App.setPaused(false));
@@ -76,6 +88,7 @@
       for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
       if (name === 'workshop') $('screen-workshop').querySelector('.scroll').scrollTop = 0;
       $('hud').inert = name !== null;
+      if (name) this.closeManifest();
       if (name === 'brief') this.syncRegionalRail();
       else { this.stopRegionalRail(); SB.Command.resetZoom(); }
     },
@@ -498,6 +511,7 @@
       this.setPlan(game.wave===0);
       $('toast').replaceChildren();
       this.game = game; this.armed = null; this.cache = {}; this.panelSig = '';
+      this.closeManifest();
       $('boss-strip').hidden = true;
       $('hud').removeAttribute('data-panel');
       this.availableTowers = game.modern?game.kit:SB.towersFor(game.map);
@@ -514,10 +528,49 @@
         bar.appendChild(b); this.cards[id] = b;
       }
       $('tower-panel').hidden = true;
-      this.showScreen(null); this.showHud(true); this.update(game, true);
+      this.showScreen(null); this.showHud(true); bar.scrollLeft=0; this.syncTray(); this.update(game, true);
+    },
+    syncTray() {
+      const bar=$('tower-bar'), nav=$('tower-scroll'), tray=$('tower-tray');
+      if (!tray.clientWidth) return;
+      const overflow=bar.scrollWidth>tray.clientWidth+2;
+      nav.hidden=!overflow;
+      const end=bar.scrollLeft+bar.clientWidth>=bar.scrollWidth-2;
+      nav.textContent=end?'‹':'›';
+      nav.setAttribute('aria-label',end?'Voltar às primeiras torres':'Ver mais torres');
+    },
+    closeManifest() {
+      $('wave-manifest').hidden=true;
+      $('wave-intel').setAttribute('aria-expanded','false');
+      this.manifestSig='';
+    },
+    updateManifest(g) {
+      if (!g || $('wave-manifest').hidden) return;
+      const w=g.waves, wave=g.map.waves[w.next];
+      const status=g.canStartWave()?'Pronta para iniciar':wave?'Aguarde a liberação da onda':'Todas as ondas enviadas';
+      const sig=w.next+'|'+g.enemiesLeft+'|'+status;
+      if(this.manifestSig===sig)return;
+      const changed=this.manifestSig.split('|')[0]!==String(w.next);
+      this.manifestSig=sig;
+      $('manifest-title').textContent=wave?'Próxima onda · '+(w.next+1)+'/'+w.total:'Última onda em campo';
+      const count=wave?wave.groups.reduce((n,g)=>n+g.n,0):0;
+      $('manifest-summary').textContent=status+' · '+(wave?count+' previstos · ':'')+g.enemiesLeft+' restantes em combate';
+      if(changed) {
+        const list=$('manifest-groups');list.replaceChildren();
+        const counts=new Map();
+        for(const group of wave?.groups||[])if(group.n>0)counts.set(group.t,(counts.get(group.t)||0)+group.n);
+        for(const [type,n] of counts) {
+          const def=SB.ENEMIES[type],li=document.createElement('li'),cv=document.createElement('canvas');
+          cv.width=cv.height=48;cv.setAttribute('aria-hidden','true');SB.Sprites.enemyIcon(cv.getContext('2d'),type,48);
+          const text=document.createElement('span');text.textContent=def.name;
+          const small=document.createElement('small');small.textContent=def.boss?'Chefe':def.flying?'Aéreo':'Terrestre';text.appendChild(small);
+          const b=document.createElement('b');b.textContent=n+'×';li.append(cv,text,b);list.appendChild(li);
+        }
+      }
     },
     cardTap(type) {
       const g = this.game; if (!g || SB.App.paused || g.ended) return;
+      this.closeManifest();
       const sid = g.selectedSlot;
       if (sid != null && !g.towerAt(sid)) {
         const r = g.build(sid, type);
@@ -530,10 +583,12 @@
     },
     buildFail(reason, type) {
       SB.Audio.play('error');
-      if (reason === 'scrap') this.toast('Sucata insuficiente', 'warn');
+      if (reason === 'scrap') this.toast('Faltam '+Math.max(0,SB.TOWERS[type].cost-this.game.econ.scrap)+' de sucata', 'warn');
+      else this.toast('Ponto indisponível para montagem', 'warn');
       const c = this.cards[type]; if (c) { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
     },
     tapSlot(id) {
+      this.closeManifest();
       const g = this.game, t = g.towerAt(id);
       if (t) { this.armed = null; if (g.selectedSlot === id) g.deselect(); else g.selectSlot(id); SB.Audio.play('click'); return; }
       if (this.armed) {
@@ -549,7 +604,7 @@
       const sid = g.selectedSlot; if (sid == null) return;
       if (act === 'close') { g.deselect(); return; }
       if(act==='manage'){SB.Dispatch.open(1);return;}
-      if (act === 'sell') { if(!g.sell(sid).ok)this.toast('Aguarde o fim da montagem'); g.deselect(); return; }
+      if (act === 'sell') { if(!g.sell(sid).ok){this.toast('Aguarde o fim da montagem','warn');return;} g.deselect(); return; }
       const spec = act.indexOf('spec:') === 0 ? act.slice(5) : undefined;
       const r = g.upgrade(sid, spec);
       if (!r.ok) {
@@ -617,9 +672,16 @@
       if (s.mods.cdMul) return 'Cadência de '+fmt(1/stats.cd)+'/s';
       return fmt(stats.dmg)+' de dano por ataque';
     },
+    towerState(t) {
+      if(t.work>0) return (t.pending?'Melhoria':'Montagem')+' · '+Math.ceil(t.work)+'s';
+      if(t.fault>0) return 'Falha · '+Math.ceil(t.fault)+'s';
+      if(t.stun>0) return 'Paralisada · '+Math.ceil(t.stun)+'s';
+      if(t.rest>0) return 'Resfriando · '+Math.ceil(t.rest)+'s';
+      return '';
+    },
     renderPanel(t) {
       const g = this.game, p = $('tower-panel'), def = t.def, econ = g.econ;
-      let h = '<div class="tp-head"><canvas width="80" height="80"></canvas><div><h3>' + def.name + '</h3><div class="tp-lvl">NÍVEL ' + SB.LEVEL_NAMES[t.level - 1] + '</div></div><button class="tp-x" data-act="close" aria-label="Fechar">×</button></div>';
+      let h = '<div class="tp-head"><canvas width="80" height="80"></canvas><div><h3>' + def.name + '</h3><div class="tp-lvl">NÍVEL ' + SB.LEVEL_NAMES[t.level - 1] + '</div><div class="tp-state" hidden></div></div><button class="tp-x" data-act="close" aria-label="Fechar">×</button></div>';
       h += '<div class="tp-stats">' + this.statLines(t) + '</div>';
       const sp = t.spec ? (g.modern?SB.Forge.path(t):def.specs[t.spec]) : null;
       if (sp) h += '<div class="tp-spec">' + sp.name + '</div>';
@@ -688,11 +750,15 @@
         if(game.selectedEnemy&&game.selectedEnemy!==c.focus){game.focus=game.selectedEnemy;this.toast('Foco coletivo · '+game.enemyById(game.focus)?.def.name);}
         c.focus=game.selectedEnemy;
       }
-      if (c.wbtn !== label + dis) { c.wbtn = label + dis; wb.textContent = label; wb.disabled = dis || SB.App.paused; }
+      const waveDisabled=dis||SB.App.paused;
+      if (c.wbtn !== label + waveDisabled) { c.wbtn = label + waveDisabled; wb.textContent = label; wb.disabled = waveDisabled; }
+      this.updateManifest(game);
       const sp = SB.App.speedLabel(); set('speed', 'btn-speed-label', sp);
       for (const id of this.availableTowers) {
         const card = this.cards[id], poor = e.scrap < SB.TOWERS[id].cost;
         card.classList.toggle('poor', poor);
+        const pressed=String(this.armed===id);
+        if(card.getAttribute('aria-pressed')!==pressed)card.setAttribute('aria-pressed',pressed);
         card.classList.toggle('armed', this.armed === id);
         card.classList.toggle('pulse', game.selectedSlot != null && !game.towerAt(game.selectedSlot) && !poor);
       }
@@ -701,8 +767,24 @@
         c.started = game.wave;
       }
       let msg = null;
-      if (this.armed) msg = 'Toque num ponto livre: ' + SB.TOWERS[this.armed].name;
-      else if (game.selectedSlot != null && !game.towerAt(game.selectedSlot)) msg = 'Escolha uma torre abaixo';
+      const empty=game.selectedSlot!=null&&!game.towerAt(game.selectedSlot);
+      const selected=this.armed?SB.TOWERS[this.armed]:null;
+      const buildSig=[this.armed,empty,selected?e.scrap:0].join('|');
+      if(c.buildSig!==buildSig){
+        c.buildSig=buildSig;
+        $('build-status').hidden=!selected&&!empty;
+        if(selected){
+          const missing=Math.max(0,selected.cost-e.scrap);
+          $('build-name').textContent=selected.name+' · '+selected.cost+' sucata';
+          $('build-detail').textContent=missing?'Faltam '+missing+' de sucata':(selected.air&&selected.ground?'Terrestres e aéreos':selected.air?'Apenas aéreos':selected.ground?'Apenas terrestres':'Suporte de manutenção')+' · toque em +';
+          $('build-status').classList.toggle('short',missing>0);
+        }else if(empty){
+          $('build-name').textContent='Ponto de montagem selecionado';
+          $('build-detail').textContent='Escolha uma torre abaixo';
+          $('build-status').classList.remove('short');
+        }
+      }
+      if (selected || empty) msg = null;
       else if (!game.ended && $('boss-strip').hidden && game.selectedSlot==null) {
         if (game.map.prologue && !game.wave && !game.towers.length) msg = 'Rádio · Toque em + e escolha uma torre';
         else if (game.map.prologue && !game.wave) msg = 'Proteja a oficina · 3 passagens custam o bônus';
@@ -718,6 +800,8 @@
         const nc = SB.Upgrades.nextCost(t);
         const sig = [t.type, t.slot.id, t.level, t.spec, nc ? e.scrap >= nc.scrap : 0, nc ? e.ether >= nc.ether : 0].join('|');
         if (sig !== this.panelSig) { this.panelSig = sig; c.panel = true; this.renderPanel(t); }
+        const state=this.towerState(t), indicator=$('tower-panel').querySelector('.tp-state');
+        if(indicator && indicator.textContent!==state){indicator.textContent=state;indicator.hidden=!state;}
       }
     },
     setPausedView(p) { this.showScreen(p ? 'pause' : null); $('btn-pause').innerHTML = ico(p ? 'play' : 'pause'); this.cache.wbtn = null; },
@@ -776,8 +860,10 @@
         rows.pop();
       }
       const resultIcons = { 'Integridade restante': 'integrity', 'Sucata obtida': 'scrap', 'Éter obtido': 'ether', 'Devoradores abatidos': 'remaining', 'Engrenagens ganhas': 'gear', 'Ondas alcançadas': 'wave' };
+      $('result-report-title').textContent=win?'Relatório de vitória':'Relatório da defesa';
       $('result-list').innerHTML = rows.map((r) => '<li><span class="sb-stat-label">' + ico(resultIcons[r[0]]) + r[0] + '</span><b>' + r[1] + '</b></li>').join('');
       $('result-again').textContent = win ? 'Jogar Novamente' : 'Tentar Novamente';
+      $('result-report').style.setProperty('--progress',Math.min(100,100*res.wave/this.game.waves.total)+'%');
       this.showScreen('result');
       card.scrollTop = 0;
       $('result-sub').scrollTop = 0;
