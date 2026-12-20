@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 11/20 (55% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 em 20/12/2026. Próxima entrevista: progressão e habilidades. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 12/20 (60% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. Próxima entrevista: Diário e colecionáveis. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -918,7 +918,7 @@ Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa
 | 9. Chefes e batalhas especiais | Respondida e consolidada (42) |
 | 10. Engenharia e modificação de terreno | Respondida e consolidada (43) |
 | 11. Economia e gerenciamento | Respondida e consolidada (47) |
-| 12. Progressão e habilidades | Pendente |
+| 12. Progressão e habilidades | Respondida e consolidada (48) |
 | 13. Diário e colecionáveis | Pendente |
 | 14. Modos de jogo e rejogabilidade | Pendente |
 | 15. Direção artística e animações | Pendente |
@@ -2230,3 +2230,153 @@ Expansões tornam equipamentos, iluminação, trabalhadores e novos vagões vis�
 4. Validar transações com saldo insuficiente, armazém cheio, recursos em trânsito, fila pausada, troca cancelada, expedição interrompida e especialista indisponível. Salvar e recuperar estados de perfil e tentativa sem perda de saldo anterior, duplicação de recompensas, perda de melhorias ou reset de progresso. Manter IDs existentes, compatibilidade de backup, origem de armazenamento, assinatura original e atualização do APK. Validar Android e navegador, em especial cenários offline e telas de 533 × 320 a 1280 × 720.
 
 **Pendências de produção:** catálogo detalhado de recursos, fichas e valores de receitas, taxas de conversão e reembolso, orçamento de cada missão, modelos de estoque e contrato, custos de expansão, regras de moral e suprimentos, integração de comerciantes e tripulantes, inventário de artes/ícones/sons e testes. A etapa 11 aprova as diretrizes, não fixa números de balanceamento. Próxima entrevista: etapa 12 — Progressão e habilidades, incluindo árvore do Engenheiro, pesquisas, evolução dos especialistas e desbloqueios permanentes.
+
+
+## 48. Etapa 12 consolidada — Progressão e habilidades
+
+**20/12/2026 · 12 de 20 etapas concluídas (60% da entrevista).** O responsável aprovou explicitamente todas as 64 alternativas marcadas com estrela. As decisões abaixo são diretrizes de game design. As propostas de organização, valores a calibrar e testes não representam implementação na v0.9.30. Esta revisão é documental.
+
+### Decisões aprovadas
+
+| Nº | Escolha | Diretriz |
+|---|---|---|
+| 1 | C | Engenheiro tem níveis próprios que liberam habilidades e possibilidades estratégicas. |
+| 2 | C | Nível máximo 30 na campanha inicial. |
+| 3 | F | Experiência por abates, missões, desafios, descobertas tecnológicas e instalações recuperadas, priorizando objetivos concluídos. |
+| 4 | C | Nível libera habilidades e escolhas; não aumenta automaticamente atributos das torres. |
+| 5 | C | Títulos vinculados a marcos da carreira na Resistência. |
+| 6 | C | Árvore ramificada de habilidades, com diferentes estilos de jogo. |
+| 7 | D | Seis ramos principais. |
+| 8 | A | Armamentos, Fortificação, Energia, Engenharia Mecânica, Logística e Comando. |
+| 9 | B | Oito habilidades por ramo, totalizando 48 habilidades planejadas. |
+| 10 | D | Desbloqueio por pontos de habilidade, requisitos de nível e avanço em ramos. |
+| 11 | C | Pontos obtidos ao subir de nível e ao cumprir marcos importantes da campanha. |
+| 12 | C | Pontos limitados por configuração, com possibilidade de redistribuição. |
+| 13 | G | Habilidades passivas, ativas, condicionais, econômicas, de suporte e supremas. |
+| 14 | C | Habilidades selecionadas podem ter até três graus de aprimoramento. |
+| 15 | C | Uma suprema exclusiva por ramo. |
+| 16 | D | Até três habilidades ativas equipadas, além das intervenções da tripulação. |
+| 17 | C | Ativas limitadas por recarga, cargas ou condições de uso conforme a habilidade. |
+| 18 | C | Automatização de certas habilidades; outras exigem comando tático. |
+| 19 | C | Engenheiro permanece exclusivamente comandante, operando equipamentos, instalações e ordens. |
+| 20 | A | Aprovar os seis conceitos de supremas, sujeitos a aprimoramento dos efeitos e balanceamento. |
+| 21 | B | Uma suprema equipada por missão. |
+| 22 | C | Supremas disponíveis por condições próprias, cargas ou recargas prolongadas. |
+| 23 | C | Investimento em múltiplos ramos permite configurações híbridas. |
+| 24 | B | Patamares de investimento liberam habilidades e bônus de especialidade. |
+| 25 | C | Redistribuição de pontos na base móvel, antes das missões, favorecendo experimentação. |
+| 26 | C | Até cinco configurações de habilidades personalizáveis e salváveis. |
+| 27 | C | Especialidades desbloqueiam acessórios, uniformes e equipamentos cosméticos. |
+| 28 | B | Árvore de pesquisa tecnológica permanente, independente da árvore do Engenheiro, acessível pelo Laboratório. |
+| 29 | J | Nove áreas: armamentos, metalurgia, eletricidade, hidráulica, criogenia, alquimia, automação, Éter e biologia dos Devoradores. |
+| 30 | C | Pesquisar com combinação de dados, amostras, componentes e recursos específicos. |
+| 31 | F | Descobertas por nível, blueprints, instalações científicas, criaturas/amostras e especialistas, conforme pesquisa. |
+| 32 | C | Pré-requisitos técnicos, equipamentos, descobertas e progresso narrativo. |
+| 33 | C | Pesquisas simples imediatas; avançadas concluídas por objetivos e progresso jogável. |
+| 34 | C | Experimentos podem ter desafios/resultados inesperados sem perder investimento necessário à progressão. |
+| 35 | B | Pesquisas secretas por documentos, criaturas raras, laboratórios abandonados e segredos. |
+| 36 | H | Pesquisa desbloqueia torres, especializações, módulos, armadilhas, mecanismos, trem, equipamentos, intervenções e informações científicas. |
+| 37 | A | Preservar cinco níveis de evolução das torres durante as partidas. |
+| 38 | C | Domínio tecnológico por família de torre, compartilhado pelo perfil. |
+| 39 | C | Domínio oferece blueprints, desafios, módulos alternativos e cosméticos. |
+| 40 | C | Domínio por uso efetivo, desafios técnicos, combinações de especializações e objetivos relevantes. |
+| 41 | C | Módulos aprimoráveis permanentemente em níveis limitados, com materiais e escolhas estratégicas. |
+| 42 | C | Equipamentos e ferramentas do Engenheiro concedem benefícios específicos de comando, pesquisa ou operação. |
+| 43 | C | Especialistas evoluem individualmente com experiência, habilidades e especializações. |
+| 44 | B | Nível máximo 10 para especialistas. |
+| 45 | D | Experiência por missões, trabalho em compartimentos e objetivos profissionais conforme a função. |
+| 46 | C | Especialistas possuem habilidades ativas e passivas conforme profissão. |
+| 47 | C | Habilidades profissionais compartilhadas e talentos exclusivos dos personagens principais. |
+| 48 | C | Evolução por experiência, patamares de domínio e treinamentos específicos. |
+| 49 | C | Especialistas importantes podem ter histórias e objetivos pessoais, com talentos, informações e recompensas opcionais. |
+| 50 | C | Sinergias por funções complementares, intervenções conjuntas e receitas especiais, limitando acumulação. |
+| 51 | C | Desenvolvimento geral da Resistência por marcos de reconstrução de comunidades, instalações e regiões. |
+| 52 | F | Marcos liberam especialistas, tecnologias regionais, rotas de suprimentos, melhorias industriais e comércio. |
+| 53 | C | Melhorias opcionais em instalações regionais recuperadas beneficiam a rede da Resistência. |
+| 54 | C | Reconquista de região desbloqueia conjunto temático de pesquisas, mecanismos e equipamentos. |
+| 55 | C | Progressão pós-campanha por desafios, domínio tecnológico, pesquisas avançadas e conteúdo opcional. |
+| 56 | C | Sem prestígio que reinicie progresso; oferecer novos desafios e especializações preservando conquistas. |
+| 57 | C | Expansões podem aumentar nível máximo quando houver conteúdo e necessidade suficientes. |
+| 58 | C | Chefes aprimorados recompensam sobretudo alternativas estratégicas, módulos especializados e cosméticos. |
+| 59 | C | Árvore em blueprint interativa, com símbolos industriais, conexões, requisitos e descrições técnicas. |
+| 60 | C | Demonstrações e testes de habilidades antes de desbloqueá-las no Campo de Provas. |
+| 61 | B | Exibir valores, condições, limites, recargas e efeitos previstos das habilidades. |
+| 62 | C | Regras de acumulação e limites por atributo para integrar habilidades, especialistas, módulos e pesquisas. |
+| 63 | C | Campanha vencível com diferentes configurações viáveis sem exigir habilidades opcionais específicas. |
+| 64 | C | Desenvolver por região, testar configurações, ritmo de evolução e combinações de bônus. |
+
+### Escopo e organização da progressão
+
+| Sistema | Parâmetro aprovado |
+|---|---|
+| Nível do Engenheiro | Máximo 30 na campanha inicial |
+| Árvore | Seis ramos, oito habilidades cada, 48 no total |
+| Supremas | Seis, uma por ramo, uma equipada por missão |
+| Habilidades ativas | Até três equipadas, além das intervenções da tripulação |
+| Configurações | Até cinco, com redistribuição na base antes de uma missão |
+| Pesquisa | Nove áreas em árvore permanente independente |
+| Especialistas | Nível máximo 10, evolução individual |
+| Torres | Cinco níveis durante a partida, domínio permanente por família |
+| Resistência | Progressão por reconquista e reconstrução, sem prestígio que reinicie conquistas |
+
+A contagem de 48 habilidades considera as seis supremas entre as oito de cada ramo, seguindo a apresentação do questionário. Como proposta de interface, uma suprema ativa ocupa um dos três espaços equipáveis, com indicação do limite de uma suprema; a relação entre espaços e supremas ainda será validada. Quantidade e distribuição de pontos, curva de experiência, patamares, eventuais custos de redistribuição, graus, desbloqueios e valores de habilidade aguardam especificação. Os pontos devem ser limitados para permitir escolhas híbridas e diferentes estilos, sem bloquear a experimentação.
+
+### Títulos do Engenheiro — proposta inicial da entrevista
+
+| Nível | Título |
+|---|---|
+| 1–5 | Engenheiro Recruta |
+| 6–10 | Engenheiro de Campo |
+| 11–15 | Engenheiro Especialista |
+| 16–20 | Engenheiro Veterano |
+| 21–25 | Engenheiro-Chefe |
+| 26–30 | Mestre Engenheiro |
+
+Os intervalos e nomes são propostas iniciais de apresentação dos marcos da carreira. Títulos e cosméticos não retiram as opções de personalização previamente aprovadas. Não pressupor bônus de combate associado ao título nem aumento automático de atributos por nível.
+
+### Seis ramos e supremas aprovadas conceitualmente
+
+| Ramo | Especialidade | Suprema | Conceito de efeito |
+|---|---|---|---|
+| Armamentos | Dano, precisão e eficácia ofensiva | Protocolo de Saturação | Amplia temporariamente a capacidade ofensiva de um setor, respeitando limites térmicos |
+| Fortificação | Proteção, resistência e manutenção | Bastião de Ferro | Proteção temporária de instalações e recuperação de defesas danificadas |
+| Energia | Eletricidade, vapor e Éter | Ressonância de Éter | Redistribui energia e intensifica tecnologias compatíveis temporariamente |
+| Engenharia Mecânica | Instalações, mecanismos e armadilhas | Sincronização Industrial | Coordena mecanismos preparados do cenário e operações especiais |
+| Logística | Recursos, eficiência e produção | Reserva Estratégica | Libera reserva industrial limitada para reforçar a defesa |
+| Comando | Tripulação, reconhecimento e intervenções | Operação STEAMBOUND | Coordena especialistas e intervenções disponíveis em resposta emergencial |
+
+Os conceitos foram aceitos com refinamento das habilidades e balanceamento. Duração, alcance, custo, cargas, requisitos de equipamento, recarga, contramedidas e efeitos exatos permanecem em aberto. A suprema do Engenheiro não substitui nem duplica a suprema de cada uma das 36 especializações de torre. O Engenheiro permanece comandante, com habilidades representadas por ordens, equipamentos, mecanismos e a tripulação. A Sincronização Industrial respeita a existência de rota válida e a capacidade das instalações da etapa 10. A Reserva Estratégica respeita o orçamento da tentativa e não produz um ciclo infinito de recursos. Ressonância de Éter não confunde carga local com Éter de construção. Bastião de Ferro não recupera recompensas opcionais já perdidas. Operação STEAMBOUND deve usar o estado real das intervenções e impedir uso duplicado.
+
+### Pesquisa, domínio tecnológico e tripulação
+
+- **Pesquisa.** As nove áreas previstas são armamentos, metalurgia, eletricidade, hidráulica, criogenia, alquimia, automação, Éter e biologia dos Devoradores. A árvore do Laboratório é permanente e independente dos talentos reconfiguráveis do Engenheiro. Cada ficha deve indicar pré-requisitos, descoberta, recursos específicos da etapa 11, efeito, duração em progresso jogável e acesso pela campanha. Pesquisas secretas e amostras raras ampliam escolhas sem bloquear tecnologias indispensáveis. Experimentos podem apresentar resultados inesperados, sem perda irreparável de recursos essenciais. Preservar o sigilo do cânone e as informações ainda não descobertas no Diário.
+- **Domínio.** Cada uma das 12 famílias de torre possui registro permanente de utilização efetiva e domínio, distinto do nível I–V da construção em partida. Recompensas de domínio são principalmente pranchas, desafios, cosméticos e módulos alternativos. As 36 especializações mantêm suas identidades. Módulos com aprimoramentos limitados devem exibir efeito, custo e incompatibilidades. Equipamentos do protagonista servem ao comando, pesquisa ou operação; próteses e uniformes previstos como cosméticos não recebem poder implícito. Manter o limite de módulos da etapa 7 até decisão específica que o revise.
+- **Especialistas.** Nível 1–10, habilidades ativas/passivas, talentos profissionais e exclusivos dos principais personagens, progresso por missões, trabalho e objetivos compatíveis. O compartimento de trabalho no Último Motor e as funções aprovadas na etapa 11 dão contexto ao avanço. Treinamento deve ser jogável, sem espera em tempo real obrigatória. Histórias pessoais opcionais não bloqueiam a campanha; evitar perder tecnologias essenciais quando alguém estiver temporariamente indisponível por narrativa ou condições da tripulação.
+
+#### Sinergias propostas na entrevista
+
+| Especialistas | Benefício conceitual |
+|---|---|
+| Lyra e Dorian | Operações hidráulicas e elétricas combinadas |
+| Silas e Selene | Pesquisas de Devoradores e Éter |
+| Viktor e Magnus | Manutenção de equipamentos e locomotiva |
+| Nora e Viktor | Eficiência de fabricação e logística |
+| Elias e Helena | Protocolos de emergência e recuperação |
+
+Estas combinações são exemplos de design sujeitos a ficha e testes. Respeitar a disponibilidade narrativa da equipe, a profissão, a alocação e o limite de acumulação de benefícios. Não redefinir relações ou acontecimentos do elenco por causa de bônus.
+
+### Resistência, progressão pós-campanha e economia
+
+- Marcos de reconquista e reconstrução liberam especialistas, tecnologia regional, suprimentos, instalações e comércio. Manter a conquista permanente do mapa e integrar os projetos de instalações recuperadas ao estado regional. Projetos opcionais melhoram a rede da Resistência sem exigir repetição de fases ou reverter conquista por ausência do jogador.
+- Após a história, desafios, domínio, pesquisas avançadas, chefes aprimorados e conteúdo opcional preservam o perfil. Não adotar reset por prestígio. Expansões podem ampliar o limite de nível com migração explícita e testes adequados. Chefes aprimorados oferecem sobretudo novas alternativas, não uma escalada obrigatória de poder.
+- Pontos de habilidade são distintos de Engrenagens, Sucata, Éter e insumos de pesquisa da etapa 11. Experiência por abates, objetivos e marcos deve preservar os limites de invocações, recompensas únicas e derrotas já aprovados. Não introduzir moeda premium, obter XP em espera offline ou criar conversões de recursos não aprovadas. A campanha principal fornece oportunidades suficientes de evolução sem grind, e as configurações alternativas devem continuar viáveis.
+
+### Interface e propostas de implementação e validação
+
+1. **Primeiro protótipo.** Implementar em futura tarefa um conjunto representativo de talentos de dois ramos, um passivo, um ativo e uma suprema, uma pesquisa simples e outra avançada, uma configuração híbrida e um especialista com progresso por objetivo. Elaborar as 48 fichas completas antes de considerar a árvore final. Distribuir cada habilidade por ID, ramo, requisito, custo em pontos, grau, condição, alvo, duração, recarga, carga, regra de acumulação, desbloqueio, sinal em Canvas 2D e evidência de teste. As fichas numéricas ainda não existem nesta consolidação.
+2. **Abertura e ritmo.** Introduzir árvore, Laboratório, domínio e treinamento progressivamente conforme a história, sem exigir todos os sistemas na primeira missão. Simular o percurso principal de quatro mundos para comparar pelo menos duas configurações viáveis sem recompensas opcionais, pesquisa secreta ou acessórios raros. Testar quando os pontos ficam disponíveis, orçamento total no nível 30 e alternativas no pós-campanha. Escolher taxas de XP e patamares de habilidades com base nesses ensaios.
+3. **Acumulação e comandos.** Organizar os bônus em categorias e limites previsíveis, indicar efeito final e evitar amplificação circular de energia, recursos, cooldown, reparos ou experiência. Testar ativação manual e automática, falta de carga, incompatibilidade de alvo, pane, pausa tática, cancelamento, escolha de três ativas e uma suprema, recargas, uso de intervenções, retorno de segundo plano e velocidades 0,5×–3×. A árvore deve conservar os papéis de torres e de seus ramos, sem eliminar todas as limitações pelo mesmo bônus.
+4. **Perfil e retomada.** Manter identificadores estáveis para talentos, pesquisas, configurações e especialistas. Validar experiência e recompensas de marcos concedidas uma única vez, pontos disponíveis/investidos, cinco configurações salvas, redistribuição e pré-requisitos. Mudanças no Último Motor não alteram o conjunto já ativo de uma tentativa salva sem regra explícita de migração. Preservar descobertas, saldo de Engrenagens, melhorias existentes, perfil, backup, campanha, versão de regras da tentativa, assinatura Android original e atualizador. Testar perfis antigos, ausência de rede e retorno após atualização.
+5. **Apresentação e assets.** Árvore em blueprint interativa de orientação coerente com o Diário e interface industrial, com prévia de desbloqueio, custos, graus, efeitos exatos, requisitos, pontos livres e incompatibilidades. Campo de Provas permite experimentar habilidades ainda bloqueadas, sem conceder XP ou recompensa permanente ao treino. Preservar artes de combate das torres e inimigos em Canvas 2D e aproximá-las das blueprints. Planejar ícones dos 48 talentos, seis supremas, nove áreas científicas, ferramentas, patentes, configurações, domínio, especialistas e indicadores de recarga, além das animações, efeitos, retratos e sons necessários. As imagens conceituais apresentadas na entrevista não constituem assets definitivos. Verificar toque, mouse, teclado, efeitos reduzidos e leitura entre 533 × 320 e 1280 × 720, além de aparelho físico.
+
+**Pendências de produção:** fichas das 48 habilidades e respectivos graus, seis supremas detalhadas, curva de XP, orçamento de pontos e redistribuição, árvore completa de pesquisas, catálogo e níveis de módulos e ferramentas, progressão das 12 famílias, fichas de especialistas, patamares de reconstrução, inventário de assets e testes. Nenhum código, APK ou release foi alterado nesta consolidação. Próxima entrevista: etapa 13 — Diário e colecionáveis.
