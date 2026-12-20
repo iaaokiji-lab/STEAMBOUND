@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 15/20 (75% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. Próxima entrevista: Trilha sonora e ambientação. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 16/20 (80% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. Próxima entrevista: Interface e experiência. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -2906,3 +2906,352 @@ Fluxo: inventário, padronização, conceito, produção, integração, validaç
 Documentos complementares propostos (ainda não criados nesta consolidação): ART-BIBLE.md, ASSET-REGISTRY.md, ANIMATION-STANDARDS.md, CANVAS2D-STANDARDS.md, VISUAL-QA.md e ART-ROADMAP.md. Escopo planejado: 12 torres-base, 36 especializações, 32 inimigos-base, 17 confrontos, quatro regiões, 80 documentos narrativos, 12 capítulos do Diário e dez modos. Não confundir com inventário implementado.
 
 Metas gráficas propostas: econômico 30 FPS, equilibrado 30–60 FPS, alto 60 FPS em hardware compatível, personalizado configurável. Validar em aparelhos reais e navegador; não são medições. Referências visuais e diagramas da entrevista são conceituais, não assets definitivos. Preservar saves e assinatura Android original. Pendências: inventário efetivo, especificações detalhadas, artes, integração e testes. Nenhum código, APK ou release alterado nesta consolidação. Próxima entrevista: etapa 16 — Trilha sonora e ambientação.
+
+
+## 53. Etapa 16 consolidada — Trilha sonora e ambientação
+
+**20/12/2026 · 16/20 etapas (80%).** Aprovação explícita das 232 recomendações marcadas com estrela. Design aprovado, não implementação. Preservar histórico e estado da v0.9.31.
+
+### 53.1. Identidade sonora
+
+| Questão | Decisão aprovada |
+|---|---|
+| 1 | Orquestra cinematográfica, percussão industrial, instrumentos mecânicos e steampunk. |
+| 2 | Atmosfera melancólica, misteriosa, industrial e progressivamente esperançosa. |
+| 3 | Cordas, metais, percussão metálica, piano, acordeão, órgãos, sintetizadores, caixas de música e mecanismos. |
+| 4 | Pistões, engrenagens, martelos, válvulas, correntes e locomotivas como instrumentos. |
+| 5 | Melodia central recorrente em versões distintas. |
+| 6 | OST 01 — The Last Engine como referência central, avaliar variações. |
+| 7 | Evolução da decadência à resistência e reconstrução. |
+| 8 | Corais, vozes atmosféricas e vocais ocasionais em momentos importantes. |
+| 9 | Bíblia Sonora oficial com instrumentos, temas, referências, produção, mixagem e integração. |
+
+### 53.2. Trilha oficial
+
+| Questão | Decisão aprovada |
+|---|---|
+| 10 | 60 composições inicialmente. |
+| 11 | Catalogar, avaliar e preservar músicas aprovadas, completar faltantes. |
+| 12 | Numeração, título, contexto narrativo e uso. |
+| 13 | Títulos originais em inglês e traduções em português no catálogo. |
+| 14 | Duração variável, geralmente 2–5 minutos. |
+| 15 | Versões ambientais, intensas, instrumentais e narrativas quando necessário. |
+| 16 | Transições para ondas, chefes, vitória, derrota e narrativa. |
+| 17 | Loops contínuos sem cortes perceptíveis. |
+| 18 | Catálogo com título, duração, arquivo, autoria, origem, função e integração. |
+| 19 | Gramofone ou aparelho sonoro no trem para ouvir músicas desbloqueadas. |
+
+### 53.3. Regiões
+
+| Questão | Decisão aprovada |
+|---|---|
+| 20 | Identidade musical exclusiva por mundo. |
+| 21 | Quatro composições por mundo. |
+| 22 | Exploração, preparação, combate e reconstrução. |
+| 23 | Sons ambientais como elementos musicais discretos. |
+| 24 | Reconquista torna música mais estável e esperançosa. |
+| 25 | Reinterpretar tema principal com instrumentos regionais. |
+| 26 | Subterrâneos com reverberação, ressonância metálica e profundidade. |
+| 27 | Variações noturnas apropriadas. |
+| 28 | Transições entre mundos combinam elementos regionais. |
+
+### 53.4. Música adaptativa
+
+| Questão | Decisão aprovada |
+|---|---|
+| 29 | Camadas, transições e variações de intensidade. |
+| 30 | Cinco estados: preparação, combate inicial, intenso, perigo crítico e chefe. |
+| 31 | Intensidade por ameaça, integridade, inimigos, chefes e acontecimentos. |
+| 32 | Transições em pontos musicais apropriados, rápidas em emergência. |
+| 33 | Stems quando disponíveis e compatíveis. |
+| 34 | Sem stems, faixas completas e variações compatíveis. |
+| 35 | Reduzir intensidade entre ondas. |
+| 36 | Sinais musicais discretos de perigo com equivalentes visuais. |
+| 37 | Tensão na derrota iminente sem prejudicar concentração. |
+| 38 | Temas distintos de vitória e derrota conforme importância. |
+| 39 | Opção de desativar música dinâmica. |
+| 40 | Andamento natural independente da velocidade da simulação. |
+
+### 53.5. Chefes
+
+| Questão | Decisão aprovada |
+|---|---|
+| 41 | Tema exclusivo por chefe principal. |
+| 42 | Preservar OST 09 — The Crusher como referência, avaliar integração e mixagem. |
+| 43 | Temas próprios de minichefes com motivos regionais compartilháveis. |
+| 44 | Temas exclusivos de opcionais e secretos. |
+| 45 | Mudanças musicais por fase mediante camadas, arranjos ou transições. |
+| 46 | Introduções sincronizadas às apresentações. |
+| 47 | Encerramentos próprios conforme importância narrativa. |
+| 48 | NEXAR reinterpreta Resistência, Vhaldria e tema principal. |
+| 49 | Boss Rush com tema exclusivo do modo e temas individuais. |
+| 50 | Arranjos mais intensos para chefes aprimorados. |
+
+### 53.6. Personagens e facções
+
+| Questão | Decisão aprovada |
+|---|---|
+| 51 | Motivos associados à personalidade, profissão e história. |
+| 52 | Oito temas iniciais de personagens e facções. |
+| 53 | Tema do Engenheiro derivado do principal. |
+| 54 | Tema coletivo da Resistência: união, reconstrução e esperança. |
+| 55 | Devoradores: ritmos irregulares, texturas biomecânicas e distorções industriais. |
+| 56 | Variações emocionais conforme evolução dos personagens. |
+| 57 | Música em diálogos quando contribuir, preservar silêncio. |
+| 58 | Temas em missões pessoais quando apropriado. |
+
+### 53.7. Torres
+
+| Questão | Decisão aprovada |
+|---|---|
+| 59 | Efeitos exclusivos para 12 famílias. |
+| 60 | Variações coerentes para 36 especializações. |
+| 61 | Camadas de preparação, disparo, mecanismo, impacto e reverberação quando necessário. |
+| 62 | Quatro a oito variações de disparo por família conforme necessidade. |
+| 63 | Variação tonal discreta. |
+| 64 | Metralhadora sincronizada a disparos ou rajadas reais, amostras curtas e controle de sobreposição. |
+| 65 | Artilharia com disparo pesado, recuo, trajetória e impacto. |
+| 66 | Eletricidade com descargas, arcos, carregamento e pulsos. |
+| 67 | Vapor com pressão, válvulas, pistões, liberação e ressonância. |
+| 68 | Éter com ressonâncias harmônicas, pulsações, distorções e texturas próprias. |
+| 69 | Sons contínuos apenas quando necessários, intensidade controlada. |
+| 70 | Recarga sincronizada. |
+| 71 | Construção com montagem, encaixes, ferramentas e ativação. |
+| 72 | Melhoria e desmontagem coerentes com componentes. |
+| 73 | Danos com falhas, vazamentos, faíscas e irregularidade. |
+| 74 | Desligamento e reativação identificáveis. |
+| 75 | Impactos distintos em metal, blindagem, matéria orgânica, escudos e estruturas. |
+| 76 | Preservar efeitos aprovados, corrigir duração, repetição, volume e sincronização. |
+
+### 53.8. Devoradores
+
+| Questão | Decisão aprovada |
+|---|---|
+| 77 | 32 identidades sonoras com bibliotecas por arquétipo e características exclusivas. |
+| 78 | Combinar sons orgânicos, industriais e energéticos. |
+| 79 | 12 arquétipos com assinaturas reconhecíveis. |
+| 80 | Locomoção própria com controle de repetição. |
+| 81 | Agrupar passos por distância e limites, não reproduzir continuamente todos. |
+| 82 | Voadores com asas, rotores, vibrações ou propulsão conforme anatomia. |
+| 83 | Sinais preparatórios de ataques perigosos e habilidades. |
+| 84 | Dano por material, anatomia e intensidade. |
+| 85 | Escudos com ativação, absorção, instabilidade e ruptura. |
+| 86 | Destruição de componentes conforme função e material. |
+| 87 | Morte por colapso, falha, fragmentação ou dissipação. |
+| 88 | Elites com variações do arquétipo. |
+| 89 | Comunicação de comandantes, suporte e comportamentos coletivos específicos. |
+| 90 | Pistas sonoras de infiltradores quando mecânica permitir, com alternativas visuais. |
+| 91 | Bibliotecas próprias de chefes: movimentos, ataques, fases, danos e derrota. |
+| 92 | Agrupamento, prioridades, limites e mixagem adaptativa para multidões. |
+
+### 53.9. Ambientação
+
+| Questão | Decisão aprovada |
+|---|---|
+| 93 | Paisagem sonora por fase com bibliotecas regionais e elementos exclusivos. |
+| 94 | Camadas de clima, máquinas, natureza, estruturas e acontecimentos. |
+| 95 | Loops ambientais suaves e discretos. |
+| 96 | Eventos ocasionais: apitos, rangidos, desabamentos e máquinas reativadas. |
+| 97 | Clima altera ambientação: chuva, vento, neve, poeira e tempestades elétricas. |
+| 98 | Água distinta em reservatórios, rios, tubulações, vazamentos e inundações. |
+| 99 | Máquinas sincronizadas à animação e funcionamento. |
+| 100 | Reverberação otimizada em minas, túneis, fábricas e espaços fechados. |
+| 101 | Reconquista altera paisagem com máquinas, trabalhadores e instalações. |
+| 102 | Silêncio como recurso narrativo. |
+| 103 | Contaminação de Éter com pulsações, ressonâncias e distorções discretas. |
+| 104 | Sons localizados reagem à câmera e contexto, preservando alertas. |
+
+### 53.10. Ferrovias
+
+| Questão | Decisão aprovada |
+|---|---|
+| 105 | Assinatura exclusiva de locomotiva, mecanismos e apito. |
+| 106 | Camadas de motor, pistões, rodas, vapor, trilhos e mecanismos. |
+| 107 | Som reage à aceleração, frenagem e parada. |
+| 108 | Apitos de partida, chegada, alerta e emergência. |
+| 109 | Vagões com sons conforme função e equipamento. |
+| 110 | Engates para montagem, movimento e reorganização. |
+| 111 | Ambientação exclusiva nos oito compartimentos. |
+| 112 | Melhorias alteram sons conforme tecnologia. |
+| 113 | Estações com sinais, trabalhadores, máquinas e atividade ferroviária. |
+| 114 | Defesa ferroviária equilibra movimento, máquinas, combate e alertas. |
+| 115 | Preservar continuidade sonora ao selecionar fase se deslocamento continuar. |
+
+### 53.11. Engenharia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 116 | Sons próprios por mecanismo interativo. |
+| 117 | Portões e pontes: destravamento, movimento, funcionamento e travamento. |
+| 118 | Hidráulica: bombas, pressão, líquidos e válvulas. |
+| 119 | Eletricidade: ativação, sobrecarga, falha e recuperação. |
+| 120 | Alertas de falha parcial, crítica e inoperabilidade. |
+| 121 | Armadilhas: preparação, ativação, impacto e recuperação. |
+| 122 | Reparo com ferramentas e processos compatíveis. |
+| 123 | Pressão e temperatura influenciam sons onde aplicáveis. |
+| 124 | Alertas industriais distintos de perigo, falha, sabotagem e emergência. |
+| 125 | Repetir alertas apenas quando necessário, com intervalos e prioridades. |
+
+### 53.12. Interface e Diário
+
+| Questão | Decisão aprovada |
+|---|---|
+| 126 | Cliques mecânicos, engrenagens, papel e instrumentos industriais. |
+| 127 | Sons distintos de confirmação, seleção, cancelamento, bloqueio e erro. |
+| 128 | Diário: abertura, fechamento, papel, páginas e documentos. |
+| 129 | Virada de página sincronizada à animação. |
+| 130 | Descoberta de blueprint discreta e reconhecível. |
+| 131 | Documentos confidenciais com selos, carimbos, envelopes e segurança quando apropriado. |
+| 132 | Árvore de habilidades com desbloqueio, seleção e aquisição. |
+| 133 | Fabricação e pesquisa: início, conclusão e descoberta. |
+| 134 | Menu com vento, aeronaves, dirigíveis e atividade industrial discreta. |
+| 135 | Volume de interface independente. |
+
+### 53.13. Dublagem
+
+| Questão | Decisão aprovada |
+|---|---|
+| 136 | Dublagem progressiva começando pelos personagens principais. |
+| 137 | Português brasileiro. |
+| 138 | Preparar outros idiomas com textos e áudios separados. |
+| 139 | Interpretação cinematográfica, natural e coerente. |
+| 140 | Ficha vocal com idade aparente, timbre, ritmo, sotaque, personalidade e referências. |
+| 141 | Consistência vocal durante campanha. |
+| 142 | Priorizar cinemáticas, diálogos principais, alertas, chefes e missões importantes. |
+| 143 | Engenheiro com voz narrativa e comandos contextuais sem excesso. |
+| 144 | Especialistas falam conforme profissão, habilidades e acontecimentos. |
+| 145 | Variações de falas recorrentes. |
+| 146 | Intervalos mínimos contra repetição e sobreposição. |
+| 147 | Devoradores com vocalizações orgânicas e biomecânicas. |
+| 148 | NEXAR com voz industrial e energética inteligível. |
+| 149 | ElevenLabs mediante revisão, consistência e autorização. |
+| 150 | Narração opcional de registros importantes, cinemáticas e documentos selecionados. |
+| 151 | Legendas de falas relevantes, identificação e sinais importantes quando necessário. |
+| 152 | Desativar vozes sem perder textos, legendas ou informações. |
+
+### 53.14. Cinemáticas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 153 | Trilhas exclusivas especialmente introdução, história e encerramento. |
+| 154 | Preservar visual V2 e selecionar ou desenvolver acompanhamento. |
+| 155 | Blueprints com música, lápis, papel, desenho, mecanismos e narração quando apropriado. |
+| 156 | Sincronizar música por marcações e storyboards sonoros. |
+| 157 | Viagens com trem, clima, paisagens e transições regionais. |
+| 158 | Transições planejadas, cortes bruscos apenas quando narrativamente adequados. |
+| 159 | Encerramento reinterpreta tema principal e destino de Vhaldria. |
+| 160 | Créditos com composição ou suíte própria. |
+
+### 53.15. Modos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 161 | Dez modos compartilham temas e recebem arranjos exclusivos quando necessário. |
+| 162 | Sobrevivência: percussão crescente, resistência prolongada e tensão industrial. |
+| 163 | Infinito: sequência adaptativa com variações e intensidade progressiva. |
+| 164 | Campo de Provas: música técnica, discreta e experimental. |
+| 165 | Desafios Táticos: arranjos estratégicos, ritmos controlados e tensão moderada. |
+| 166 | Expedições: exploração, mistério e identidade regional adaptativa. |
+| 167 | Defesa Ferroviária: ritmos inspirados na locomotiva. |
+| 168 | Cooperativo: sinais de suporte, tática, conexão e objetivos compartilhados. |
+
+### 53.16. Mixagem
+
+| Questão | Decisão aprovada |
+|---|---|
+| 169 | Mixer central com categorias independentes. |
+| 170 | Geral, música, combate, ambiente, vozes, interface e alertas. |
+| 171 | Normalizar por categoria e função preservando diferenças intencionais. |
+| 172 | Redução temporária da música em diálogos e recuperação suave. |
+| 173 | Priorizar alertas críticos sem picos perigosos. |
+| 174 | Limitadores contra saturação, picos e distorção. |
+| 175 | Posicionamento estéreo e atenuação por distância adequados ao Canvas 2D. |
+| 176 | Sons distantes menos intensos, informações essenciais preservadas. |
+| 177 | Limites simultâneos por categoria e globais com prioridades. |
+| 178 | Variações, agrupamento e intervalos contra repetição. |
+| 179 | Perfis para fones, alto-falantes de celular e noturno. |
+| 180 | Compatibilidade mono sem cancelamentos importantes. |
+
+### 53.17. Acessibilidade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 181 | Controle individual de todas as categorias. |
+| 182 | Salvar preferências automaticamente entre sessões. |
+| 183 | Modo noturno reduz diferenças extremas e sons intensos. |
+| 184 | Opção mono. |
+| 185 | Legendas opcionais de efeitos importantes. |
+| 186 | Informações essenciais sempre com equivalente visual. |
+| 187 | Reduzir sons repetitivos preservando alertas. |
+| 188 | Reduzir agudos e agressividade por perfis e conforto. |
+| 189 | Silenciar completamente sem perder funcionalidades. |
+| 190 | Amostras de teste por categoria nas configurações. |
+
+### 53.18. Produção
+
+| Questão | Decisão aprovada |
+|---|---|
+| 191 | Suno com direção consistente e verificação de direitos. |
+| 192 | Biblioteca de prompts por região, personagem, chefe, modo e situação. |
+| 193 | Prompts com instrumentos, atmosfera, andamento, estrutura, intensidade, duração e restrições. |
+| 194 | Produzir alternativas de músicas importantes e selecionar após avaliação. |
+| 195 | ElevenLabs para SFX complementando gravações, bibliotecas licenciadas e síntese procedural. |
+| 196 | Biblioteca de prompts SFX por entidade, mecanismo, ação e material. |
+| 197 | Selecionar, editar, normalizar e testar antes de integrar. |
+| 198 | Preservar mestres e versões otimizadas separadamente. |
+| 199 | Registrar ferramenta, autoria, licença e condições de uso. |
+| 200 | Vozes originais, licenciadas ou autorizadas; não clonar pessoas sem autorização. |
+| 201 | Planejar lotes e respeitar orçamento autorizado. |
+| 202 | Aprovar identidade, qualidade, duração, mixagem e resultado no jogo. |
+
+### 53.19. Arquitetura
+
+| Questão | Decisão aprovada |
+|---|---|
+| 203 | Web Audio API e HTML5 compatíveis com Canvas 2D e Capacitor. |
+| 204 | Gerenciador central de eventos, categorias, prioridades e recursos. |
+| 205 | Eventos reais da simulação sincronizam áudio, animação e combate. |
+| 206 | Pré-carregar e reutilizar buffers de efeitos curtos quando apropriado. |
+| 207 | Músicas longas com carregamento contextual e reprodução adequada à memória. |
+| 208 | Mestres sem perdas e formatos comprimidos compatíveis após testes. |
+| 209 | Limites de memória, descarregamento e cache controlado. |
+| 210 | Reutilizar canais e fontes quando tecnicamente possível. |
+| 211 | Reduzir efeitos decorativos em aparelhos limitados, preservar essenciais. |
+| 212 | Pausa suspende efeitos da simulação e ajusta música e ambiente. |
+| 213 | Respeitar interrupções Android, foco e retomada segura. |
+| 214 | Inicializar áudio após interação válida no navegador e permitir recuperação. |
+| 215 | Modos individuais com áudio offline instalado ou armazenado. |
+| 216 | Pacotes opcionais futuros de idiomas e conteúdo sem comprometer base. |
+| 217 | Preservar e migrar preferências entre versões. |
+| 218 | Fallback para arquivos ausentes ou inválidos, continuar operação e registrar problema. |
+
+### 53.20. Qualidade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 219 | Inventário central de músicas, efeitos, vozes, ambientes e estados. |
+| 220 | Estados planejado, gerado, editado, aprovado, integrado e validado. |
+| 221 | Nomes por categoria, entidade, ação, variante e versão. |
+| 222 | Testes individuais com reprodução e diagnóstico. |
+| 223 | Ondas numerosas: sobreposição, saturação, desempenho e legibilidade. |
+| 224 | Testar pausa, aceleração e retomada. |
+| 225 | Testar loops, cortes, silêncios, transições e continuidade. |
+| 226 | Testar celulares reais, navegador, computadores, fones e alto-falantes. |
+| 227 | Diagnóstico de sons ativos, prioridades, volume, memória e eventos. |
+| 228 | Automatizar verificações de arquivos, eventos, limites, duração e configurações, complementar com avaliação humana. |
+| 229 | Revisar metralhadora, passos, sobreposição e sincronização. |
+| 230 | Bloquear publicação com falhas sonoras críticas de estabilidade, volume ou funcionamento. |
+| 231 | Roadmap com prioridade, evidência, estado e critérios de correção. |
+| 232 | Produzir por lotes, preservar aprovados e validar cada integração. |
+
+### 53.21. Referências e produção propostas
+
+Distribuição das 60 composições: 8 gerais, 16 regionais, 17 confrontos, 8 personagens/facções, 6 modos especiais e 5 cinemáticas/narrativa. Variações e transições não contam como composições principais. Referências existentes: The Last Engine, The Engineer's Journal e The Crusher; verificar arquivos, integração e direitos no inventário. Títulos propostos: Rails of Resistance, Echoes of Rust, Beneath the Boilers, Storm Above the Cables, The Hollow Capital, Mother of the Depths, Queen of Ash, The Heart of Vhaldria, The Last Stand, Protocol Colossus, The Iron Laboratory e A World Rebuilt. Numeração definitiva pendente.
+
+Linha de Ferrugem: percussão metálica, cordas graves, mineração e ferrovias. Bacia das Caldeiras: órgãos, violoncelos, vapor, válvulas, água e tubulações. Serra dos Cabos: cordas agudas, corais distantes, sintetizadores, eletricidade e vento. Distrito do Coração: orquestra completa, órgãos, corais sombrios, Éter e texturas mecânicas. Triturador: percussão pesada e metais graves; Matriarca: órgãos, violoncelos e pressão hidráulica; Rainha de Fuligem: cordas rápidas, corais e eletricidade; NEXAR: orquestra, coral e Éter com transformação do tema principal.
+
+Compartimentos: Oficina (ferramentas), Laboratório (vidros e experimentos), Comando (instrumentos e mapas), Armazém (cargas), Casa de Máquinas (caldeiras e pistões), Enfermaria (ambiente calmo), Alojamentos (conversas discretas), Comunicações (rádio e telégrafo). Hierarquia de referência: alertas críticos, diálogos importantes, combate essencial, interface, música, ambiente, detalhes decorativos. Valores de intensidade e volume dos protótipos são ilustrativos, não parâmetros definitivos.
+
+Lotes propostos: 1 inventário; 2 gerenciador e mixer; 3 correções atuais; 4 torres; 5 Devoradores; 6 ambientação regional; 7 música regional/adaptativa; 8 trem e mecanismos; 9 chefes; 10 Diário/interface/menus; 11 personagens/dublagem; 12 cinemáticas/modos; 13 acessibilidade/otimização; 14 revisão/testes/publicação. Prioridades: 1–3 críticas, 4–10 altas, 11–12 intermediárias, 13–14 obrigatórias.
+
+Documentos complementares propostos, ainda não criados: AUDIO-BIBLE.md, OST-CATALOG.md, SFX-REGISTRY.md, VOICE-BIBLE.md, SUNO-PROMPTS.md, ELEVENLABS-PROMPTS.md, AUDIO-ARCHITECTURE.md, AUDIO-QA.md, AUDIO-ROADMAP.md. Pendências: inventário real, direitos, disponibilidade de stems, parâmetros técnicos, produção, integração e testes auditivos. Nenhum crédito consumido, áudio gerado, código, APK ou release alterado nesta consolidação. Preservar saves e assinatura original. Próxima entrevista: etapa 17 — Interface e experiência.
