@@ -1,0 +1,11 @@
+balanced     {"result":"won","t":589,"int":10,"wave":10,"planDone":"10/12","scrap":660,"ether":2,"log":"w1:20/50s w2:20/114s w3:20/36s w4:20/39s w5:20/78s w6:20/155s w7:20/62s w8:20/78s w9:20/430s w10:10/660s"}
+gatlingOnly  {"result":"won","t":554,"int":10,"wave":10,"planDone":"10/12","scrap":865,"ether":2,"log":"w1:20/30s w2:20/24s w3:20/46s w4:20/74s w5:20/103s w6:20/70s w7:20/267s w8:20/283s w9:20/635s w10:10/865s"}
+cannonTesla  {"result":"lost","t":304,"int":0,"wave":6,"planDone":"5/12","scrap":91,"ether":7,"log":"w1:19/101s w2:19/65s w3:19/67s w4:14/40s w5:7/37s"}
+teslaHeavy   {"result":"lost","t":189,"int":0,"wave":3,"planDone":"2/12","scrap":27,"ether":5,"log":"w1:13/67s w2:2/87s"}
+noUpgrades   {"result":"lost","t":440,"int":0,"wave":7,"planDone":"3/3","scrap":519,"ether":8,"log":"w1:20/50s w2:20/114s w3:20/106s w4:20/204s w5:10/287s w6:4/441s"}
+twoTowers    {"result":"won","t":563,"int":4,"wave":10,"planDone":"8/8","scrap":632,"ether":1,"log":"w1:20/40s w2:20/34s w3:14/93s w4:14/91s w5:14/120s w6:14/157s w7:14/94s w8:14/370s w9:14/402s w10:4/632s"}
+balanced       won int 10 LEAK boss hp 1004/4200 plan 10/12 ether 2
+cannon-focus   won int 10 LEAK boss hp 1057/4200 plan 10/11 ether 2
+cannon x2      won int 8 killed plan 10/11 ether 4
+balanced hp5500 won int 10 LEAK boss hp 2304/5500 plan 10/12 ether 2
+balanced hp4500 won int 10 LEAK boss hp 1304/4500 plan 10/12 ether 2

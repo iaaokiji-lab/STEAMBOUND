@@ -1,0 +1,232 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> steambound@0.9.31 test
+> npm run www && node tests/mechanics-snapshot.js && node tests/art-smoke.js && node tests/combat-fx.js && node tests/clean-hud.js && node tests/diary.js && node tests/station.js && node tests/world-one.js && node tests/echo.js && node tests/expansion.js && node tests/music-smoke.cjs && node tests/mobile-save.js && node tests/phase-five.js && node tests/resistance.js && node tests/campaign23.js && node tests/checkpoints.js && node tests/economy-balance.js && node tests/logistics.js && node tests/save-regression.js && node tests/profiles.js && node tests/native-lifecycle.js && node tests/autoupdate.js && node tests/service-worker.js && node tests/sfx.js && python3 tools/test-verify-apk.py
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> steambound@0.9.31 www
+> node tools/prepare-www.js
+
+Pré-validação: versões, CSS e sintaxe JavaScript OK.
+www/ pronto: 81 arquivos referenciados, tudo presente.
+{
+ "A": {
+  "state": "won",
+  "ticks": 35335,
+  "integrity": 10,
+  "kills": 239,
+  "scrap": 660,
+  "ether": 2,
+  "earned": 1680,
+  "shots": [
+   2105,
+   147,
+   145
+  ],
+  "stats": [
+   [
+    "gatling",
+    4,
+    "pierce",
+    12,
+    0.12,
+    148
+   ],
+   [
+    "cannon",
+    3,
+    "wide",
+    83.60000000000001,
+    1.8,
+    154
+   ],
+   [
+    "tesla",
+    3,
+    "chain",
+    27,
+    0.9,
+    122
+   ]
+  ],
+  "probe": {
+   "enemyHp": 2169.75,
+   "enemyD": 2779.5,
+   "n": 6
+  }
+ },
+ "B": {
+  "state": "won",
+  "ticks": 36350,
+  "integrity": 10,
+  "kills": 239,
+  "scrap": 660,
+  "ether": 2,
+  "earned": 1680,
+  "shots": [
+   3410,
+   150,
+   161
+  ],
+  "stats": [
+   [
+    "gatling",
+    4,
+    "turbo",
+    13.799999999999999,
+    0.06,
+    148
+   ],
+   [
+    "cannon",
+    3,
+    "fire",
+    76,
+    1.8,
+    154
+   ],
+   [
+    "tesla",
+    3,
+    "static",
+    27,
+    0.9,
+    122
+   ]
+  ],
+  "probe": {
+   "enemyHp": 2169.75,
+   "enemyD": 2779.5,
+   "n": 6
+  }
+ },
+ "C": {
+  "state": "won",
+  "ticks": 33739,
+  "integrity": 8,
+  "kills": 228,
+  "scrap": 725,
+  "ether": 4,
+  "earned": 1760,
+  "shots": [
+   206,
+   97,
+   597
+  ],
+  "stats": [
+   [
+    "cannon",
+    4,
+    "wide",
+    126,
+    1.65,
+    164
+   ],
+   [
+    "cannon",
+    3,
+    "fire",
+    76,
+    1.8,
+    154
+   ],
+   [
+    "gatling",
+    3,
+    "pierce",
+    9,
+    0.14,
+    136
+   ]
+  ],
+  "probe": {
+   "enemyHp": 1275,
+   "enemyD": 937,
+   "n": 6
+  }
+ }
+}
+128 estados de desenho das novas torres validados.
+Cinco torres e nove inimigos desenhados em Canvas 2D.
+Quatro cenários e 108 estados de inimigos verificados.
+5280 estados visuais das doze torres em Canvas 2D verificados.
+864 poses de Devoradores e chefes, incluindo o toque real do sino.
+Efeitos de combate, contato com o piso, limites e qualidade reduzida OK
+24 sinais de supremas, limites em rajada e expiração dos impactos OK
+Clean HUD: 32 icon cells, 1024×512, offline cache and Android staging checked.
+Diário: vinte e cinco páginas, desbloqueio sem spoilers, dados reais, vinte e cinco imagens WebP e cache offline.
+Atlas secundário e quatro pranchas da Oficina verificados.
+25 pranchas independentes, sem vazamento de registros bloqueados.
+32 ilustrações offline, 12 torres e 21 supremas nas sete fichas técnicas.
+Índice de 32 registros, descobertas por perfil e 1.616 posições de dobra verificadas.
+yard vitória, integridade 12
+corridor vitória, integridade 18
+Ponte dos Contrapesos tesla vitória, integridade 20
+Entroncamento da Mina tesla vitória, integridade 14
+Ponte dos Contrapesos condenser vitória, integridade 17
+Entroncamento da Mina condenser vitória, integridade 6
+Ponte dos Contrapesos beacon vitória, integridade 19
+Entroncamento da Mina beacon vitória, integridade 12
+Ordem da campanha e acesso aos quatro setores após o epílogo OK.
+Pátio da Lua sem Oficina, vitória, integridade 15
+Torre do Sinal sem Oficina, vitória, integridade 10
+Desbloqueio, contra-ataques e sino do Ramal do Eco verificados.
+Liberação das torres, pulso terrestre, arrancada, marca e reparo verificados.
+PASS: menu, oficina, história, combate, chefe, pausa, resultado e ciclo de vida simulados
+Falha de armazenamento, nova tentativa e retomada da primeira defesa OK
+Etapa 5 · prólogo, cobertura, sete postos, resgate parcial, retomada, bônus único e chefe OK.
+Ferrugem Alta · posto salvo com 3 de 3 · vitória com 20
+Estação do Último Turno · posto salvo com 2 de 3 · vitória com 16
+Ponte dos Contrapesos · posto salvo com 2 de 3 · vitória com 17
+Entroncamento da Mina · posto salvo com 1 de 3 · vitória com 14
+Pátio da Lua · posto salvo com 1 de 3 · vitória com 15
+Torre do Sinal · posto salvo com 1 de 3 · vitória com 5
+A Convocação · posto salvo com 3 de 3 · vitória com 20
+{ paths: 36, draws: 132, changes: 216 }
+Retomada clássica e moderna, nível V, módulos, reembolso e antecipação OK
+Cinco reações, consumo de serviços, treino isolado e reinício OK
+A Convocação true 2 20 3 62
+Ferrugem Alta true 5 20 3 202
+Estação do Último Turno true 6 18 2 206
+Ponte dos Contrapesos true 7 17 3 254
+Entroncamento da Mina true 8 14 1 313
+Pátio da Lua true 6 15 2 256
+Torre do Sinal true 7 10 0 335
+Estação de Bombeamento true 5 20 1 166
+Casas das Palafitas true 6 20 3 197
+Pátio das Cisternas true 6 20 1 193
+Dique das Três Bocas true 8 12 0 312
+Funicular do Sal true 5 18 2 149
+Jardim das Antenas true 6 20 3 198
+Arquivo Suspenso true 7 20 2 207
+Torre do Vendaval true 8 20 2 288
+Bairro dos Medidores true 6 20 1 195
+Galeria de Alívio true 7 20 3 233
+Coração de Vhaldria true 8 20 0 267
+O Primeiro Turno true 9 14 0 341
+Pontos de retomada, recompensa na derrota e especialização até o nível IV verificados.
+Ferrugem Alta cannon/tesla/gatling/gatling 20 PV [[5,3],[3,4],[5,5],[16,5],[0,6]]
+Ferrugem Alta cannon/tesla/gatling/cannon 14 PV [[5,3],[58,4],[40,5],[51,5],[40,6]]
+Estação do Último Turno cannon/tesla/gatling/gatling 18 PV [[5,3],[46,4],[43,5],[14,6],[44,7],[63,8]]
+Estação do Último Turno cannon/tesla/gatling/cannon 20 PV [[5,3],[46,4],[8,5],[60,6],[90,7],[9,8]]
+Ponte dos Contrapesos cannon/tesla/gatling/gatling 17 PV [[5,3],[50,4],[50,5],[40,6],[62,7],[74,8],[2,7]]
+Ponte dos Contrapesos cannon/tesla/gatling/cannon 17 PV [[5,3],[50,4],[15,5],[5,6],[2,7],[9,8],[52,9]]
+Entroncamento da Mina cannon/tesla/gatling/gatling 14 PV [[5,3],[54,4],[62,5],[51,6],[85,7],[84,8],[1,7],[91,8]]
+Entroncamento da Mina cannon/tesla/gatling/cannon 10 PV [[5,3],[54,4],[16,5],[5,6],[9,7],[92,8],[14,7],[9,8]]
+Logística: reservas, entrega, expansão, migração, recompensas limitadas e reembolso OK.
+Partida antiga carregada com entradas inválidas descartadas.
+Migração do visitante, isolamento, reinício e transferência entre dois aparelhos OK.
+Ficha de comando, backup antigo e isolamento por perfil OK.
+Pausa nativa, retorno rápido e estado do áudio OK.
+[STEAMBOUND] update-check-error: offline
+[STEAMBOUND] update-check-error: Plugin nativo de atualização indisponível
+[STEAMBOUND] listener backButton=ok
+[STEAMBOUND] listener appStateChange=ok
+[STEAMBOUND] listener pause=ok
+[STEAMBOUND] listener resume=ok
+[STEAMBOUND] native-init platform=native app-plugin=ok via=Plugins.App
+AutoUpdate: fluxo de interface e guardas nativas presentes.
+Cache PWA isolado, navegação offline e falha de asset verificados.
+SFX: 28 assets, fallback, variação, limites, mute e stop OK.
+Testes: .gitkeep ignorado; conteúdo divergente e arquivo real ausente detectados.

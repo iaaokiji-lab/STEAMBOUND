@@ -1,50 +1,89 @@
 # STEAMBOUND — Plano Mestre de Desenvolvimento
-Data: 20/12/2026. Revisão 0.1 — auditoria estática inicial, não encerramento do Marco 00.
-Baseline inspecionada: ebd00a017d11805eb79e421f656e11b0c23dd4ee; versão 0.9.31. GDD §§18,36–57. Autoridade de design: criador. Não altera cânone, código ou APK.
+**Revisão 0.2 · 20/12/2026 · Operação STEAMBOUND — Marco 00.1**
+Baseline de auditoria: `347dbd4eb4a56ea5af1e9056754d1785078eb588`, código v0.9.31. **Design 20/20 aprovado; inventário documental concluído; validação operacional em aberto.** Autoridade de design: criador. O GDD continua fonte de decisões e propostas; nenhum cânone, mecânica, asset, infraestrutura, assinatura ou publicação foi alterado.
 
-## 1. Game Design
-20 etapas aprovadas. GDD é fonte normativa; seções históricas e implementação experimental não equivalem ao design final. Divergências: data.js mantém cinco torres clássicas, quatro níveis e dois ramos; forge.js amplia para 12/36 e nível V na edição moderna. Preservar compatibilidade de saves clássicos e explicitar edição nas regras. Nove registros de inimigos incluem dois chefes: não contabilizar os chefes como 32 inimigos-base. Campanha atual contém prólogo, 16 defesas e dois desafios opcionais; 12 defesas reutilizam cenários. Sinaleiro é chefe opcional do Ramal do Eco no design; forge.js reutiliza seu tipo na Serra: substituir por chefe regional próprio quando implementado, sem alterar cânone. NEXAR ainda não identificado como tipo próprio no catálogo central. Protocolo NEXAR é dificuldade pós-campanha, distinto do chefe. Valores experimentais de economia e estrelas por integridade devem ser reconciliados com objetivos e fórmulas aprovadas §§55–56; não alterar sem testes. Escopo de modos essenciais da 1.0 precisa de decisão explícita após auditoria. Não exigir expansões, multiplayer ou grinding para campanha.
-## 2. Técnica
-Árvore Git completa sem truncamento: 289 arquivos, 30 JS, 33 arquivos em tests/, 140 entradas em assets/ (incluindo placeholders), 49.829.917 bytes em assets. package.json 0.9.31; Capacitor 6; HTML/CSS/Canvas, service worker, Java nativo. Módulos data/map/forge (catálogo), game/defense/industry/towers/enemies/waves/projectiles (simulação), renderer/sprites/scene/effects (visual), ui/dispatch/command/diary (UI), save/logistics/economy/cloud/native (persistência e serviços). Não reescrever. forge amplia e modifica definições legadas: testar ordem de carregamento e compatibilidade; UI e sprites grandes merecem refatoração incremental. README ainda anuncia 0.8.9: atualizar sem apagar histórico. cloud.js usa cofre criptografado AES-GCM e RPC; migração SQL presente, não comprova autenticação por conta nem serviço ativo. Auditoria de políticas, recuperação, limites e privacidade pendente. Não alterar Supabase nesta etapa.
-## 3. Arte
-32 WebP do Diário, 12 pranchas de torres, nove registros de criaturas incluindo chefes, camadas do menu e atlas, sprites legados, ícones Android/PWA, vídeo introdutório. GDD §§37–39 confirma Canvas 2D como arte definitiva e refinamentos. Não substituir por sprites estáticos. Lacunas a produzir/revisar: 25 inimigos-base adicionais se os sete atuais forem mantidos como base; 15 encontros distintos adicionais se os dois chefes atuais forem mantidos; 12 cenários regionais próprios; variantes, componentes, personagens, facções, 80 colecionáveis, instalações, compartimentos, ícones e cosméticos. Quantidade de arquivos não comprova qualidade, integração ou licença. Verificar cada imagem, recorte, pivô, escala, transparência, trilhos e piso; testar menu, trem sem reinício, Diário em paisagem e animações em telefone. Inventário visual individual pendente.
-## 4. Som
-5 MP3 (01,02,03,04,09), 28 OGG em sete famílias com quatro variantes: beacon, cannon, condenser, crawler_death, crawler_move, gatling, tesla. music.js reutiliza 01 no combate até OST08; boss/estado crítico usa 09. audio.js tem fallback procedural, Web Audio, limite de vozes e recorte da metralhadora. industry.js emite shot tipo tesla para novos efeitos: mapear famílias próprias. Lacuna nominal de 55 OSTs frente à meta de 60, sujeita a classificação e qualidade. Faltam auditoria de áudio ouvido, loop, volume, direitos, vozes, ambientes, mixer de sete categorias e música adaptativa. Não gastar créditos nem gerar áudio nesta auditoria.
-## 5. Conteúdo
-| Sistema | Evidência | Estado |
+## 1. Resumo executivo
+- 290/290 arquivos recuperados e verificados por SHA Git; 30 módulos JavaScript (29 carregados); 33 arquivos em tests/, 140 arquivos em assets/ (177 itens incluindo ícones Android e capturas QA). Todos os 167 binários de mídia do inventário foram decodificados. Inspeção estática por contato visual, não gameplay real.
+- 20/20 etapas rastreadas; 2.640 questões numeradas das etapas 4–20 (incluindo 425 da 20) e 24 blocos das 1–3, complementos indexados. Estados individuais explícitos só com evidência; restante em triagem. Não atribuir percentual de jogo pronto.
+- npm test passou na árvore exata (23 scripts Node + 1 Python, e preparação www); shell backoff e simulação clássica extra executados. 5.280 estados instrumentados das torres, sem prova de render browser. Sete testes Chromium bloqueados por executável indisponível. CI histórico release 0.9.31 passou; novo teste Android físico/in-app não realizado.
+- npm audit online retornou cinco pacotes afetados (1 crítico tar, 1 alto CLI, 3 moderados). Não aplicar atualização major automática; analisar cadeia dev, lockfile, compatibilidade Android e certificate.
+- Defeito reproduzido de checkpoint desconhecido que é convertido silenciosamente para Ferrugem Alta. Outros riscos e divergências identificados no relatório. Prioridade: integridade de saves, dependências, CI e validação Android antes de ampliar combate.
+
+## 2. Fontes e trilha de evidências
+| Documento | Uso |
+|---|---|
+| [GDD mestre](GDD.md) | cânone, decisões das 20 etapas, adendos históricos, plano §57 e estado atual §59 |
+| [PROJECT-AUDIT.md](PROJECT-AUDIT.md) | oito auditorias, matriz de 33 arquivos de teste e infraestrutura, 22 achados/riscos, diagnóstico e dependências |
+| [SYSTEM-INVENTORY.md](SYSTEM-INVENTORY.md) | 30 módulos, CSS/HTML, ferramentas, nuvem, catálogo 12/36, 7+2 e 20 mapas com treino |
+| [ASSET-INVENTORY.md](ASSET-INVENTORY.md) | auditoria visual/audio estática, lacunas e fila de produção |
+| [ASSET-INVENTORY.csv](audit/ASSET-INVENTORY.csv) | 177 registros individuais, hashes, dimensões/duração, níveis e uso |
+| [FILE-INVENTORY.csv](audit/FILE-INVENTORY.csv) | manifesto de todos os 290 arquivos da baseline |
+| [REQUIREMENTS-MATRIX.md](REQUIREMENTS-MATRIX.md) | 20 etapas, evidências por área, 261 subseções, backlog e critérios |
+| [REQUIREMENTS-REGISTER.csv](audit/REQUIREMENTS-REGISTER.csv) | registro granular de 2.664 entradas com fonte e estado |
+| [NPM-TEST-0.9.31.log](audit/NPM-TEST-0.9.31.log) | log integral resultado 0 |
+| [NPM-AUDIT-SUMMARY.json](audit/NPM-AUDIT-SUMMARY.json) | resultado de dependências e advisories |
+| [BALANCE-BOT-0.9.31.log](audit/BALANCE-BOT-0.9.31.log) | simulação complementar clássica |
+
+## 3. Escopo de produto e lacunas por domínio
+| Domínio | Baseline real | Meta aprovada / próxima ação |
 |---|---|---|
-| Arsenal 12/36 | forge.js, industry.js, GDD §36–39 | Implementação moderna parcial em relação à validação final |
-| Campanha | map.js, forge.js: prólogo + 16 + 2 opcionais | Jogável segundo documentação/testes, cenários provisórios |
-| Bestiário | data.js: sete não-chefes, dois chefes | Parcial |
-| Engenharia | rotas, comportas, postos, panes, zonas, módulos | Parcial |
-| Economia | economy.js, logistics.js: quatro materiais, duas receitas, fila, armazém 24/40/56 | Piloto |
-| Progressão | oficina três melhorias, oito intervenções, desbloqueios | Parcial; 48 habilidades e nove pesquisas não verificadas integralmente |
-| Último Motor | oficina, fabricação, armazém e vagões | Parcial; oito compartimentos não comprovados |
-| Diário | diary.js, 32 imagens, descoberta | Parcial; 12 capítulos/80 colecionáveis não comprovados |
-| Modos | campanha e Campo de Provas | Presentes; demais não comprovados |
-| Conquistas | estrelas e registros | Catálogo 250, medalhas, títulos e maestria não comprovados |
-| Interface | HTML/CSS, UI, mapas, perfis | Parcial; acessibilidade integral pendente |
-| Dificuldade | parâmetros e testes atuais | Cinco dificuldades e Protocolo NEXAR não comprovados |
-## 6. Qualidade
-CI 50628903296, commit ed7ae665bf634578da6bee1bdc34f8023e9b6877: build, testes Chrome, assinatura original, emulador e publicação todos success. CI 50628891538: build success, emulador failure, distribuição/publicação skipped. Log job 156224449415: ConnectException api.github.com/127.0.0.2:443, consulta real AutoUpdate não confirmada após duas tentativas. Causa imediata de rede/resolução no ambiente; origem exata não comprovada. Não mascarar teste. CI 50633575602 estava sem conclusão na consulta. Cinco execuções documentais canceladas. Release v0.9.31 publicada 20/12. npm test encadeia 24 scripts Node e um Python além da preparação www; testes browser/Canvas adicionais existem. campaign23 simula 19 operações sem bônus com estratégia fixa, não prova diversidade ou experiência humana. economy-balance verifica dois planos nos quatro setores iniciais. autoupdate.js simula ponte e verifica guardas de código, não instala atualização real. Testes físicos, desempenho prolongado, regressão de saves, Play Protect histórico, auditoria de dependências e atualização in-app real pendentes. Não executar publicação nesta auditoria. Issues abertas #6 e #2 são títulos de PR/issue, não diagnóstico de bug. Não houve execução nova de testes neste trabalho.
-## 7. Dependências e backlog inicial
-| ID | Prioridade | Tarefa | Dependência | Aceitação |
-|---|---|---|---|---|
-| A00 | P0 | Completar inventário por arquivo e matriz GDD | nenhuma | rastreabilidade por requisito, estado e evidência |
-| A01 | P0 | Baseline reproduzível e testes físicos | A00 | logs npm/Chrome/Android, upgrade in-app, save preservado |
-| A02 | P0 | Diagnosticar rede CI e Play Protect | A01 | causa documentada, sem bypass, certificado validado |
-| A03 | P0 | Contratos de dados, saves e migração clássica/moderna | A01 | regressão e backups, IDs estáveis |
-| A04 | P0 | Combate e dificuldade | A03 | fórmulas §55, múltiplos planos sem bônus, limites |
-| A05 | P1 | Validar 12 torres/36 ramos | A04 | níveis, funções, arte, testes por ramo |
-| A06 | P1 | Bestiário e chefes regionais | A04,A05 | 32 bases e 17 encontros distintos, telegráficos |
-| A07 | P1 | Campanha e cenários próprios | A06 | quatro mundos, narrativa, rotas, objetivos, vitória integral |
-| A08 | P1 | Engenharia, economia, pesquisa e habilidades | A03,A04 | sistemas aprovados, sem grinding, testes de sinergia |
-| A09 | P1 | Último Motor, especialistas e mapas | A08 | oito compartimentos, trilhos e animações contínuas |
-| A10 | P1 | Diário e conquistas | A03,A05,A06,A07,A08 | registros, 80 colecionáveis, catálogo 250, idempotência |
-| A11 | P1 | Arte, áudio e UI | A00, paralelo A04–A10 | licenças, responsividade, acessibilidade, revisão física |
-| A12 | P1 | Modos individuais | A04,A06,A08 | regras próprias, recompensas, sem exploração |
-| A13 | P0 | Validação 1.0 | A01–A12 | checklist §57.38, APK assinado e web aprovados |
-| A14 | P2 | Coop/editor/mods/expansões | A13 | decisão de escopo, infraestrutura e segurança |
-P0 crítico; P1 alta; P2 futura. IDs são organização técnica proposta, não alteração de design. Não atribuir percentuais de implementação sem matriz.
-## 8. Consolidação
-Roadmap §57.34 preservado: 00 auditoria; 01 fundação; 02 combate; 03 arsenal; 04 bestiário; 05 campanha; 06 engenharia/progressão; 07 trem; 08 diário/reconhecimento; 09 audiovisual; 10 modos; 11 validação. Produzir por lotes, branch controlada, evidências, revisão, build somente após aceitação. Próximo passo é concluir A00–A02 antes de declarar Marco 00 validado. Documentos complementares ainda pendentes, incluindo inventário individual, matriz completa, riscos detalhados, relatórios de teste e backlog granular. Este plano é revisão inicial baseada em árvore, leitura seletiva de código/GDD e histórico CI; não substitui inspeção integral de todos os arquivos, audição de áudio, inspeção visual ou execução local. Nenhum código, asset, APK, serviço ou release alterado.
+| Campanha | 16 setores principais, prólogo, 2 Ramal, treino; 12 reutilizam 3 cenas | quatro mundos distintos com objetivos e narrativa; chefes próprios, mapa por região |
+| Torres | 12 famílias, 36 ramos, níveis I–V edição 23; classic cinco/IV | validar cada ramo e nível, manter arte procedural Canvas 2D, sem bitmaps de combate |
+| Inimigos | 7 bases, 2 tipos chefes | 32 bases (25 novas se mantidas), variantes, 17 encontros independentes (4+8+4+1) |
+| Engenharia | 5 reações, 10 módulos, 12 prioridades, postos e rotas | infraestrutura, mecanismos, intervenções contextualizadas e teste de sinergia |
+| Economia | 3 moedas, quatro materiais, 2 receitas e 2 vagas, capacidade 24/40/56 | sistema industrial validado, sem grind; 60/30 vs referência 70/40 testada |
+| Progressão | três melhorias oficina, oito intervenções | rank 30; 48 habilidades, 6 supremas; 9 áreas de pesquisa; especialistas 10 níveis |
+| Trem | sala comando, mapas, oficina e logística piloto | 8 compartimentos; tripulação, viagens e reconstrução |
+| Diário | 32 páginas, 4 relatos | 12 capítulos, 80 colecionáveis narrativos, blueprints/evoluções e registros |
+| Reconhecimento | estrelas, registros de ondas/vitórias | 250 conquistas (20 secretas), 24 medalhas, 30 títulos; idempotência |
+| Modos | campanha e Campo de Provas | 10 planejados e 40 desafios; 1.0 essencial vs futuro sem inflar escopo |
+| Audiovisual | 5 OST, 28 OGG, vídeo V2, Canvas 2D e atlas | OST08 e 55 lacuna nominal até 60; efeitos por família; mapa/diário e UI, replay físico |
+| Técnica | HTML5 Canvas 2D, Capacitor 6, PWA, LocalStorage, cofre AES-GCM | segurança, migração, offline, desempenho, atualização e compatibilidade original |
+
+## 4. Plano mestre por dependências (IDs anteriores preservados)
+| ID | Prioridade | Estado após 00.1 | Marco | Dependência | Tarefas e gate |
+|---|---|---|---|---|---|
+| A00 | P0 | **Inventário entregue; validação requisito por requisito contínua** | 00 | — | 290 hashes, 177 assets, 20 etapas, 2.664 registros; atualização a cada lote |
+| A01 | P0 | Em parte: npm e hashes PASS; falta browser/Android e segurança | 01 | A00 | T00-03/14/21; CI reproduzível em Node 20, dependências, Chrome, versão, emulador e teste físico |
+| A02 | P0 | Em investigação | 01 | A01 (parte reprodutível) | T00-04/15/21; distinguir falha rede vs jogo, Play Protect histórico, app update real e logs |
+| A03 | P0 | Bug confirmado; planejado | 01 | A01 (baseline) | T00-01/02/05/06; snapshots, migrações, IDs inválidos, cloud/backup/limite; compatibilidade v0.3/0.8/0.9 |
+| A04 | P0 | Parcial | 02 | A03 | T00-07/08/09/12; contrato dano/estados, onda, alvo, economia, boss, pausa e stress; múltiplas composições |
+| A05 | P1 | 12/36 catalogadas | 03 | A04 | T00-19; funcional/visual por ramo, nível e supremo, art-smoke + browser, Canvas |
+| A06 | P1 | 7 bases/2 tipos chefes | 04 | A04,A05 | T00-10/13, 32 bases e 17 encontros com identidade/desafio e sinais |
+| A07 | P1 | estrutura 4 mundos; produção parcial | 05 | A06 | T00-10/11/13; cânone definido, campanhas e cenários únicos, teste sem bônus e humano |
+| A08 | P1 | piloto | 06 | A03,A04 | mecanismos/recursos/pesquisa, rank 30/48, sinergia e economia sem grind |
+| A09 | P1 | piloto | 07 | A08 | 8 compartimentos, especialistas, mapa e trem contínuo, validação de rota/piso |
+| A10 | P1 | inicial | 08 | A03,A05,A06,A07,A08 | 80 colecionáveis/250 conquistas/medalhas/títulos, registro e idempotência |
+| A11 | P1 | inventário e revisão estática | 09 / paralelo | A00; com A04–A10 | T00-14/17/18/22; licenças, arte/áudio/UI, prioridades ART/AUD, teste físico, acessibilidade |
+| A12 | P1 | 2 modos | 10 | A04,A06,A08 | modos indivíduos essenciais, recompensas isoladas, limites e critérios |
+| A13 | P0 | não iniciado | 11 | A01–A12 | 22 gates §57.38, APK/web autenticados, ausência críticos, materiais de lançamento |
+| A14 | P2 | planejamento condicional | pós-1.0 | A13 | coop/editor/mods/expansões: capacidade, custo, privacidade, manutenção e aprovação |
+
+A01–A03 podem ser investigados paralelamente sem conflito; implementação depende do contrato de save e release. Não exigir que todo o conteúdo futuro esteja pronto para testes de fundação. Riscos detalhados T00-01 a T00-22 estão em PROJECT-AUDIT.md. Fila ART/AUD em ASSET-INVENTORY.md. Cada lote atualiza a matriz, decisões, teste e documentação.
+
+## 5. Próximos lotes técnicos propostos (Marco 01)
+| Lote | Ordem | Escopo mínimo | Aceite |
+|---|---:|---|---|
+| 01.A | 1 | Salvar fixtures e reproduzir ID inválido, edição clássica/moderna e versão futura | regressões inicialmente vermelhas reproduzíveis; fix mínimo, backups não destruídos; testes verdes |
+| 01.B | 2 | Mapear import/export e envelope nuvem; contrato de formatos/versões | limite testado, recusa clara, progresso íntegro, serviço de homologação (sem mutar produção) |
+| 01.C | 3 | Dependências/segurança: cadeia tar/CLI/glob/minimatch/rimraf | branch isolada, remediation sem --force, Node20 + Gradle/SDK compatíveis; npm audit atual e build |
+| 01.D | 4 | CI: separar documentação de gates release, emulador + autoupdate | erro rede classificado, backoff, release consulta e assinatura; mock separado; nenhum bypass |
+| 01.E | 5 | Browser PC/mobile, desempenho representativo, Android físico | screenshots comparáveis, FPS/memória medidos, lifecycle/offline e upgrade in-app sem perder save |
+| 01.F | 6 | revisão final e documentação | GDD/README/versionamento, matriz estados atualizada, candidato apenas após gates; decisão de publicar por criador/fluxo autorizado |
+
+### Divergências aguardando reconciliação
+1. Canônico: Grande Silêncio dez anos em atuais registros contra 30 anos propostos e idade do Engenheiro. Selene requer ajuste coerente. Decidir cânone antes de produção.
+2. Combate: 7 danos/15 efeitos das etapas 6/10 vs 8/16 da 18; não renomear silenciosamente IDs.
+3. Economia: 60/30 atual vs 70/40 referência, estrelas da versão atual vs critérios futuros. Comparar por simulação e aprovar contrato.
+4. Campanha: 4 chefes principais exclusivos e 17 encontros versus repetições; separar NEXAR chefe de Protocolo NEXAR dificuldade. Fixar distribuição de missões conforme §18.8 e §57.2 sem inventar mapas.
+5. Escopo de 1.0: campanha e modos individuais essenciais primeiro; expansão apenas após validar base. Não confundir metas planejadas de conteúdo e requisitos de lançamento. Decisões de valores, personagens, cronologia e distribuição que não estejam inequivocamente fechadas exigem confirmação.
+
+## 6. Gates e governança
+- P0: zero regressão conhecida de identidade/versão/save/assinatura; Android `com.steambound.game`, certificado original, origem HTTPS e atualização sem sobrescrever APK anterior. Ausência de erro crítico demonstrada, não declarada por intenção.
+- Cada mudança: branch/lote, SHA base, diff, critérios GDD, testes automatizados/visuais e físicos quando aplicáveis, evidência preservada; aprovar antes de release. Gasto e publicação sujeitos a autorização. Mocks indicados.
+- Canvas 2D das torres e inimigos é obrigatório, adequação a blueprints existentes, sem bitmaps desses combatentes. Arte não altera balanceamento sem escopo.
+- Evitar reescrita geral, atualizar contratos e ferramentas incrementalmente; plano de mitigação para dependências críticas. Não divulgar secrets, não rodar auditoria invasiva em produção.
+- Marco 00: **inventário e plano consolidados; gate operacional ainda aberto**. Condições pendentes: browser real, device real/upgrade, riscos de segurança e saves. A00 entregue documentalmente; a validação contínua passa para A01–A03, com defeitos P0 no início. Não publicar APK por esta operação.
+
+## 7. Histórico da revisão inicial
+A revisão 0.1 (commit 9742ff50e705582b2efb51842e4b2a05aa2dbace) é preservada no Git. A rev 0.2 corrige a contagem inicial para a árvore de 290 após a criação do plano, o número de suites Node (23), e distingue tipos de chefes de confrontos. O registro anterior permanece histórico, não eliminado. 

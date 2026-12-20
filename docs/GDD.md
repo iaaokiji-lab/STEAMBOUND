@@ -5985,3 +5985,27 @@ Estado: design aprovado, não implementação integral. Próximo marco 00: audit
 ## 58. Operação STEAMBOUND — Marco 00 iniciado
 
 **20/12/2026 · Auditoria estática inicial, não encerramento do marco.** O [Plano Mestre de Desenvolvimento](MASTER-DEVELOPMENT-PLAN.md) revisão 0.1 registra as oito frentes, evidências do repositório na baseline ebd00a0, divergências, dependências e backlog inicial A00–A14. O CI 50628903296 aprovou build, Chrome, assinatura, emulador e publicação; o CI 50628891538 falhou na consulta real do atualizador por ConnectException. Não inferir sucesso de atualização física. Preservar design aprovado e v0.9.31. Pendentes inspeção individual integral, testes novos, inventário visual/sonoro e matriz de rastreabilidade. Nenhum código ou APK alterado. Próxima ação: completar A00–A02 antes de validar Marco 00.
+
+## 59. Operação STEAMBOUND — Marco 00.1 · inventário e rastreabilidade
+
+**20/12/2026 · baseline Git 347dbd4eb4a56ea5af1e9056754d1785078eb588 · código/release v0.9.31.** A entrevista de Game Design foi concluída em 20/12 conforme §57.40: 20/20 etapas e as 425 recomendações da etapa 20 aprovadas. A tabela de §18.6 é um retrato histórico de 14/12, não o estado atual. Este adendo não modifica as decisões ou propostas, nem atribui implementação às aprovações.
+
+### 59.1. Documentação mestre e inventários
+
+- [Plano Mestre de Desenvolvimento, revisão 0.2](MASTER-DEVELOPMENT-PLAN.md) — dependências A00–A14, marcos 00–11, lotes iniciais e critérios de aceitação.
+- [Relatório de auditoria](PROJECT-AUDIT.md) — oito frentes, 22 achados T00-01–22, testes, evidências e auditoria de dependências.
+- [Inventário dos sistemas](SYSTEM-INVENTORY.md) e [manifesto individual dos 290 arquivos](audit/FILE-INVENTORY.csv) — código e catálogo extraídos e verificados pela baseline.
+- [Inventário dos assets](ASSET-INVENTORY.md) e [CSV individual](audit/ASSET-INVENTORY.csv) — 177 registros, incluindo 140 arquivos em assets/, 18 recursos nativos e 19 capturas QA; uso, hash, formato, tamanho/dimensões, medições sonoras e lacunas de produção.
+- [Matriz de rastreabilidade](REQUIREMENTS-MATRIX.md) e [registro granular](audit/REQUIREMENTS-REGISTER.csv) — 20 etapas, 2.640 questões numeradas das etapas 4–20 e 24 blocos das 1–3, 261 subseções, fonte e responsabilidade. A etapa 20 está integralmente indexada de 1 a 425. Itens não confrontados individualmente têm estado explícito “a validar individualmente”, não “implementado”.
+
+### 59.2. Estado real comprovado
+
+290/290 blobs coincidem com SHA Git da baseline. 30 JavaScript (29 carregados), 16 defesas principais + prólogo + duas do Ramal + campo de provas; 12 famílias e 36 ramos em edição 23, 7 inimigos-base e 2 chefes, 32 páginas do Diário, 4 relatos de campo, 4 materiais de logística/2 receitas, 5 OST e 28 OGG. 12 setores extras reutilizam três cenários da Linha. Preservar a versão clássica para saves anteriores. Não contar tipo de chefe como encontro único, página técnica como colecionável narrativo nem arquivo legado como integrado. Não usar bitmaps nas torres/inimigos: Canvas 2D permanece obrigatório conforme §§52 e 57.
+
+**Testes novos:** npm test completo sobre os arquivos exatos terminou 0 (23 suítes Node + 1 Python e preparo www); shell backoff PASS, balance-bot extra executado. 5.280 estados instrumentados de torres passaram; não equivalem a captura de gameplay. 167 binários de mídia decodificados e imagens inspecionadas estaticamente. Sete suítes Chromium não abriram o navegador por executável local ausente, sem rodar assertions de jogo; nenhuma aprovação visual/animação física nova. Audição, mixagem real, licença, telefone Android, atualização via app e serviço Supabase ainda não validados nesta sessão. CI da release v0.9.31 consta aprovado historicamente; consulta AutoUpdate da PR falhou por rede (T00-04), causa raiz ainda a diagnosticar.
+
+### 59.3. Prioridades e divergências registradas
+
+P0: T00-01 reproduzido — save com mapId desconhecido aceita fallback Ferrugem Alta; corrigir com migração/backup e testes A03. T00-03: npm audit online reportou 5 pacotes afetados, crítica tar, alta CLI Capacitor, 3 moderadas; revisar cadeia de build e remediar sem atualização forçada. T00-02/T00-05: versão futura do save e limite de envelope remoto precisam contrato; T00-04/T00-21: rede e atualização real, assinatura e preservação dos saves. T00-07–11: 7/15 versus 8/16 tipos/efeitos; reembolso atual 60/30 versus referência 70/40; estrelas; chefes repetidos e cronologia 10 versus 30 anos. Nenhuma divergência foi resolvida por alteração editorial unilateral.
+
+**Gate do Marco 00:** A00 inventário e matriz documental entregues; validação individual e operacional de A01–A03 permanece em aberto. O Plano Mestre 0.2 é a referência de execução, não promessa de implementação integral. Primeiro lote técnico recomendado é Marco 01 (fixtures de saves, contrato compatível, dependências, CI, browser e Android físico). Nenhum JS, asset, configuração, banco, APK, certificado ou release foi alterado na Operação 00.1. 
