@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 14/20 (70% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. Próxima entrevista: Direção artística e animações. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 15/20 (75% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. Próxima entrevista: Trilha sonora e ambientação. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -2631,3 +2631,278 @@ Esses valores são escolhas provisórias de balanceamento, não números definid
 **Validação:** `tests/logistics.js` verifica restituição, filas, cancelamentos, capacidade, coleta pendente, migração, recompensas e reembolso. `tests/economy-balance.js` executa dois planos em cada uma das quatro fases iniciais, sem Oficina, tripulação, antecipação ou posto, com orçamento nunca negativo antes das ondas. Os dois vencem as quatro fases. `tests/campaign23.js` mantém a simulação da campanha de quatro regiões sem melhorias e sem antecipação. `tests/logistics-ui.py` verifica interação e persistência em 533×320, 800×360 e 1280×720.
 
 **Ainda pendente:** restantes materiais, laboratório, comércio, contratos, logística regional, suprimentos da tripulação, pesquisa, projetos de módulos com efeito em combate, fluxo de desmontagem e reparo, oito compartimentos completos e balanceamento em dispositivo físico. Este lote não implementa toda a etapa 11 e preserva as etapas aprovadas 12–14. Expansões futuras podem revisitar preços e capacidade.
+
+
+## 52. Etapa 15 consolidada — Direção artística e animações
+
+**20/12/2026 · 15/20 etapas (75%).** Aprovação explícita das 170 recomendações marcadas com estrela. Design aprovado, não implementação. Preservar histórico e estado da v0.9.31 registrado na seção 51.
+
+### 52.1. Identidade artística
+
+| Questão | Decisão aprovada |
+|---|---|
+| 1 | Steampunk industrial estilizado, fantasia sombria e engenharia mecânica. |
+| 2 | Semirrealismo estilizado com legibilidade. |
+| 3 | Atmosfera melancólica, industrial e misteriosa, esperança crescente na reconstrução. |
+| 4 | Linguagem visual original a partir de referências. |
+| 5 | Mecanismos visualmente compreensíveis mesmo fictícios. |
+| 6 | Evolução artística com recuperação de cidades, instalações e tecnologias. |
+| 7 | Bíblia Artística com referências, regras, proporções, materiais, cores, animações e exemplos aprovados. |
+
+### 52.2. Paletas e materiais
+
+| Questão | Decisão aprovada |
+|---|---|
+| 8 | Paleta industrial central proposta como referência inicial. |
+| 9 | Paletas regionais coerentes com a identidade geral. |
+| 10 | Materiais diferenciados por cor, textura, reflexo, desgaste e propriedades. |
+| 11 | Desgaste variável em equipamentos novos, antigos, recuperados e danificados. |
+| 12 | Éter azul-ciano luminoso com variações de estabilidade e tecnologia. |
+| 13 | Facções identificáveis por cores, símbolos e materiais. |
+| 14 | Informações redundantes por símbolos, formas, animações e indicadores, não só cor. |
+
+### 52.3. Perspectiva e escala
+
+| Questão | Decisão aprovada |
+|---|---|
+| 15 | Perspectiva superior inclinada estilizada 2D preservando base existente. |
+| 16 | Escala padrão referenciada por personagens, trilhos, construções e torres. |
+| 17 | Ancoragem pela base física. |
+| 18 | Sombras de contato. |
+| 19 | Camadas, ordenação espacial, oclusão e sombras coerentes. |
+| 20 | Preservar proporções; recortes planejados ou preenchimento complementar. |
+| 21 | Zoom, deslocamento e movimentos cinematográficos controlados. |
+| 22 | Limites de zoom para legibilidade, desempenho e controles. |
+
+### 52.4. Torres
+
+| Questão | Decisão aprovada |
+|---|---|
+| 23 | Torres renderizadas em Canvas 2D. |
+| 24 | Blueprints e fichas de montagem aprovadas como referência principal. |
+| 25 | Componentes independentes desenhados em Canvas 2D. |
+| 26 | Canos, engrenagens, pistões, bobinas e mecanismos móveis independentes. |
+| 27 | Base fixa durante rotação salvo mecânica específica. |
+| 28 | Silhueta reconhecível por família em tamanho reduzido. |
+| 29 | Melhorias com componentes, reforços e alterações estruturais. |
+| 30 | 36 especializações visualmente distintas conforme função e tecnologia. |
+| 31 | Vibrações, luzes, vapor e movimentos discretos em funcionamento. |
+| 32 | Falta de energia reduz atividade e luzes, com indicadores. |
+| 33 | Montagem progressiva sem atrasos artificiais. |
+| 34 | Animações de melhoria e desmontagem por família quando necessário. |
+| 35 | Danos com fumaça, faíscas, componentes danificados e indicadores proporcionais. |
+| 36 | Revisar torres existentes preservando Canvas 2D e aproximando das blueprints. |
+
+### 52.5. Devoradores
+
+| Questão | Decisão aprovada |
+|---|---|
+| 37 | Devoradores biomecânicos: anatomia orgânica, estruturas industriais e contaminação pelo Éter. |
+| 38 | Inimigos em Canvas 2D articulado com animações próprias. |
+| 39 | Silhuetas distintas dos 12 arquétipos. |
+| 40 | Articulações e mecanismos coerentes com locomoção. |
+| 41 | Variantes regionais alteram materiais, blindagem, anatomia, contaminação e componentes. |
+| 42 | Elites com reforços, marcas, efeitos e indicadores. |
+| 43 | Resistências visíveis por blindagem, escudos, estruturas e efeitos. |
+| 44 | Componentes destrutíveis identificáveis com estados de dano e perda. |
+| 45 | Locomoção própria para caminhar, rastejar, correr, voar e outras. |
+| 46 | Voadores com sombras no terreno e indicadores de altitude quando necessários. |
+| 47 | Ataques com preparação, execução e recuperação identificáveis. |
+| 48 | Morte por colapso, falha mecânica, fragmentação estilizada ou dissipação. |
+| 49 | Restos temporários decorativos com limites de desempenho. |
+| 50 | Coerência com anatomia, componentes e silhuetas das blueprints. |
+
+### 52.6. Chefes
+
+| Questão | Decisão aprovada |
+|---|---|
+| 51 | Chefes com escala e proporções próprias integradas à arena. |
+| 52 | Identidade exclusiva de anatomia, materiais e mecanismos. |
+| 53 | Mudanças de fase com danos, abertura, transformação e energia. |
+| 54 | Introduções cinematográficas puláveis após primeira visualização. |
+| 55 | Ataques especiais sinalizados por mecanismos, áreas, preparação e som. |
+| 56 | Derrota animada conforme natureza e narrativa. |
+| 57 | Arenas reagem com mecanismos, iluminação, tremores controlados e mudanças ambientais. |
+
+### 52.7. Personagens
+
+| Questão | Decisão aprovada |
+|---|---|
+| 58 | Personagens semirrealistas estilizados com roupas industriais. |
+| 59 | Model sheets dos importantes com vistas, expressões, roupas, acessórios e proporções. |
+| 60 | Retratos com expressões e estados narrativos. |
+| 61 | Profissões identificáveis por roupas, ferramentas e equipamentos. |
+| 62 | Evolução visual por acontecimentos e equipamentos. |
+| 63 | Diálogos com respiração, olhos, expressões e acessórios discretamente animados. |
+| 64 | Corpo inteiro para apresentações, documentos, cinemáticas e promoção. |
+| 65 | Uniformes de facção com hierarquia, símbolos e variações profissionais. |
+
+### 52.8. Cenários
+
+| Questão | Decisão aprovada |
+|---|---|
+| 66 | Identidade ambiental regional por arquitetura, vegetação, clima, materiais e mecanismos. |
+| 67 | Componentes modulares em composições distintas por fase. |
+| 68 | Camadas independentes de terreno, estruturas, objetos, atmosfera e animações. |
+| 69 | Máquinas, vapor, água, vegetação, luzes e ferrovias animadas. |
+| 70 | Parallax quando adequado, especialmente mapas, menus e cinemáticas. |
+| 71 | Continuidade do terreno sem buracos indevidos ou plataformas flutuantes. |
+| 72 | Minas integradas por entradas, trilhos, paredes, profundidade e sombras. |
+| 73 | Caminhos coerentes: estradas, trilhos, passagens e túneis. |
+| 74 | Postos de construção integrados por plataformas e fundações com indicadores. |
+| 75 | Narrativa ambiental por ruínas, cartazes e equipamentos. |
+| 76 | Reconquista visível por reparos, luzes, trabalhadores e instalações reativadas. |
+| 77 | Objetos exclusivos por fase, sobretudo locais narrativos. |
+
+### 52.9. Clima e iluminação
+
+| Questão | Decisão aprovada |
+|---|---|
+| 78 | Clima regional: chuva, neve, poeira, neblina e tempestades elétricas. |
+| 79 | Clima altera contraste, intensidade e temperatura de cor. |
+| 80 | Amanhecer, dia, entardecer e noite conforme missão. |
+| 81 | Fontes luminosas animadas: fornalhas, lâmpadas, bobinas, reatores e sinais. |
+| 82 | Sombras de contato e projeções estilizadas; iluminação avançada opcional. |
+| 83 | Neblina só oculta informação importante em mecânica comunicada. |
+| 84 | Reflexos estilizados em água, metal e superfícies relevantes. |
+| 85 | Intensidade e complexidade atmosféricas ajustáveis. |
+
+### 52.10. Combate
+
+| Questão | Decisão aprovada |
+|---|---|
+| 86 | Animação mecânica com peso, aceleração, desaceleração, inércia e funcionamento. |
+| 87 | Disparos com preparação, clarão, recuo, projétil, impacto e recuperação conforme arma. |
+| 88 | Efeitos próprios para impacto físico, eletricidade, calor, pressão, frio e Éter. |
+| 89 | Projéteis coerentes com arma em forma, trajetória e efeito. |
+| 90 | Recarga animada quando mecânica correspondente existir. |
+| 91 | Explosões com escalas e comportamentos por origem e potência. |
+| 92 | Tremor de câmera relevante e ajustável. |
+| 93 | Distorção térmica localizada e opcional. |
+| 94 | Controle representado por ícones, partículas e alterações distinguíveis. |
+| 95 | Efeitos não prejudicam identificação de ameaças, caminhos ou controles. |
+| 96 | Disparos, impactos, recargas e habilidades sincronizados à simulação. |
+| 97 | Limitar partículas simultâneas priorizando efeitos importantes. |
+
+### 52.11. Ferrovias
+
+| Questão | Decisão aprovada |
+|---|---|
+| 98 | Identidade exclusiva de locomotiva, vagões, símbolos e componentes de O Último Motor. |
+| 99 | Locomotiva, rodas, bielas, pistões, chaminés, vagões e engates independentes. |
+| 100 | Trajetórias ferroviárias definidas com posição e orientação ao longo dos trilhos. |
+| 101 | Vagões acompanham curvas individualmente com distância, orientação e engates contínuos. |
+| 102 | Rodas sincronizadas à velocidade, aceleração, frenagem e parada. |
+| 103 | Vapor reage à velocidade, pressão e estado operacional. |
+| 104 | Preservar posição e continuidade ao selecionar fases quando aplicável. |
+| 105 | Melhorias visuais permanentes por vagões, instalações e equipamentos. |
+| 106 | Vistas internas com compartimentos, mecanismos e atividades da tripulação. |
+| 107 | Chegada e partida com frenagem, vapor, sinais e movimento coerente. |
+
+### 52.12. Mapas e menu
+
+| Questão | Decisão aprovada |
+|---|---|
+| 108 | Mapas de mundos e fases distintos em escala, composição e função. |
+| 109 | Mapa geral em cartografia industrial ilustrada com ferrovias, regiões e marcos. |
+| 110 | Mapas regionais detalhados com instalações, cidades, terreno, rotas e animações próprias. |
+| 111 | Transições suaves de escala e perspectiva preservando orientação geográfica. |
+| 112 | Menu inicial animado em camadas independentes preservando composição. |
+| 113 | Todos os aviões representados em voo animados com trajetórias naturais. |
+| 114 | Balões e dirigíveis com deslocamento, oscilação e flutuação suaves sem deformar. |
+| 115 | Nuvens, vapor, fumaça, luz e movimento ambiental discreto no menu. |
+| 116 | Menus reagem ao progresso narrativo sem prejudicar controles. |
+
+### 52.13. Blueprints
+
+| Questão | Decisão aprovada |
+|---|---|
+| 117 | Preservar, catalogar, corrigir e completar blueprints aprovadas. |
+| 118 | Pranchas em paisagem. |
+| 119 | Modelos padronizados próprios para torres, inimigos, chefes e instalações. |
+| 120 | Vistas técnicas, medidas, anotações, componentes, códigos e informações relevantes. |
+| 121 | Português principal com estrutura para traduções. |
+| 122 | Textos editáveis separados das artes quando possível. |
+| 123 | Anotações manuscritas legíveis associadas aos personagens. |
+| 124 | Carimbos, símbolos, códigos, classificações, assinaturas e confidencialidade da Resistência. |
+
+### 52.14. Cinemáticas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 125 | Cinemáticas históricas em blueprints animadas, ilustrações em camadas e anotações. |
+| 126 | Blueprints para história e ciência, ilustrações animadas para personagens, cenas ambientais para viagens e acontecimentos. |
+| 127 | Preservar introdução V2 como base, avaliar integração e aprimorar se necessário. |
+| 128 | Cinemáticas de viagem entre mundos mostrando geografia e jornada do trem. |
+| 129 | Legendas com tamanho e contraste ajustáveis. |
+| 130 | Cinemáticas puláveis e revisáveis no Diário. |
+| 131 | Storyboards com enquadramento, duração, movimento, narrativa e som. |
+| 132 | Compressão e formatos compatíveis com Android e navegador. |
+
+### 52.15. Interface
+
+| Questão | Decisão aprovada |
+|---|---|
+| 133 | Interface industrial com instrumentos analógicos, metal, placas e mecanismos. |
+| 134 | Biblioteca própria de ícones de recursos, torres, inimigos, habilidades e menus. |
+| 135 | Silhuetas reconhecíveis em tamanho pequeno. |
+| 136 | Fontes temáticas para títulos, legíveis para informações e manuscritas para notas. |
+| 137 | Painéis com movimentos discretos e transições rápidas. |
+| 138 | Legibilidade e controles acima da decoração. |
+| 139 | Estados normal, pressionado, selecionado, indisponível, bloqueado e destacado. |
+| 140 | Consolidar ícone definitivo do aplicativo coerente com identidade industrial. |
+
+### 52.16. Assets
+
+| Questão | Decisão aprovada |
+|---|---|
+| 141 | Inventário central de assets existentes, faltantes, aprovados e obsoletos. |
+| 142 | Estados conceito, produção, revisão, aprovada, integrada e validada. |
+| 143 | Nomes por categoria, entidade, variante e versão. |
+| 144 | Preservar originais separados das versões otimizadas. |
+| 145 | Registrar origem, base, centro de rotação, escala e conexões. |
+| 146 | Transparência quando necessária, validar bordas, recortes e resíduos. |
+| 147 | Bibliotecas reutilizáveis de engrenagens, tubulações, válvulas, estruturas, materiais e mecanismos. |
+| 148 | IA como apoio com revisão de consistência, proporções, anatomia e adequação. |
+| 149 | Aprovação compara referência, conceito, implementação e resultado no jogo. |
+| 150 | Substituir artes aprovadas apenas por melhoria comprovada ou correção necessária. |
+
+### 52.17. Otimização
+
+| Questão | Decisão aprovada |
+|---|---|
+| 151 | Manter HTML5 e Canvas 2D, aprimorar renderizador. |
+| 152 | Meta 60 FPS em dispositivos compatíveis e 30 FPS estáveis nos limitados. |
+| 153 | Perfis econômico, equilibrado, alto e personalizado. |
+| 154 | Ajuste automático opcional reduz efeitos decorativos. |
+| 155 | Carregamento por contexto, região e necessidade com cache controlado. |
+| 156 | Reutilização de partículas e objetos temporários e gerenciamento de memória. |
+| 157 | Simulação independente da taxa de quadros. |
+| 158 | Redução de movimento, tremores e transições intensas. |
+| 159 | Evitar flashes excessivos e ajustar intensidade luminosa. |
+| 160 | Testar celulares, tablets e computadores com diversas resoluções e proporções. |
+
+### 52.18. Qualidade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 161 | Diagnóstico visual de ancoragens, limites, colisões, camadas, trajetórias e renderização. |
+| 162 | Regressão visual por capturas de referência. |
+| 163 | Testar animações individualmente no Campo de Provas e visualizadores. |
+| 164 | Testar pausa, aceleração, baixo FPS e retomada. |
+| 165 | Validar automaticamente dimensões, transparência, escala e limites quando aplicável. |
+| 166 | Revisar todas as fases: chão, caminhos, construções, iluminação e integração. |
+| 167 | Aprovação por coerência, proporção, legibilidade, funcionamento, desempenho e integração. |
+| 168 | Bloquear publicação oficial com problemas visuais críticos conhecidos. |
+| 169 | Roadmap de problemas com prioridade, referência, estado e critérios de correção. |
+| 170 | Preservar o que funciona, padronizar e melhorar por lotes validados. |
+
+### 52.19. Referências e produção propostas
+
+Paleta central de referência: latão #B58A45, cobre #A66142, ferro #41474C, aço #87939C, carvão #25272A, ferrugem #8C4935, madeira #69503A, pergaminho #D8C7A2, Éter #53C8D9, vapor #D4DFDF, contaminação #81934A, alerta #B94C3C. Paletas regionais propostas: Linha de Ferrugem (#9B5E3C, #66513E, #BA9259, #454747); Bacia das Caldeiras (#536E72, #738F86, #9B754B, #BBC8C3); Serra dos Cabos (#52637B, #A7B8C4, #46505D, #D0B06A); Distrito do Coração (#303D47, #4FC6D5, #65586E, #9E8052).
+
+Fluxo: inventário, padronização, conceito, produção, integração, validação, publicação. Lotes propostos: 1 terreno/recortes/proporções/ancoragens; 2 renderizador; 3 torres; 4 Devoradores; 5 cenários e mecanismos; 6 trem e mapas; 7 chefes e arenas; 8 Diário e documentos; 9 personagens e facções; 10 interface e ícones; 11 cinemáticas e promoção; 12 revisão e otimização. Priorizar 1–2 como críticos, 3–8 altos, 9–11 intermediários e 12 obrigatório antes da publicação.
+
+Documentos complementares propostos (ainda não criados nesta consolidação): ART-BIBLE.md, ASSET-REGISTRY.md, ANIMATION-STANDARDS.md, CANVAS2D-STANDARDS.md, VISUAL-QA.md e ART-ROADMAP.md. Escopo planejado: 12 torres-base, 36 especializações, 32 inimigos-base, 17 confrontos, quatro regiões, 80 documentos narrativos, 12 capítulos do Diário e dez modos. Não confundir com inventário implementado.
+
+Metas gráficas propostas: econômico 30 FPS, equilibrado 30–60 FPS, alto 60 FPS em hardware compatível, personalizado configurável. Validar em aparelhos reais e navegador; não são medições. Referências visuais e diagramas da entrevista são conceituais, não assets definitivos. Preservar saves e assinatura Android original. Pendências: inventário efetivo, especificações detalhadas, artes, integração e testes. Nenhum código, APK ou release alterado nesta consolidação. Próxima entrevista: etapa 16 — Trilha sonora e ambientação.
