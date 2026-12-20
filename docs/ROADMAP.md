@@ -2,6 +2,10 @@
 
 Fonte de planejamento do projeto a partir da v0.8.0. Consultar este documento para decidir o próximo trabalho, o GDD para regras e cânone, e a última release para saber o que está disponível no Android. Atualizar o estado de um marco somente quando houver evidência de entrega. Os marcos futuros representam propostas de escopo, em ordem de prioridade.
 
+## Versão 0.9.31 · 20/12/2026
+
+Lote 8: piloto de economia e logística. Armazém com três capacidades e visual dos vagões, materiais recuperados, fabricação imediata e fila por vitórias, reservas, entregas pendentes, histórico, reembolso parcial de Éter, limite de Engrenagens por derrotas repetidas e prévia de melhorias. Simulação de oito defesas sem bônus. Próximos módulos de economia permanecem planejados no GDD.
+
 ## Versão 0.9.30 · 20/12/2026
 
 Lote 7 implementado. Previsão consultável de ondas, navegação no arsenal, faixa de montagem e feedback de recursos, estados de manutenção e relatórios de vitória e derrota. Teste de interface dedicado e regressão de layout. Pendente teste físico.

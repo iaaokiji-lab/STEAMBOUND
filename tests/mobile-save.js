@@ -8,7 +8,7 @@ function boot() {
     setItem(key,value) { if (full) throw new Error('QuotaExceeded'); values.set(key,value); }
   }});
   context.window = context;
-  for (const file of ['data','map','save','economy','upgrades','effects','enemies','projectiles','towers','waves','game'])
+  for (const file of ['data','map','logistics','save','economy','upgrades','effects','enemies','projectiles','towers','waves','game'])
     vm.runInContext(fs.readFileSync('js/'+file+'.js','utf8'),context);
   context.SB.Save.load();
   return context.SB;

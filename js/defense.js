@@ -175,15 +175,16 @@
       const t = this.towerAt(id);
       if (!this.modern || !t) return super.sell(id);
       if (this.ended || t.work) return fail('busy');
-      if (this.wave) return super.sell(id);
-      this.econ.ether += t.etherPaid;
-      const value = t.invested;
+      const refund=S.Economy.refund(t,true,this.wave);
+      this.econ.ether += refund.ether;
+      if (this.wave) return {...super.sell(id),ether:refund.ether};
+      const value = refund.scrap;
       this.econ.scrap += value;
       this.towers.splice(this.towers.indexOf(t), 1);
       delete this.slotTower[id];
       this.emit('sell', { tower: t, value });
       this.autosave();
-      return { ok: true, value };
+      return { ok: true, value, ether:refund.ether };
     }
     equip(t, index) {
       if (!this.modern || this.enemiesLeft || !F.modules[index] || t.work || t.level < 2) return false;

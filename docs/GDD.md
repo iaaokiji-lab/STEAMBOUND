@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 14/20 (70% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. Próxima entrevista: Direção artística e animações. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 14/20 (70% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. Próxima entrevista: Direção artística e animações. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -2608,3 +2608,26 @@ Nomes temáticos propostos: Operações de Cerco (Sobrevivência), A Última Res
 Proposta técnica: regras versionadas por modo, sementes e configurações reproduzíveis, isolamento de treino e partidas livres da economia permanente, recompensas idempotentes, migração de saves e retomada segura. Preservar assinatura Android original, atualizador, perfil e campanha. Testar offline, Android e navegador, suspensão e retomada, reinício sem duplicar custos, limites de entidades, ondas avançadas, acessibilidade e legibilidade Canvas 2D. Validar alinhamento de locomotiva, rodas e vagões aos trilhos em curvas e transições, sem reinício visual indevido. Para online futuro, avaliar autoridade de servidor, reconexão, sincronização, validação de resultados, privacidade e moderação antes de publicar. Não tornar online requisito para progressão principal.
 
 **Pendências de produção:** especificações dos dez modos, catálogo dos 40 desafios, geradores de ondas e eventos, mapas, regras e valores de pontuação, recompensas, expedições, vagões, editor, diagnóstico, arquitetura online, inventário de assets e testes. Multiplayer, editor e combate ferroviário móvel são riscos de maior complexidade; não há promessa de entrega simultânea. Nenhum código, APK ou release alterado nesta consolidação. Próxima entrevista: etapa 15 — Direção artística e animações.
+
+## 51 · Economia e logística do Último Motor · lote 8 · v0.9.31
+
+**Implementado, primeiro piloto da etapa 11 (§47).** A Oficina conserva as três melhorias existentes e exibe bônus seguinte, déficit e saldo após compra. Os controles Oficina, Fabricação e Armazém separam a gestão permanente da defesa. A arte de torres/inimigos permanece em Canvas 2D. O armazém apresenta uma locomotiva e 1–3 vagões em Canvas, conforme a expansão.
+
+### Valores experimentais de produção
+
+| Operação | Regra implementada |
+|---|---|
+| Materiais | Aço, cobre, componentes mecânicos e componentes elétricos. Os outros grupos da etapa 11 permanecem planejados. |
+| Provisão inicial | 3 aço e 2 cobre por perfil, inclusive migração de save sem logística. |
+| Armazém | 24 unidades incluindo reservas. Expansões para 40 e 56 unidades. A primeira custa 20 Engrenagens + 1 componente mecânico, a segunda 35 Engrenagens + 1 mecânico e 1 elétrico. |
+| Básica | 2 aço + 1 cobre → 1 componente mecânico, imediatamente. |
+| Avançada | 1 componente mecânico + 2 cobre → 1 componente elétrico, após duas vitórias de campanha. Até dois projetos reservados, em ordem de entrada. Cancelamento devolve ingredientes ainda integralmente reservados. |
+| Recuperação | Primeira vitória 3 aço + 2 cobre. Repetição 1 aço + 1 cobre. Prólogo, derrota e treino não acrescentam materiais. Coleta automática até a capacidade, restante aguarda no Armazém. |
+| Engrenagens | Primeira vitória mantém prêmio original. Repetições recebem metade da parcela-base + estrelas, arredondada para baixo. Derrota recebe 2 por onda de novo recorde, sem recompensa pela repetição do mesmo recorde. Bônus único de posto permanece. |
+| Reembolso | Partida moderna: 100% de Sucata e Éter pagos antes da primeira onda; em combate 60% de Sucata e 30% de Éter, arredondados para baixo. O reembolso não conta como abate ou ganho. Partida clássica preserva sua lógica. |
+
+Esses valores são escolhas provisórias de balanceamento, não números definidos na entrevista. A produção avançada é opcional e atualmente serve à expansão de capacidade. Nenhum custo de campanha, dano, preço-base de torre ou progressão obrigatória foi alterado. Não há premium, espera real ou requisito de fabricação para jogar. O estado de estoque, fila, entregas e histórico (12 operações) integra a validação, perfil e backup existentes. A recompensa é registrada na gravação de resultado, junto ao histórico e ao encerramento da tentativa. O jogador pode cancelar projetos cujos insumos continuam reservados.
+
+**Validação:** `tests/logistics.js` verifica restituição, filas, cancelamentos, capacidade, coleta pendente, migração, recompensas e reembolso. `tests/economy-balance.js` executa dois planos em cada uma das quatro fases iniciais, sem Oficina, tripulação, antecipação ou posto, com orçamento nunca negativo antes das ondas. Os dois vencem as quatro fases. `tests/campaign23.js` mantém a simulação da campanha de quatro regiões sem melhorias e sem antecipação. `tests/logistics-ui.py` verifica interação e persistência em 533×320, 800×360 e 1280×720.
+
+**Ainda pendente:** restantes materiais, laboratório, comércio, contratos, logística regional, suprimentos da tripulação, pesquisa, projetos de módulos com efeito em combate, fluxo de desmontagem e reparo, oito compartimentos completos e balanceamento em dispositivo físico. Este lote não implementa toda a etapa 11 e preserva as etapas aprovadas 12–14. Expansões futuras podem revisitar preços e capacidade.

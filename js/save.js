@@ -35,7 +35,7 @@
 
   function defaults() {
     return {
-      v: VERSION, gears: 0, engineer: null,
+      v: VERSION, gears: 0, engineer: null, logistics: SB.Logistics.defaults(),
       workshop: { scrap: 0, integrity: 0, damage: 0 },
       levels: {},
       settings: { volume: 0.7, muted: false, music: true, quality: 'high' },
@@ -101,6 +101,7 @@
     const d = defaults();
     if (!raw || typeof raw !== 'object') return d;
     d.engineer = identity(raw.engineer);
+    d.logistics = SB.Logistics.clean(raw.logistics);
     d.gears = Math.floor(num(raw.gears, 0, 9999999, 0));
     const w = raw.workshop || {};
     for (const up of SB.WORKSHOP) d.workshop[up.id] = Math.round(num(w[up.id], 0, up.max, 0));
@@ -224,8 +225,9 @@
       const prev = this.level(levelId);
       const prologue = levelId === SB.PROLOGUE.id;
       const bonus = res.won && res.postSaved && !prev.postSaved ? 5 : 0;
-      const gears = (prologue ? 0 : SB.Economy.gearsForResult(res, prev.done)) + bonus;
+      const gears = (prologue ? 0 : SB.Economy.gearsForResult(res, prev.done, prev.bestWave)) + bonus;
       res.postReward = bonus;
+      res.logistics = SB.Logistics.reward(d.logistics,prev,res,prologue,(SB.Forge?SB.Forge.map(levelId,true):SB.mapFor(levelId)).name);
       d.gears += gears;
       d.levels[levelId] = {
         postSaved:!!(prev.postSaved || (res.won && res.postSaved)),
@@ -238,6 +240,13 @@
       d.run = null;
       this.commit();
       return gears;
+    },
+    logisticsAction(action,id) {
+      const l=this.data.logistics, L=SB.Logistics;
+      const ok=action==='make'?L.manufacture(l,id):action==='cancel'?L.cancel(l,id):
+        action==='collect'?L.collect(l)>0:action==='expand'?L.expand(this.data):false;
+      if(ok)this.commit();
+      return ok;
     },
     /** compra de melhoria permanente; retorna true se comprou */
     buyUpgrade(id) {

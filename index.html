@@ -233,10 +233,19 @@
         <div class="chip" id="ws-gears"></div>
       </header>
       <div class="scroll">
+        <div id="ws-tabs" class="ws-tabs" role="group" aria-label="Compartimentos">
+          <button class="btn dark small" data-ws="shop" aria-pressed="true">Oficina</button>
+          <button class="btn dark small" data-ws="production" aria-pressed="false">Fabricação</button>
+          <button class="btn dark small" data-ws="cargo" aria-pressed="false">Armazém</button>
+        </div>
+        <div id="ws-shop">
         <h3 class="section">Melhorias permanentes</h3>
         <div id="ws-upgrades" class="list"></div>
         <h3 class="section">Torres</h3>
         <button class="btn" id="practice">Campo de provas · 12 torres</button><div id="ws-towers" class="list"></div>
+        </div>
+        <div id="ws-production" hidden></div>
+        <div id="ws-cargo" hidden></div>
       </div>
     </div>
   </section>
@@ -453,6 +462,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/map.js"></script>
+<script src="js/logistics.js"></script>
 <script src="js/save.js"></script>
 <script src="js/economy.js"></script>
 <script src="js/upgrades.js"></script>

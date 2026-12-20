@@ -32,10 +32,14 @@
       const [t3, t2] = SB.CONFIG.starThresholds;
       return f >= t3 ? 3 : f >= t2 ? 2 : 1;
     }
-    static gearsForResult(res, alreadyCleared) {
+    static gearsForResult(res, alreadyCleared, bestWave = 0) {
       const g = SB.GEARS;
-      if (res.won) return g.victoryBase + g.perStar * res.stars + (alreadyCleared ? 0 : g.firstClear);
-      return Math.max(0, Math.floor(res.wave * g.perWaveDefeat));
+      if (res.won) return alreadyCleared ? Math.floor((g.victoryBase + g.perStar * res.stars)/2) : g.victoryBase + g.perStar * res.stars + g.firstClear;
+      return Math.max(0, Math.floor((res.wave - bestWave) * g.perWaveDefeat));
+    }
+    static refund(t, modern, wave) {
+      return { scrap:modern&&!wave?t.invested:Economy.sellValue(t.invested),
+        ether:modern?(wave?Math.floor((t.etherPaid||0)*0.3):(t.etherPaid||0)):0 };
     }
     static sellValue(invested) { return Math.floor(invested * SB.CONFIG.sellRatio); }
   }
