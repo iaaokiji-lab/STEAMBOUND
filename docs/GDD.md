@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 17/20 (85% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. A seção 54 consolida a etapa 17 em 20/12/2026. Próxima entrevista: Dificuldade e balanceamento. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 18/20 (90% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. A seção 54 consolida a etapa 17 em 20/12/2026. A seção 55 consolida a etapa 18 em 20/12/2026. Próxima entrevista: Conquistas e recompensas. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -3785,3 +3785,793 @@ Fluxo conceitual: menu principal → modos, O Último Motor ou configurações; 
 | 20 | Validação final e publicação | Obrigatória |
 
 Documentos complementares propostos, ainda não criados: UI-UX-BIBLE.md, DESIGN-SYSTEM.md, SCREEN-REGISTRY.md, NAVIGATION-FLOW.md, INPUT-STANDARDS.md, ACCESSIBILITY.md, SAVE-SYSTEM.md, ACCOUNT-SYSTEM.md, UPDATE-SYSTEM.md, ONBOARDING.md, UX-QA.md, UI-ROADMAP.md. Pendências: auditoria efetiva de interfaces, Supabase, saves e autoupdate; validar três espaços de campanha, velocidades, autenticação, alvos de toque, escalas e desempenho. Distribuição de APK de repositório privado exige acesso autorizado sem expor credenciais. Nenhum código, APK, configuração de conta, serviço ou release alterado. Próxima entrevista: etapa 18 — Dificuldade e balanceamento.
+
+
+## 55. Etapa 18 consolidada — Dificuldade e balanceamento
+
+**20/12/2026 · 18/20 etapas (90%).** Aprovação explícita das 506 recomendações marcadas com estrela em 45 áreas. Decisões de design aprovadas, não implementação; números são referências iniciais sujeitas a testes. Preservar estado da v0.9.31 e histórico.
+
+### 55.1. Filosofia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 1 | Estratégico, desafiador e justo |
+| 2 | Conhecimento acima da progressão, que amplia opções |
+| 3 | Múltiplas estratégias viáveis |
+| 4 | Torres com funções e limitações próprias |
+| 5 | Balancear dano, controle, suporte, custo e função |
+| 6 | Dificuldade por composição, comportamento, terreno, recursos e objetivos |
+| 7 | Evitar derrotas inevitáveis imprevisíveis |
+| 8 | Campanha vencível sem melhorias opcionais |
+| 9 | Sem grinding obrigatório |
+| 10 | Considerar reação mobile |
+| 11 | Balanceamento competitivo separado quando necessário |
+| 12 | Bíblia oficial com fórmulas, parâmetros, limites, metodologia e histórico |
+
+### 55.2. Dificuldades
+
+| Questão | Decisão aprovada |
+|---|---|
+| 13 | Cinco dificuldades convencionais |
+| 14 | Protocolo NEXAR experimental pós-campanha |
+| 15 | Engenheiro padrão |
+| 16 | Seleção antes da campanha com explicações |
+| 17 | Alterar entre missões compatíveis |
+| 18 | Alterar durante missão apenas reiniciando |
+| 19 | Variar formações, variantes e sinergias |
+| 20 | Comportamento específico previsível |
+| 21 | Redução moderada de recursos conforme missão |
+| 22 | Recompensas proporcionais sem invalidar dificuldades menores |
+| 23 | História acessível em todas |
+| 24 | Registrar maior dificuldade e recordes separados quando necessário |
+| 25 | Modificadores em desafios e personalizadas |
+| 26 | Assistência independente, distinguir acessibilidade |
+
+### 55.3. Multiplicadores
+
+| Questão | Decisão aprovada |
+|---|---|
+| 27 | Engenheiro referência 1,00 |
+| 28 | Adotar tabela inicial sujeita a testes |
+| 29 | Velocidade não aumenta automaticamente, apenas variantes e modificadores |
+| 30 | Preservar fraquezas, não aumentar todas resistências |
+| 31 | Não reduzir dano das torres por padrão |
+| 32 | Intervalos conforme composição, orçamento e reação |
+| 33 | Mais elites dentro de limites |
+| 34 | Objetivos secundários avançados identificados |
+| 35 | Exceções por missão documentadas |
+| 36 | Limitar multiplicadores acumulados |
+
+### 55.4. Atributos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 37 | Atributos comuns e específicos |
+| 38 | Dano, cadência, alcance, precisão, penetração e efeitos |
+| 39 | Vida, armadura, escudo e resistências |
+| 40 | Velocidade, categoria de movimento e resistência a controle |
+| 41 | Distâncias independentes da resolução |
+| 42 | Cadência em ataques por segundo |
+| 43 | Duração em segundos de simulação |
+| 44 | Frações internas, arredondar apresentação |
+| 45 | Separar base e modificadores |
+| 46 | IDs estáveis |
+| 47 | Configurações centralizadas e versionadas |
+| 48 | Diário usa mesma fonte do jogo |
+
+### 55.5. Dano
+
+| Questão | Decisão aprovada |
+|---|---|
+| 49 | Oito tipos fundamentais |
+| 50 | Cinético, explosivo, térmico, elétrico, criogênico, químico, pressão e etéreo |
+| 51 | Dano misto por componentes |
+| 52 | Conversão em especializações e módulos |
+| 53 | Dano direto |
+| 54 | Dano contínuo com duração e frequência |
+| 55 | Área com alcance e intensidade |
+| 56 | Encadeamento com limites e perda de intensidade quando aplicável |
+| 57 | Colisão e mecanismos ambientais planejados |
+| 58 | Dano verdadeiro excepcional |
+| 59 | Declarar proteções ignoradas |
+| 60 | Distinguir por efeitos, símbolos e informação |
+
+### 55.6. Armadura
+
+| Questão | Decisão aprovada |
+|---|---|
+| 61 | Retornos decrescentes |
+| 62 | Constante 100 inicial |
+| 63 | Penetração fixa |
+| 64 | Penetração percentual |
+| 65 | Percentual antes da fixa |
+| 66 | Armadura não negativa, vulnerabilidade separada |
+| 67 | Redução temporária de armadura |
+| 68 | Limites de redução |
+| 69 | Calcular componentes mistos separadamente |
+| 70 | Precisão interna evita anular ataques válidos |
+| 71 | Ordem determinística documentada |
+| 72 | Testes automatizados de armadura e penetração |
+
+### 55.7. Resistências
+
+| Questão | Decisão aprovada |
+|---|---|
+| 73 | Resistências individuais conforme anatomia e comportamento |
+| 74 | Vulnerabilidades |
+| 75 | Resistência negativa representa vulnerabilidade |
+| 76 | Teto convencional inicial 80% |
+| 77 | Vulnerabilidade acumulada até 50% adicional salvo exceções testadas |
+| 78 | Imunidades justificadas com alternativas |
+| 79 | Comunicar imunidades descobertas |
+| 80 | Redução temporária limitada |
+| 81 | Evitar invalidar categorias sem aviso |
+| 82 | Chefes podem mudar resistências com comunicação e justificativa |
+
+### 55.8. Escudos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 83 | Escudos independentes |
+| 84 | Propriedades e resistências próprias |
+| 85 | Excedente alcança vida salvo exceções |
+| 86 | Escudos regenerativos específicos |
+| 87 | Atraso após dano quando aplicável |
+| 88 | Regeneração de vida limitada e interrompível |
+| 89 | Cura por suportes |
+| 90 | Não ultrapassar vida máxima salvo proteção separada |
+| 91 | Limitar regeneração combinada |
+| 92 | Contrajogo contra regeneração infinita |
+
+### 55.9. Precisão
+
+| Questão | Decisão aprovada |
+|---|---|
+| 93 | Imprecisão apenas em armas e condições específicas |
+| 94 | Projéteis com deslocamento real quando apropriado |
+| 95 | Ataques instantâneos compatíveis |
+| 96 | Movimento pode causar erro conforme rastreamento |
+| 97 | Críticos específicos |
+| 98 | Multiplicador crítico inicial 1,5 |
+| 99 | Limitar chance convencional |
+| 100 | Distribuições controladas contra sequências extremas |
+| 101 | Pontos fracos localizados |
+| 102 | Reprodução com semente e comandos como objetivo técnico |
+
+### 55.10. DPS
+
+| Questão | Decisão aprovada |
+|---|---|
+| 103 | Distinguir teórico e efetivo |
+| 104 | Eficiência por investimento total |
+| 105 | TTK |
+| 106 | Desperdício de dano excedente |
+| 107 | Tempo sem alvos |
+| 108 | Impacto do alcance em rotas representativas |
+| 109 | Dano individual e área separados |
+| 110 | Contribuição indireta de suporte |
+| 111 | DPS não é critério único |
+| 112 | Métricas reais no Campo de Provas |
+
+### 55.11. Torres
+
+| Questão | Decisão aprovada |
+|---|---|
+| 113 | Função principal e secundária quando apropriado |
+| 114 | Ofensiva individual, área, controle, suporte, antiaérea e híbrida |
+| 115 | Orçamento de poder por custo, alcance, dano, controle e limites |
+| 116 | Custo maior não garante eficiência superior |
+| 117 | Torres iniciais úteis até o final |
+| 118 | Especialistas contra grupos |
+| 119 | Especialistas contra resistentes |
+| 120 | Antiaéreas sem única torre obrigatória |
+| 121 | Alcance mínimo quando coerente |
+| 122 | Energia apenas tecnologias específicas |
+| 123 | Posicionamento especializado previsível |
+| 124 | Testar isoladamente |
+| 125 | Testar combinações representativas e extremas |
+| 126 | Fichas matemáticas das 12 torres |
+
+### 55.12. Níveis
+
+| Questão | Decisão aprovada |
+|---|---|
+| 127 | Cinco níveis |
+| 128 | Melhorias respeitam identidade |
+| 129 | Custos progressivos |
+| 130 | Curva ilustrativa como referência ajustável |
+| 131 | Desbloquear mecânicas |
+| 132 | Melhorar não é sempre superior a construir |
+| 133 | Alcance cresce apenas quando apropriado |
+| 134 | Reduzir consumo em tecnologias compatíveis |
+| 135 | Alterar cadência e comportamento |
+| 136 | Comparar benefício marginal |
+| 137 | Cada nível intermediário tem valor |
+| 138 | Testar 60 estados-base e especializações |
+
+### 55.13. Especializações
+
+| Questão | Decisão aprovada |
+|---|---|
+| 139 | Alterar função, comportamento e vantagens |
+| 140 | Três por torre |
+| 141 | Custos refletem benefícios comparáveis |
+| 142 | Desvantagens quando necessárias |
+| 143 | Alterar tipo de dano |
+| 144 | Alterar prioridades |
+| 145 | Híbridas com limitações |
+| 146 | Evitar versões estritamente superiores |
+| 147 | Avaliar regiões |
+| 148 | Testar contra chefes |
+| 149 | Eficiência situacional |
+| 150 | 36 fichas comparativas |
+
+### 55.14. Alcance
+
+| Questão | Decisão aprovada |
+|---|---|
+| 151 | Curto, médio, longo e excepcional |
+| 152 | Alcance no orçamento de poder |
+| 153 | Circular |
+| 154 | Cone |
+| 155 | Linha |
+| 156 | Mínimo e máximo em armas específicas |
+| 157 | Linha de visão apenas quando explícita |
+| 158 | Elevação em posições e mecanismos específicos |
+| 159 | Prioridades configuráveis conforme capacidades |
+| 160 | Reavaliar alvos inválidos |
+
+### 55.15. Estados
+
+| Questão | Decisão aprovada |
+|---|---|
+| 161 | Biblioteca central |
+| 162 | 16 efeitos iniciais com regras individuais |
+| 163 | Duração definida salvo permanentes ou condicionais |
+| 164 | Intensidade variável |
+| 165 | Acúmulo apenas explícito |
+| 166 | Renovar duração sem acumular intensidade |
+| 167 | Substituir versões fracas |
+| 168 | Limites individuais |
+| 169 | Remoção por suporte |
+| 170 | Interações documentadas |
+| 171 | Indicar duração e intensidade relevantes |
+| 172 | Impedir travamento permanente de inimigos importantes |
+
+### 55.16. Controle
+
+| Questão | Decisão aprovada |
+|---|---|
+| 173 | Lentidão convencional inicial até 70% |
+| 174 | Imobilização temporária específica |
+| 175 | Resistência a controle em elites e chefes |
+| 176 | Retornos decrescentes consecutivos |
+| 177 | Janelas de resistência após controle forte em inimigos específicos |
+| 178 | Interromper habilidades em janelas |
+| 179 | Empurrar dentro da rota |
+| 180 | Saída do mapa apenas mecanismos planejados |
+| 181 | Medir atraso, interrupções e dano habilitado |
+| 182 | Balancear grupos e chefes separadamente |
+
+### 55.17. Sinergias
+
+| Questão | Decisão aprovada |
+|---|---|
+| 183 | Sinergias explícitas tecnológicas |
+| 184 | Sinergias emergentes de posicionamento |
+| 185 | Combinações elementais industriais |
+| 186 | Eletricidade e inundação com riscos e benefícios |
+| 187 | Calor e criogenia podem combinar ou cancelar |
+| 188 | Corrosão favorece cinético por enfraquecimento |
+| 189 | Pressão e vapor interagem com térmica |
+| 190 | Interações experimentais de Éter |
+| 191 | Impedir multiplicação infinita |
+| 192 | Grupos aditivos e multiplicativos documentados |
+| 193 | Limitar suporte por torre |
+| 194 | Testar ciclos de efeitos, recursos e recargas |
+
+### 55.18. Devoradores
+
+| Questão | Decisão aprovada |
+|---|---|
+| 195 | Função estratégica identificável |
+| 196 | Manter 12 arquétipos |
+| 197 | Orçamento de ameaça individual |
+| 198 | Ameaça inclui velocidade, proteção, suporte, sabotagem e objetivos |
+| 199 | Frágeis rápidos |
+| 200 | Lentos resistentes |
+| 201 | Suportes de baixo poder individual |
+| 202 | Sabotagem temporária com contrajogo |
+| 203 | Infiltradores com defesa viável |
+| 204 | Transportadores com limites de geração |
+| 205 | Comandantes e suportes alteram grupos |
+| 206 | Aéreos balanceados separadamente |
+| 207 | Referências regionais |
+| 208 | 32 fichas matemáticas |
+| 209 | Testar contra funções de torre |
+| 210 | Testar grupos mistos e suporte |
+
+### 55.19. Variantes
+
+| Questão | Decisão aprovada |
+|---|---|
+| 211 | Alterar características além de vida |
+| 212 | Variantes regionais |
+| 213 | Elites com habilidades, limites e sinais |
+| 214 | Elites custam mais ameaça |
+| 215 | Limitar elites simultâneas |
+| 216 | Combinações de modificadores validadas |
+| 217 | Impedir incompatibilidades |
+| 218 | Recompensas proporcionais |
+| 219 | Variantes experimentais NEXAR |
+| 220 | Preservar identidade e distinguir variantes |
+
+### 55.20. Chefes
+
+| Questão | Decisão aprovada |
+|---|---|
+| 221 | 17 encontros individualizados |
+| 222 | Priorizar fases e decisões, não apenas vida |
+| 223 | Orçamento específico |
+| 224 | Manter fases dos quatro principais |
+| 225 | Mudanças de comportamento |
+| 226 | Janelas de vulnerabilidade |
+| 227 | Componentes destrutíveis conforme mecânica |
+| 228 | Perda de componentes altera comportamento |
+| 229 | Ataques temporários às torres com aviso e recuperação |
+| 230 | Sem destruição permanente de torres por chefes |
+| 231 | Intervalos de recuperação coerentes |
+| 232 | Limitar invocações |
+| 233 | Evitar derrota instantânea inevitável |
+| 234 | Testar configurações diversas |
+| 235 | Campanha sem melhorias opcionais |
+| 236 | Pós-jogo com novas mecânicas |
+
+### 55.21. Ondas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 237 | Orçamento de ameaça |
+| 238 | Custos individuais |
+| 239 | Contabilizar sinergias de formação |
+| 240 | Curvas segmentadas e limites, não exponencial ilimitada |
+| 241 | Orçamento por missão |
+| 242 | Ajustes manuais especialmente campanha |
+| 243 | Procedural nos modos compatíveis |
+| 244 | Limites por arquétipo |
+| 245 | Limitar ameaças simultâneas |
+| 246 | Contabilizar pressão ambiental |
+| 247 | Ondas de recuperação |
+| 248 | Validar composições automaticamente |
+
+### 55.22. Formações
+
+| Questão | Decisão aprovada |
+|---|---|
+| 249 | Reconhecimento |
+| 250 | Enxame |
+| 251 | Blindados |
+| 252 | Aéreas |
+| 253 | Sabotagem |
+| 254 | Mistas coordenadas |
+| 255 | Cerco prolongado |
+| 256 | Múltiplas rotas em mapas preparados |
+| 257 | Variar intervalos |
+| 258 | Preparação de baixa intensidade |
+| 259 | Evitar repetição excessiva |
+| 260 | Comunicar perigo conforme conhecimento |
+
+### 55.23. Mundos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 261 | Progressão entre mundos |
+| 262 | Picos e adaptação, não linear |
+| 263 | Linha de Ferrugem ensina construção, posição e economia |
+| 264 | Bacia das Caldeiras introduz hidráulica e térmica |
+| 265 | Serra dos Cabos aprofunda energia e aéreos |
+| 266 | Distrito do Coração combina sistemas e Éter |
+| 267 | Introduzir inimigos em situações controladas |
+| 268 | Ensinar mecânicas antes de exigir domínio |
+| 269 | Fases de consolidação |
+| 270 | Considerar tecnologias disponíveis |
+| 271 | Testar transições |
+| 272 | Metas por fase considerando duração, ameaça e objetivos |
+
+### 55.24. Economia de combate
+
+| Questão | Decisão aprovada |
+|---|---|
+| 273 | Sucata principal |
+| 274 | Éter avançado |
+| 275 | Engrenagens permanentes separadas |
+| 276 | Recursos iniciais por missão |
+| 277 | Defesa inicial viável |
+| 278 | Diversas estratégias de investimento |
+| 279 | Recompensa por ameaça, função e contexto |
+| 280 | Limitar recompensa de criaturas geradas |
+| 281 | Recompensas por ondas |
+| 282 | Objetivos secundários |
+| 283 | Torres econômicas específicas limitadas |
+| 284 | Impedir ciclos infinitos |
+| 285 | Custo de oportunidade e retorno |
+| 286 | Simular economia por fase e estratégia |
+
+### 55.25. Construção
+
+| Questão | Decisão aprovada |
+|---|---|
+| 287 | Reembolso integral na preparação inicial |
+| 288 | Sucata 70% após início como referência |
+| 289 | Éter 40% inicial |
+| 290 | Investimento elegível inclui melhorias |
+| 291 | Impedir lucro de compra e venda |
+| 292 | Reparos convencionais gratuitos quando compatíveis |
+| 293 | Cobrar reparos acelerados ou complexos |
+| 294 | Custos de ativação específicos |
+| 295 | Informar custos e reembolsos antes de confirmar |
+| 296 | Testar arredondamentos e transações |
+
+### 55.26. Economia permanente
+
+| Questão | Decisão aprovada |
+|---|---|
+| 297 | Engrenagens por progresso |
+| 298 | Primeira conclusão diferenciada |
+| 299 | Repetições reduzidas ou específicas mas úteis |
+| 300 | Sem grinding obrigatório |
+| 301 | Pesquisa proporcional ao impacto e desbloqueio |
+| 302 | Fabricação por raridade e função |
+| 303 | Fontes alternativas de materiais |
+| 304 | Fabricação por progresso jogável |
+| 305 | Preços em faixas previsíveis |
+| 306 | Impedir arbitragem infinita |
+| 307 | Simular campanha econômica completa |
+| 308 | Auditar fontes e gastos |
+
+### 55.27. Engenharia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 309 | Balancear produção e consumo |
+| 310 | Capacidade por rede |
+| 311 | Reservas temporárias compatíveis |
+| 312 | Impedir energia infinita |
+| 313 | Custo de oportunidade de prioridades |
+| 314 | Hidráulica por pressão, capacidade e duração |
+| 315 | Limitar alteração de rotas por custo, recarga, capacidade ou condição |
+| 316 | Impedir trajetos infinitos |
+| 317 | Limitar armadilhas por área ou instalação |
+| 318 | Medir dano, atraso e recursos preservados |
+| 319 | Alternativas à sabotagem conforme missão |
+| 320 | Testar combinações e estados inválidos |
+
+### 55.28. Engenheiro
+
+| Questão | Decisão aprovada |
+|---|---|
+| 321 | 30 níveis |
+| 322 | Curva de XP progressiva moderada |
+| 323 | Priorizar missões, objetivos e contribuição |
+| 324 | Sem dano automático por nível |
+| 325 | Seis especialidades e 48 habilidades |
+| 326 | Orçamento por habilidade |
+| 327 | Configurações híbridas |
+| 328 | Evitar habilidades obrigatórias |
+| 329 | Avaliar passivas e ativas separadamente |
+| 330 | Três níveis compatíveis por benefício marginal |
+| 331 | Três ativas mais intervenções de especialistas |
+| 332 | Suprema ocupa um espaço ativo inicialmente, testar |
+| 333 | Uma suprema por missão |
+| 334 | Limitar redução de recarga |
+| 335 | Impedir recarga infinita |
+| 336 | Testar 48 habilidades e configurações |
+
+### 55.29. Pesquisa
+
+| Questão | Decisão aprovada |
+|---|---|
+| 337 | Nove áreas |
+| 338 | Priorizar capacidades e alternativas |
+| 339 | Limitar bônus permanentes acumulados |
+| 340 | Limitar módulos por arquitetura e função |
+| 341 | Incompatibilidades quando necessárias |
+| 342 | Raridade não substitui função |
+| 343 | Maestria sem atributos ilimitados |
+| 344 | Cosméticos por maestria |
+| 345 | Testar progressão mínima e máxima regional |
+| 346 | Testar combinações extremas |
+
+### 55.30. Tripulação
+
+| Questão | Decisão aprovada |
+|---|---|
+| 347 | Dez níveis por especialista |
+| 348 | Balancear por profissão |
+| 349 | Narrativos distintos, não sempre superiores |
+| 350 | Intervenções por cargas, recargas ou condições |
+| 351 | Limitar bônus acumulados |
+| 352 | Medir contribuição econômica |
+| 353 | Medir suporte |
+| 354 | Saúde, descanso e moral sem microgerenciamento |
+| 355 | Não bloquear campanha permanentemente |
+| 356 | Testar composições |
+
+### 55.31. Campanha
+
+| Questão | Decisão aprovada |
+|---|---|
+| 357 | Referência principal |
+| 358 | Engenheiro primeiro, depois todas dificuldades |
+| 359 | Testar progressão normal |
+| 360 | Testar sem opcionais |
+| 361 | NG+ balanceamento próprio |
+| 362 | NG+ composições, variantes e objetivos avançados |
+| 363 | Considerar tecnologias adquiridas |
+| 364 | Preservar conclusão narrativa convencional |
+
+### 55.32. Sobrevivência e Infinito
+
+| Questão | Decisão aprovada |
+|---|---|
+| 365 | Curvas por duração |
+| 366 | Picos e recuperação |
+| 367 | Eventos ambientais balanceados |
+| 368 | Infinito sem limite predeterminado de ondas, com limites técnicos |
+| 369 | Escalonamento segmentado |
+| 370 | Complexidade antes de atributos |
+| 371 | Marcos de chefes |
+| 372 | Limites econômicos específicos |
+| 373 | Extração voluntária segura |
+| 374 | Recompensas por desempenho e progresso com retornos decrescentes |
+
+### 55.33. Boss Rush e desafios
+
+| Questão | Decisão aprovada |
+|---|---|
+| 375 | Boss Rush separado |
+| 376 | Desgaste e recuperação |
+| 377 | Orçamento próprio |
+| 378 | Chefes simultâneos apenas operações projetadas |
+| 379 | 40 desafios iniciais |
+| 380 | Uma solução comprovada no mínimo, preferir várias |
+| 381 | Recursos e tecnologias fixos quando apropriado |
+| 382 | Validar modificadores |
+| 383 | Impedir vantagens permanentes indevidas |
+| 384 | Métricas por desafio |
+
+### 55.34. Expedições e ferrovia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 385 | Risco e recompensa |
+| 386 | Rotas perigosas com recompensas e riscos conhecidos |
+| 387 | Limitar consequências aleatórias |
+| 388 | Considerar especialistas e suprimentos |
+| 389 | Sem perda permanente de especialistas |
+| 390 | Defesa ferroviária separada |
+| 391 | Peso, espaço e energia |
+| 392 | Velocidade e exposição |
+| 393 | Configurações ferroviárias diversas |
+| 394 | Sem perda permanente do Último Motor |
+
+### 55.35. Campo de Provas e personalizadas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 395 | Mesmas fórmulas reais |
+| 396 | Atributos experimentais em ferramentas apropriadas |
+| 397 | Alvos com resistências configuráveis |
+| 398 | Tecnologias bloqueadas sem spoilers |
+| 399 | Salvar configurações |
+| 400 | Sementes reproduzíveis |
+| 401 | Combinações fora do oficial identificadas |
+| 402 | Impedir recompensas exploráveis |
+
+### 55.36. Cooperativo
+
+| Questão | Decisão aprovada |
+|---|---|
+| 403 | Ameaça por número de jogadores |
+| 404 | Considerar setores, recursos e coordenação, não dobrar tudo |
+| 405 | Escalonamento sublinear inicial |
+| 406 | Recursos individuais e compartilhados |
+| 407 | Limitar transferências exploráveis |
+| 408 | Especialização complementar |
+| 409 | Regras para progressões distintas |
+| 410 | Recuperação de desconexão sem exploração |
+| 411 | Recordes separados |
+| 412 | Após estabilizar solo |
+
+### 55.37. Assistência
+
+| Questão | Decisão aprovada |
+|---|---|
+| 413 | Sem alterações secretas de atributos |
+| 414 | Assistência opcional após derrotas com consentimento |
+| 415 | Sugestões baseadas na partida |
+| 416 | Reduzir dificuldade entre tentativas |
+| 417 | Dicas sobre inimigos com evidências |
+| 418 | Assistência de posicionamento opcional |
+| 419 | Indicadores de cobertura sem solução automática |
+| 420 | Distinguir acessibilidade e assistência |
+
+### 55.38. Aleatoriedade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 421 | Aleatoriedade controlada |
+| 422 | Sementes procedurais |
+| 423 | Limitar sequências extremas injustas |
+| 424 | Impedir composições impossíveis |
+| 425 | Contramedidas antes de ameaças obrigatórias |
+| 426 | Sem derrota inevitável aleatória |
+| 427 | Registrar sementes e eventos |
+| 428 | Distinguir azar e erro com evidências |
+
+### 55.39. Limites técnicos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 429 | Separar simulação e renderização |
+| 430 | Passos fixos quando apropriado |
+| 431 | FPS não altera dano |
+| 432 | 3x não altera resultado com mesmos comandos e instantes |
+| 433 | Limites de entidades por testes |
+| 434 | Limites de projéteis e partículas, distinguir combate e decoração |
+| 435 | Reduzir gráficos sem mudar regras |
+| 436 | Reutilizar objetos quando vantajoso |
+| 437 | Testar 30 e 60 FPS |
+| 438 | Testar 1x, 2x, 3x |
+| 439 | Testar pausa e retomada de efeitos |
+| 440 | Preservar Canvas 2D |
+
+### 55.40. Simulações
+
+| Questão | Decisão aprovada |
+|---|---|
+| 441 | Simulador automatizado |
+| 442 | Reutilizar regras reais |
+| 443 | Sem renderização |
+| 444 | Confrontos individuais |
+| 445 | Grupos |
+| 446 | Ondas completas |
+| 447 | Missões com estratégias representativas |
+| 448 | Chefes |
+| 449 | Sementes variadas |
+| 450 | Perfis automatizados iniciante, intermediário e avançado |
+| 451 | Não substituem jogadores reais |
+| 452 | Relatórios estruturados |
+| 453 | Comparar antes e depois |
+| 454 | Testes críticos no CI, extensos em execuções apropriadas |
+
+### 55.41. Métricas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 455 | Métricas oficiais padronizadas |
+| 456 | Vitória não é indicador único |
+| 457 | Integridade final |
+| 458 | Eficiência econômica |
+| 459 | Diversidade de estratégias vencedoras |
+| 460 | Frequência de torres |
+| 461 | Investigar baixa utilização antes de fortalecer |
+| 462 | Investigar dominância antes de enfraquecer |
+| 463 | Contribuição de especialistas |
+| 464 | Mecanismos ambientais |
+| 465 | Segmentar dificuldade e experiência |
+| 466 | Registrar amostras e limitações |
+
+### 55.42. Metas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 467 | Faixas-alvo diagnósticas não absolutas |
+| 468 | Adotar faixas propostas e ajustar após testes |
+| 469 | Separar primeira tentativa e repetição |
+| 470 | Chefes separados |
+| 471 | Considerar experiência |
+| 472 | Tentativas até vitória |
+| 473 | Não ajustar por uma partida |
+| 474 | Revisar metas com amostra insuficiente |
+
+### 55.43. Explorações
+
+| Questão | Decisão aprovada |
+|---|---|
+| 475 | Investigar dominância |
+| 476 | Preservar criatividade eficiente |
+| 477 | Distinguir estratégia de exploração |
+| 478 | Testar bônus extremos |
+| 479 | Ciclos infinitos de recursos |
+| 480 | Incapacitação permanente de chefes |
+| 481 | Bloqueios indevidos de rotas |
+| 482 | Duplicação de recompensas |
+| 483 | Manipulação de saves e restaurações |
+| 484 | Corrigir causa raiz preservando estratégias legítimas |
+
+### 55.44. Manutenção
+
+| Questão | Decisão aprovada |
+|---|---|
+| 485 | Versionar tabelas |
+| 486 | Registrar alterações individuais |
+| 487 | Explicar ajustes importantes |
+| 488 | Preservar histórico |
+| 489 | Comparar versões anteriores |
+| 490 | Testar compatibilidade de saves |
+| 491 | Preservar conquistas com migrações |
+| 492 | Separar bugs de balanceamento |
+| 493 | Versões experimentais voluntárias |
+| 494 | Permitir reversão |
+
+### 55.45. Aprovação
+
+| Questão | Decisão aprovada |
+|---|---|
+| 495 | Testar iniciantes |
+| 496 | Experientes em tower defense |
+| 497 | PC e celular |
+| 498 | Opiniões de justiça e clareza |
+| 499 | Observar estratégias imprevistas |
+| 500 | Combinar dados e opiniões |
+| 501 | Métricas mínimas com privacidade |
+| 502 | Critérios por sistema |
+| 503 | Bloquear publicação com falhas críticas |
+| 504 | Regressão após alterações |
+| 505 | Retestar fases antigas com novas tecnologias |
+| 506 | Implementar fundamentos e lotes validados |
+
+### 55.46. Referências matemáticas aprovadas para validação
+
+| Dificuldade | Vida inimiga | Dano aplicável | Recursos iniciais | Orçamento de ondas | Vitória inicial alvo |
+|---|---:|---:|---:|---:|---:|
+| Recruta | 75% | 70% | 130% | 80% | 85–95% |
+| Operário | 90% | 85% | 115% | 90% | 75–90% |
+| Engenheiro | 100% | 100% | 100% | 100% | 60–80% |
+| Veterano | 115% | 115% | 95% | 115% | 40–65% |
+| Mestre Industrial | 130% | 130% | 90% | 130% | 25–50% |
+| Protocolo NEXAR | 145% | 140% | 90% | 145% | 15–35% |
+
+Metas para primeiras tentativas de missões representativas com público correspondente; não são resultados medidos. Ajustar por missão e limitar acúmulos. Armadura efetiva Ae = max(0, A × (1 − Ppercentual) − Pfixa); dano final Df = Db × M × 100/(100 + Ae) × (1 − R). Percentuais como frações. Escudos, críticos e efeitos especiais exigem ordem de resolução detalhada. DPS teórico = dano por ataque × ataques/s; estimativa efetiva = DPS teórico × precisão × tempo operacional, antes de proteções e efeitos. Eficiência por 100 Sucata = DPS efetivo / custo × 100.
+
+Curva ilustrativa níveis 1–5: poder ofensivo 100/145/205/290/400%; investimento acumulado 100/150/225/325/460%. Suporte usa métricas próprias. Reembolso inicial 100% na preparação, 70% Sucata após início, 40% Éter em tecnologias (definir precedência da preparação na especificação), desmontagem especial conforme mecanismo.
+
+Catálogo de estados: Lentidão (movimento), Congelamento (imobilização), Atordoamento (interrupção), Queimadura (dano térmico contínuo), Corrosão (proteção), Eletrificação (efeitos elétricos persistentes), Sobrecarga (energia), Fragilidade (dano recebido), Marcação (ataques direcionados), Supressão (ofensiva), Desorientação (ações), Vazamento (integridade contínua), Interferência (sistemas especiais), Isolamento (suporte), Pressurização (pressão), Instabilidade Etérea (interações experimentais).
+
+Exemplos não definitivos de ameaça: básico 1, rápido 2, blindado 4, aéreo 4, suporte 5, sabotador 6, elite 12, minichefe 25. Demonstração de orçamento B = arredondar(B0 × (1+g)^(onda−1) × multiplicador); produção usa segmentos e limites. Curva regional ilustrativa de pressão início/meio/chefe: M1 15/28/48, M2 32/50/68, M3 48/65/85, M4 65/83/100. Métricas principais: DPS efetivo, TTK, dano por Sucata, tempo de controle, integridade final, recursos restantes, taxa de vitória, taxa de utilização, contribuição de suporte, tempo de retorno, diversidade de estratégias, tempo de operação.
+
+### 55.47. Roadmap proposto
+
+| Lote | Área | Prioridade |
+|---|---|---|
+| 1 | Auditoria dos atributos existentes | Crítica |
+| 2 | Arquitetura central | Crítica |
+| 3 | Dano e armadura | Crítica |
+| 4 | Resistências, escudos e regeneração | Alta |
+| 5 | Estados e controle | Alta |
+| 6 | 12 torres | Alta |
+| 7 | Cinco níveis | Alta |
+| 8 | 36 especializações | Alta |
+| 9 | 32 Devoradores | Alta |
+| 10 | Variantes e elites | Alta |
+| 11 | Chefes e minichefes | Alta |
+| 12 | Orçamento e ondas | Crítica |
+| 13 | Curvas regionais | Alta |
+| 14 | Economia de combate | Crítica |
+| 15 | Economia permanente | Alta |
+| 16 | Energia e mecanismos | Alta |
+| 17 | Habilidades | Alta |
+| 18 | Pesquisa, módulos e maestria | Alta |
+| 19 | Especialistas e tripulação | Alta |
+| 20 | Modos individuais | Alta |
+| 21 | Cooperativo | Futura |
+| 22 | Laboratório de Balanceamento | Crítica |
+| 23 | Testes com jogadores e regressão | Obrigatória |
+| 24 | Validação e publicação | Obrigatória |
+
+### 55.48. Documentação e estado
+
+Documentos complementares propostos, não criados: BALANCE-BIBLE.md, DIFFICULTY-SYSTEM.md, COMBAT-MATH.md, DAMAGE-TYPES.md, STATUS-EFFECTS.md, TOWER-BALANCE.md, SPECIALIZATION-BALANCE.md, ENEMY-BALANCE.md, BOSS-BALANCE.md, WAVE-BUDGET.md, ECONOMY-BALANCE.md, PROGRESSION-BALANCE.md, MODE-BALANCE.md, BALANCE-SIMULATOR.md, BALANCE-QA.md, BALANCE-CHANGELOG.md.
+
+Uma fonte versionada de regras para motor de combate, jogo real, Campo de Provas e Laboratório de Balanceamento sem renderização. Simuladores e diagramas do questionário são conceituais. Pendentes auditoria dos atributos existentes, fichas numéricas individuais, ordem completa de resolução, calibração de multiplicadores, limites, simulações e testes humanos. Nenhum código, APK ou release alterado. Próxima entrevista: etapa 19 — Conquistas e recompensas.
