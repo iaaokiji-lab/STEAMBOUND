@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 18/20 (90% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. A seção 54 consolida a etapa 17 em 20/12/2026. A seção 55 consolida a etapa 18 em 20/12/2026. Próxima entrevista: Conquistas e recompensas. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 19/20 (95% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. A seção 54 consolida a etapa 17 em 20/12/2026. A seção 55 consolida a etapa 18 em 20/12/2026. A seção 56 consolida a etapa 19 em 20/12/2026. Próxima entrevista: Futuro e expansões. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -4575,3 +4575,722 @@ Exemplos não definitivos de ameaça: básico 1, rápido 2, blindado 4, aéreo 4
 Documentos complementares propostos, não criados: BALANCE-BIBLE.md, DIFFICULTY-SYSTEM.md, COMBAT-MATH.md, DAMAGE-TYPES.md, STATUS-EFFECTS.md, TOWER-BALANCE.md, SPECIALIZATION-BALANCE.md, ENEMY-BALANCE.md, BOSS-BALANCE.md, WAVE-BUDGET.md, ECONOMY-BALANCE.md, PROGRESSION-BALANCE.md, MODE-BALANCE.md, BALANCE-SIMULATOR.md, BALANCE-QA.md, BALANCE-CHANGELOG.md.
 
 Uma fonte versionada de regras para motor de combate, jogo real, Campo de Provas e Laboratório de Balanceamento sem renderização. Simuladores e diagramas do questionário são conceituais. Pendentes auditoria dos atributos existentes, fichas numéricas individuais, ordem completa de resolução, calibração de multiplicadores, limites, simulações e testes humanos. Nenhum código, APK ou release alterado. Próxima entrevista: etapa 19 — Conquistas e recompensas.
+
+
+## 56. Etapa 19 consolidada — Conquistas e recompensas
+
+**20/12/2026 · 19/20 etapas (95%).** Aprovação explícita das 388 recomendações e propostas complementares em 50 áreas. Decisões de design aprovadas, não implementação. Preservar histórico e estado da v0.9.31.
+
+### 56.1. Filosofia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 1 | Reconhecer habilidade, criatividade, exploração, conhecimento e dedicação |
+| 2 | Registros e condecorações oficiais da Resistência |
+| 3 | Priorizar reconhecimento, cosméticos e recompensas opcionais sem vantagens obrigatórias |
+| 4 | Sem grinding, realizações significativas |
+| 5 | Estratégias ofensivas, defensivas, econômicas, experimentais e especializadas |
+| 6 | Incentivar experimentação e aprendizado |
+| 7 | Bíblia de conquistas com condições, categorias, recompensas, raridades e critérios técnicos |
+
+### 56.2. Organização
+
+| Questão | Decisão aprovada |
+|---|---|
+| 8 | 250 conquistas principais |
+| 9 | Implementação progressiva conforme sistemas |
+| 10 | Categorias, filtros e coleções |
+| 11 | Vários níveis quando significativos |
+| 12 | Agrupar famílias visualmente e registrar níveis individualmente |
+| 13 | IDs permanentes e arquitetura expansível |
+
+### 56.3. Raridade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 14 | Seis: Ferro, Bronze, Aço, Latão, Éter e Lendária |
+| 15 | Complexidade, dificuldade, conhecimento e condições |
+| 16 | Classificação oficial fixa, estatísticas globais separadas |
+| 17 | Segredo independente de raridade |
+| 18 | Cores, materiais, símbolos e formatos |
+| 19 | Lendárias não obrigatórias para completar história |
+
+### 56.4. Medalhas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 20 | Condecorações narrativas |
+| 21 | Reconhecimento institucional distinto de conquistas comuns |
+| 22 | 24 medalhas principais |
+| 23 | Cerimônias, mensagens e Diário conforme importância |
+| 24 | Graus em famílias específicas |
+| 25 | Inspeção de descrição, material, significado e feito |
+| 26 | Área dedicada no Último Motor |
+| 27 | Permanentes salvo desbloqueios inválidos verificados |
+| 28 | Sem bônus cumulativos |
+
+### 56.5. Títulos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 29 | Honorários independentes da patente |
+| 30 | 30 títulos |
+| 31 | Escolher título desbloqueado |
+| 32 | Perfil, Diário, relatórios e cooperação compatível |
+| 33 | Sem atributos |
+| 34 | Títulos secretos |
+| 35 | Preservar seis títulos de progressão |
+
+### 56.6. Certificados
+
+| Questão | Decisão aprovada |
+|---|---|
+| 36 | Certificados técnicos de engenharia, pesquisa, especialização e treinamento |
+| 37 | Documentos assinados, carimbados e arquivados |
+| 38 | Seis especialidades |
+| 39 | Nove áreas científicas |
+| 40 | Desafios, registros e opções sem vantagens obrigatórias |
+
+### 56.7. Campanha
+
+| Questão | Decisão aprovada |
+|---|---|
+| 41 | Uma realização principal por mundo |
+| 42 | Libertação regional com registros e reconhecimento |
+| 43 | Conclusão de importância narrativa |
+| 44 | Decisões narrativas significativas |
+| 45 | Revisitar caminhos compatíveis ou separar registros alternativos |
+| 46 | Objetivos secundários individuais ou em conjuntos |
+| 47 | Marcos de reconstrução |
+| 48 | Desafio sem melhorias permanentes opcionais |
+| 49 | NG+ próprio |
+| 50 | Epílogo, registros e reconhecimento |
+
+### 56.8. Avaliação
+
+| Questão | Decisão aprovada |
+|---|---|
+| 51 | Três estrelas por fase |
+| 52 | Conclusão, integridade e objetivos específicos |
+| 53 | Condições adaptadas à missão |
+| 54 | Condições no briefing |
+| 55 | Objetivos individuais persistentes, desafios simultâneos específicos |
+| 56 | Preservar melhor progresso |
+| 57 | Três estrelas não exigidas para avançar |
+| 58 | Primeira conclusão separada de repetição |
+| 59 | Defesa perfeita sem comprometimento do objetivo |
+| 60 | Recuperação crítica sem exploração artificial |
+
+### 56.9. Dificuldade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 61 | Reconhecimento por dificuldade |
+| 62 | Superior desbloqueia inferiores equivalentes verificadas |
+| 63 | Não exigir seis campanhas |
+| 64 | NEXAR com títulos, cosméticos e condecorações |
+| 65 | Recordes separados |
+| 66 | Preservar conquistas ao alterar dificuldade |
+| 67 | Registrar assistências relevantes sem invalidar conquistas comuns |
+| 68 | Acessibilidade não impede conquistas |
+
+### 56.10. Combate
+
+| Questão | Decisão aprovada |
+|---|---|
+| 69 | Marcos moderados e variados de eliminações |
+| 70 | Dano acumulado razoável e natural |
+| 71 | Eliminações simultâneas e combinações |
+| 72 | Aplicação estratégica de estados |
+| 73 | Sinergias de tipos de dano |
+| 74 | Interrupção de habilidades |
+| 75 | Estratégias sem tipos de torre em missões comprovadas |
+| 76 | Pontos fracos |
+| 77 | Vitórias com recursos limitados |
+| 78 | Controle por contribuição efetiva |
+
+### 56.11. Maestria de torres
+
+| Questão | Decisão aprovada |
+|---|---|
+| 79 | Todas as 12 bases |
+| 80 | Cinco graus |
+| 81 | Uso efetivo, contribuição e desafios |
+| 82 | Suporte por contribuição de controle, energia ou economia |
+| 83 | Desafios individuais |
+| 84 | Cinco desafios por base |
+| 85 | Uso efetivo dos cinco níveis |
+| 86 | Certificado e cosmético por família |
+| 87 | Sem dano ilimitado |
+| 88 | Condecoração lendária por todas |
+
+### 56.12. Especializações
+
+| Questão | Decisão aprovada |
+|---|---|
+| 89 | 36 registros |
+| 90 | Três graus |
+| 91 | Desafios por função exclusiva |
+| 92 | Três desafios por especialização |
+| 93 | Sinergias significativas |
+| 94 | Recompensas visuais tecnológicas |
+| 95 | Expansão sem invalidar maestria |
+
+### 56.13. Graus
+
+| Questão | Decisão aprovada |
+|---|---|
+| 96 | Operador, Técnico, Especialista, Veterano, Mestre |
+| 97 | Experiência e requisitos específicos |
+| 98 | Acompanhamento opcional sem poluir HUD |
+| 99 | Relatório pós-missão |
+| 100 | Preservar após rebalanceamento com migração |
+
+### 56.14. Bestiário
+
+| Questão | Decisão aprovada |
+|---|---|
+| 101 | Identificar 32 bases |
+| 102 | Marcos de documentação por criatura |
+| 103 | Descobrir variantes |
+| 104 | Fraquezas por observação e experimentação |
+| 105 | Estudar 12 arquétipos |
+| 106 | Desmantelar componentes quando mecânica real |
+| 107 | Neutralizar especialistas |
+| 108 | Criaturas raras sem probabilidades excessivamente baixas |
+| 109 | Certificado científico e condecoração por conclusão |
+
+### 56.15. Chefes
+
+| Questão | Decisão aprovada |
+|---|---|
+| 110 | 17 confrontos com conquistas |
+| 111 | Troféus físicos de componentes dos principais |
+| 112 | Troféus de minichefes em escala apropriada |
+| 113 | Destruição de componentes quando aplicável |
+| 114 | Registros e desafios de fases |
+| 115 | Vitória perfeita individualizada |
+| 116 | Tempo quando compatível |
+| 117 | Recompensas próprias opcionais |
+| 118 | Chefe secreto com conquista oculta |
+| 119 | Condecoração lendária por todos |
+
+### 56.16. Troféus
+
+| Questão | Decisão aprovada |
+|---|---|
+| 120 | Componentes, núcleos, placas e artefatos |
+| 121 | Galeria do trem e Diário |
+| 122 | Origem, função, material e história |
+| 123 | Não consumíveis, materiais separados |
+| 124 | Alternativas avançadas e Boss Rush |
+| 125 | Animações de mecanismos, luzes e componentes |
+
+### 56.17. Engenharia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 126 | Mecanismos ambientais |
+| 127 | Alterações de rotas com resultado efetivo |
+| 128 | Pontes, comportas e plataformas |
+| 129 | Redes energéticas eficientes |
+| 130 | Recuperação de instalações |
+| 131 | Armadilhas efetivas e combinações |
+| 132 | Prevenção de sabotagem |
+| 133 | Soluções industriais válidas |
+| 134 | Domínio geral |
+
+### 56.18. Economia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 135 | Administração eficiente de Sucata |
+| 136 | Uso estratégico de Éter |
+| 137 | Eficiência e investimento, não mero acúmulo |
+| 138 | Reciclagem sem ciclos artificiais |
+| 139 | Fabricação por diversidade e complexidade |
+| 140 | Contratos e relações comerciais |
+| 141 | Rotas de suprimentos |
+| 142 | Desafios econômicos contextualizados |
+
+### 56.19. Ciência
+
+| Questão | Decisão aprovada |
+|---|---|
+| 143 | Nove áreas |
+| 144 | Pesquisas experimentais |
+| 145 | Descobertas secretas |
+| 146 | Aplicação prática |
+| 147 | Recuperação de laboratórios |
+| 148 | Título e certificado de domínio científico |
+
+### 56.20. Engenheiro
+
+| Questão | Decisão aprovada |
+|---|---|
+| 149 | Marcos dos 30 níveis |
+| 150 | Seis especialidades |
+| 151 | Uso efetivo das 48 habilidades por famílias e desafios |
+| 152 | Configurações híbridas |
+| 153 | Contribuição das seis supremas |
+| 154 | Configurações alternativas usadas em operações reais |
+| 155 | Conquista Engenheiro Mestre |
+
+### 56.21. Tripulação
+
+| Questão | Decisão aprovada |
+|---|---|
+| 156 | Recrutamento por marcos e diversidade |
+| 157 | Progressão até nível máximo |
+| 158 | Missões pessoais e recompensas narrativas |
+| 159 | Sinergias entre especialistas |
+| 160 | Recuperação de comunidades |
+| 161 | Marcos de desenvolvimento, recuperação e eficiência sem tarefas diárias |
+| 162 | Homenagens conforme campanha |
+| 163 | Afinidade com documentos, diálogos, lembranças e personalizações |
+
+### 56.22. Último Motor
+
+| Questão | Decisão aprovada |
+|---|---|
+| 164 | Expansão por vagões e instalações |
+| 165 | Melhoria dos oito compartimentos |
+| 166 | Restaurar estações |
+| 167 | Viagens por destinos e acontecimentos |
+| 168 | Coleções e combinações de personalização |
+| 169 | Defesa com objetivos especiais |
+| 170 | Grande conquista de restauração integral |
+
+### 56.23. Exploração
+
+| Questão | Decisão aprovada |
+|---|---|
+| 171 | Locais importantes |
+| 172 | Exploração completa por mundo |
+| 173 | Rotas alternativas |
+| 174 | Locais secretos sem spoilers |
+| 175 | Recuperação de ruínas |
+| 176 | Descobertas no Atlas |
+| 177 | Título de explorador |
+
+### 56.24. Diário
+
+| Questão | Decisão aprovada |
+|---|---|
+| 178 | 12 capítulos individualmente e em conjunto |
+| 179 | 80 colecionáveis por categorias e total |
+| 180 | Conjuntos técnicos de blueprints |
+| 181 | Arquivos confidenciais |
+| 182 | Reconstrução histórica por evidências |
+| 183 | Contradições com conclusões fundamentadas |
+| 184 | Não premiar mero abrir de páginas |
+| 185 | Condecoração lendária de arquivista |
+
+### 56.25. Segredos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 186 | 20 conquistas secretas |
+| 187 | Inclusas nas 250 |
+| 188 | Ocultar nome, imagem e condição quando revelarem segredos |
+| 189 | Pistas indiretas progressivas |
+| 190 | Evidências internas sem exigir guias externos |
+| 191 | Easter eggs coerentes |
+| 192 | Humor moderado |
+| 193 | Derrotas interessantes, aprendizado e recuperação sem sabotagem |
+| 194 | Contam para 100% se permanentemente acessíveis |
+
+### 56.26. Sobrevivência
+
+| Questão | Decisão aprovada |
+|---|---|
+| 195 | Conquistas próprias |
+| 196 | Durações curta, média e longa |
+| 197 | Objetivos adicionais |
+| 198 | Sem perdas relevantes com condições específicas |
+| 199 | Cosméticos exclusivos |
+
+### 56.27. Infinito
+
+| Questão | Decisão aprovada |
+|---|---|
+| 200 | Marcos de ondas |
+| 201 | 10, 25, 50, 75, 100 sujeitos a testes |
+| 202 | Limites razoáveis e retomada segura |
+| 203 | Chefes |
+| 204 | Extração voluntária |
+| 205 | Recordes separados de recompensas repetíveis |
+
+### 56.28. Boss Rush
+
+| Questão | Decisão aprovada |
+|---|---|
+| 206 | Maratonas regionais |
+| 207 | Maratonas completas |
+| 208 | Confrontos aprimorados |
+| 209 | Sequências sem derrota |
+| 210 | Troféus exclusivos |
+| 211 | Combinações especiais projetadas |
+
+### 56.29. Campo de Provas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 212 | Treinamento e experimentação |
+| 213 | Estatísticas experimentais separadas |
+| 214 | Conclusão de treinamentos |
+| 215 | Sinergias em experimentos oficiais verificáveis |
+| 216 | Certificados técnicos |
+
+### 56.30. Desafios Táticos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 217 | 40 desafios com recompensas individuais e conquistas por conjuntos |
+| 218 | Soluções alternativas verificadas |
+| 219 | Classificações por objetivo |
+| 220 | Conclusão regional |
+| 221 | Título e condecoração integral |
+
+### 56.31. Expedições
+
+| Questão | Decisão aprovada |
+|---|---|
+| 222 | Seis tipos |
+| 223 | Descobertas raras |
+| 224 | Resgates |
+| 225 | Eficiência |
+| 226 | Descobertas, objetivos e marcos em vez de automação repetitiva |
+
+### 56.32. Defesa Ferroviária
+
+| Questão | Decisão aprovada |
+|---|---|
+| 227 | Conquistas próprias |
+| 228 | Configurações de vagões efetivamente usadas |
+| 229 | Viagens sem danos críticos |
+| 230 | Cargas especiais |
+| 231 | Medalhas ferroviárias |
+
+### 56.33. Personalizadas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 232 | Conquistas comuns apenas com regras compatíveis |
+| 233 | Criação quando editor disponível |
+| 234 | Marcos legítimos de criação e participação |
+| 235 | Sem recursos permanentes ilimitados |
+| 236 | Criatividade com critérios e moderação |
+
+### 56.34. Cooperativas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 237 | Conquistas quando disponível |
+| 238 | Suporte, proteção, coordenação e contribuição |
+| 239 | Auxílio a iniciantes sem exploração |
+| 240 | Equipe sem perdas críticas |
+| 241 | Cosméticos, títulos e registros sociais |
+| 242 | Coleções individuais e cooperativas independentes |
+| 243 | Participação legítima verificável de desconectados |
+
+### 56.35. Recompensas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 244 | Recursos, medalhas, títulos, cosméticos, documentos, troféus, desafios e narrativa |
+| 245 | Reconhecimento pode bastar |
+| 246 | Proporcional a esforço, raridade e importância |
+| 247 | Conhecidas ou determinísticas salvo segredos narrativos |
+| 248 | Sem caixas pagas |
+| 249 | Sem moeda premium de conquistas |
+| 250 | Escolha entre equivalentes em casos específicos |
+| 251 | Tecnologias alternativas sem bloquear essenciais |
+| 252 | Sem troca de exclusivas inicialmente |
+
+### 56.36. Cosméticos de torres
+
+| Questão | Decisão aprovada |
+|---|---|
+| 253 | Aparências Canvas 2D |
+| 254 | Sem atributos |
+| 255 | Silhuetas preservadas |
+| 256 | Materiais, pintura, detalhes, símbolos e efeitos decorativos |
+| 257 | Seis coleções |
+| 258 | Quatro mundos |
+| 259 | Maestria |
+| 260 | Éter experimental |
+| 261 | Prévia salvo spoilers |
+| 262 | Teste no Campo de Provas sem desbloqueio |
+| 263 | Preservar animações e mecânicas |
+| 264 | Disparos cosméticos sem alterar informações |
+
+### 56.37. Cosméticos ferroviários
+
+| Questão | Decisão aprovada |
+|---|---|
+| 265 | Locomotiva |
+| 266 | Vagões individuais compatíveis |
+| 267 | Pinturas regionais |
+| 268 | Brasões e símbolos |
+| 269 | Iluminação legível |
+| 270 | Ornamentos respeitando proporções e conexões |
+| 271 | Compartimentos com objetos, documentos, decoração e troféus |
+| 272 | Apitos e sinais alternativos sem confundir alertas |
+| 273 | Respeitar pivôs, rodas, trilhos e acoplamentos |
+
+### 56.38. Cosméticos do Engenheiro
+
+| Questão | Decisão aprovada |
+|---|---|
+| 274 | Trajes industriais |
+| 275 | Ferramentas decorativas, distintivos, óculos e chapéus |
+| 276 | Retratos |
+| 277 | Molduras de perfil |
+| 278 | Brasões pessoais desbloqueáveis |
+| 279 | Conjuntos completos |
+| 280 | Separar equipamento funcional |
+
+### 56.39. Cosméticos do Diário
+
+| Questão | Decisão aprovada |
+|---|---|
+| 281 | Capas |
+| 282 | Marcadores |
+| 283 | Carimbos e selos |
+| 284 | Papel com contraste |
+| 285 | Encadernações |
+| 286 | Orientação paisagem |
+| 287 | Virar páginas com movimento reduzido |
+
+### 56.40. Eventos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 288 | Após estabilização principal |
+| 289 | Narrativa quando justificada |
+| 290 | Recompensas retornam em oportunidades futuras |
+| 291 | Sem participação diária obrigatória |
+| 292 | Sem sequências de login |
+| 293 | Diários opcionais arquivados ou repetíveis |
+| 294 | Semanais opcionais |
+| 295 | Comunitários futuros conforme infraestrutura |
+| 296 | Sem passe pago inicialmente |
+
+### 56.41. Recordes
+
+| Questão | Decisão aprovada |
+|---|---|
+| 297 | Individuais |
+| 298 | Tempos relevantes |
+| 299 | Eficiência econômica |
+| 300 | Maior onda |
+| 301 | Resultados de chefes |
+| 302 | Histórico de melhoria |
+| 303 | Preservar por versão de regras |
+
+### 56.42. Rankings
+
+| Questão | Decisão aprovada |
+|---|---|
+| 304 | Globais futuros opcionais |
+| 305 | Separar modos |
+| 306 | Separar dificuldades |
+| 307 | Separar regras incompatíveis |
+| 308 | Amigos conforme infraestrutura |
+| 309 | Reconhecimento e cosméticos sem vantagem competitiva |
+| 310 | Histórico por versão ou temporada |
+| 311 | Participação opcional |
+| 312 | Validação no servidor |
+
+### 56.43. Conclusão
+
+| Questão | Decisão aprovada |
+|---|---|
+| 313 | Indicador por categorias |
+| 314 | Narrativa separada da total |
+| 315 | Online separado de individual |
+| 316 | Expansões separadas do jogo-base |
+| 317 | Sem eventos expirados obrigatórios |
+| 318 | Recompensa 100% campanha |
+| 319 | Recompensa 100% Diário |
+| 320 | Recompensa máxima catálogo individual |
+| 321 | Preservar conclusão histórica após atualizações |
+| 322 | Registro narrativo comemorativo |
+
+### 56.44. Central
+
+| Questão | Decisão aprovada |
+|---|---|
+| 323 | Perfil, Diário e área de condecorações |
+| 324 | Visão geral por categorias |
+| 325 | Filtros categoria, raridade, estado e modo |
+| 326 | Pesquisa textual |
+| 327 | Ordenar data, raridade, progresso e categoria |
+| 328 | Fixar favoritas |
+| 329 | Acompanhar três |
+| 330 | Progresso numérico sem spoilers |
+| 331 | Prévia de recompensas salvo segredos |
+| 332 | Sugestões opcionais |
+
+### 56.45. Notificações
+
+| Questão | Decisão aprovada |
+|---|---|
+| 333 | Animadas industriais |
+| 334 | Discretas não bloqueantes |
+| 335 | Sons por importância |
+| 336 | Lendárias após momentos críticos |
+| 337 | Agrupar simultâneas |
+| 338 | Desativáveis |
+| 339 | Reduzir movimento e som |
+| 340 | Histórico em relatório e arquivo |
+
+### 56.46. Galeria
+
+| Questão | Decisão aprovada |
+|---|---|
+| 341 | Sala de Comando sem nono compartimento |
+| 342 | Evolução visual |
+| 343 | Reorganizar em espaços disponíveis |
+| 344 | Inspeção com descrição e origem |
+| 345 | Destacar favoritas |
+| 346 | Iluminação e animações Canvas 2D eficientes |
+| 347 | Capturas exportáveis opcionais |
+
+### 56.47. Registro técnico
+
+| Questão | Decisão aprovada |
+|---|---|
+| 348 | Definições centrais versionadas |
+| 349 | IDs permanentes |
+| 350 | Eventos reais de combate, missão, economia, pesquisa e progressão |
+| 351 | Separar definição, progresso e recompensa |
+| 352 | Elegibilidade por modo, dificuldade e modificadores |
+| 353 | Data de desbloqueio |
+| 354 | Versão do jogo |
+| 355 | Retroatividade com evidência confiável |
+| 356 | Não inventar progresso |
+| 357 | Recompensas idempotentes |
+
+### 56.48. Salvamento
+
+| Questão | Decisão aprovada |
+|---|---|
+| 358 | Individual offline |
+| 359 | Persistência local |
+| 360 | Sincronização com conta validada quando disponível |
+| 361 | Preservar ao atualizar APK |
+| 362 | Migrações |
+| 363 | Mesclar desbloqueios válidos e reconciliar contadores sem duplicação |
+| 364 | Recordes por perfil |
+| 365 | Conquistas no perfil independentes do reinício da campanha |
+| 366 | Exportar registros sem credenciais |
+
+### 56.49. Antiexploração
+
+| Questão | Decisão aprovada |
+|---|---|
+| 367 | Impedir duplicação |
+| 368 | Reinício de missão conforme persistência |
+| 369 | Construção e venda repetitivas |
+| 370 | Criaturas invocadas infinitamente |
+| 371 | Separar ferramentas de desenvolvimento e produção |
+| 372 | Preservar criatividade legítima e corrigir causa |
+| 373 | Reconciliação e recuperação de conquistas legítimas |
+| 374 | Auditoria mínima com privacidade |
+
+### 56.50. Testes
+
+| Questão | Decisão aprovada |
+|---|---|
+| 375 | Testar cada conquista |
+| 376 | Fronteiras, contadores, simultaneidade e estados |
+| 377 | Pausa e retomada |
+| 378 | Velocidades suportadas |
+| 379 | Offline |
+| 380 | Sincronização quando disponível |
+| 381 | Migrações |
+| 382 | Duplicação |
+| 383 | Condições impossíveis e dependências |
+| 384 | Rebalanceamentos |
+| 385 | Legibilidade mobile |
+| 386 | Bloquear lançamento com perda ou duplicação crítica |
+| 387 | Histórico de alterações |
+| 388 | Lotes validados |
+
+### 56.51. Catálogo complementar aprovado
+
+Distribuição das 250 conquistas: Campanha 25; Combate 30; Torres e maestria 25; Devoradores e Bestiário 25; Chefes e minichefes 25; Engenharia 15; Economia e pesquisa 15; Engenheiro e tripulação 15; Último Motor 10; Exploração e Diário 20; Modos 35; Conclusão e feitos extraordinários 10. Raridades: Ferro 70 (28%), Bronze 60 (24%), Aço 50 (20%), Latão 35 (14%), Éter 25 (10%), Lendária 10 (4%). As 20 secretas são transversais. Medalhas, certificados, títulos e 168 desafios de maestria (60 de bases e 108 de especializações) não precisam corresponder individualmente a conquistas principais.
+
+**24 medalhas, seis famílias de quatro:**
+
+- Defesa de Vhaldria: Escudo de Ferro; Guardião da Resistência; Bastião Inabalável; Defensor de Vhaldria.
+- Engenharia Industrial: Engrenagem de Bronze; Mérito Mecânico; Ordem do Grande Engenheiro; Coração da Indústria.
+- Mérito de Combate: Primeira Resistência; Martelo de Aço; Flagelo dos Devoradores; Ordem da Vitória.
+- Mérito Ferroviário: Trilhos de Ferro; Guardião dos Ramais; Condutor da Esperança; Ordem do Último Motor.
+- Mérito Científico: Centelha do Conhecimento; Mérito Experimental; Ordem do Éter; Pioneiro do Desconhecido.
+- Exploração e Reconstrução: Explorador de Vhaldria; Reconstrutor da Nação; Guardião da Memória; Ordem do Renascimento.
+
+**30 títulos honorários:**
+
+- Engenharia: Mestre das Engrenagens; Arquiteto Industrial; Senhor das Caldeiras; Tecelão de Circuitos; Engenheiro Supremo.
+- Combate: Bastião de Ferro; Martelo da Resistência; Caçador de Devoradores; Quebra-Colossos; Guardião Inabalável.
+- Ciência: Alquimista Industrial; Pesquisador do Abismo; Condutor de Éter; Pioneiro Experimental; Mestre do Conhecimento.
+- Ferrovia: Sentinela dos Trilhos; Mestre dos Ramais; Guardião da Locomotiva; Condutor da Esperança; Herdeiro do Último Motor.
+- Exploração: Cartógrafo de Vhaldria; Explorador das Ruínas; Guardião dos Arquivos; Cronista da Resistência; Desbravador do Desconhecido.
+- Lendários: Última Esperança; Aquele que Não Cedeu; Libertador de Vhaldria; Lenda Industrial; O Engenheiro de STEAMBOUND.
+
+**Seis coleções cosméticas:** Arsenal Original (latão, cobre, ferro); Herança da Ferrugem (metais envelhecidos, marcas ferroviárias e estruturas recuperadas); Forjas das Caldeiras (cobre oxidado, hidráulica e térmica); Sentinelas da Serra (aço azulado, isolamento elétrico e alta altitude); Legado do Coração (metais escuros, experimentação e luminosidade etérea); Obras-Primas da Resistência (maestria, gravações e condecorações). Preservar Canvas 2D e blueprints aprovados; referências visuais não são assets definitivos.
+
+| Conquista lendária | Condição |
+|---|---|
+| Libertador de Vhaldria | Concluir campanha principal |
+| Além do Coração | Concluir Protocolo NEXAR |
+| Mestre do Arsenal | Dominar 12 torres-base |
+| Engenheiro Absoluto | Dominar 36 especializações |
+| Quebra-Colossos | Vencer 17 confrontos |
+| Guardião da Memória | Completar Diário |
+| O Grande Inventor | Completar nove áreas de pesquisa |
+| O Último Motor | Restaurar integralmente base ferroviária |
+| Estrategista Supremo | Concluir 40 desafios táticos |
+| A Lenda de STEAMBOUND | Completar catálogo individual elegível, excluindo a própria conquista |
+
+### 56.52. Arquitetura e apresentação
+
+Ação legítima → eventos do motor real → validação de elegibilidade, progresso e antiduplicação → gerenciador de conquistas e recompensa permanente → Diário, condecorações, Último Motor, perfil, salvamento local e sincronização quando disponível. Arquivo de Condecorações da Resistência com progresso, filtros, última condecoração e notificações industriais não bloqueantes. Galeria integrada à Sala de Comando. Protótipos e simulador de conclusão do questionário são ilustrativos, não dados reais. Separar denominadores de conclusão individual, online, expansões e versões; preservar marcos históricos. A conquista final não depende de si mesma.
+
+### 56.53. Roadmap aprovado
+
+| Lote | Sistema | Prioridade |
+|---|---|---|
+| 1 | Auditoria dos sistemas existentes | Crítica |
+| 2 | Arquitetura central | Crítica |
+| 3 | Eventos e validação | Crítica |
+| 4 | Salvamento e antiduplicação | Crítica |
+| 5 | Campanha | Alta |
+| 6 | Avaliação das fases | Alta |
+| 7 | Combate | Alta |
+| 8 | Maestria das torres | Alta |
+| 9 | Maestria das especializações | Alta |
+| 10 | Bestiário e Devoradores | Alta |
+| 11 | Chefes e troféus | Alta |
+| 12 | Engenharia e economia | Alta |
+| 13 | Pesquisa e progressão | Alta |
+| 14 | Tripulação e Último Motor | Alta |
+| 15 | Exploração e Diário | Alta |
+| 16 | Conquistas secretas | Intermediária |
+| 17 | Medalhas, títulos e certificados | Alta |
+| 18 | Cosméticos | Intermediária |
+| 19 | Modos individuais | Alta |
+| 20 | Eventos e cooperação | Futura |
+| 21 | Recordes e rankings | Conforme infraestrutura |
+| 22 | Interface e galeria | Alta |
+| 23 | Sincronização e migrações | Obrigatória |
+| 24 | Testes e publicação | Obrigatória |
+
+### 56.54. Documentação e estado
+
+Documentos complementares aprovados para produção, ainda não criados: ACHIEVEMENT-BIBLE.md, ACHIEVEMENT-CATALOG.md, REWARD-SYSTEM.md, MASTERY-SYSTEM.md, MEDALS-REGISTRY.md, TITLES-REGISTRY.md, CERTIFICATES.md, BOSS-TROPHIES.md, COSMETICS-CATALOG.md, COMPLETION-SYSTEM.md, RECORDS-RANKINGS.md, EVENT-REWARDS.md, ACHIEVEMENT-SAVE.md, ACHIEVEMENT-UI.md, ACHIEVEMENT-QA.md, ACHIEVEMENT-ROADMAP.md.
+
+Pendentes catálogo individual das 250 conquistas, condições exatas, assets, auditoria do jogo existente, implementação e testes. Resolver a distinção entre conclusão narrativa e a condecoração lendária automática de conclusão da campanha (questão 19: nenhuma exigência lendária adicional para avançar na história). Quantidades e condições aprovadas como design, sujeitas a validação. Nenhum código, APK ou release alterado. Próxima entrevista: etapa 20 — Futuro e expansões.
