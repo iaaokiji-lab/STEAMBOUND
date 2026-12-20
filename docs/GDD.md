@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 10/20 (50% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026. Próxima entrevista: economia e gerenciamento. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 11/20 (55% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 em 20/12/2026. Próxima entrevista: progressão e habilidades. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -917,7 +917,7 @@ Solicitação explícita do responsável em 10/12/2026: **ao concluir cada etapa
 | 8. Inimigos e ecossistema | Respondida e consolidada (40) |
 | 9. Chefes e batalhas especiais | Respondida e consolidada (42) |
 | 10. Engenharia e modificação de terreno | Respondida e consolidada (43) |
-| 11. Economia e gerenciamento | Pendente |
+| 11. Economia e gerenciamento | Respondida e consolidada (47) |
 | 12. Progressão e habilidades | Pendente |
 | 13. Diário e colecionáveis | Pendente |
 | 14. Modos de jogo e rejogabilidade | Pendente |
@@ -2111,3 +2111,122 @@ O arsenal horizontal ganha controle de navegação quando excede a largura dispo
 O relatório de resultado realça a vitória ou a derrota, apresenta o avanço das ondas e mantém as recompensas, narrativa e comandos de retomada. O conteúdo narrativo continua rolável em telas baixas. A camada de interface respeita a preferência por movimento reduzido. Nenhuma regra de dano, economia, ondas, desbloqueio ou salvamento foi modificada.
 
 **Validação.** `python tests/operations-ui.py` percorre consulta, arsenal, cancelamento, déficit, montagem, falha, pausa e relatórios em 533 × 320, 800 × 360 e 1280 × 720. A usabilidade em aparelhos físicos permanece pendente.
+
+
+## 47. Etapa 11 consolidada — Economia e gerenciamento
+
+**20/12/2026 · 11 de 20 etapas concluídas (55% da entrevista).** O responsável aprovou explicitamente todas as 58 recomendações marcadas com estrela. O quadro registra decisões de design, não funcionalidades já implementadas. As seções 44–46 mantêm o estado de produção da v0.9.28 à v0.9.30. Nenhum código, APK ou release foi alterado nesta revisão.
+
+### Decisões aprovadas
+
+| Nº | Escolha | Diretriz |
+|---|---|---|
+| 1 | B | Preservar Sucata, Éter e Engrenagens, refinando suas funções. |
+| 2 | E | Adicionar materiais industriais especializados, recursos de pesquisa e suprimentos, preservando os três principais. |
+| 3 | J | Aço, cobre, carvão, água, componentes mecânicos e elétricos, amostras de Devoradores, dados de pesquisa e suprimentos médicos/alimentares com funções específicas. |
+| 4 | C | Separar economia de combate e permanente, conectando-as por recompensas e recuperação de materiais. |
+| 5 | C | Derrota consome recursos investidos naquela tentativa e preserva o progresso permanente anterior. |
+| 6 | B | Diferenciar valores conforme raridade. |
+| 7 | D | Raridades comum, industrial, rara e experimental. |
+| 8 | C | Conversões só por comércio, fabricação e processos industriais específicos. |
+| 9 | A | Todos os recursos conquistáveis pela jogabilidade, sem moeda premium ou compra de recursos. |
+| 10 | G | Sucata por abates, ondas, instalações protegidas, objetivos opcionais, reciclagem e antecipação compatível. |
+| 11 | F | Éter por inimigos específicos, ondas determinadas, instalações de extração e objetivos especiais. |
+| 12 | D | Recursos iniciais variam por missão, objetivos, equipamentos e melhorias permanentes. |
+| 13 | C | Parcela de recursos da partida pode ser convertida em recompensas permanentes com limites. |
+| 14 | C | Recompensas de inimigos conforme ameaça, dificuldade de neutralização e função estratégica. |
+| 15 | C | Invocados concedem recompensa limitada ou reduzida conforme origem. |
+| 16 | C | Custo das torres conforme função, potência, utilidade e momento de desbloqueio. |
+| 17 | B | Especializações têm custos diferenciados conforme tecnologia. |
+| 18 | E | Descontos por pesquisa, especialistas, módulos e bônus regionais, com limites. |
+| 19 | C | Venda com restituição integral na preparação inicial e parcial após o combate começar. |
+| 20 | B | Restituir parcialmente o Éter na venda em combate, em proporção inferior à restituição de Sucata. |
+| 21 | C | Reparo convencional pode ser gratuito; serviço acelerado ou complexo consome recursos. |
+| 22 | C | Desmontagem de equipamentos permanentes e mecanismos determinados recupera parte dos materiais. |
+| 23 | C | O Último Motor funciona como base móvel expansível durante toda a campanha. |
+| 24 | B | Oito compartimentos: Oficina, Laboratório, Sala de Comando, Armazém, Casa de Máquinas, Enfermaria, Alojamentos e Comunicações. |
+| 25 | C | Desbloquear compartimentos por narrativa, equipamentos recuperados, pesquisa e especialistas. |
+| 26 | C | Novos vagões ampliam capacidade e aparência do trem. |
+| 27 | C | Melhorias visíveis por equipamentos, trabalhadores, mecanismos, iluminação e vagões. |
+| 28 | C | Combustível por abastecimento contextual em missões e expedições, sem impedir a história por escassez. |
+| 29 | C | Fabricar módulos, peças, equipamentos, suprimentos e tecnologias específicas. |
+| 30 | C | Receitas descobertas por blueprints, pesquisas, especialistas e exploração. |
+| 31 | D | Fabricação básica imediata; projetos avançados avançam por etapas de progresso jogável. |
+| 32 | C | Filas de produção com capacidade conforme instalações e melhorias. |
+| 33 | B | Automatização parcial por trabalhadores e equipamentos. |
+| 34 | B | Gerenciamento industrial intermediário e acessível, com receitas, produção, prioridades e melhorias. |
+| 35 | C | Materiais industriais têm capacidade expansível; moedas permanentes, documentos e descobertas sem limites restritivos. |
+| 36 | B | Armazém ampliado por compartimentos, vagões e equipamentos. |
+| 37 | C | Armazém cheio interrompe produção; recompensas conquistadas aguardam coleta ou transferência. |
+| 38 | C | Rotas de suprimento entre regiões recuperadas fornecem recursos específicos após reconquista de instalações e comunidades. |
+| 39 | C | Comerciantes regionais e central de comércio no trem. |
+| 40 | G | Comércio de materiais, componentes, suprimentos, projetos, cosméticos e equipamentos raros. |
+| 41 | B | Estoques variam por região, personagem e progresso. |
+| 42 | C | Preços variam por disponibilidade, recuperação regional e relação comercial, dentro de limites previsíveis. |
+| 43 | C | Renovar estoques por progresso narrativo, expedições e operações concluídas. |
+| 44 | B | Trocas por materiais, Engrenagens ou contratos específicos. |
+| 45 | C | Tripulantes têm funções econômicas de fabricação, manutenção, pesquisa, logística e comércio. |
+| 46 | C | Alocar especialistas conforme conhecimentos, função e capacidade do compartimento. |
+| 47 | C | Alimentação, saúde, moral e descanso em gerenciamento simplificado. |
+| 48 | C | Necessidades baixas reduzem temporariamente eficiência ou benefícios, com recuperação acessível. |
+| 49 | C | Sem salários individuais recorrentes; gerir suprimentos e condições de trabalho. |
+| 50 | C | Comunidades reconstruídas fornecem especialistas, suprimentos, comércio e instalações. |
+| 51 | F | Engrenagens por missões, chefes, desafios, segredos e instalações recuperadas. |
+| 52 | C | Derrotas concedem recompensa reduzida proporcional a progresso/aprendizado, com limites contra exploração. |
+| 53 | C | Repetição concede recompensas recorrentes equilibradas, separadas de prêmios únicos de primeira vitória e descoberta. |
+| 54 | D | Contratos opcionais de fabricação, recuperação, defesa e fornecimento. |
+| 55 | C | Campanha fornece os recursos necessários para avançar sem repetição obrigatória; conteúdo opcional amplia melhorias e personalização. |
+| 56 | C | Economia permanente acessível pelos compartimentos do trem e painel geral. |
+| 57 | H | Painel exibe estoque, capacidade, produção, projetos, consumo, origem e histórico de transações. |
+| 58 | C | Desenvolver e balancear progressivamente por região, comparando estratégias, custos, recompensas e progressão. |
+
+### Recursos e ciclo econômico
+
+| Recurso | Função | Camada |
+|---|---|---|
+| Sucata | Construção, melhorias, serviços e reparos em combate | Tentativa de missão |
+| Éter | Especializações e tecnologias avançadas | Tentativa de missão |
+| Engrenagens | Melhorias permanentes e trocas | Perfil e base móvel |
+| Aço e cobre | Matéria-prima de equipamentos | Oficina e armazém |
+| Carvão e água | Abastecimento industrial contextual | Casa de Máquinas e armazém |
+| Componentes mecânicos e elétricos | Fabricação de módulos, reparo e equipamentos | Oficina |
+| Amostras de Devoradores | Pesquisa sobre criaturas | Laboratório |
+| Dados de pesquisa | Desenvolvimento tecnológico | Laboratório |
+| Suprimentos médicos e alimentos | Apoio à tripulação e às comunidades | Enfermaria, alojamentos e armazém |
+
+O questionário enumera nove grupos secundários (A–I); o quadro acima agrupa materiais semelhantes para a leitura da interface, sem excluir qualquer recurso aprovado. Raridades: comum, industrial, rara e experimental. O ciclo de progressão liga combate, recuperação, armazenamento/distribuição no Último Motor, pesquisa/produção e preparação da próxima defesa. A identificação das receitas, taxas, limites e unidades de armazenamento permanece pendente de especificação.
+
+### O Último Motor — compartimentos e funções propostas
+
+Os oito compartimentos e a expansão por vagões são aprovados. A distribuição de funções abaixo é uma proposta de organização para prototipagem, preservando as especialidades narrativas previamente definidas.
+
+| Compartimento | Operações propostas |
+|---|---|
+| Oficina | Fabricação de peças e módulos, desmontagem e manutenção; preservar as melhorias permanentes já disponíveis |
+| Laboratório | Processar amostras, pesquisar tecnologias e analisar blueprints |
+| Sala de Comando | Planejamento de missões, contratos, alocação e painel econômico geral |
+| Armazém | Estoques, expansão de capacidade, central de comércio, coleta e transferência |
+| Casa de Máquinas | Abastecimento contextual, eficiência industrial e distribuição de energia |
+| Enfermaria | Suprimentos médicos, recuperação e atendimento da tripulação |
+| Alojamentos | Descanso, alimentação, moral e preferências de alocação |
+| Comunicações | Contato com comerciantes e comunidades, acompanhamento de rotas de suprimento e operações |
+
+Expansões tornam equipamentos, iluminação, trabalhadores e novos vagões visíveis. Preservar a representação do trem e a identidade visual steampunk, com animação de mecanismos em Canvas 2D quando pertinente. Não exigir um inventário complicado na tela de combate. As necessidades da equipe devem ser simplificadas, com recuperação acessível; nenhuma taxa recorrente, espera em tempo real, escassez de combustível, doença ou moral baixa deve bloquear a campanha principal. A produção avançada progride por ações dentro do jogo.
+
+### Integração e critérios de projeto
+
+- **Separação de recursos.** Preservar os identificadores e saldos de Sucata, Éter e Engrenagens, bem como o histórico de melhorias. A energia local de instalações da etapa 10 continua distinta do Éter de construção. As conversões entre recursos de tentativa e permanentes só ocorrem por recompensa ou processo explicitamente definido, dentro de limites documentados. Não criar moeda adicional de comércio ou premium. Manter jogo offline.
+- **Venda e reparo.** A questão 20 resolve a pendência da etapa 6 sobre Éter devolvido: a regra futura aprovada prevê restituição parcial de Éter em combate, em proporção inferior à de Sucata. A implementação histórica sem devolução de Éter permanece registrada como comportamento anterior, até ser efetivamente modificada. Antes da primeira onda, devolver o investimento real integralmente conforme decisões anteriores. O percentual de Sucata de 60% é referência existente e será comparado nos ensaios; os novos percentuais, arredondamento e descontos ainda exigem balanceamento. Cancelar uma reserva devolve apenas saldo reservado. Reparos básicos gratuitos são compatíveis com a alternativa de reparo lento da etapa 7; intervenções rápidas ou complexas têm custo anunciado. Destroços decorativos aprovados na etapa 8 não se tornam itens interativos; diferenciar recuperação por equipamento de reciclagem, recompensa de combate e desmontagem de mecanismos selecionados.
+- **Recompensas.** Definir orçamentos por missão e onda, considerando abates, função dos inimigos, recursos iniciais, custos de torres, retirada de sucata por venda e antecipação. Invocações, regeneração, reparo, ruptura de placas, repetição de missões e derrota exigem limites que impeçam obtenção infinita. Proteger recompensas únicas de primeira vitória, descobertas e contratos por identificador estável. A recompensa por derrota preserva o aprendizado sem incentivar derrotas repetidas. Não converter todo saldo restante em progressão permanente nem transformar recompensa final em recurso disponível durante a própria luta.
+- **Armazém e fabricação.** Materiais físicos possuem capacidade expansível; documentos, descobertas e moedas permanentes não sofrem limite restritivo. Quando lotado, produção espera e recompensas conquistadas permanecem disponíveis para coleta/transferência. Proposta técnica: reservar ingredientes ao iniciar projeto, mostrar saldo livre e reservado, confirmar entrega somente uma vez e devolver reservas canceladas que ainda não tenham sido consumidas. Definir regras de produção interrompida, prioridades, capacidade de fila e automação parcial antes de alterar saves. Todas as operações devem ter custo e retorno previsíveis, sem ciclos de conversão, venda ou desmontagem que gerem lucro infinito.
+- **Comércio, logística e tripulação.** Catálogo regional acompanha instalações recuperadas, progresso e personagens. Acesso a tecnologias imprescindíveis pela história continua garantido, mesmo sem comerciantes, contratos ou bônus opcionais. Prever variações de preço limitadas e exibidas antes da troca; renovação por operações jogáveis. Rotas fornecem materiais específicos conforme recuperação de infraestrutura. Especialistas podem beneficiar setores compatíveis; mudanças de função e condições de trabalho devem mostrar o ganho e a perda de eficiência antes da confirmação. Nenhum salário recorrente.
+- **Interface e assets.** Distinguir economia de combate do painel de gerenciamento do trem. Indicar custo, déficit, reembolso e saldo previsto em toda transação, inclusive arredondamento de Éter, e manter feedback nos controles por toque existentes da v0.9.30. Planejar ícones coerentes dos nove grupos secundários, raridades, receitas, estoques, suprimentos, compartimentos, vagões, especialistas e comércio, além de interfaces, ilustrações técnicas e animações. Preservar legibilidade em tela pequena, offline e com efeitos reduzidos.
+
+### Propostas de implementação e testes
+
+1. Começar pela economia de combate da Linha de Ferrugem. Medir orçamento antes de cada onda e cada nível de torre, comparar duas ou mais estratégias vencedoras, incluindo partida sem Oficina, sem antecipação, sem consumíveis raros e sem proteger a instalação opcional. Testar descontos, compras, falta de saldo, reservas, reembolso de Éter e Sucata, custos de especialização, reparos e a igualdade dos resultados em diferentes velocidades.
+2. Prototipar no Último Motor primeiro Oficina e Armazém, com uma receita básica e uma avançada, uma fila curta, capacidade de armazenamento e coleta pendente. Depois integrar Laboratório, Casa de Máquinas e demais compartimentos, seguindo o ritmo narrativo. A expansão por vagões deve refletir benefícios reais e visuais. Valores, receitas e quantidades resultantes desse piloto são propostas até aprovação e teste.
+3. Simular o percurso principal das quatro regiões sem repetição obrigatória nem recompensas opcionais. Verificar se todas as tecnologias indispensáveis são acessíveis, se o custo de oportunidade dos módulos e melhorias é legível, e se as recompensas acumuladas não tornam a dificuldade trivial. Comparar derrota precoce/tardia e repetição de vitória. Medir limites de recompensas de invocações, estoques e suprimentos, inclusive tentativas de duplicação por pausa, recarga ou cancelamento.
+4. Validar transações com saldo insuficiente, armazém cheio, recursos em trânsito, fila pausada, troca cancelada, expedição interrompida e especialista indisponível. Salvar e recuperar estados de perfil e tentativa sem perda de saldo anterior, duplicação de recompensas, perda de melhorias ou reset de progresso. Manter IDs existentes, compatibilidade de backup, origem de armazenamento, assinatura original e atualização do APK. Validar Android e navegador, em especial cenários offline e telas de 533 × 320 a 1280 × 720.
+
+**Pendências de produção:** catálogo detalhado de recursos, fichas e valores de receitas, taxas de conversão e reembolso, orçamento de cada missão, modelos de estoque e contrato, custos de expansão, regras de moral e suprimentos, integração de comerciantes e tripulantes, inventário de artes/ícones/sons e testes. A etapa 11 aprova as diretrizes, não fixa números de balanceamento. Próxima entrevista: etapa 12 — Progressão e habilidades, incluindo árvore do Engenheiro, pesquisas, evolução dos especialistas e desbloqueios permanentes.
