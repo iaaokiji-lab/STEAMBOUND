@@ -342,7 +342,7 @@
       <div class="stat" title="Integridade da base"><span class="ico sb-icon sb-i-integrity ico-heart" aria-hidden="true"></span><b id="hud-int">20</b></div>
       <div class="stat" title="Sucata"><span class="ico sb-icon sb-i-scrap ico-scrap" aria-hidden="true"></span><b id="hud-scrap">0</b></div>
       <div class="stat" title="Éter"><span class="ico sb-icon sb-i-ether ico-ether" aria-hidden="true"></span><b id="hud-ether">0</b></div>
-      <div class="stat wide" title="Onda"><span class="ico sb-icon sb-i-wave" aria-hidden="true"></span><span>Onda</span><b id="hud-wave">0/10</b></div>
+      <button class="stat wide" id="wave-intel" title="Consultar próxima onda" aria-label="Consultar próxima onda" aria-expanded="false" aria-controls="wave-manifest"><span class="ico sb-icon sb-i-wave" aria-hidden="true"></span><span>Onda</span><b id="hud-wave">0/10</b><span class="intel-chevron" aria-hidden="true">⌄</span></button>
       <div class="stat" title="Inimigos restantes"><span class="ico sb-icon sb-i-remaining ico-skull" aria-hidden="true"></span><b id="hud-left">0</b></div>
       <button class="field-tool" id="ops">Comando</button>
       <button class="field-tool" id="field-plan" aria-pressed="false">Planta</button>
@@ -359,8 +359,18 @@
       <span id="station-report"></span>
     </div>
     <div id="hud-hint" hidden></div>
+    <aside id="wave-manifest" aria-label="Previsão de ondas" hidden>
+      <header><strong id="manifest-title"></strong><button id="manifest-close" aria-label="Fechar previsão">×</button></header>
+      <p id="manifest-summary"></p>
+      <ul id="manifest-groups"></ul>
+    </aside>
+    <div id="build-status" hidden>
+      <div><strong id="build-name"></strong><span id="build-detail"></span></div>
+      <button id="build-cancel" aria-label="Cancelar construção">×</button>
+    </div>
     <div id="hud-bottom">
-      <div id="tower-bar"></div>
+      <div id="tower-tray"><div id="tower-bar" aria-label="Torres disponíveis"></div>
+        <button id="tower-scroll" aria-label="Ver mais torres" hidden>›</button></div>
       <div id="ctrl-bar">
         <button id="btn-wave" class="btn go">Iniciar Onda</button>
         <button id="btn-speed" class="btn dark sq" aria-label="Velocidade"><span class="ico sb-icon sb-i-speed" aria-hidden="true"></span><span id="btn-speed-label">1x</span></button>
@@ -396,7 +406,10 @@
         </div>
       </div>
       <p id="result-sub"></p>
-      <ul class="result-list" id="result-list"></ul>
+      <div id="result-report">
+        <h3 id="result-report-title">Relatório da linha</h3>
+        <ul class="result-list" id="result-list"></ul>
+      </div>
       <div class="row">
         <button id="result-next" class="btn" hidden>Ir à estação</button>
         <button id="result-again" class="btn"></button>
