@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 12/20 (60% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. Próxima entrevista: Diário e colecionáveis. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.30** — Interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 13/20 (65% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. Próxima entrevista: Modos de jogo. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -2380,3 +2380,95 @@ Estas combinações são exemplos de design sujeitos a ficha e testes. Respeitar
 5. **Apresentação e assets.** Árvore em blueprint interativa de orientação coerente com o Diário e interface industrial, com prévia de desbloqueio, custos, graus, efeitos exatos, requisitos, pontos livres e incompatibilidades. Campo de Provas permite experimentar habilidades ainda bloqueadas, sem conceder XP ou recompensa permanente ao treino. Preservar artes de combate das torres e inimigos em Canvas 2D e aproximá-las das blueprints. Planejar ícones dos 48 talentos, seis supremas, nove áreas científicas, ferramentas, patentes, configurações, domínio, especialistas e indicadores de recarga, além das animações, efeitos, retratos e sons necessários. As imagens conceituais apresentadas na entrevista não constituem assets definitivos. Verificar toque, mouse, teclado, efeitos reduzidos e leitura entre 533 × 320 e 1280 × 720, além de aparelho físico.
 
 **Pendências de produção:** fichas das 48 habilidades e respectivos graus, seis supremas detalhadas, curva de XP, orçamento de pontos e redistribuição, árvore completa de pesquisas, catálogo e níveis de módulos e ferramentas, progressão das 12 famílias, fichas de especialistas, patamares de reconstrução, inventário de assets e testes. Nenhum código, APK ou release foi alterado nesta consolidação. Próxima entrevista: etapa 13 — Diário e colecionáveis.
+
+
+## 49. Etapa 13 consolidada — Diário do Engenheiro e colecionáveis
+
+**20/12/2026 · 13 de 20 etapas concluídas (65% da entrevista).** Aprovação explícita das 75 recomendações marcadas com estrela. Planejamento aprovado, não implementação. Preservar o histórico das seções 17 e 41 e o estado da v0.9.30.
+
+| Questão | Decisão aprovada |
+|---|---|
+| 1 | Combinar coleção, enciclopédia, manual estratégico e registro pessoal. |
+| 2 | Objeto diegético do Engenheiro com contribuições dos especialistas. |
+| 3 | Nome: Diário do Engenheiro. |
+| 4 | Evolução visual com marcadores, documentos, fotos, anotações e desgaste. |
+| 5 | Consulta em qualquer momento; pausar missões individuais durante a leitura. |
+| 6 | Doze capítulos: Arsenal; Bestiário; Ameaças Colossais; Tripulação; Facções; Atlas de Vhaldria; Engenharia; Pesquisas; Arquivos Históricos; O Último Motor; Relatos de Campo; Arquivos Confidenciais. |
+| 7 | Índice inicial com preenchimento progressivo. |
+| 8 | Categorias padrão, filtros e ordenação. |
+| 9 | Índice interativo com subcategorias e progresso. |
+| 10 | Marcadores favoritos personalizados. |
+| 11 | Blueprints das 12 bases, 36 especializações e evoluções relevantes. |
+| 12 | Quantidade variável de páginas por família conforme complexidade. |
+| 13 | Vistas frontal, lateral, superior, isométrica, explodida e corte conforme necessidade. |
+| 14 | Funcionamento interno: engrenagens, pistões, alimentação, mecanismos e energia. |
+| 15 | Atributos reais sincronizados com dados do jogo. |
+| 16 | Visualizador Canvas 2D de funcionamento, ataques e especializações. |
+| 17 | Preservar fichas existentes, corrigir inconsistências e completar faltantes. |
+| 18 | Arte de combate Canvas 2D fiel às blueprints, adaptada à legibilidade. |
+| 19 | Bestiário por espécie, função estratégica e origem, com filtros. |
+| 20 | Registros dos 32 inimigos-base, variantes, elites e especiais. |
+| 21 | Anatomia, origem, habitat, comportamento, resistências, fraquezas, habilidades, recomendações e estatísticas de encontros. |
+| 22 | Seis classes técnicas de ameaça. |
+| 23 | Anotações dos especialistas competentes. |
+| 24 | Mostrar componentes destrutíveis onde a mecânica existe. |
+| 25 | Visualizador Canvas 2D de movimento, ataques, habilidades e dano. |
+| 26 | Variantes menores agrupadas; complexas com pranchas próprias. |
+| 27 | Capítulo exclusivo de chefes e minichefes. |
+| 28 | Fases, componentes, ataques, confrontos, origem narrativa, mapas e mecanismos de arena. |
+| 29 | Rever cinemáticas descobertas. |
+| 30 | Chefes secretos só entram no índice após pistas relevantes, sem revelar a surpresa. |
+| 31 | Relatórios permanentes de componentes destruídos, desempenho, estratégias e descobertas. |
+| 32 | Ficha de cada personagem narrativamente relevante. |
+| 33 | Retrato, nome, profissão, biografia, personalidade, especialidades, relações e histórico. |
+| 34 | Fichas evoluem com acontecimentos, relações e descobertas. |
+| 35 | Dossiês de facções relevantes e organizações históricas. |
+| 36 | Brasões, símbolos, uniformes, ideologias, territórios, tecnologias, história e relações políticas. |
+| 37 | Atlas geral, regional e registros de locais. |
+| 38 | Cartografia própria distinta da seleção de fases, com história e geografia. |
+| 39 | Cidades, vilarejos, minas, instalações industriais, estações, laboratórios, ruínas e locais secretos. |
+| 40 | Atualizar territórios recuperados, instalações restauradas e rotas de suprimentos. |
+| 41 | Mapas anteriores ao Grande Silêncio para comparação. |
+| 42 | Cartas, jornais, fotografias, relatórios militares, registros científicos, cartazes, diários pessoais, telegramas, mapas antigos e gravações sonoras. |
+| 43 | 80 colecionáveis narrativos iniciais, excluindo blueprints, fichas e registros automáticos. |
+| 44 | Distribuição por relevância narrativa, aproximadamente 20 por mundo. |
+| 45 | Missões, pontos de interesse, objetivos secundários, conversas, recuperação de instalações e segredos. |
+| 46 | Arte própria por origem, tipografia, material, assinaturas e marcas. |
+| 47 | Zoom, visualização integral e transcrição acessível em português. |
+| 48 | Documentos contraditórios ou falsos como propaganda e versões conflitantes. |
+| 49 | Descoberta progressiva por encontros, pesquisa, objetivos e investigação. |
+| 50 | Cinco níveis de conhecimento para registros investigáveis. |
+| 51 | Censura parcial revelada progressivamente. |
+| 52 | Investigações opcionais relacionando personagens, datas, instalações e eventos. |
+| 53 | Mural interativo de pistas e relações. |
+| 54 | Investigação opcional; história principal compreensível sem ela. |
+| 55 | Segredos desbloqueiam pesquisas, missões opcionais, chefes secretos, tecnologias e lore. |
+| 56 | Anotações pessoais após eventos importantes. |
+| 57 | Relatos refletem resultados, objetivos opcionais e descobertas. |
+| 58 | Batalhas memoráveis com relatórios técnicos e comentários da tripulação. |
+| 59 | Notas pessoais do jogador vinculadas a páginas. |
+| 60 | Linha do tempo de Vhaldria antes e depois do Grande Silêncio, conforme descobertas. |
+| 61 | Diário físico industrial: couro, metal, papel envelhecido, blueprints e encadernação mecânica. |
+| 62 | Pranchas e páginas principais padronizadas em paisagem. |
+| 63 | Identidades visuais próprias por tipo de conteúdo. |
+| 64 | Virada de papel flexível com curvatura, sombras e movimento natural, otimizada para celular. |
+| 65 | Animar páginas, marcadores, diagramas, componentes, carimbos, abertura e fechamento sem prejudicar leitura. |
+| 66 | Sons discretos de papel, couro, encadernação, marcadores, carimbos e mecanismos. |
+| 67 | Botões, gestos, índice, marcadores e atalhos de teclado. |
+| 68 | Busca por nomes, categorias, termos, regiões e informações descobertas. |
+| 69 | Texto ampliável, transcrições, contraste e redução de animações. |
+| 70 | Recompensas por registros: Engrenagens, dados, cosméticos e descobertas conforme o caso. |
+| 71 | Conclusão por capítulo, região e coleção geral. |
+| 72 | Recuperar colecionáveis revisitando missões, locais e personagens sem reiniciar progresso. |
+| 73 | Capítulos completos concedem recompensas temáticas, cosméticos, documentos e títulos. |
+| 74 | 100% desbloqueia arquivo confidencial final, cosmético e reconhecimento da Resistência. |
+| 75 | Preservar conteúdo, catalogar assets, corrigir inconsistências e expandir/testar por capítulo. |
+
+### 49.1. Especificação complementar e produção
+
+- Estrutura proposta de pranchas: identificação, anatomia, montagem, especializações, operação e histórico. Classes propostas I Menor, II Moderada, III Elevada, IV Severa, V Crítica, VI Colossal. Conhecimento: I Desconhecido, II Identificado, III Observado, IV Analisado, V Documentado. Refinar critérios sem antecipar spoilers.
+- Manter as artes originais aprovadas e a direção Canvas 2D das seções 37–39. Referências visuais e esboço da entrevista não são assets definitivos. Catalogar arquivos existentes e faltantes antes de substituir ou criar artes. Documentos originais de outras proporções podem ser apresentados integralmente dentro de páginas em paisagem, sem distorção.
+- Proposta técnica: IDs estáveis para registros, descobertas e recompensas; dados de atributos derivados da fonte de regras; desbloqueios persistentes e recompensas únicas idempotentes. Busca, índice e porcentagens não devem revelar conteúdo secreto; separar conclusão da campanha base de expansões futuras. Notas pessoais privadas no perfil. Preservar saves antigos, uso offline, sincronização e assinatura Android original.
+- Planejar catálogo dos 80 documentos, distribuição regional, fichas, atlas, mural, visualizadores, ícones, animações, sons e transcrições. Testar navegação por toque/mouse/teclado, zoom, recortes, proporções, virada de páginas, redução de movimento, desempenho em celular, persistência, recuperação de colecionáveis, ausência de spoilers e duplicação de recompensas.
+
+**Pendências:** inventário real dos assets, textos e artes definitivos, critérios de descoberta, valores das recompensas, implementação e testes. Nenhum código, APK ou release alterado nesta consolidação. Próxima entrevista: etapa 14 — Modos de jogo.
