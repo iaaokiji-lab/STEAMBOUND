@@ -11,7 +11,7 @@ function phone() {
   };
   function boot() {
     const ctx = { window: { SB: {}, crypto, localStorage } };
-    for (const name of ['data', 'map', 'save']) vm.runInNewContext(fs.readFileSync('js/'+name+'.js','utf8'),ctx);
+    for (const name of ['data', 'map', 'logistics', 'save']) vm.runInNewContext(fs.readFileSync('js/'+name+'.js','utf8'),ctx);
     const save = ctx.window.SB.Save;
     save.load(); return save;
   }

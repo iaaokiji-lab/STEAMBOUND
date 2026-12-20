@@ -73,6 +73,13 @@
       $('modal-cancel').addEventListener('click', () => this.closeModal(false));
       $('modal-ok').addEventListener('click', () => this.closeModal(true));
       $('tower-panel').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) this.panelAct(b.dataset.act); });
+      $('ws-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(b)this.workshopTab(b.dataset.ws);});
+      for(const id of ['ws-production','ws-cargo'])$(id).addEventListener('click',e=>{
+        const b=e.target.closest('[data-logistics]');if(!b)return;
+        const action=b.dataset.logistics,key=action==='cancel'?Number(b.dataset.key):b.dataset.key;
+        if(SB.Save.logisticsAction(action,key)){SB.Audio.play('upgrade');this.renderWorkshop();}
+        else {SB.Audio.play('error');this.toast('Operação indisponível','warn');}
+      });
       $('set-updates').addEventListener('click', () => SB.Native.openUpdates());
       SB.Command.init();
       this.initSettings();
@@ -86,7 +93,7 @@
       if (name !== 'story' && this.storyVideo) { this.stopStoryVideo(); this.storyDone_ = null; }
       if (name !== 'profiles' && !$('screen-profiles').hidden) SB.CloudUI.leave();
       for (const s of SCREENS) $('screen-' + s).hidden = s !== name;
-      if (name === 'workshop') $('screen-workshop').querySelector('.scroll').scrollTop = 0;
+      if (name === 'workshop') { this.workshopTab('shop'); $('screen-workshop').querySelector('.scroll').scrollTop = 0; }
       $('hud').inert = name !== null;
       if (name) this.closeManifest();
       if (name === 'brief') this.syncRegionalRail();
@@ -375,8 +382,61 @@
       SB.Sprites.towerIcon(cv.getContext('2d'),type,64);
       return cv;
     },
+    workshopTab(tab) {
+      $('ws-shop').hidden=tab!=='shop';$('ws-cargo').hidden=tab!=='cargo';$('ws-production').hidden=tab!=='production';
+      for(const b of $('ws-tabs').querySelectorAll('[data-ws]'))b.setAttribute('aria-pressed',String(b.dataset.ws===tab));
+      $('screen-workshop').querySelector('.scroll').scrollTop=0;
+    },
+    drawCargoTrain(canvas,wagons) {
+      const c=canvas.getContext('2d'),S=SB.Sprites;
+      c.clearRect(0,0,480,66);
+      const start=(480-(86+wagons*94))/2;
+      const metal=c.createLinearGradient(0,10,0,57);
+      metal.addColorStop(0,'#dec18e');metal.addColorStop(.18,'#af7947');metal.addColorStop(.5,'#4c3020');metal.addColorStop(1,'#1f272a');
+      const body=(x,y,w,h)=>S.fillRR(c,x,y,w,h,3,metal,'#1c140e');
+      const wheel=(x)=>{S.circ(c,x,49,9,'#201712');S.circ(c,x,49,7,'#96663a');S.circ(c,x,49,3,'#242c2d');};
+      c.fillStyle='#a98150';c.fillRect(14,59,452,2);
+      for(let x=14;x<466;x+=17){c.fillStyle='#514135';c.fillRect(x,61,10,3);}
+      body(start,24,79,21);body(start+49,9,26,32);body(start+5,11,7,15);
+      c.fillStyle='#ead78d';c.fillRect(start+55,15,12,11);
+      body(start+14,19,30,23);body(start,41,82,5);
+      for(const dx of [14,39,65])wheel(start+dx);
+      for(let i=0;i<wagons;i++){
+        const x=start+86+i*94;
+        c.fillStyle='#a87d4d';c.fillRect(x-5,39,12,4);
+        body(x+3,22,84,24);
+        for(let j=0;j<3;j++){
+          body(x+7+j*25,18,22,25);
+          c.fillStyle='#634528';c.fillRect(x+13+j*25,18,3,25);
+          S.rivet(c,x+11+j*25,23,1);
+        }
+        body(x,41,89,5);wheel(x+19);wheel(x+69);
+      }
+    },
+    renderLogistics() {
+      const L=SB.Logistics,d=SB.Save.data,l=d.logistics,cap=L.capacity(l),used=L.occupied(l),reserved=L.reserved(l);
+      const btn=(action,key,label,disabled=false)=>'<button class="btn small" data-logistics="'+action+'" data-key="'+key+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+      const card=(title,body,action='')=>'<article class="log-card"><h4>'+title+'</h4>'+body+action+'</article>';
+      const deficit=cost=>Object.entries(cost).filter(([k,n])=>l.stock[k]<n).map(([k,n])=>(n-l.stock[k])+' '+L.catalog[k].name).join(' · ');
+      const material=Object.entries(L.catalog).map(([k,r])=>'<div class="log-material">'+ico(r.icon)+'<div><strong>'+r.name+'</strong><small>'+r.tier+'</small></div><b>'+l.stock[k]+'</b></div>').join('');
+      const header='<div class="log-head"><div><h3>O Último Motor</h3><span>Armazém · '+(l.expansion===0?'1 vagão':(l.expansion+1)+' vagões')+' de carga</span></div><strong>'+used+' / '+cap+'</strong></div><div class="log-meter"><i style="width:'+Math.min(100,100*used/cap)+'%"></i></div><p class="log-note">'+reserved+' unidades reservadas para projetos · '+Math.max(0,cap-used)+' livres</p>';
+      const exp=L.expansionCost(l),pending=Object.values(l.delivery).reduce((a,b)=>a+b,0);
+      $('ws-cargo').innerHTML=header+'<canvas id="cargo-train" width="480" height="66" role="img" aria-label="Locomotiva e '+(l.expansion+1)+' vagões de carga"></canvas>'+'<div class="log-materials">'+material+'</div><div class="log-grid">'+
+        card('Entregas em espera','<p>'+(pending?L.describe(Object.fromEntries(Object.entries(l.delivery).filter(([,n])=>n>0))):'Nenhuma carga aguardando coleta.')+'</p>',
+          btn('collect','','Recolher carga',!pending||used>=cap))+
+        card('Ampliar vagão',exp?'<p>+16 espaços · '+exp.gears+' Engrenagens + '+L.describe(exp.materials)+'</p><small>Saldo após expansão: '+(d.gears>=exp.gears?d.gears-exp.gears:'insuficiente')+'</small>':'<p>Capacidade máxima neste piloto.</p>',
+          btn('expand','','Ampliar Armazém',!exp||d.gears<exp.gears||!L.canPay(l,exp.materials)))+'</div>'+
+        '<h3 class="section">Histórico de operações</h3><ol class="log-history" id="log-history"></ol>';
+      this.drawCargoTrain($('cargo-train'),l.expansion+1);
+      const hist=$('log-history');for(const msg of l.history.length?l.history:['Nenhuma operação registrada.']){const li=document.createElement('li');li.textContent=msg;hist.append(li);}
+      const recipes=Object.entries(L.recipes).map(([id,r])=>card(r.name,'<p>'+L.describe(r.cost)+'</p><small>'+ (r.steps?'Projeto · '+r.steps+' vitórias em missões':'Fabricação imediata')+' · produz 1 '+L.catalog[r.output].name+'</small>'+(deficit(r.cost)?'<p class="log-missing">Faltam '+deficit(r.cost)+'</p>':''),
+        btn('make',id,r.steps?'Reservar projeto':'Fabricar',!L.canPay(l,r.cost)||(r.steps?l.queue.length>=2:used-Object.values(r.cost).reduce((a,b)=>a+b,0)+1>cap)))).join('');
+      const queue=l.queue.map((j,i)=>card(L.catalog[L.recipes[j.id].output].name,'<p>'+ (i===0?'Em produção':'Em espera')+' · '+j.progress+' / '+L.recipes[j.id].steps+' vitórias</p><div class="log-meter"><i style="width:'+100*j.progress/L.recipes[j.id].steps+'%"></i></div><small>Reservado: '+L.describe(L.recipes[j.id].cost)+'</small>',btn('cancel',i,'Cancelar e devolver'))).join('');
+      $('ws-production').innerHTML='<h3 class="section">Fabricação industrial</h3><div class="log-materials">'+material+'</div><div class="log-grid">'+recipes+'</div><h3 class="section">Fila de projetos · '+l.queue.length+'/2</h3><div class="log-grid">'+(queue||'<p class="log-note">Nenhum projeto reservado. A produção avança ao vencer missões da campanha.</p>')+'</div>';
+    },
     renderWorkshop() {
       const d = SB.Save.data;
+      this.renderLogistics();
       $('ws-gears').innerHTML = ico('gear', 'ico-scrap') + ' ' + d.gears + ' Engrenagens';
       const box = $('ws-upgrades'); box.innerHTML = '';
       for (const up of SB.WORKSHOP) {
@@ -384,7 +444,7 @@
         const el = document.createElement('div'); el.className = 'entry';
         let pips = ''; for (let i = 0; i < up.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
         el.innerHTML = ico(WORKSHOP_ICONS[up.id], 'workshop-badge') + '<div class="entry-body"><h4>' + up.name + '</h4><p>' + up.desc + '</p><div class="pips">' + pips + '</div>' +
-          '<p class="muted">Atual: ' + (lvl ? up.fmt(lvl) : 'nenhum bônus') + '</p></div>';
+          '<p class="muted">Atual: ' + (lvl ? up.fmt(lvl) : 'nenhum bônus') + (maxed?'':' · Próximo: '+up.fmt(lvl+1)) + '</p>'+(!maxed?'<p class="'+(d.gears<cost?'log-missing':'muted')+'">'+(d.gears<cost?'Faltam '+(cost-d.gears)+' Engrenagens':'Saldo após compra: '+(d.gears-cost))+'</p>':'')+'</div>';
         const btn = document.createElement('button'); btn.className = 'btn small' + (maxed ? ' dark' : '');
         btn.innerHTML = maxed ? 'Nível máximo' : ico('upgrade') + ' Melhorar ' + ico('gear') + ' ' + cost;
         btn.disabled = maxed;
@@ -699,7 +759,8 @@
         h += '<button class="btn tp-btn ' + (econ.can(cost) ? '' : 'poor') + '" data-act="up"><span class="sb-action-label">' + ico('upgrade') + (t.level===4?'Suprema → V':'Melhorar → '+SB.LEVEL_NAMES[t.level]) + '</span>' + this.costHtml(cost, econ) + '</button>';
       } else h += '<div class="tp-spec">'+(sp?.ult||'Evolução suprema alcançada')+'</div>';
       if(g.modern) h+='<button class="btn dark tp-btn" data-act="manage">Ordens · Módulos</button>';
-      h += '<button class="btn dark tp-btn tp-sell" data-act="sell"><span class="sb-action-label">' + ico('sell') + 'Vender</span><span class="tp-cost">' + ico('scrap') + ' +' + (g.modern&&!g.wave?t.invested+' / '+t.etherPaid+' É':SB.Economy.sellValue(t.invested)) + '</span></button>';
+      const refund=SB.Economy.refund(t,g.modern,g.wave);
+      h += '<button class="btn dark tp-btn tp-sell" data-act="sell"><span class="sb-action-label">' + ico('sell') + 'Vender</span><span class="tp-cost">' + ico('scrap') + ' +' + refund.scrap+(refund.ether?' / +'+refund.ether+' É':'') + '</span></button>';
       const same = !p.hidden && p.dataset.slot === String(t.slot.id) && p.dataset.level === String(t.level);
       const scroll = same ? p.scrollTop : 0;
       p.dataset.slot = t.slot.id; p.dataset.level = t.level;
@@ -798,7 +859,7 @@
       if (!t) { if (c.panel) { c.panel = false; $('hud').removeAttribute('data-panel'); $('tower-panel').hidden = true; } this.panelSig = ''; }
       else {
         const nc = SB.Upgrades.nextCost(t);
-        const sig = [t.type, t.slot.id, t.level, t.spec, nc ? e.scrap >= nc.scrap : 0, nc ? e.ether >= nc.ether : 0].join('|');
+        const sig = [t.type, t.slot.id, t.level, t.spec,t.invested,t.etherPaid,!!game.wave, nc ? e.scrap >= nc.scrap : 0, nc ? e.ether >= nc.ether : 0].join('|');
         if (sig !== this.panelSig) { this.panelSig = sig; c.panel = true; this.renderPanel(t); }
         const state=this.towerState(t), indicator=$('tower-panel').querySelector('.tp-state');
         if(indicator && indicator.textContent!==state){indicator.textContent=state;indicator.hidden=!state;}
@@ -860,6 +921,10 @@
         rows.pop();
       }
       const resultIcons = { 'Integridade restante': 'integrity', 'Sucata obtida': 'scrap', 'Éter obtido': 'ether', 'Devoradores abatidos': 'remaining', 'Engrenagens ganhas': 'gear', 'Ondas alcançadas': 'wave' };
+      if(res.logistics) {
+        const l=res.logistics;
+        $('result-sub').textContent='Carga recuperada · '+SB.Logistics.describe(l.recovered)+(l.completed?' · Projeto concluído: '+l.completed:'')+(l.pending?' · '+l.pending+' unidades aguardam coleta':'')+'. '+$('result-sub').textContent;
+      }
       $('result-report-title').textContent=win?'Relatório de vitória':'Relatório da defesa';
       $('result-list').innerHTML = rows.map((r) => '<li><span class="sb-stat-label">' + ico(resultIcons[r[0]]) + r[0] + '</span><b>' + r[1] + '</b></li>').join('');
       $('result-again').textContent = win ? 'Jogar Novamente' : 'Tentar Novamente';
