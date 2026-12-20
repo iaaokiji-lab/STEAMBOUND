@@ -5,7 +5,7 @@ lang: pt-BR
 ---
 
 **Documento mestre de design e produção**  
-**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 19/20 (95% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. A seção 54 consolida a etapa 17 em 20/12/2026. A seção 55 consolida a etapa 18 em 20/12/2026. A seção 56 consolida a etapa 19 em 20/12/2026. Próxima entrevista: Futuro e expansões. A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
+**Grande Atualização · 20/12/2026 · v0.9.31** — Economia na seção 51, interface na seção 46, cenários na seção 45, efeitos de combate na seção 44 e Diário na seção 41 · 20/20 (100% da entrevista). A seção 40 registra a aprovação da etapa 8 em 17/12/2026; a seção 42 consolida a etapa 9 e a seção 43 consolida a etapa 10 em 19/12/2026; a seção 47 consolida a etapa 11 e a seção 48 consolida a etapa 12 em 20/12/2026. A seção 49 consolida a etapa 13 em 20/12/2026. A seção 50 consolida a etapa 14 em 20/12/2026. A seção 52 consolida a etapa 15 em 20/12/2026. A seção 53 consolida a etapa 16 em 20/12/2026. A seção 54 consolida a etapa 17 em 20/12/2026. A seção 55 consolida a etapa 18 em 20/12/2026. A seção 56 consolida a etapa 19 em 20/12/2026. A seção 57 consolida a etapa 20 em 20/12/2026 e encerra oficialmente a entrevista. Próximo marco: auditoria integral (00). A seção 39 registra os nove Devoradores e as ilustrações 06 a 12 do Arsenal. A seção 38 documenta as sete fichas de montagem. A seção 37 registra a direção de arte das torres em Canvas 2D. A seção 36 descreve o que é jogável, os limites do protótipo e as verificações. A seção 35 preserva a v0.9.22. As seções 18.9 e 18.10 continuam como referência de design.
 
 A [revisão técnica v0.8.1](REVISAO-v0.8.1.md) documenta as correções de interface, campanha e salvamento aplicadas a esta linha de conteúdo.
 
@@ -5294,3 +5294,689 @@ Ação legítima → eventos do motor real → validação de elegibilidade, pro
 Documentos complementares aprovados para produção, ainda não criados: ACHIEVEMENT-BIBLE.md, ACHIEVEMENT-CATALOG.md, REWARD-SYSTEM.md, MASTERY-SYSTEM.md, MEDALS-REGISTRY.md, TITLES-REGISTRY.md, CERTIFICATES.md, BOSS-TROPHIES.md, COSMETICS-CATALOG.md, COMPLETION-SYSTEM.md, RECORDS-RANKINGS.md, EVENT-REWARDS.md, ACHIEVEMENT-SAVE.md, ACHIEVEMENT-UI.md, ACHIEVEMENT-QA.md, ACHIEVEMENT-ROADMAP.md.
 
 Pendentes catálogo individual das 250 conquistas, condições exatas, assets, auditoria do jogo existente, implementação e testes. Resolver a distinção entre conclusão narrativa e a condecoração lendária automática de conclusão da campanha (questão 19: nenhuma exigência lendária adicional para avançar na história). Quantidades e condições aprovadas como design, sujeitas a validação. Nenhum código, APK ou release alterado. Próxima entrevista: etapa 20 — Futuro e expansões.
+
+
+## 57. Etapa 20 consolidada — Futuro e expansões
+
+**20/12/2026 · 20/20 etapas (100%).** Aprovação explícita de 425 recomendações em 32 áreas e todas as propostas complementares. Design aprovado, não implementação. Preservar histórico e estado da v0.9.31.
+
+### 57.1. Identidade
+
+| Questão | Decisão aprovada |
+|---|---|
+| 1 | Universo de estratégia, engenharia, exploração e narrativa com tower defense central |
+| 2 | Qualidade, estabilidade, profundidade e identidade |
+| 3 | Tower defense como núcleo das expansões |
+| 4 | Steampunk industrial |
+| 5 | Canvas 2D para torres e Devoradores |
+| 6 | Pilares permanentes |
+| 7 | Revisões com evidências e documentação |
+| 8 | Individual offline |
+| 9 | Visão plurianual por marcos sem datas inviáveis |
+| 10 | Bíblia de futuro e expansões |
+
+### 57.2. Versão 1.0
+
+| Questão | Decisão aprovada |
+|---|---|
+| 11 | Campanha completa estável testada |
+| 12 | Quatro mundos |
+| 13 | 12 torres-base |
+| 14 | 36 especializações validadas |
+| 15 | 32 Devoradores-base |
+| 16 | 17 confrontos incluindo opcionais e secreto |
+| 17 | Diário completo para conteúdo presente |
+| 18 | Oito compartimentos essenciais |
+| 19 | Campanha e modos individuais essenciais primeiro, demais conforme validação |
+| 20 | Conta não obrigatória individual |
+| 21 | Não lançar incompleto por prazo |
+| 22 | 1.0 como marco |
+
+### 57.3. Conclusão
+
+| Questão | Decisão aprovada |
+|---|---|
+| 23 | Critérios objetivos funcionais, artísticos, desempenho, acessibilidade e testes |
+| 24 | Implementação sem testes não concluída |
+| 25 | Sem assets provisórios que comprometam qualidade |
+| 26 | Lista de erros impeditivos |
+| 27 | Perda de save bloqueia publicação |
+| 28 | Falhas de atualização que comprometem instalação ou continuidade bloqueiam |
+| 29 | Testar campanha integral, progressão, desbloqueios e economia |
+| 30 | Revisão artística integral |
+
+### 57.4. Continuidade narrativa
+
+| Questão | Decisão aprovada |
+|---|---|
+| 31 | Conclusão satisfatória após NEXAR com possibilidades futuras |
+| 32 | Consequências da vitória, reconstrução, política e tecnologia |
+| 33 | Recuperação gradual |
+| 34 | Comunidades reconstruídas visualmente e novas operações |
+| 35 | Preservar personagens relevantes e introduzir novos |
+| 36 | Passado em histórias paralelas e missões pessoais |
+| 37 | Origem dos Devoradores gradual sem contradizer cânone |
+| 38 | Aprofundar origem do Éter |
+| 39 | Facções humanas com motivações industriais, políticas e científicas |
+| 40 | Cronologia oficial anterior e posterior |
+| 41 | Operações históricas e prequelas |
+| 42 | Alternativas não canônicas identificadas |
+| 43 | Mistérios revelados progressivamente |
+| 44 | Responsável pela continuidade e revisão do cânone |
+
+### 57.5. Territórios
+
+| Questão | Decisão aprovada |
+|---|---|
+| 45 | Expandir além dos quatro mundos após jogo-base |
+| 46 | Reservar territórios sem anunciar disponibilidade |
+| 47 | Além das fronteiras atuais |
+| 48 | Outras nações com culturas e tecnologias próprias |
+| 49 | Regiões glaciais |
+| 50 | Desérticas |
+| 51 | Costeiras e marítimas |
+| 52 | Subterrâneas |
+| 53 | Cidades industriais abandonadas |
+| 54 | Contaminação etérea intensa |
+| 55 | Mecânicas próprias de terreno, clima, inimigos e tecnologia |
+| 56 | Combinar tecnologias anteriores |
+| 57 | Expandir geografia mundial preservando regiões |
+| 58 | Mapas regionais distintos em escala, função e composição |
+
+### 57.6. Estrutura de expansões
+
+| Questão | Decisão aprovada |
+|---|---|
+| 59 | Três grandes expansões inicialmente |
+| 60 | Campanha própria conectada |
+| 61 | Conclusão da campanha exigida apenas quando narrativa ou dificuldade exigir |
+| 62 | Protagonista principal preservado, alternativas apropriadas |
+| 63 | Progressão compatível balanceada |
+| 64 | Identidade sonora própria |
+| 65 | Blueprints próprios |
+| 66 | Expandir e combinar sistemas existentes |
+| 67 | Revisitar jogo-base |
+| 68 | Produzir uma por vez após validação do jogo-base |
+
+### 57.7. Dimensão
+
+| Questão | Decisão aprovada |
+|---|---|
+| 69 | Duas grandes regiões por expansão como referência |
+| 70 | 12–20 fases |
+| 71 | 2–4 torres-base com funções distintas |
+| 72 | Três especializações por nova torre |
+| 73 | 8–12 Devoradores-base |
+| 74 | Dois chefes principais |
+| 75 | 2–4 minichefes |
+| 76 | Chefes opcionais |
+| 77 | Especialistas conforme necessidade |
+| 78 | Músicas proporcionais |
+| 79 | Metas ajustáveis por qualidade e viabilidade |
+
+### 57.8. Além dos Trilhos
+
+| Questão | Decisão aprovada |
+|---|---|
+| 80 | Explorar além das fronteiras ferroviárias |
+| 81 | Expedição, sobrevivência industrial e isolamento |
+| 82 | Ambientes glaciais |
+| 83 | Nevascas com efeitos previsíveis de visibilidade, temperatura e instalações |
+| 84 | Aquecimento contextual |
+| 85 | Locomotivas e vagões adaptados ao frio |
+| 86 | Devoradores adaptados com anatomia e comportamento próprios |
+| 87 | Comunidade isolada com história e tecnologia |
+| 88 | Exploração ferroviária central |
+| 89 | Ameaças anteriores ao colapso com mistério |
+| 90 | Tecnologia industrial adaptada ao ambiente |
+
+### 57.9. Mar de Cinzas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 91 | Desertos industriais, territórios áridos e cinzas |
+| 92 | Consequências da industrialização e disputas por recursos |
+| 93 | Tempestades de areia e cinzas |
+| 94 | Refrigeração contextual |
+| 95 | Conflitos por água narrativos e mecânicos |
+| 96 | Instalações móveis em operações projetadas |
+| 97 | Mineração avançada |
+| 98 | Facções industriais próprias |
+| 99 | Devoradores subterrâneos especializados |
+| 100 | Pressão, calor e perfuração |
+| 101 | Comércio, instalações e recursos regionais sem grinding obrigatório |
+
+### 57.10. O Abismo Etéreo
+
+| Questão | Decisão aprovada |
+|---|---|
+| 102 | Origem do Éter e limites da engenharia |
+| 103 | Instalações subterrâneas antigas |
+| 104 | Fenômenos etéreos com regras compreensíveis |
+| 105 | Tecnologias experimentais com benefícios, limites e consequências previsíveis |
+| 106 | Relação Éter e Devoradores |
+| 107 | Ambientes transformáveis em mapas específicos com comunicação |
+| 108 | Comportamentos experimentais |
+| 109 | Ciência e alquimia |
+| 110 | Registros históricos conectados à campanha |
+| 111 | Desafios complexos combinando conhecimentos |
+| 112 | Resolver conflitos centrais sem esgotar mistérios |
+
+### 57.11. Arsenal
+
+| Questão | Decisão aprovada |
+|---|---|
+| 113 | Funções novas distintas |
+| 114 | Evitar substituição total das antigas |
+| 115 | Novas especializações quando justificadas |
+| 116 | Cinco níveis como padrão sem aumento automático |
+| 117 | Tecnologias híbridas |
+| 118 | Torres regionais utilizáveis quando compatíveis |
+| 119 | Experimentais com limites |
+| 120 | Móveis apenas em plataformas, mecanismos ou modos projetados |
+| 121 | Torres ferroviárias |
+| 122 | Aquáticas se justificadas |
+| 123 | Preservar blueprints antigos salvo ajustes necessários |
+| 124 | Blueprint antes da implementação final com funcionamento e especificações |
+| 125 | Testar novas torres contra inimigos antigos |
+| 126 | Testar antigas contra novos inimigos |
+
+### 57.12. Devoradores
+
+| Questão | Decisão aprovada |
+|---|---|
+| 127 | Novas espécies biomecânicas |
+| 128 | Famílias evolutivas justificadas |
+| 129 | Variantes regionais além da aparência |
+| 130 | Novos arquétipos só se os 12 não bastarem |
+| 131 | Adaptação específica previsível limitada |
+| 132 | Cooperação nova |
+| 133 | Ameaças gigantescas em confrontos especiais |
+| 134 | Complexidade em vez de HP infinito |
+| 135 | Ampliar Bestiário científico |
+| 136 | Criaturas neutras quando relevantes |
+| 137 | Estudo sem combate em operações científicas |
+| 138 | Canvas 2D biomecânico coerente com blueprints |
+
+### 57.13. Ferrovia
+
+| Questão | Decisão aprovada |
+|---|---|
+| 139 | Último Motor base principal |
+| 140 | Novos vagões |
+| 141 | Vagões científicos |
+| 142 | Defesa avançada |
+| 143 | Exploração |
+| 144 | Adaptação climática |
+| 145 | Reorganização com peso, espaço, energia e acoplamentos |
+| 146 | Locomotivas auxiliares e configurações preservando identidade |
+| 147 | Comboios futuros |
+| 148 | Vários trens apenas em missões e modos específicos |
+| 149 | Expandir estações |
+| 150 | Oficinas regionais |
+| 151 | Recuperar conectar construir trechos planejados |
+| 152 | Transportes marítimos e aéreos auxiliares |
+| 153 | Continuidade de animações sem reinício ou desalinhamento |
+
+### 57.14. Endgame
+
+| Questão | Decisão aprovada |
+|---|---|
+| 154 | Conteúdo pós-campanha |
+| 155 | Reconstrução |
+| 156 | Incidentes sem apagar reconquista |
+| 157 | Expandir Boss Rush |
+| 158 | Expandir Infinito com mapas, composições e modificadores |
+| 159 | Domínio tecnológico |
+| 160 | Operações de elite |
+| 161 | Contratos por progresso jogável sem espera real |
+| 162 | Sem atributos permanentes ilimitados |
+| 163 | Sem prestígio que apaga progresso |
+| 164 | Após 100% desafios, recordes, experimentação e personalização |
+| 165 | Jogar sem eventos online |
+
+### 57.15. Cooperação
+
+| Questão | Decisão aprovada |
+|---|---|
+| 166 | Após estabilizar individual |
+| 167 | Dois jogadores inicialmente |
+| 168 | Quatro após validação |
+| 169 | Campanha cooperativa posterior |
+| 170 | Progressões diferentes com elegibilidade e tecnologias disponíveis |
+| 171 | Salas privadas |
+| 172 | Públicas com infraestrutura e moderação |
+| 173 | Convites por código |
+| 174 | Marcações rápidas |
+| 175 | Texto seguro e marcações antes de voz |
+| 176 | Reconexão |
+| 177 | PC e celular após validação |
+| 178 | Sem tecnologias essenciais exclusivas |
+| 179 | Servidores dedicados conforme escala segurança custo |
+| 180 | Progressão compatível com individual e recompensas verificadas |
+
+### 57.16. Competição
+
+| Questão | Decisão aprovada |
+|---|---|
+| 181 | PvP não prioritário |
+| 182 | Competição indireta por desafios e rankings |
+| 183 | Avaliar competição experimental após cooperação |
+| 184 | Balanceamento separado quando necessário |
+| 185 | Sem vantagens compradas |
+| 186 | Temporadas opcionais |
+
+### 57.17. Editor
+
+| Questão | Decisão aprovada |
+|---|---|
+| 187 | Editor futuro |
+| 188 | Assets oficiais |
+| 189 | Construir caminhos |
+| 190 | Posicionar instalações e mecanismos |
+| 191 | Configurar ondas |
+| 192 | Recursos iniciais |
+| 193 | Restringir torres e tecnologias |
+| 194 | Objetivos personalizados |
+| 195 | Clima e iluminação |
+| 196 | Operações narrativas futuras com diálogos e eventos |
+| 197 | Validação automática de caminhos |
+| 198 | Testes antes de compartilhar |
+| 199 | Testar no editor |
+| 200 | Compartilhar arquivos ou códigos |
+| 201 | Biblioteca comunitária quando infraestrutura adequada |
+| 202 | Avaliações moderadas e antimanipulação |
+| 203 | Curadoria |
+| 204 | Campanhas comunitárias futuras |
+
+### 57.18. Mods
+
+| Questão | Decisão aprovada |
+|---|---|
+| 205 | Suporte futuro controlado |
+| 206 | Dados e balanceamento em perfis separados |
+| 207 | Cosméticos seguros e compatíveis |
+| 208 | Torres comunitárias quando arquitetura preparada |
+| 209 | Inimigos comunitários sob mesmas condições |
+| 210 | Sem execução irrestrita de código externo |
+| 211 | Separar rankings oficiais |
+| 212 | Restaurar configuração original |
+| 213 | Documentação para criadores |
+| 214 | Versionamento e compatibilidade |
+
+### 57.19. Comercial
+
+| Questão | Decisão aprovada |
+|---|---|
+| 215 | Financiar sem prejudicar experiência |
+| 216 | GitHub para testes e versões autorizadas |
+| 217 | Preço final decidido posteriormente |
+| 218 | Compra única preferencial se comercial |
+| 219 | Sem anúncios obrigatórios |
+| 220 | Sem energia limitadora de partidas |
+| 221 | Sem loot boxes pagas |
+| 222 | Sem venda de recursos de combate |
+| 223 | Sem venda de vantagens de progressão |
+| 224 | Sem moeda premium planejada |
+| 225 | Avaliar DLC paga substancial mediante decisão futura |
+| 226 | Correções gratuitas |
+| 227 | Acessibilidade gratuita |
+| 228 | Avaliar cosméticos pagos posteriormente, priorizar desbloqueáveis |
+| 229 | Sem escassez artificial |
+| 230 | Avaliar apoio voluntário sem vantagens injustas |
+| 231 | Conteúdo de expansão claro antes da compra |
+| 232 | Jogo-base completo sem DLC |
+
+### 57.20. Plataformas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 233 | Android e navegador PC/celular prioritários |
+| 234 | Windows independente após web estável |
+| 235 | Linux conforme demanda e compatibilidade |
+| 236 | macOS futuro |
+| 237 | iOS conforme ferramentas testes requisitos |
+| 238 | Google Play após requisitos técnicos legais |
+| 239 | Steam após desktop completo |
+| 240 | itch.io possível |
+| 241 | Consoles só após viabilidade e maturidade |
+| 242 | Código compartilhado com adaptações |
+| 243 | HTML5 Canvas 2D enquanto adequado |
+| 244 | Capacitor enquanto adequado |
+| 245 | Toque mouse teclado e futuro controle |
+| 246 | Equivalência de conteúdo salvo limitações justificadas |
+
+### 57.21. Atualização
+
+| Questão | Decisão aprovada |
+|---|---|
+| 247 | Preservar corrigir validar atualização automática |
+| 248 | Assinatura original do APK |
+| 249 | Identificador do aplicativo preservado |
+| 250 | Instalação limpa e upgrade suportado |
+| 251 | Validar APK antes de publicar |
+| 252 | Notas em português |
+| 253 | Canais estável e experimental separados |
+| 254 | Testes experimentais voluntários |
+| 255 | Backups e histórico técnico, releases públicas organizadas |
+| 256 | Hashes e origem |
+
+### 57.22. Persistência
+
+| Questão | Decisão aprovada |
+|---|---|
+| 257 | Preservar saves |
+| 258 | Formato versionado |
+| 259 | Migrações testadas com recuperação |
+| 260 | Backups antes de migrações importantes |
+| 261 | Exportar sem credenciais |
+| 262 | Importar com integridade e compatibilidade |
+| 263 | Nuvem opcional validada |
+| 264 | Múltiplos perfis |
+| 265 | Conquistas históricas |
+| 266 | Individual offline em falha de servidor |
+| 267 | Recuperar saves corrompidos |
+| 268 | Matriz de migração de versões anteriores |
+
+### 57.23. Online
+
+| Questão | Decisão aprovada |
+|---|---|
+| 269 | Contas opcionais |
+| 270 | Autenticação consolidada segura |
+| 271 | Não armazenar senhas diretamente no jogo |
+| 272 | Excluir conta |
+| 273 | Exportar dados pessoais conforme requisitos |
+| 274 | Telemetria mínima transparente com controles |
+| 275 | Separar desenvolvimento e produção |
+| 276 | Infra modular sem dependência individual desnecessária |
+| 277 | Avaliar Supabase para autenticação sincronização comunidade conforme custos |
+| 278 | Limites de custos |
+| 279 | Backups |
+| 280 | Recuperação de falhas |
+| 281 | Validação competitiva no servidor |
+| 282 | Preservar individual após encerramento online |
+
+### 57.24. Código
+
+| Questão | Decisão aprovada |
+|---|---|
+| 283 | Modularizar conforme complexidade |
+| 284 | Separar simulação e renderização |
+| 285 | Definições versionadas de torres |
+| 286 | Centralizar inimigos |
+| 287 | Centralizar fases e ondas |
+| 288 | Gerenciador de eventos com contratos |
+| 289 | Separar UI e combate |
+| 290 | Gerenciadores de áudio e assets |
+| 291 | Salvamento central |
+| 292 | Definições expansíveis de conteúdo |
+| 293 | Refatorar progressivamente sem reescrever tudo |
+| 294 | Documentar decisões arquiteturais |
+| 295 | Padrões de código |
+| 296 | Limitar dependências por necessidade segurança manutenção |
+| 297 | Diagnósticos separados da experiência normal |
+| 298 | Documentação de desenvolvedores |
+
+### 57.25. Agentes
+
+| Questão | Decisão aprovada |
+|---|---|
+| 299 | Agentes especializados com responsabilidades |
+| 300 | Direção geral coordenadora |
+| 301 | Usuário autoridade final |
+| 302 | Skill GameDesigner Steambound quando disponível |
+| 303 | Arquitetura técnica |
+| 304 | Programação de combate |
+| 305 | IA de inimigos |
+| 306 | Level design |
+| 307 | Balanceamento |
+| 308 | Direção artística |
+| 309 | Animações Canvas 2D |
+| 310 | Blueprints |
+| 311 | UI e UX |
+| 312 | Narrativa e lore |
+| 313 | Áudio |
+| 314 | QA preferencialmente independente |
+| 315 | Builds e publicação |
+| 316 | Documentação |
+| 317 | Respeitar cânone aprovado e registrar propostas |
+| 318 | Coordenar branches e responsabilidades sem edição concorrente descontrolada |
+| 319 | Evidências em arquivos commits testes |
+| 320 | Verificar conclusão em vez de confiar em afirmações |
+
+### 57.26. Assets
+
+| Questão | Decisão aprovada |
+|---|---|
+| 321 | Inventário geral |
+| 322 | Identificar existentes faltantes provisórios |
+| 323 | Preservar artes aprovadas salvo revisão comprovada |
+| 324 | IA de imagens com revisão e direitos |
+| 325 | Suno autorizado conforme orçamento e termos |
+| 326 | ElevenLabs adequado e autorizado |
+| 327 | Bibliotecas de prompts |
+| 328 | Manter originais |
+| 329 | Versões otimizadas |
+| 330 | Origem e licença |
+| 331 | Aprovar imagens antes de integrar definitivamente |
+| 332 | Testar recortes proporções transparência |
+| 333 | Testar animações individualmente |
+| 334 | Componentes reutilizáveis engrenagens pistões válvulas rodas efeitos |
+| 335 | Coerência blueprint e representação |
+| 336 | Não substituir Canvas 2D por imagens estáticas para acelerar |
+
+### 57.27. QA
+
+| Questão | Decisão aprovada |
+|---|---|
+| 337 | Testes automatizados |
+| 338 | Unitários |
+| 339 | Integração |
+| 340 | Navegação completa |
+| 341 | Combate |
+| 342 | Economia |
+| 343 | Progressão |
+| 344 | Salvamento |
+| 345 | Upgrade Android sobre instalação anterior |
+| 346 | Emuladores |
+| 347 | Celulares reais variados |
+| 348 | Navegadores diferentes |
+| 349 | Resoluções e proporções variadas |
+| 350 | Desempenho em ondas grandes |
+| 351 | Sessões prolongadas memória e degradação |
+| 352 | Interrupções Android suspensão chamadas retomada |
+| 353 | Offline |
+| 354 | Falha de assets com recuperação |
+| 355 | Verificar assinatura APK esperada |
+| 356 | Regressão automática antes de releases |
+| 357 | Bloquear publicação com falhas críticas |
+| 358 | Distinguir erro do jogo e teste, corrigir causa |
+| 359 | Evidências logs relatórios capturas |
+| 360 | Jogadores externos conforme disponibilidade e consentimento |
+
+### 57.28. GDD
+
+| Questão | Decisão aprovada |
+|---|---|
+| 361 | GDD mestre |
+| 362 | Preservar histórico e aprovações das 20 etapas |
+| 363 | Reorganizar sem perder histórico |
+| 364 | Separar aprovado e proposta |
+| 365 | Separar planejamento e implementação |
+| 366 | Registrar contradições e propor soluções para aprovação |
+| 367 | Auditoria integral |
+| 368 | Comparar código real |
+| 369 | Comparar assets |
+| 370 | Documentos especializados referenciados |
+| 371 | Matriz decisões tarefas arquivos testes |
+| 372 | Atualizar estado real após implementação |
+
+### 57.29. Tarefas
+
+| Questão | Decisão aprovada |
+|---|---|
+| 373 | Backlog central |
+| 374 | Prioridades |
+| 375 | Dependências |
+| 376 | Estimativas revisáveis |
+| 377 | Lotes |
+| 378 | Critérios de aceitação |
+| 379 | Estados planejado produção revisão testes validado publicado bloqueado |
+| 380 | Erros conhecidos |
+| 381 | Painel ligado ao estado real quando possível |
+| 382 | Links builds commits |
+| 383 | Histórico de alterações |
+| 384 | Registrar decisões sem aprovação específica e distinguir delegação técnica de design |
+
+### 57.30. Lançamento
+
+| Questão | Decisão aprovada |
+|---|---|
+| 385 | Implementação progressiva por lotes |
+| 386 | Pré-alfa fundamentos |
+| 387 | Alfa sistemas principais |
+| 388 | Beta conteúdo balanceamento estabilidade |
+| 389 | Candidata a lançamento |
+| 390 | APKs intermediários estáveis úteis |
+| 391 | Sem builds quebradas no estável |
+| 392 | Testes antecipados voluntários |
+| 393 | Trailer gameplay real |
+| 394 | Trailer lore blueprint animado |
+| 395 | Screenshots ícone banners descrição |
+| 396 | Não anunciar recursos não implementados como disponíveis |
+
+### 57.31. Manutenção
+
+| Questão | Decisão aprovada |
+|---|---|
+| 397 | Correções |
+| 398 | Conteúdo gratuito conforme capacidade |
+| 399 | Balanceamento |
+| 400 | Acessibilidade |
+| 401 | Feedback por evidências e impacto |
+| 402 | Avaliar sugestões por coerência e viabilidade |
+| 403 | Canais de bugs |
+| 404 | Erros críticos antes de conteúdo |
+| 405 | Política de compatibilidade |
+| 406 | Eventos antigos arquivados ou retornáveis quando possível |
+| 407 | Encerramento online comunicado preservando individual |
+| 408 | Revisar roadmap após marcos |
+
+### 57.32. Plano mestre
+
+| Questão | Decisão aprovada |
+|---|---|
+| 409 | Consolidar GDD e auditar 20 etapas |
+| 410 | Analisar repositório inteiro |
+| 411 | Estado real por funcionalidade |
+| 412 | Lista de contradições |
+| 413 | Lista de dependências |
+| 414 | Lista completa de assets faltantes |
+| 415 | Plano definitivo baseado na auditoria |
+| 416 | Corrigir problemas antigos antes de sistemas dependentes |
+| 417 | Priorizar campanha completa |
+| 418 | Implementar por dependências e capacidade de validação |
+| 419 | Revisar cada lote |
+| 420 | Versões testáveis após marcos estáveis |
+| 421 | Preservar assinatura original Android compatível |
+| 422 | Publicar após critérios de aceitação |
+| 423 | Expansões condicionadas ao jogo-base |
+| 424 | Transformar 20 etapas em Plano Mestre |
+| 425 | Encerrar entrevista após consolidação, permitir revisões futuras |
+
+### 57.33. Propostas complementares aprovadas
+
+**Dez pilares:** estratégia (decisões táticas); engenharia (máquinas compreensíveis); narrativa (coerência e consequências); ferrovia (Último Motor como símbolo e base); identidade artística (Canvas 2D, steampunk industrial e blueprints); exploração (descobertas significativas); justiça (dificuldade previsível e balanceada); acessibilidade (adaptação); preservação (progresso e saves); qualidade (evidências e testes).
+
+**Expansões:** I — Além dos Trilhos / Beyond the Rails; II — Mar de Cinzas / Sea of Ashes; III — O Abismo Etéreo / The Ether Abyss. Nomes e temas aprovados como planejamento de cânone futuro, não conteúdo disponível. Regiões costeiras e marítimas reservadas sem atribuição obrigatória a uma dessas três. Projeções condicionais: 4 → 10 regiões, 12 → 18–24 torres, 36 → 54–72 especializações, 32 → 56–68 Devoradores, 4 → 10 chefes principais, 8 → 14–20 minichefes, 36–60 fases adicionais; 250 conquistas, 60 OSTs e 10 modos planejados no jogo-base, expansíveis. Não são compromissos imediatos.
+
+**Organograma:** criador como autoridade final; Atlas na coordenação, planejamento e integração; funções Game Design (mecânicas, fases, balanceamento), Engenharia (arquitetura, combate, IA), Arte (Canvas 2D, blueprints, animações), Narrativa (lore, personagens, continuidade), Áudio (OST, efeitos, vozes), Experiência (UI, controles, acessibilidade), Qualidade (testes, regressão, desempenho), Produção (GitHub, documentação, builds/releases). Agentes efetivos dependem de ferramentas disponíveis.
+
+### 57.34. Roadmap mestre aprovado
+
+| Marco | Escopo | Prioridade |
+|---|---|---|
+| 00 | Auditoria integral: GDD, repo, assets, testes, contradições e dependências | Crítica |
+| 01 | Fundação técnica: arquitetura, saves, desempenho, autoupdate, CI | Crítica |
+| 02 | Núcleo de combate: dano, armadura, estados, ondas, economia, simulação | Crítica |
+| 03 | Arsenal: 12 torres, 36 especializações, evoluções, animações, blueprints | Alta |
+| 04 | Bestiário: 32 Devoradores, variantes, comportamentos, chefes | Alta |
+| 05 | Campanha: quatro mundos, fases, narrativa, objetivos, exploração | Alta |
+| 06 | Engenharia e progressão: mecanismos, habilidades, pesquisa, especialistas, economia permanente | Alta |
+| 07 | Último Motor: oito compartimentos, vagões, mapas, viagens, personalização | Alta |
+| 08 | Diário e reconhecimento: colecionáveis, conquistas, medalhas, títulos, maestria | Alta |
+| 09 | Polimento audiovisual: assets, cenários, UI, animações, OST, efeitos | Alta |
+| 10 | Modos adicionais individuais: Sobrevivência, Infinito, Boss Rush, Campo de Provas e demais | Alta |
+| 11 | Validação e 1.0: testes, balanceamento, compatibilidade, publicação, promoção | Obrigatória |
+
+Marcos podem sobrepor produção artística e sonora conforme dependências. Pós-1.0: A correções/estabilidade; B conteúdo gratuito; C modos individuais; D coop inicial; E coop avançado e multiplataforma; F editor; G biblioteca comunitária; H mods controlados; expansões I, II, III sequenciais. Ordem revisável por maturidade, recursos e feedback.
+
+### 57.35. Ciclo de produção e acompanhamento
+
+Planejamento → investigação → implementação em branch/lote → integração artística → testes automatizados/manuais/regressão → validação → revisão e integração → build APK/web → publicação validada → documentação. Estados: Proposto, Aprovado, Planejado, Em produção, Em revisão, Em testes, Bloqueado, Validado, Publicado. Painel de 17 módulos: Fundação técnica, Combate e ondas, Torres e especializações, Devoradores, Chefes, Campanha, Engenharia, Economia, Progressão, Último Motor, Diário, Conquistas, Direção artística, Áudio, Interface, Modos de jogo, Testes e publicação. Protótipo interativo apresentado é ilustrativo, não auditoria nem painel conectado.
+
+### 57.36. Documentação complementar
+
+24 documentos aprovados para produção, ainda não criados por esta consolidação: MASTER-DEVELOPMENT-PLAN.md, FUTURE-BIBLE.md, EXPANSION-BIBLE.md, CANON-TIMELINE.md, PROJECT-AUDIT.md, REQUIREMENTS-MATRIX.md, MASTER-BACKLOG.md, DEPENDENCY-MAP.md, TECHNICAL-ARCHITECTURE.md, AGENT-WORKFLOW.md, PRODUCTION-STANDARDS.md, PLATFORM-STRATEGY.md, MONETIZATION-POLICY.md, ONLINE-ARCHITECTURE.md, MULTIPLAYER-ROADMAP.md, LEVEL-EDITOR-DESIGN.md, MODDING-STANDARDS.md, SAVE-COMPATIBILITY.md, RELEASE-POLICY.md, MASTER-QA.md, RISK-REGISTER.md, POST-LAUNCH-ROADMAP.md, VERSION-1.0-CHECKLIST.md, PROJECT-CHANGELOG.md.
+
+### 57.37. Riscos e mitigação
+
+| Risco | Impacto | Mitigação |
+|---|---|---|
+| Escopo excessivo | Alto | Marcos e prioridades |
+| Perda de saves | Crítico | Backups e migrações testadas |
+| Assinatura incompatível | Crítico | Preservar e validar chave original |
+| Desempenho mobile | Alto | Otimização e testes reais |
+| Inconsistência artística | Alto | Bíblia artística e revisão |
+| Desequilíbrio econômico | Alto | Simulação e testes |
+| Contradições GDD | Alto | Auditoria e rastreabilidade |
+| Conflitos entre agentes | Alto | Branches e responsabilidades |
+| Custos online | Alto | Limites e implantação gradual |
+| Dependências abandonadas | Médio | Auditoria técnica |
+| Direitos de assets | Alto | Origem e licenças |
+| Expansões prematuras | Alto | Jogo-base primeiro |
+
+### 57.38. Checklist de lançamento (22 critérios)
+
+- [ ] Campanha principal completa e testada
+- [ ] Quatro mundos jogáveis
+- [ ] 12 torres-base funcionais
+- [ ] 36 especializações validadas
+- [ ] 32 Devoradores-base implementados
+- [ ] 17 confrontos disponíveis
+- [ ] Oito compartimentos do Último Motor
+- [ ] Diário completo para conteúdo disponível
+- [ ] Economia e progressão balanceadas
+- [ ] UI responsiva PC e celular
+- [ ] Assets definitivos coerentes
+- [ ] Animações Canvas 2D revisadas
+- [ ] Trilha e efeitos essenciais integrados
+- [ ] Saves e migrações validados
+- [ ] Atualização automática Android testada
+- [ ] Assinatura digital original preservada
+- [ ] Individual offline
+- [ ] Ausência de erros críticos conhecidos
+- [ ] Regressão aprovada
+- [ ] APK e web validados
+- [ ] Documentação atualizada
+- [ ] Materiais oficiais de lançamento
+
+Itens não marcados: dependem de auditoria e evidência, não significam ausência comprovada.
+
+### 57.39. Operação STEAMBOUND — oito auditorias iniciais
+
+1. Game Design: revisar decisões das 20 etapas.
+2. Técnica: código, arquitetura, workflows, sistemas.
+3. Artística: imagens, blueprints, animações, ícones, lacunas.
+4. Sonora: músicas, efeitos, ambientes, vozes.
+5. Conteúdo: fases, torres, inimigos, chefes, personagens, modos versus GDD.
+6. Qualidade: testes, bugs, desempenho, atualização APK.
+7. Dependências: ordem de implementação e bloqueios.
+8. Consolidação: Plano Mestre, backlog e roadmap definitivo.
+
+### 57.40. Encerramento oficial da entrevista
+
+Em 20/12/2026 o criador aprovou explicitamente as 425 recomendações e todas as propostas complementares. Entrevista 20/20 (100%) concluída: identidade e direção; universo e lore; personagens e protagonistas; mundos e exploração; design das fases; combate e ondas; torres e especializações; inimigos e bestiário; chefes e minichefes; engenharia e modificação de terreno; economia e gerenciamento; progressão e habilidades; Diário e colecionáveis; modos de jogo; direção artística e animações; trilha sonora e ambientação; interface e experiência; dificuldade e balanceamento; conquistas e recompensas; futuro e expansões.
+
+Estado: design aprovado, não implementação integral. Próximo marco 00: auditoria integral, antes do Plano Mestre definitivo. Preservar histórico, distinguir propostas, design aprovado e implementação comprovada. Nenhum código, asset, APK, release ou infraestrutura alterado nesta consolidação. Referências visuais do questionário são ilustrativas, não assets definitivos. Preço, datas, plataformas adicionais e expansão comercial dependem de decisões e validações futuras.
