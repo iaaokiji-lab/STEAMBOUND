@@ -31,3 +31,8 @@ Gates: input, amostra válida, ausência de exceções, pausa/retomada, checkpoi
 - APK debug real recuperado para QA; o executável Chromium local aponta para binário inexistente. Nenhuma medição real foi inventada.
 - Sintaxe Python/Bash/YAML e cálculo sintético de FPS/percentis aprovados localmente. Benchmark e novos diagnósticos aguardam CI. Sem alteração de gameplay, artes, assinatura, ID, versão ou save.
 - Marco 01 continua aberto até validar CI remoto, assinatura e teste físico; não avançar ao Marco 02 por mera existência dos scripts.
+
+### Reteste do Marco 01.E — diagnóstico de 22/12/2026
+- Run 51082505243 (main 01.D): build, certificado original e distribuição aprovados; upgrade sobre 0.8.0, retomada do checkpoint, paisagem, Home e Voltar passaram. AutoUpdate bloqueou publicação: duas ConnectException para api.github.com/127.0.0.2:443, sem resposta HTTPS. Evidência de resolução/conectividade no emulador, não de falha de assinatura, save ou regra de jogo. Solicitado rerun apenas dos jobs falhos, sem trocar DNS, ignorar consulta real ou modificar APK.
+- Run 51083804968 (PR 41): testes npm e UI Chrome em quatro tamanhos aprovados; benchmark falhou antes da amostra, aguardando controller do SW (linha 90). Correção de sincronização: aguarda estado activated e navega para documento novo; exige controller ativo e preserva teste offline. Adicionado progresso por etapa. Diagnóstico de rede do host/emulador acrescentado ao smoke sem alterar a política de rede. Nenhum FPS real extraído da primeira execução.
+- Gates permanecem bloqueantes; aguardam resultados do novo commit e validação assinada/física. Sem nova release.

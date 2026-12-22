@@ -84,10 +84,17 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
         page.goto(url)
         expect(page.locator("#btn-play")).to_be_visible()
         page.wait_for_function("SB.App.game && SB.UI")
-        # O SW é real: aguardar ativação e controle antes do cenário offline.
-        page.wait_for_function("navigator.serviceWorker.getRegistration().then(r=>!!r?.active)", timeout=60000)
-        page.reload()
-        page.wait_for_function("!!navigator.serviceWorker.controller")
+        # active pode estar em "activating"; ready sozinho também não prova controle.
+        # Navegação nova (não reload do documento inicialmente não controlado).
+        print(f"{name}: aguardando SW ativado", flush=True)
+        page.wait_for_function(
+            "navigator.serviceWorker.getRegistration().then(r=>r?.active?.state==='activated')",
+            timeout=60000)
+        page.goto(url + "index.html")
+        if not page.evaluate("!!navigator.serviceWorker.controller"):
+            page.goto(url + "index.html?qa=controlled")
+        page.wait_for_function("navigator.serviceWorker.controller?.state==='activated'", timeout=15000)
+        print(f"{name}: SW real controla a página", flush=True)
         shot("menu")
         # Fixture explicitamente controlada: setor final, três torres reais, onda 7 (checkpoint de QA).
         # Não modifica o save real de usuário: contextos novos e independentes.
@@ -115,6 +122,7 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
           SB.UI.armed=null; g.deselect();
         }""")
         page.wait_for_function("SB.Save.data.run?.towers.length===3")
+        print(f"{name}: três torres e checkpoint criados",flush=True)
         page.evaluate("SB.App.startRun({...SB.Save.data.run,nextWave:6,signalSide:0})")
         page.wait_for_function("SB.Save.data.run?.nextWave===6 && SB.App.game.towers.length===3")
         checkpoint = page.evaluate("JSON.parse(JSON.stringify(SB.Save.data.run))")
@@ -126,6 +134,7 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
         if touch: press("#btn-wave")
         else: page.keyboard.press("n")
         page.wait_for_function("SB.App.game.enemies.length>0")
+        print(f"{name}: onda iniciada; amostrando rAF",flush=True)
         result = sample_frames(page)
         after = metrics(session)
         session.send("Emulation.setCPUThrottlingRate", {"rate":1})
@@ -142,6 +151,7 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
         page.evaluate("window.dispatchEvent(new Event('blur'))")
         page.wait_for_function("SB.App.paused")
         # O save é o checkpoint entre ondas, não o estado volátil durante uma onda.
+        print(f"{name}: verificando retomada offline",flush=True)
         context.set_offline(True)
         page.reload()
         expect(page.locator("#btn-continue")).to_be_visible()
