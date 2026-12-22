@@ -520,13 +520,13 @@
       $('profile-list').onchange = () => act(() => {
         SB.Save.selectProfile($('profile-list').value); changed('Perfil selecionado.');
       });
-      $('profile-export').onclick = () => {
+      $('profile-export').onclick = () => act(() => {
         const box = $('profile-backup');
         this.selectCode(box, SB.Save.exportProgress());
         $('profile-message').textContent = SB.Save.protection
           ? 'Cópia original protegida para recuperação em versão compatível. Guarde fora do aparelho.'
           : 'Copie o código selecionado e guarde-o para restaurar esta campanha.';
-      };
+      });
       $('profile-import').onclick = () => act(() => {
         const data = SB.Save.readBackup($('profile-backup').value);
         SB.Save.createProfile($('profile-name').value, data); changed('Campanha restaurada em um novo perfil.');

@@ -17,3 +17,6 @@ Node 24.24.0; arquivos fonte textuais recuperados via GitHub, não checkout comp
 
 ## Próxima execução
 01.B: contrato de tamanho UTF-8, envelope de nuvem, export/import, recusa não destrutiva, homologação. Depois 01.C dependências, 01.D CI/autoupdate, 01.E validação real e 01.F revisão final conforme Plano Mestre.
+
+## Candidato v0.9.32 (publicação autorizada em 22/12/2026)
+Foi acrescentada uma proteção contra falha transitória de leitura local: falta de acesso não implica save ausente. Gravação/reset ficam bloqueados até leitura segura; uma cópia conhecida permanece exportável, e o programa recusa exportar um suposto original que não conseguiu ler. A regressão nova e os testes save-regression, profiles, mobile-save e checkpoints passaram localmente. Versão sincronizada no pacote, lockfile, JS e cache web; certificado e appId inalterados. A publicação é condicionada ao workflow oficial, incluindo testes completos, assinatura e emulador. O teste em aparelho físico permanece pendente.

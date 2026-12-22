@@ -159,16 +159,26 @@
 
   // Preserve pending writes per profile even if the browser still returns stale data.
   const pending = new Map();
-  let protectedRaw = null, protection = '';
+  let protectedRaw = null, protection = '', checkedKey = null;
   function status() {
     SB.Save.onStorageChange?.(pending.has(progressKey()) || !!protection);
   }
   function loadData() {
-    protection = ''; protectedRaw = null;
+    const key = progressKey();
     let txt;
     try {
-      txt = pending.has(progressKey()) ? pending.get(progressKey()) : window.localStorage.getItem(progressKey());
-    } catch (_) { return validate(memoryStore); }
+      txt = pending.has(key) ? pending.get(key) : window.localStorage.getItem(key);
+    } catch (_) {
+      // A failed read is not proof that a save is absent. Never overwrite it on retry.
+      if (checkedKey !== key || !protection) {
+        protection = 'Não foi possível ler o salvamento. Reabra o jogo após recuperar o acesso.';
+        protectedRaw = null;
+      }
+      checkedKey = key;
+      return defaults();
+    }
+    checkedKey = key;
+    protection = ''; protectedRaw = null;
     if (txt == null) return defaults();
     let raw;
     try { raw = JSON.parse(txt); } catch (_) {
@@ -222,6 +232,7 @@
     },
     exportProgress() {
       if (protection) {
+        if (protectedRaw === null) throw new Error(protection);
         try { JSON.parse(protectedRaw); } catch (_) { return protectedRaw; }
         return '{"game":"STEAMBOUND","format":1,"progress":' + protectedRaw + '}';
       }

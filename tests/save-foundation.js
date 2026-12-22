@@ -3,8 +3,9 @@ const fs = require('node:fs'), vm = require('node:vm'), crypto = require('node:c
 const files = ['data','map','logistics','save','economy','upgrades','effects','enemies','projectiles','towers','waves','game','forge','industry','defense'];
 const key = 'steambound.save';
 const store = new Map();
+let readFails = false;
 function boot() {
-  const ctx = { crypto, localStorage: { getItem: k => store.get(k) ?? null, setItem: (k,v) => store.set(k,v), removeItem: k => store.delete(k) } };
+  const ctx = { crypto, localStorage: { getItem: k => { if (readFails && k === key) throw new Error('unavailable'); return store.get(k) ?? null; }, setItem: (k,v) => store.set(k,v), removeItem: k => store.delete(k) } };
   ctx.window = ctx; vm.createContext(ctx);
   for (const f of files) vm.runInContext(fs.readFileSync('js/'+f+'.js','utf8'),ctx);
   ctx.SB.Save.load(); return ctx.SB;
@@ -82,3 +83,23 @@ for (const ref of ['0.3.0','v0.8.0','v0.9.31']) {
   assert.equal(boot().Save.data.run.nextWave,1,ref+' reboot');
 }
 console.log('Fixtures produzidas pelo código histórico 0.3.0, v0.8.0 e v0.9.31 migradas sem perder progresso.');
+
+// Do not erase data if a transient storage read fails and writes later recover.
+const future = JSON.stringify({...baseline,v:2,newField:'preserve'});
+store.set(key,future);
+save=boot().Save;
+readFails=true;
+save.load();
+assert.ok(save.protection);
+assert.equal(JSON.parse(save.exportProgress()).progress.newField,'preserve');
+assert.equal(save.commit(),false);
+save=boot().Save;
+assert.ok(save.protection);
+assert.throws(()=>save.exportProgress());
+readFails=false;
+assert.equal(save.commit(),false);
+assert.equal(store.get(key),future);
+assert.equal(save.resetAll(),false);
+save.load();
+assert.equal(JSON.parse(save.exportProgress()).progress.newField,'preserve');
+console.log('Falha transitória de leitura: nenhuma sobrescrita ou exportação falsa do original.');
