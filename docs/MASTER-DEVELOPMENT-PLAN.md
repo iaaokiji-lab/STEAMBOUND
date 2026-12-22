@@ -1,5 +1,5 @@
 # STEAMBOUND — Plano Mestre de Desenvolvimento
-**Revisão 0.2 · 20/12/2026 · Operação STEAMBOUND — Marco 00.1**
+**Revisão 0.3 candidata · 22/12/2026 · Operação STEAMBOUND — Marco 01.A**
 Baseline de auditoria: `347dbd4eb4a56ea5af1e9056754d1785078eb588`, código v0.9.31. **Design 20/20 aprovado; inventário documental concluído; validação operacional em aberto.** Autoridade de design: criador. O GDD continua fonte de decisões e propostas; nenhum cânone, mecânica, asset, infraestrutura, assinatura ou publicação foi alterado.
 
 ## 1. Resumo executivo
@@ -46,7 +46,7 @@ Baseline de auditoria: `347dbd4eb4a56ea5af1e9056754d1785078eb588`, código v0.9.
 | A00 | P0 | **Inventário entregue; validação requisito por requisito contínua** | 00 | — | 290 hashes, 177 assets, 20 etapas, 2.664 registros; atualização a cada lote |
 | A01 | P0 | Em parte: npm e hashes PASS; falta browser/Android e segurança | 01 | A00 | T00-03/14/21; CI reproduzível em Node 20, dependências, Chrome, versão, emulador e teste físico |
 | A02 | P0 | Em investigação | 01 | A01 (parte reprodutível) | T00-04/15/21; distinguir falha rede vs jogo, Play Protect histórico, app update real e logs |
-| A03 | P0 | Bug confirmado; planejado | 01 | A01 (baseline) | T00-01/02/05/06; snapshots, migrações, IDs inválidos, cloud/backup/limite; compatibilidade v0.3/0.8/0.9 |
+| A03 | P0 | T00-01/02: candidato testado localmente; 01.B e Android pendentes | 01 | A01 (baseline) | T00-01/02/05/06; snapshots, migrações, IDs inválidos, cloud/backup/limite; compatibilidade v0.3/0.8/0.9 |
 | A04 | P0 | Parcial | 02 | A03 | T00-07/08/09/12; contrato dano/estados, onda, alvo, economia, boss, pausa e stress; múltiplas composições |
 | A05 | P1 | 12/36 catalogadas | 03 | A04 | T00-19; funcional/visual por ramo, nível e supremo, art-smoke + browser, Canvas |
 | A06 | P1 | 7 bases/2 tipos chefes | 04 | A04,A05 | T00-10/13, 32 bases e 17 encontros com identidade/desafio e sinais |
@@ -64,7 +64,7 @@ A01–A03 podem ser investigados paralelamente sem conflito; implementação dep
 ## 5. Próximos lotes técnicos propostos (Marco 01)
 | Lote | Ordem | Escopo mínimo | Aceite |
 |---|---:|---|---|
-| 01.A | 1 | Salvar fixtures e reproduzir ID inválido, edição clássica/moderna e versão futura | regressões inicialmente vermelhas reproduzíveis; fix mínimo, backups não destruídos; testes verdes |
+| 01.A (candidato; ver [relatório](MARCO-01A.md)) | 1 | Salvar fixtures e reproduzir ID inválido, edição clássica/moderna e versão futura | regressões inicialmente vermelhas reproduzíveis; fix mínimo, backups não destruídos; testes verdes |
 | 01.B | 2 | Mapear import/export e envelope nuvem; contrato de formatos/versões | limite testado, recusa clara, progresso íntegro, serviço de homologação (sem mutar produção) |
 | 01.C | 3 | Dependências/segurança: cadeia tar/CLI/glob/minimatch/rimraf | branch isolada, remediation sem --force, Node20 + Gradle/SDK compatíveis; npm audit atual e build |
 | 01.D | 4 | CI: separar documentação de gates release, emulador + autoupdate | erro rede classificado, backoff, release consulta e assinatura; mock separado; nenhum bypass |
@@ -87,3 +87,6 @@ A01–A03 podem ser investigados paralelamente sem conflito; implementação dep
 
 ## 7. Histórico da revisão inicial
 A revisão 0.1 (commit 9742ff50e705582b2efb51842e4b2a05aa2dbace) é preservada no Git. A rev 0.2 corrige a contagem inicial para a árvore de 290 após a criação do plano, o número de suites Node (23), e distingue tipos de chefes de confrontos. O registro anterior permanece histórico, não eliminado. 
+
+## 8. Retomada · Marco 01.A (22/12/2026)
+O trabalho parte da revisão 00.1 (`261187385efd53147d567ec1ca922abe8823367a`). O [relatório do lote 01.A](MARCO-01A.md) documenta correção candidata, fixtures reais do código histórico, testes e limites. A aprovação operacional permanece aberta: CI completo, navegador, Android físico, dependências e 01.B. Não altera a versão distribuída. A validação de 01.A por CI precede o próximo lote 01.B.
