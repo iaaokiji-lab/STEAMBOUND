@@ -22,7 +22,9 @@
     try {
       const response = await fetch(url, { method: 'POST', headers: { apikey, 'Content-Type': 'application/json' },
         body: JSON.stringify(params), signal: controller.signal, cache: 'no-store', credentials: 'omit' });
-      if (response.status >= 500) throw new Error('Nuvem temporariamente indisponível. Tente mais tarde. Seu progresso local foi mantido.');
+      if (response.status >= 500) throw new Error('Servidor de backup indisponível (HTTP '+response.status+'). Tente mais tarde; seu progresso local foi mantido.');
+      if (response.status === 429) throw new Error('Servidor ocupado. Tente novamente mais tarde; seu progresso local foi mantido.');
+      if (response.status === 401 || response.status === 403) throw new Error('O serviço de backup recusou o acesso (HTTP '+response.status+'). Seu progresso local foi mantido.');
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
         if (detail.message === 'revision_conflict') throw new Error('Há outra revisão na nuvem. Recupere-a em um novo perfil antes de enviar.');
@@ -32,8 +34,8 @@
       }
       return await response.json();
     } catch (e) {
-      if (e.name === 'AbortError') throw new Error('O servidor demorou a responder. Confira a conexão e tente novamente.');
-      if (e instanceof TypeError) throw new Error('Sem conexão com a nuvem. Confira a rede e tente novamente. Seu progresso local foi mantido.');
+      if (e.name === 'AbortError') throw new Error('O servidor demorou a responder. O envio pode não ter sido confirmado; seu progresso local foi mantido.');
+      if (e instanceof TypeError) throw new Error('Sem conexão com a nuvem. A rede ou o servidor de backup pode estar indisponível. Seu progresso local foi mantido.');
       throw e;
     } finally { clearTimeout(timer); }
   }
@@ -45,7 +47,11 @@
       const bytes = new Uint8Array(iv.length + encrypted.length);
       bytes.set(iv); bytes.set(encrypted, iv.length);
       const payload = btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''));
-      return (await rpc({ op: revision ? 'write' : 'create', token, expected: revision, payload })).revision;
+      if (payload.length > 65536) throw new Error('O backup excede o limite da nuvem. Exporte o código local; nenhum progresso foi apagado.');
+      const row = await rpc({ op: revision ? 'write' : 'create', token, expected: revision, payload });
+      if (!row || !Number.isSafeInteger(row.revision) || row.revision !== revision + 1)
+        throw new Error('O servidor não confirmou a revisão esperada. Não repita o envio sem verificar a cópia online.');
+      return row.revision;
     },
     async read(secret) {
       const { token, key } = await credentials(secret);

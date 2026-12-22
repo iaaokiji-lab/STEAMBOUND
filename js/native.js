@@ -117,7 +117,7 @@
     updateChecking: false,
     updateApi() {
       const injected = C.Plugins && C.Plugins.SteamBoundUpdates;
-      if (injected && typeof injected.check === 'function' && typeof injected.install === 'function') return injected;
+      if (injected && typeof injected.check === 'function' && typeof injected.openRelease === 'function') return injected;
       if (typeof C.registerPlugin === 'function') return C.registerPlugin('SteamBoundUpdates');
       throw new Error('Plugin nativo de atualização indisponível');
     },
@@ -135,11 +135,10 @@
         if (!result.available) { if (manual) SB.UI.toast('Você já está na versão mais recente.', 'good'); return; }
         if (document.hidden || !document.getElementById('modal').hidden || SB.App.state !== 'menu' ||
             (!manual && document.getElementById('screen-menu').hidden)) return;
-        SB.UI.confirm('Atualização disponível', 'STEAMBOUND '+result.version+' · '+Math.ceil(result.size/1048576)+' MB. Seu progresso será preservado. O Android solicitará confirmação.', 'Atualizar agora', async () => {
+        SB.UI.confirm('Atualização disponível', 'STEAMBOUND '+result.version+' · '+Math.ceil(result.size/1048576)+' MB. Abra a publicação oficial para baixar a atualização. Não desinstale o jogo.', 'Abrir GitHub', async () => {
           try {
-            const response = await api.install({version:result.version});
-            if (response && response.permissionRequired) SB.UI.toast('Permita instalar apps desta fonte, volte e toque em Buscar atualizações novamente.', 'warn');
-          } catch(e) { SB.UI.toast(e.message || 'Não foi possível instalar a atualização.', 'warn'); }
+            await api.openRelease({version:result.version});
+          } catch(e) { SB.UI.toast(e.message || 'Não foi possível abrir a publicação.', 'warn'); }
         });
       } catch(e) {
         const reason = e && e.message ? e.message : 'Falha desconhecida';

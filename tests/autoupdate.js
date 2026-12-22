@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 (async()=>{
  let answer={available:true,version:'0.8.9',size:123456}, installed=null, modal=null, toast='', fail=false, hidden=false;
- const api={check:async()=>{if(fail)throw Error('offline');return answer;},install:async v=>{installed=v.version;return {};}};
+ const api={check:async()=>{if(fail)throw Error('offline');return answer;},openRelease:async v=>{installed=v.version;return {};}};
  const SB={App:{state:'menu'},UI:{toast:x=>toast=x,confirm:(t,m,b,cb)=>modal=cb}};
  const window={SB,Capacitor:{isNativePlatform:()=>true,Plugins:{SteamBoundUpdates:api}}};
  const document={get hidden(){return hidden;},getElementById:()=>({hidden:true})};
@@ -22,6 +22,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  document.getElementById=id=>({hidden:id!=='screen-menu'});
  SB.Native.init();await new Promise(resolve=>setImmediate(resolve));assert.equal(typeof modal,'function');
  const src=fs.readFileSync('android-overrides/MainActivity.java.tpl','utf8');
- for(const guard of ['sha256:', 'getApkContentsSigners','CERT.equals','v.code<=installedCode()', 'canRequestPackageInstalls','ACTION_INSTALL_PACKAGE','file.delete()'])assert.ok(src.includes(guard),guard);
- console.log('AutoUpdate: fluxo de interface e guardas nativas presentes.');
+ for(const guard of ['sha256:', 'versionCode<=installedCode()', 'ACTION_VIEW','CATEGORY_BROWSABLE','releases/tag/v','openRelease'])assert.ok(src.includes(guard),guard);
+ for(const forbidden of ['ACTION_INSTALL_PACKAGE','ACTION_MANAGE_UNKNOWN_APP_SOURCES','canRequestPackageInstalls','FileProvider','FileOutputStream']) assert.ok(!src.includes(forbidden),forbidden);
+ console.log('AutoUpdate: consulta e encaminhamento oficial, sem instalador interno.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

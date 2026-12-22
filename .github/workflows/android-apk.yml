@@ -71,6 +71,8 @@ jobs:
           apk=dist/STEAMBOUND-Android-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
           python3 tools/verify-apk.py "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$apk" > /tmp/sb-permissions.txt
+          if grep -Fq REQUEST_INSTALL_PACKAGES /tmp/sb-permissions.txt; then exit 1; fi
           echo "### APK de teste gerado e validado" >> "$GITHUB_STEP_SUMMARY"
       - name: Compilar APK auxiliar de instrumentação
         run: bash tools/build-smoke-driver.sh
@@ -139,6 +141,8 @@ jobs:
           "$sdk/apksigner" verify --verbose --print-certs "$apk" > "$signing/cert.txt"
           grep -Fqi "certificate SHA-256 digest: $EXPECTED_CERT_SHA256" "$signing/cert.txt"
           python3 tools/verify-apk.py "$apk"
+          "$sdk/aapt" dump permissions "$apk" > "$signing/permissions.txt"
+          if grep -Fq REQUEST_INSTALL_PACKAGES "$signing/permissions.txt"; then exit 1; fi
           metadata=$("$sdk/aapt" dump badging "$apk" | sed -n '1p')
           IFS=. read -r major minor patch <<< "$version"
           code=$((10#$major * 10000 + 10#$minor * 100 + 10#$patch))
