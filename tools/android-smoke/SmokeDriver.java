@@ -54,12 +54,14 @@ public final class SmokeDriver extends Instrumentation {
                 case "upgrade":
                     await("btn-play", "Jogar");
                     screenshot("01-menu");
+                    capturePerformance("menu");
                     tap("btn-continue", "Continuar");
                     testLifecycle();
                     break;
                 case "debug":
                     await("btn-play", "Jogar");
                     screenshot("01-menu");
+                    capturePerformance("menu");
                     enterNewGame();
                     testLifecycle();
                     break;
@@ -90,6 +92,7 @@ public final class SmokeDriver extends Instrumentation {
     private void testLifecycle() throws IOException {
         await("btn-wave", "Iniciar onda 1");
         screenshot("02-batalha");
+        capturePerformance("battle");
         back();
         await("pause-menu", "Voltar ao menu");
         screenshot("03-pausa");
@@ -101,6 +104,7 @@ public final class SmokeDriver extends Instrumentation {
         shell("am start -W -n " + GAME + "/.MainActivity");
         await("pause-menu", "Voltar ao menu");
         screenshot("04-retorno");
+        capturePerformance("return");
 
         tap("pause-menu", "Voltar ao menu");
         await("btn-play", "Jogar");
@@ -203,6 +207,20 @@ public final class SmokeDriver extends Instrumentation {
             byte[] buffer = new byte[1024];
             for (int count; (count = input.read(buffer)) >= 0;) output.write(buffer, 0, count);
             return new String(output.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private void capturePerformance(String stage) throws IOException {
+        // Memória do processo Android e diagnóstico do compositor, não FPS do Canvas.
+        writeDiagnostic("meminfo-" + stage, shell("dumpsys meminfo " + GAME));
+        writeDiagnostic("gfxinfo-" + stage, shell("dumpsys gfxinfo " + GAME + " framestats"));
+    }
+
+    private void writeDiagnostic(String name, String data) throws IOException {
+        if (data.trim().isEmpty()) throw new IOException("Diagnóstico vazio: " + name);
+        File file = new File(getTargetContext().getCacheDir(), name + ".txt");
+        try (FileOutputStream output = new FileOutputStream(file)) {
+            output.write(data.getBytes(StandardCharsets.UTF_8));
         }
     }
 

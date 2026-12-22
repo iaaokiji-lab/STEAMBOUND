@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+from checkpoint_assert import assert_persisted, assert_resumed
 
 
 class StaticFiles(SimpleHTTPRequestHandler):
@@ -658,6 +659,15 @@ def exercise(page, width, height):
     page.evaluate("SB.App.game.finish(true)")
     expect(find("#result-title")).to_have_text("Ramal concluído")
     expect(find("#result-next")).to_be_hidden()
+    # Fixture de checkpoint real entre ondas, criada ONLINE antes de desconectar.
+    page.evaluate("""() => {
+      SB.App.levelId=SB.MAP.id; SB.App.startLevel();
+      const g=SB.App.game; g.econ.scrap=900;
+      if(!g.build(0,'gatling').ok) throw Error('Fixture offline inválida');
+      SB.App.toMenu();
+    }""")
+    page.wait_for_function("SB.Save.data.run?.towers.length===1")
+    offline_checkpoint = page.evaluate("JSON.parse(JSON.stringify(SB.Save.data.run))")
     page.evaluate("async () => { await navigator.serviceWorker.ready; }")
     page.reload()
     page.wait_for_function("!!navigator.serviceWorker.controller")
@@ -672,6 +682,14 @@ def exercise(page, width, height):
         tap("#diary-towers")
         expect(find("#diary-page img")).to_be_visible()
         page.wait_for_function("document.querySelector('#diary-page img')?.naturalWidth > 0")
+        tap('#screen-codex [data-go="menu"]')
+        expect(find("#btn-continue")).to_be_visible()
+        assert_persisted(page, offline_checkpoint)
+        tap("#btn-continue")
+        page.wait_for_function("SB.App.state==='playing' && SB.App.game.towers.length===1")
+        assert_resumed(page, offline_checkpoint)
+        shot("retomada-offline")
+        print(f"{width}x{height} checkpoint offline real OK",flush=True)
     finally:
         page.context.set_offline(False)
     assert not errors, errors

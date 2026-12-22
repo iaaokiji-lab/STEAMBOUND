@@ -21,6 +21,11 @@ collect_diagnostics() {
         || rm -f "$OUT/$name.png"
     fi
   done
+  for name in meminfo-menu meminfo-battle meminfo-return gfxinfo-menu gfxinfo-battle gfxinfo-return; do
+    if timeout 8 adb shell run-as "$DRIVER" test -s "cache/$name.txt" >/dev/null 2>&1; then
+      timeout 8 adb exec-out run-as "$DRIVER" cat "cache/$name.txt" > "$OUT/$name.txt" 2>/dev/null || rm -f "$OUT/$name.txt"
+    fi
+  done
 }
 trap collect_diagnostics EXIT
 
@@ -145,6 +150,15 @@ pass 'paisagem, Voltar, Home e retomada da pausa verificados'
 candidate_logs() {
   timeout 15 adb logcat -d -T "$candidate_since" -s 'SBUpdates:I'
 }
+network_diagnostics() {
+  # Somente diagnóstico de resolução; não altera DNS, proxy, TLS ou rota.
+  {
+    echo "Runner: resolução api.github.com"
+    timeout 8 getent ahostsv4 api.github.com || true
+    echo "Emulador: resolução api.github.com (ICMP pode ser bloqueado)"
+    timeout 8 adb shell ping -c 1 -W 2 api.github.com || true
+  } | tee "$OUT/autoupdate-network-$1.txt"
+}
 update_check_ok() {
   candidate_logs > "$OUT/autoupdate-current.txt" || return 1
   bash tools/autoupdate-check-result.sh "$OUT/autoupdate-current.txt" "$candidate_code" ok
@@ -156,6 +170,7 @@ if ! wait_for 45 update_check_ok; then
   candidate_logs > "$OUT/autoupdate-first.txt" 2>/dev/null || true
   echo "AutoUpdate: primeira consulta não confirmada; diagnóstico:"
   cat "$OUT/autoupdate-first.txt"
+  network_diagnostics first
   # Só repetir se a ponte realmente tentou consultar o servidor; ausência
   # da ponte ou exceção de JS não deve ser mascarada por novas tentativas.
   bash tools/autoupdate-check-result.sh "$OUT/autoupdate-first.txt" "$candidate_code" failed || fail 'AutoUpdate: ponte sem resultado nativo'
@@ -168,6 +183,7 @@ if ! wait_for 45 update_check_ok; then
   if ! wait_for 65 update_check_ok; then
     candidate_logs > "$OUT/autoupdate-retry.txt" 2>/dev/null || true
     cat "$OUT/autoupdate-retry.txt"
+    network_diagnostics retry
     fail 'AutoUpdate: consulta real não confirmada após duas tentativas'
   fi
 fi
