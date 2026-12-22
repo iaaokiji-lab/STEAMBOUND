@@ -20,3 +20,5 @@ Node 24.24.0; arquivos fonte textuais recuperados via GitHub, não checkout comp
 
 ## Candidato v0.9.32 (publicação autorizada em 22/12/2026)
 Foi acrescentada uma proteção contra falha transitória de leitura local: falta de acesso não implica save ausente. Gravação/reset ficam bloqueados até leitura segura; uma cópia conhecida permanece exportável, e o programa recusa exportar um suposto original que não conseguiu ler. A regressão nova e os testes save-regression, profiles, mobile-save e checkpoints passaram localmente. Versão sincronizada no pacote, lockfile, JS e cache web; certificado e appId inalterados. A publicação é condicionada ao workflow oficial, incluindo testes completos, assinatura e emulador. O teste em aparelho físico permanece pendente.
+
+CI 51063610393: falha de teste diagnosticada em logistics.js: o helper headless não simulava localStorage e foi tratado como armazenamento inacessível. Ajustado tests/loadcore.js para storage em memória isolado por contexto, mantendo todos os asserts e fixtures de falha reais simuladas. Novo CI necessário; não liberar versão antes dos gates.
