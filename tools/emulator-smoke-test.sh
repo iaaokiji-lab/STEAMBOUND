@@ -21,6 +21,11 @@ collect_diagnostics() {
         || rm -f "$OUT/$name.png"
     fi
   done
+  for name in meminfo-menu meminfo-battle meminfo-return gfxinfo-menu gfxinfo-battle gfxinfo-return; do
+    if timeout 8 adb shell run-as "$DRIVER" test -s "cache/$name.txt" >/dev/null 2>&1; then
+      timeout 8 adb exec-out run-as "$DRIVER" cat "cache/$name.txt" > "$OUT/$name.txt" 2>/dev/null || rm -f "$OUT/$name.txt"
+    fi
+  done
 }
 trap collect_diagnostics EXIT
 
