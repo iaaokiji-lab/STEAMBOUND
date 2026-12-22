@@ -44,11 +44,33 @@
     };
   }
 
+  // Legacy checkpoints without a map ID refer to the original first sector only.
+  // Never use the gameplay fallback for an explicit, unrecognized checkpoint ID.
+  function checkpointMap(r) {
+    if (!r || typeof r !== 'object') return null;
+    const modern = r.edition === 23;
+    if (r.edition !== undefined && !modern) return null;
+    if (modern && !SB.Forge) return null;
+    const classic = [SB.PROLOGUE, ...SB.WORLD_ONE, ...SB.ECHO];
+    if (r.mapId === undefined && !modern) return SB.MAP;
+    if (typeof r.mapId !== 'string') return null;
+    if (!classic.some(m => m.id === r.mapId) &&
+        !(modern && SB.Forge.extras.some(m => m.id === r.mapId))) return null;
+    return modern ? SB.Forge.map(r.mapId, true) : SB.mapFor(r.mapId);
+  }
+
+  function incompatible(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 'Salvamento ilegível.';
+    if (raw.v !== undefined && raw.v !== VERSION) return 'Versão de salvamento incompatível.';
+    if (raw.run != null && (!Array.isArray(raw.run.towers) || !checkpointMap(raw.run))) return 'Fase ou edição do checkpoint incompatível.';
+    return '';
+  }
+
   function validateRun(r) {
     if (!r || typeof r !== 'object' || !Array.isArray(r.towers)) return null;
     const modern = r.edition === 23 && SB.Forge;
-    const map = modern ? SB.Forge.map(r.mapId,true) : SB.mapFor(r.mapId);
-    if (map.training) return null;
+    const map = checkpointMap(r);
+    if (!map || map.training) return null;
     if (num(r.integrity, 0, 99, 1) === 0 || num(r.nextWave, 0, map.waves.length, 0) === map.waves.length) return null;
     const allowedTowers = modern ? SB.Forge.ids : SB.towersFor(map);
     const towers = [];
@@ -100,6 +122,7 @@
   function validate(raw) {
     const d = defaults();
     if (!raw || typeof raw !== 'object') return d;
+    if (raw.v !== undefined && raw.v !== VERSION) throw new Error('Versão de salvamento incompatível.');
     d.engineer = identity(raw.engineer);
     d.logistics = SB.Logistics.clean(raw.logistics);
     d.gears = Math.floor(num(raw.gears, 0, 9999999, 0));
@@ -136,24 +159,34 @@
 
   // Preserve pending writes per profile even if the browser still returns stale data.
   const pending = new Map();
+  let protectedRaw = null, protection = '';
   function status() {
-    SB.Save.onStorageChange?.(pending.has(progressKey()));
+    SB.Save.onStorageChange?.(pending.has(progressKey()) || !!protection);
   }
-  function read() {
-    if (pending.has(progressKey())) return JSON.parse(pending.get(progressKey()));
+  function loadData() {
+    protection = ''; protectedRaw = null;
+    let txt;
     try {
-      const txt = window.localStorage.getItem(progressKey());
-      if (txt == null) return null;
-      try { return JSON.parse(txt); } catch (e) {
-        try { window.localStorage.setItem(progressKey() + '.corrupt', txt); } catch (e2) { /* ignora */ }
-        return null;
-      }
-    } catch (e) {
-      return memoryStore;
+      txt = pending.has(progressKey()) ? pending.get(progressKey()) : window.localStorage.getItem(progressKey());
+    } catch (_) { return validate(memoryStore); }
+    if (txt == null) return defaults();
+    let raw;
+    try { raw = JSON.parse(txt); } catch (_) {
+      protectedRaw = txt; protection = 'Salvamento ilegível.';
+      return defaults();
     }
+    protection = incompatible(raw);
+    if (protection) {
+      // Keep the exact original in its storage key. No automatic write or reset.
+      protectedRaw = txt;
+      return raw && typeof raw === 'object' && (raw.v === undefined || raw.v === VERSION)
+        ? validate({...raw, run: null}) : defaults();
+    }
+    return validate(raw);
   }
 
   function write(data) {
+    if (protection) { status(); return false; }
     const key = progressKey(), json = JSON.stringify(data);
     memoryStore = JSON.parse(json);
     try {
@@ -168,25 +201,30 @@
 
   SB.Save = {
     data: defaults(),
-    load() { loadProfiles(); this.data = validate(read()); status(); return this.data; },
+    load() { loadProfiles(); this.data = loadData(); status(); return this.data; },
     get profiles() { return profiles; },
     createProfile(rawName, backup) {
       const name = rawName.trim();
       if (!name || name.length > 32) throw new Error('Use um nome de 1 a 32 caracteres.');
       if (profiles.entries.some(p => p.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error('Esse nome já existe neste aparelho.');
-      const data = backup ? validate(backup) : (profiles.entries.length ? defaults() : this.data);
+      if (backup && incompatible(backup)) throw new Error(incompatible(backup));
+      const data = backup ? validate(backup) : (profiles.entries.length || protection ? defaults() : this.data);
       const bytes = window.crypto.getRandomValues(new Uint8Array(16));
       const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
       window.localStorage.setItem(KEY + '.profile.' + id, JSON.stringify(data));
       persistProfiles({ active: id, entries: [...profiles.entries, { id, name }] });
-      this.data = validate(data); status();
+      this.data = loadData(); status();
     },
     selectProfile(id) {
       if (id && !profiles.entries.some(p => p.id === id)) throw new Error('Perfil desconhecido.');
       persistProfiles({ active: id, entries: profiles.entries });
-      this.data = validate(read()); status();
+      this.data = loadData(); status();
     },
     exportProgress() {
+      if (protection) {
+        try { JSON.parse(protectedRaw); } catch (_) { return protectedRaw; }
+        return '{"game":"STEAMBOUND","format":1,"progress":' + protectedRaw + '}';
+      }
       return JSON.stringify({ game: 'STEAMBOUND', format: 1, progress: this.data });
     },
     readBackup(text) {
@@ -194,18 +232,25 @@
       let b;
       try { b = JSON.parse(text); } catch (_) { /* Mensagem de formato abaixo. */ }
       if (!b || b.game !== 'STEAMBOUND' || b.format !== 1 || !b.progress ||
-          b.progress.v !== VERSION || !b.progress.levels || !b.progress.workshop ||
+          !b.progress.levels || !b.progress.workshop ||
           !Number.isFinite(b.progress.gears)) throw new Error('Cole o backup completo do STEAMBOUND.');
+      if (b.progress.v !== VERSION) throw new Error('Versão de salvamento incompatível.');
+      const problem = incompatible(b.progress);
+      if (problem) throw new Error(problem);
       return validate(b.progress);
     },
     get temporary() { return pending.has(progressKey()); },
+    get protection() { return protection; },
     commit() { return write(this.data); },
     level(id) {
       if (hasOwn(this.data.levels, id)) return this.data.levels[id];
       return { done: false, stars: 0, bestIntegrity: 0, bestWave: 0, wins: 0 };
     },
     hasRun() { return !!this.data.run; },
-    setRun(snapshot) { this.data.run = validateRun(snapshot); this.commit(); },
+    setRun(snapshot) {
+      if (protection || (snapshot && (!Array.isArray(snapshot.towers) || !checkpointMap(snapshot)))) return false;
+      this.data.run = validateRun(snapshot); return this.commit();
+    },
     clearRun() { this.data.run = null; this.commit(); },
     setEngineer(name, gender) {
       const engineer = identity({ name, gender });
@@ -262,6 +307,7 @@
       return true;
     },
     resetAll() {
+      if (protection) { status(); return false; }
       this.data = defaults();
       try {
         window.localStorage.removeItem(progressKey());
@@ -273,3 +319,4 @@
     validate
   };
 })();
+

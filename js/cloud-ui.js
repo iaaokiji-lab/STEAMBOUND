@@ -54,6 +54,7 @@
   }
   SB.CloudUI = { render, leave() { view++; el('cloud-secret').value = ''; }, init() {
     el('cloud-create').onclick = () => act(async id => {
+      if (Save.protection) throw new Error(Save.protection);
       const secret = Cloud.newKey();
       // Guarde a chave antes da rede para permitir recuperação após resposta interrompida.
       store(id, {secret, revision:0});
@@ -67,6 +68,7 @@
       el('cloud-status').textContent = 'Chave selecionada. Quem a possuir poderá acessar esta campanha.';
     };
     el('cloud-send').onclick = () => act(async (id, entry) => {
+      if (Save.protection) throw new Error(Save.protection);
       const revision = await Cloud.save(entry.secret, entry.revision, Save.exportProgress());
       store(id, {...entry, revision}); return 'Progresso enviado · revisão ' + revision;
     });
@@ -88,3 +90,4 @@
     };
   }};
 })();
+

@@ -11,8 +11,14 @@
 
     init() {
       const storage = document.getElementById('save-warning');
-      SB.Save.onStorageChange = temporary => { storage.hidden = !temporary; };
+      SB.Save.onStorageChange = temporary => {
+        storage.hidden = !temporary;
+        storage.textContent = SB.Save.protection
+          ? SB.Save.protection + ' Original preservado · Gerenciar perfis'
+          : 'Progresso só nesta sessão · Tentar salvar';
+      };
       storage.onclick = () => {
+        if (SB.Save.protection) { SB.UI.toast('Original protegido. Exporte uma cópia em Gerenciar perfis ou selecione outro perfil.', 'warn'); return; }
         if (SB.Save.commit()) SB.UI.toast('Progresso salvo no aparelho.', 'good');
         else SB.UI.toast('Sem espaço ou acesso. Exporte o backup em Gerenciar perfis.', 'warn');
       };
@@ -242,3 +248,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => App.init());
   else App.init();
 })();
+

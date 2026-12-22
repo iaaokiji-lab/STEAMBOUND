@@ -6009,3 +6009,9 @@ Estado: design aprovado, não implementação integral. Próximo marco 00: audit
 P0: T00-01 reproduzido — save com mapId desconhecido aceita fallback Ferrugem Alta; corrigir com migração/backup e testes A03. T00-03: npm audit online reportou 5 pacotes afetados, crítica tar, alta CLI Capacitor, 3 moderadas; revisar cadeia de build e remediar sem atualização forçada. T00-02/T00-05: versão futura do save e limite de envelope remoto precisam contrato; T00-04/T00-21: rede e atualização real, assinatura e preservação dos saves. T00-07–11: 7/15 versus 8/16 tipos/efeitos; reembolso atual 60/30 versus referência 70/40; estrelas; chefes repetidos e cronologia 10 versus 30 anos. Nenhuma divergência foi resolvida por alteração editorial unilateral.
 
 **Gate do Marco 00:** A00 inventário e matriz documental entregues; validação individual e operacional de A01–A03 permanece em aberto. O Plano Mestre 0.2 é a referência de execução, não promessa de implementação integral. Primeiro lote técnico recomendado é Marco 01 (fixtures de saves, contrato compatível, dependências, CI, browser e Android físico). Nenhum JS, asset, configuração, banco, APK, certificado ou release foi alterado na Operação 00.1. 
+
+
+## Adendo — Marco 01.A: proteção de salvamentos (22/12/2026)
+- Estado **candidato em branch**, não lançamento: IDs de checkpoint explícitos desconhecidos e edições incompatíveis não recorrem a Ferrugem Alta; ausência de ID no checkpoint clássico é compatibilidade histórica 0.3.0.
+- Save ilegível, versão incompatível ou checkpoint inválido mantém original no armazenamento, em modo protegido; exportação de recuperação e novo perfil independente; sem gravação/reset/sincronização sobre o original enquanto protegido.
+- Schema v1, appId, assinatura, mecânicas e cânone mantidos. Evidências/limites: [Marco 01.A](MARCO-01A.md). Próximo lote 01.B após gate de validação.

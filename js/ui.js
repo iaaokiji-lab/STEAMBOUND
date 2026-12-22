@@ -478,8 +478,8 @@
       list.replaceChildren(new Option('Visitante', ''), ...entries.map(p => new Option(p.name, p.id)));
       list.value = active;
       $('profile-name').value = ''; $('profile-backup').value = '';
-      $('profile-message').textContent = message;
-      $('profile-hint').textContent = entries.length ? 'Novos perfis começam uma campanha do zero.' :
+      $('profile-message').textContent = SB.Save.protection || message;
+      $('profile-hint').textContent = (entries.length || SB.Save.protection) ? 'Novos perfis começam uma campanha do zero.' :
         'Seu primeiro perfil recebe uma cópia do progresso atual do visitante.';
     },
     selectCode(box, value) {
@@ -523,7 +523,9 @@
       $('profile-export').onclick = () => {
         const box = $('profile-backup');
         this.selectCode(box, SB.Save.exportProgress());
-        $('profile-message').textContent = 'Copie o código selecionado e guarde-o para restaurar esta campanha.';
+        $('profile-message').textContent = SB.Save.protection
+          ? 'Cópia original protegida para recuperação em versão compatível. Guarde fora do aparelho.'
+          : 'Copie o código selecionado e guarde-o para restaurar esta campanha.';
       };
       $('profile-import').onclick = () => act(() => {
         const data = SB.Save.readBackup($('profile-backup').value);
@@ -548,7 +550,8 @@
         else this.toast('Tela cheia não suportada neste navegador', 'warn');
       });
       $('set-reset').addEventListener('click', () => this.confirm('Apagar progresso?', 'Estrelas, engrenagens, melhorias da oficina e a partida salva serão apagadas.', 'Apagar', () => {
-        SB.Save.resetAll(); SB.App.applySettings(); this.renderSettings(); this.toast('Progresso apagado');
+        if (SB.Save.resetAll() === false) { this.toast(SB.Save.protection, 'warn'); return; }
+        SB.App.applySettings(); this.renderSettings(); this.toast('Progresso apagado');
       }));
     },
     renderSettings() {
@@ -936,3 +939,4 @@
   };
   SB.UI = UI;
 })();
+
