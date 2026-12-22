@@ -84,17 +84,9 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
         page.goto(url)
         expect(page.locator("#btn-play")).to_be_visible()
         page.wait_for_function("SB.App.game && SB.UI")
-        # active pode estar em "activating"; ready sozinho também não prova controle.
-        # Navegação nova (não reload do documento inicialmente não controlado).
-        print(f"{name}: aguardando SW ativado", flush=True)
-        page.wait_for_function(
-            "navigator.serviceWorker.getRegistration().then(r=>r?.active?.state==='activated')",
-            timeout=60000)
-        page.goto(url + "index.html")
-        if not page.evaluate("!!navigator.serviceWorker.controller"):
-            page.goto(url + "index.html?qa=controlled")
-        page.wait_for_function("navigator.serviceWorker.controller?.state==='activated'", timeout=15000)
-        print(f"{name}: SW real controla a página", flush=True)
+        # Benchmark online independente do ciclo de vida do SW.
+        # O teste browser-ui.py exige SW real e retomada offline em quatro viewports.
+        print(f"{name}: página carregada; iniciando fixture", flush=True)
         shot("menu")
         # Fixture explicitamente controlada: setor final, três torres reais, onda 7 (checkpoint de QA).
         # Não modifica o save real de usuário: contextos novos e independentes.
@@ -137,6 +129,8 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
         print(f"{name}: onda iniciada; amostrando rAF",flush=True)
         result = sample_frames(page)
         after = metrics(session)
+        (out / f"{name}-sample.json").write_text(json.dumps({"sample":result,"memory_before":before,"memory_after":after},indent=2),encoding="utf-8")
+        print("PERF_SAMPLE "+json.dumps({"case":name,**result},ensure_ascii=False),flush=True)
         session.send("Emulation.setCPUThrottlingRate", {"rate":1})
         assert result["peak_enemies"] > 0 and not result["paused"], result
         shot("combate")
@@ -151,8 +145,7 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
         page.evaluate("window.dispatchEvent(new Event('blur'))")
         page.wait_for_function("SB.App.paused")
         # O save é o checkpoint entre ondas, não o estado volátil durante uma onda.
-        print(f"{name}: verificando retomada offline",flush=True)
-        context.set_offline(True)
+        print(f"{name}: verificando retomada online",flush=True)
         page.reload()
         expect(page.locator("#btn-continue")).to_be_visible()
         press("#btn-continue")
@@ -160,13 +153,13 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
         resumed = page.evaluate("SB.App.game.serialize()")
         for k in ("mapId","nextWave","towers","scrap","integrity"):
             assert resumed[k] == checkpoint[k], (k,resumed[k],checkpoint[k])
-        shot("retomada-offline")
+        shot("retomada-online")
         assert not errors, errors
         report = {"case":name,"viewport":[width,height],"touch":touch,"device_scale_factor":dpr,
                   "cpu_throttle":cpu, "map":checkpoint["mapId"], "checkpoint_next_wave":checkpoint["nextWave"],
                   "start_quality":start_quality, **result,
                   "memory_before":before,"memory_after":after,
-                  "checkpoint_offline":"PASS","input":"PASS","blur_simulated":"PASS"}
+                  "checkpoint_online":"PASS","input":"PASS","blur_simulated":"PASS"}
         print("PERF "+json.dumps(report,ensure_ascii=False),flush=True)
         return report
     except Exception:
