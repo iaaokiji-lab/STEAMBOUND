@@ -12,21 +12,22 @@ Na aba **Actions → Build Android APK**, abra a execução desejada. A execuç�
 | Tag `vX.Y.Z` apontando para o histórico de `main` | Publicação em Releases após aprovação do mesmo APK assinado no emulador |
 
 ## Caminho B — Script local
-Requisitos: **Node 18+**, **JDK 17**, **Android SDK** (instalado pelo Android Studio; defina `ANDROID_HOME`, ex.: `~/Android/Sdk`).
+Requisitos: **Node 24 LTS**, **JDK 17**, **Android SDK** (instalado pelo Android Studio; defina `ANDROID_HOME`, ex.: `~/Android/Sdk`).
 ```bash
-npm ci
+npm ci --ignore-scripts --no-audit
 npm run apk        # → dist/STEAMBOUND-Android-debug.apk  (mostra tamanho e sha256)
 ```
-O script: copia o jogo para `www/` → `npx cap add android` (1ª vez) → aplica as configurações do STEAMBOUND (`tools/patch-android.js`) → `cap sync` → `gradlew assembleDebug` → copia o APK para `dist/`.
+O script: copia o jogo para `www/` → CLI local `cap add android` (1ª vez) → aplica as configurações do STEAMBOUND (`tools/patch-android.js`) → `cap sync` → `gradlew assembleDebug` → copia o APK para `dist/`.
 
 ## Caminho C — Android Studio
 ```bash
-npm ci
+npm ci --ignore-scripts --no-audit
+node tools/patch-capacitor-cli.js
 node tools/prepare-www.js
-npx cap add android
+npm exec --offline -- cap add android
 node tools/patch-android.js
-npx cap sync android && node tools/patch-android.js
-npx cap open android      # Build ▸ Build Bundle(s)/APK(s) ▸ Build APK(s)
+npm run sync
+npm exec --offline -- cap open android      # Build ▸ Build Bundle(s)/APK(s) ▸ Build APK(s)
 ```
 O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk` (renomeie para `STEAMBOUND-Android-debug.apk`).
 
@@ -44,7 +45,7 @@ O APK sai em `android/app/build/outputs/apk/debug/app-debug.apk` (renomeie para 
 - [ ] Fechar e reabrir o app → progresso/estrelas e *Continuar* preservados.
 - [ ] Modo avião: tudo funciona (jogo é 100% offline).
 
-Se *Integração* mostrar `plugin App: ausente` ou `Voltar: proteção por histórico`, o plugin não foi sincronizado: rode `npm install && npx cap sync android` e recompile.
+Se *Integração* mostrar `plugin App: ausente` ou `Voltar: proteção por histórico`, o plugin não foi sincronizado: rode `npm ci --ignore-scripts --no-audit && npm run sync` e recompile.
 
 ## Instalar no celular
 1. Copie o APK para o aparelho (cabo, Drive, WhatsApp etc.) e abra-o; permita "instalar apps desconhecidos" para o app usado para abrir.
@@ -88,4 +89,8 @@ Usa `localStorage` da WebView (persiste entre aberturas do app; **é apagado ao 
 - `JAVA_HOME`/versão do Java: use o JDK 17 (`java -version`).
 - `SDK location not found`: defina `ANDROID_HOME` ou crie `android/local.properties` com `sdk.dir=/caminho/do/Sdk`.
 - Licenças do SDK: `sdkmanager --licenses`.
-- Tela branca ao abrir: rode `node tools/prepare-www.js && npx cap sync android` e recompile; inspecione com `chrome://inspect` (ative `webContentsDebuggingEnabled` em `capacitor.config.json` só durante testes).
+- Tela branca ao abrir: rode `npm run sync` e recompile; inspecione com `chrome://inspect` (ative `webContentsDebuggingEnabled` em `capacitor.config.json` só durante testes).
+
+
+## Marco 01.C — dependências
+Capacitor 6.2.4, Android 6.2.4 e App 6.0.3 fixados; Node 24. Instale com `npm ci --ignore-scripts --no-audit` e use `npm run apk` ou `npm run sync` (aplica a ponte CommonJS explícita, não use `npx cap add` sem ela). `npm run audit:deps` verifica advisories npm; no CI alertas altos/críticos impedem a distribuição. JDK 17, SDK 34, identidade, certificado e origem WebView não mudam.

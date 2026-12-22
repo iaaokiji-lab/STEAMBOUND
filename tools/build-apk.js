@@ -1,5 +1,5 @@
 /* Gera dist/STEAMBOUND-Android-debug.apk de ponta a ponta.
-   Requisitos: Node 18+, JDK 17 e Android SDK (ANDROID_HOME) — o Android Studio instala o SDK. Uso: npm run apk */
+   Requisitos: Node 24, JDK 17 e Android SDK (ANDROID_HOME) — o Android Studio instala o SDK. Uso: npm run apk */
 const fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
 const root = path.resolve(__dirname, '..');
 const win = process.platform === 'win32';
@@ -13,6 +13,7 @@ function run(cmd, args, cwd) {
 }
 
 step('1/7', 'Verificando ferramentas');
+if (Number(process.versions.node.split('.')[0]) !== 24) die('Use Node.js 24 LTS para a cadeia de dependências auditada.');
 const java = cp.spawnSync('java', ['-version'], { encoding: 'utf8', shell: win });
 if (java.status !== 0) die('Java (JDK 17) não encontrado. Instale o JDK 17 ou use o Android Studio.');
 const jv = /version "(\d+)/.exec((java.stderr || '') + (java.stdout || ''));
@@ -22,19 +23,21 @@ if (!process.env.ANDROID_HOME && !process.env.ANDROID_SDK_ROOT) {
 }
 
 step('2/7', 'Instalando dependências (npm)');
-if (!fs.existsSync(path.join(root, 'node_modules', '@capacitor', 'cli'))) run('npm', ['ci']);
+if (!fs.existsSync(path.join(root, 'node_modules', '@capacitor', 'cli'))) run('npm', ['ci', '--ignore-scripts', '--no-audit']);
+run('node', ['tools/patch-capacitor-cli.js']);
+const cap = path.join(root, 'node_modules', '@capacitor', 'cli', 'bin', 'capacitor');
 
 step('3/7', 'Copiando o jogo para www/');
 run('node', ['tools/prepare-www.js']);
 
 step('4/7', 'Criando o projeto Android (se ainda não existir)');
-if (!fs.existsSync(path.join(root, 'android'))) run('npx', ['cap', 'add', 'android']);
+if (!fs.existsSync(path.join(root, 'android'))) run('node', [cap, 'add', 'android']);
 
 step('5/7', 'Aplicando configurações do STEAMBOUND');
 run('node', ['tools/patch-android.js']);
 
 step('6/7', 'Sincronizando www/ com o Android');
-run('npx', ['cap', 'sync', 'android']);
+run('node', [cap, 'sync', 'android']);
 run('node', ['tools/patch-android.js']); // o sync pode regravar arquivos; reaplica (idempotente)
 
 step('7/7', 'Compilando o APK ' + variant + ' (Gradle)');

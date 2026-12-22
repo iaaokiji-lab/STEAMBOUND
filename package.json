@@ -6,16 +6,27 @@
   "scripts": {
     "test": "npm run www && node tests/mechanics-snapshot.js && node tests/art-smoke.js && node tests/combat-fx.js && node tests/clean-hud.js && node tests/diary.js && node tests/station.js && node tests/world-one.js && node tests/echo.js && node tests/expansion.js && node tests/music-smoke.cjs && node tests/mobile-save.js && node tests/phase-five.js && node tests/resistance.js && node tests/campaign23.js && node tests/checkpoints.js && node tests/economy-balance.js && node tests/logistics.js && node tests/save-regression.js && node tests/save-foundation.js && node tests/profiles.js && node tests/native-lifecycle.js && node tests/autoupdate.js && node tests/cloud.js && node tests/service-worker.js && node tests/sfx.js && python3 tools/test-verify-apk.py",
     "www": "node tools/prepare-www.js",
-    "sync": "node tools/prepare-www.js && cap sync android && node tools/patch-android.js",
+    "sync": "node tools/patch-capacitor-cli.js && node tools/prepare-www.js && cap sync android && node tools/patch-android.js",
     "apk": "node tools/build-apk.js",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "audit:deps": "npm audit --audit-level=high"
   },
   "dependencies": {
-    "@capacitor/android": "^6.2.0",
-    "@capacitor/app": "^6.0.0",
-    "@capacitor/core": "^6.2.0"
+    "@capacitor/android": "6.2.4",
+    "@capacitor/app": "6.0.3",
+    "@capacitor/core": "6.2.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.2.0"
+    "@capacitor/cli": "6.2.4"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "overrides": {
+    "tar": "8.0.2",
+    "rimraf": "6.1.2",
+    "glob": "14.0.6",
+    "minimatch": "11.0.10",
+    "plist": "5.0.1"
   }
 }
