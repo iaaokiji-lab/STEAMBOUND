@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24 }
       - name: Validar jogo, assets e scripts de empacotamento
         run: |
           npm test
@@ -62,7 +62,18 @@ jobs:
           packages: platform-tools
       - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit
+      - name: Auditar dependências e confirmar árvore instalada
+        run: |
+          npm ls --all
+          npm audit --audit-level=high --json --fetch-retries=2 --fetch-timeout=30000 > npm-audit.json
+          node tools/patch-capacitor-cli.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npm-audit
+          path: npm-audit.json
+          if-no-files-found: warn
       - name: Gerar APK
         run: node tools/build-apk.js
       - name: Verificar integridade e assets dentro do APK
@@ -96,7 +107,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24 }
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -112,7 +123,9 @@ jobs:
       - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: Compilar distribuição
         run: |
-          npm ci
+          npm ci --ignore-scripts --no-audit
+          npm ls --all
+          npm audit --audit-level=high --fetch-retries=2 --fetch-timeout=30000
           node tools/build-apk.js --release
       - name: Assinar e verificar certificado original
         env:

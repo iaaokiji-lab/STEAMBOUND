@@ -324,3 +324,10 @@ Cada entrega deve marcar somente requisitos individualmente demonstrados, indica
 
 ## Evidências de execução — 01.B (22/12/2026)
 A03 / T00-05/06: contrato de importação local e envelope remoto, proteção do índice, testes de backup e restauração simulada em dois aparelhos, evidências no [relatório 01.B](MARCO-01B.md). Estado candidato/teste, sem afirmar validação física da recuperação nem implantação completa. A02: v0.9.33 instalada após verificação Play Protect no dispositivo do criador; CI 51069493555 aprovado. A11: representação numérica das estrelas no atlas candidata; não modifica design de pontuação.
+
+
+## Marco 01.C — Segurança das dependências, 22/12/2026 (candidata v0.9.34)
+- PR 38 (01.B) aprovada em build, Chrome e emulador debug (run 51073411711) e integrada a main sem nova release, mantendo v0.9.33 publicada enquanto a cadeia é auditada.
+- Auditoria npm online antes: 7 pacotes sinalizados (1 crítico, 3 altos, 3 moderados); depois: zero no lockfile npm (91 entradas não raiz), inclusive consulta omitindo dev. Não equivale a ausência de vulnerabilidades do APK ou do sistema. Sem npm audit fix --force. Capacitor Core/Android/CLI 6.2.4 e App 6.0.3 fixados; Node 24 obrigatório na compilação porque tar corrigido requer >=22. Overrides restritos às versões verificadas. Bridge CommonJS explicitamente limitada à CLI 6.2.4; após reprodução do erro extract, testes locais cap add e sync em fixture mínima passaram, sem alterar templates ou segurança de extração. JDK 17, SDK 34, assinatura, appId, Canvas 2D e saves preservados.
+- CI passa a instalar com lockfile e sem scripts de lifecycle das dependências, validar árvore npm e consultar advisories; riscos altos/críticos bloqueiam compilação/distribuição. Gate não omite dev. Build usa CLI local, sem npx baixar código implícito. [Relatório 01.C](MARCO-01C.md).
+- Pendente: CI integral Node 24/JDK 17/SDK 34, teste APK assinado/upgrade e validação física; auditoria Gradle/Java/Python/runner e verificação de futuras regressões fora do escopo npm. Marco 01 não encerrado; 01.D segue após evidência dos gates.
