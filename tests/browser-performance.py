@@ -14,6 +14,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+from checkpoint_assert import assert_persisted, assert_resumed
 
 
 class StaticFiles(SimpleHTTPRequestHandler):
@@ -148,11 +149,10 @@ def run_case(browser, url, out, name, width, height, touch, dpr, cpu):
         print(f"{name}: verificando retomada online",flush=True)
         page.reload()
         expect(page.locator("#btn-continue")).to_be_visible()
+        assert_persisted(page, checkpoint)
         press("#btn-continue")
         page.wait_for_function("SB.App.state==='playing' && SB.App.game.towers.length===3")
-        resumed = page.evaluate("SB.App.game.serialize()")
-        for k in ("mapId","nextWave","towers","scrap","integrity"):
-            assert resumed[k] == checkpoint[k], (k,resumed[k],checkpoint[k])
+        assert_resumed(page, checkpoint)
         shot("retomada-online")
         assert not errors, errors
         report = {"case":name,"viewport":[width,height],"touch":touch,"device_scale_factor":dpr,

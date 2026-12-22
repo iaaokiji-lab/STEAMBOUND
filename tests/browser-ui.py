@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+from checkpoint_assert import assert_persisted, assert_resumed
 
 
 class StaticFiles(SimpleHTTPRequestHandler):
@@ -683,11 +684,10 @@ def exercise(page, width, height):
         page.wait_for_function("document.querySelector('#diary-page img')?.naturalWidth > 0")
         tap('#screen-codex [data-go="menu"]')
         expect(find("#btn-continue")).to_be_visible()
+        assert_persisted(page, offline_checkpoint)
         tap("#btn-continue")
         page.wait_for_function("SB.App.state==='playing' && SB.App.game.towers.length===1")
-        resumed = page.evaluate("SB.App.game.serialize()")
-        for key in ("mapId","nextWave","towers","scrap","integrity"):
-            assert resumed[key] == offline_checkpoint[key], (key,resumed[key],offline_checkpoint[key])
+        assert_resumed(page, offline_checkpoint)
         shot("retomada-offline")
         print(f"{width}x{height} checkpoint offline real OK",flush=True)
     finally:
