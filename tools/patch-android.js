@@ -17,16 +17,12 @@ manifest = manifest.replace(/<activity\b[^>]*>/, (tag) => {
   return tag.replace(/<activity\b/, '<activity\n            android:screenOrientation="sensorLandscape"');
 });
 if (!/android:screenOrientation="sensorLandscape"/.test(manifest)) die('não consegui aplicar a orientação no AndroidManifest.xml');
-if (!manifest.includes('android.permission.REQUEST_INSTALL_PACKAGES')) {
-  manifest = manifest.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>');
-}
-if (!manifest.includes('.MainActivity$UpdateProvider')) {
-  manifest = manifest.replace('</application>', '    <provider android:name=".MainActivity$UpdateProvider" android:authorities="${applicationId}.updates" android:exported="false" android:grantUriPermissions="true">\n        <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/sb_update_paths" />\n    </provider>\n</application>');
-}
+// Remover permissões e provider do instalador legado, inclusive em projetos Android já gerados.
+manifest = manifest.replace(/\s*<uses-permission\b[^>]*android:name="android\.permission\.REQUEST_INSTALL_PACKAGES"[^>]*\/\s*>/g, '');
+manifest = manifest.replace(/\s*<provider\b[^>]*android:name="\.MainActivity\$UpdateProvider"[^>]*>[\s\S]*?<\/provider>/g, '');
+if (manifest.includes('REQUEST_INSTALL_PACKAGES') || manifest.includes('MainActivity$UpdateProvider')) die('instalador legado ainda presente no manifesto');
 fs.writeFileSync(manifestPath, manifest);
-const updateXml = path.join(main, 'res', 'xml');
-fs.mkdirSync(updateXml, {recursive:true});
-fs.writeFileSync(path.join(updateXml, 'sb_update_paths.xml'), '<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="updates" path="sb-updates/" /></paths>\n');
+fs.rmSync(path.join(main, 'res', 'xml', 'sb_update_paths.xml'), {force:true});
 log('orientação paisagem configurada');
 
 /* 1b) Versão do app (versionName = package.json; versionCode cresce a cada versão, exigido pelo Android para atualizar por cima) */

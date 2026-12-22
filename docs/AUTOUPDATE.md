@@ -14,3 +14,10 @@ Logcat do emulador (CI 48919175864, tentativa 2): HTTP 403 na consulta de releas
 ## v0.9.8 — limite de requisições confirmado no CI
 
 CI 48926763218: `http-status=403 host=api.github.com remaining=0 reset=1797047882 retry-after=unknown` em ambas as consultas. O smoke test passa a respeitar o reset informado e Retry-After numérico, com margem, espera máxima de 900 s e nova consulta real obrigatória. Cota longa ou restrição não classificada bloqueia publicação. Sem token no APK, sem mudar destino, sem simular sucesso. A correção é da validação de CI, não uma garantia de disponibilidade permanente do atualizador em dispositivos físicos.
+
+
+## 22/12/2026 — v0.9.33 candidata: teste físico e recuperação de infraestrutura
+- Vídeo de 22/12: Play Protect bloqueou a instalação e o backup online falhou após a atualização. Supabase STEAMBOUND constatado INACTIVE e reativação solicitada ao mesmo projeto; sem reset, migração ou substituição de dados.
+- Atualização: consulta de versão automática mantida; remoção da permissão REQUEST_INSTALL_PACKAGES, instalador interno e provider dedicado. A confirmação agora abre a página oficial da release no navegador. O Android verifica a assinatura na atualização; CI mantém certificado original, hash e teste assinado. A política do Google Play restringe autoatualização com essa permissão; a causa exata do alerta Play Protect não foi confirmada, e a remoção não garante reclassificação.
+- Nuvem: diagnóstico HTTP, limites de envelope, confirmação de revisão e testes RPC simulados. Nenhuma nova credencial ou mudança de protocolo. Backup local preservado; a restauração real no aparelho ainda precisa ser testada.
+- Gate: CI integral, assinatura e emulador antes de publicação, seguida de teste real e, se necessário, contestação oficial do alerta. Sem mudança em Canvas 2D, cânone ou mecânicas.

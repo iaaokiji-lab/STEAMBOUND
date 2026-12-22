@@ -6015,3 +6015,10 @@ P0: T00-01 reproduzido — save com mapId desconhecido aceita fallback Ferrugem 
 - Estado **candidato em branch**, não lançamento: IDs de checkpoint explícitos desconhecidos e edições incompatíveis não recorrem a Ferrugem Alta; ausência de ID no checkpoint clássico é compatibilidade histórica 0.3.0.
 - Save ilegível, versão incompatível ou checkpoint inválido mantém original no armazenamento, em modo protegido; exportação de recuperação e novo perfil independente; sem gravação/reset/sincronização sobre o original enquanto protegido.
 - Schema v1, appId, assinatura, mecânicas e cânone mantidos. Evidências/limites: [Marco 01.A](MARCO-01A.md). Próximo lote 01.B após gate de validação.
+
+
+## 22/12/2026 — v0.9.33 candidata: teste físico e recuperação de infraestrutura
+- Vídeo de 22/12: Play Protect bloqueou a instalação e o backup online falhou após a atualização. Supabase STEAMBOUND constatado INACTIVE e reativação solicitada ao mesmo projeto; sem reset, migração ou substituição de dados.
+- Atualização: consulta de versão automática mantida; remoção da permissão REQUEST_INSTALL_PACKAGES, instalador interno e provider dedicado. A confirmação agora abre a página oficial da release no navegador. O Android verifica a assinatura na atualização; CI mantém certificado original, hash e teste assinado. A política do Google Play restringe autoatualização com essa permissão; a causa exata do alerta Play Protect não foi confirmada, e a remoção não garante reclassificação.
+- Nuvem: diagnóstico HTTP, limites de envelope, confirmação de revisão e testes RPC simulados. Nenhuma nova credencial ou mudança de protocolo. Backup local preservado; a restauração real no aparelho ainda precisa ser testada.
+- Gate: CI integral, assinatura e emulador antes de publicação, seguida de teste real e, se necessário, contestação oficial do alerta. Sem mudança em Canvas 2D, cânone ou mecânicas.

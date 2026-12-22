@@ -90,3 +90,10 @@ A revisão 0.1 (commit 9742ff50e705582b2efb51842e4b2a05aa2dbace) é preservada n
 
 ## 8. Retomada · Marco 01.A (22/12/2026)
 O trabalho parte da revisão 00.1 (`261187385efd53147d567ec1ca922abe8823367a`). O [relatório do lote 01.A](MARCO-01A.md) documenta correção candidata, fixtures reais do código histórico, testes e limites. A aprovação operacional permanece aberta: CI completo, navegador, Android físico, dependências e 01.B. Não altera a versão distribuída. A validação de 01.A por CI precede o próximo lote 01.B.
+
+
+## 22/12/2026 — v0.9.33 candidata: teste físico e recuperação de infraestrutura
+- Vídeo de 22/12: Play Protect bloqueou a instalação e o backup online falhou após a atualização. Supabase STEAMBOUND constatado INACTIVE e reativação solicitada ao mesmo projeto; sem reset, migração ou substituição de dados.
+- Atualização: consulta de versão automática mantida; remoção da permissão REQUEST_INSTALL_PACKAGES, instalador interno e provider dedicado. A confirmação agora abre a página oficial da release no navegador. O Android verifica a assinatura na atualização; CI mantém certificado original, hash e teste assinado. A política do Google Play restringe autoatualização com essa permissão; a causa exata do alerta Play Protect não foi confirmada, e a remoção não garante reclassificação.
+- Nuvem: diagnóstico HTTP, limites de envelope, confirmação de revisão e testes RPC simulados. Nenhuma nova credencial ou mudança de protocolo. Backup local preservado; a restauração real no aparelho ainda precisa ser testada.
+- Gate: CI integral, assinatura e emulador antes de publicação, seguida de teste real e, se necessário, contestação oficial do alerta. Sem mudança em Canvas 2D, cânone ou mecânicas.
