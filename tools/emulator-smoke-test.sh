@@ -103,6 +103,19 @@ if [[ ! -f "$DRIVER_APK" ]]; then
 fi
 timeout 90 adb install "$DRIVER_APK"
 
+candidate_start() {
+  # Timestamp do dispositivo, depois de parar o APK-base e antes de instalar o candidato.
+  candidate_since=$(adb shell 'date "+%m-%d %H:%M:%S.000"' | tr -d '\r')
+  [[ "$candidate_since" =~ ^[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}\.000$ ]] || fail "AutoUpdate: relógio inválido"
+}
+candidate_version() {
+  local info
+  info=$(timeout 15 adb shell dumpsys package "$PKG") || fail "AutoUpdate: pacote indisponível"
+  [[ "$info" =~ versionCode=([0-9]+) ]] || fail "AutoUpdate: versionCode indisponível"
+  candidate_code=${BASH_REMATCH[1]}
+  echo "AutoUpdate: candidato versionCode=$candidate_code desde $candidate_since"
+}
+
 if [[ -n "$BASE_APK" ]]; then
   timeout 90 adb install "$BASE_APK"
   launch
@@ -112,34 +125,40 @@ if [[ -n "$BASE_APK" ]]; then
   adb shell input keyevent KEYCODE_HOME
   sleep 10
   adb shell am force-stop "$PKG"
+  candidate_start
   timeout 90 adb install -r "$APK"
+  candidate_version
   pass 'APK assinado instalado por cima do APK de referência'
   launch
   instrument upgrade
   pass 'partida do APK de referência retomada depois da atualização'
 else
+  candidate_start
   timeout 90 adb install "$APK"
+  candidate_version
   launch
   instrument debug
 fi
 pass 'paisagem, Voltar, Home e retomada da pausa verificados'
 
 # O candidato tem de executar a ponte nativa e consultar a release real.
+candidate_logs() {
+  timeout 15 adb logcat -d -T "$candidate_since" -s 'SBUpdates:I'
+}
 update_check_ok() {
-  local logs
-  logs=$(timeout 15 adb logcat -d -s 'SBUpdates:I') || return 1
-  grep -Fq 'check-ok available=' <<< "$logs"
+  candidate_logs > "$OUT/autoupdate-current.txt" || return 1
+  bash tools/autoupdate-check-result.sh "$OUT/autoupdate-current.txt" "$candidate_code" ok
 }
 # Uma consulta de rede pode falhar antes do fim do teste de ciclo de vida,
 # que encerra o aplicativo. Uma nova abertura real permite recuperar uma
 # indisponibilidade transitória, sem simular resposta ou ignorar a validação.
 if ! wait_for 45 update_check_ok; then
-  timeout 15 adb logcat -d -s 'SBUpdates:I' > "$OUT/autoupdate-first.txt" 2>/dev/null || true
+  candidate_logs > "$OUT/autoupdate-first.txt" 2>/dev/null || true
   echo "AutoUpdate: primeira consulta não confirmada; diagnóstico:"
   cat "$OUT/autoupdate-first.txt"
   # Só repetir se a ponte realmente tentou consultar o servidor; ausência
   # da ponte ou exceção de JS não deve ser mascarada por novas tentativas.
-  grep -Eq 'check-failed' "$OUT/autoupdate-first.txt" || fail 'AutoUpdate: ponte sem resultado nativo'
+  bash tools/autoupdate-check-result.sh "$OUT/autoupdate-first.txt" "$candidate_code" failed || fail 'AutoUpdate: ponte sem resultado nativo'
   delay=$(bash tools/autoupdate-retry-delay.sh "$OUT/autoupdate-first.txt") \
     || fail 'AutoUpdate: restrição da API sem retry seguro dentro do orçamento'
   echo "AutoUpdate: nova abertura do candidato após intervalo de ${delay}s (respeitando a cota da API)"
@@ -147,13 +166,13 @@ if ! wait_for 45 update_check_ok; then
   timeout 15 adb shell am force-stop "$PKG"
   launch
   if ! wait_for 65 update_check_ok; then
-    timeout 15 adb logcat -d -s 'SBUpdates:I' > "$OUT/autoupdate-retry.txt" 2>/dev/null || true
+    candidate_logs > "$OUT/autoupdate-retry.txt" 2>/dev/null || true
     cat "$OUT/autoupdate-retry.txt"
     fail 'AutoUpdate: consulta real não confirmada após duas tentativas'
   fi
 fi
-timeout 15 adb logcat -d -s 'SBUpdates:I' > "$OUT/autoupdate-final.txt" 2>/dev/null || true
-pass 'AutoUpdate: ponte nativa e consulta de release real confirmadas'
+candidate_logs > "$OUT/autoupdate-final.txt" 2>/dev/null || true
+pass "AutoUpdate: ponte nativa e consulta de release real confirmadas para versionCode=$candidate_code"
 
 timeout 15 adb logcat -d -s 'AndroidRuntime:E' 'Capacitor/Console:E' > "$OUT/errors.txt"
 if grep -Eq 'Process: com\.steambound\.game,|https://localhost/.*(Uncaught|TypeError|ReferenceError)' "$OUT/errors.txt"; then

@@ -7,8 +7,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  const document={get hidden(){return hidden;},getElementById:()=>({hidden:true})};
  vm.runInNewContext(fs.readFileSync('js/native.js','utf8'),{window,document,console});
  await SB.Native.openUpdates();assert.equal(typeof modal,'function');await modal();assert.equal(installed,'0.8.9');
+ installed=null;SB.App.state='playing';await modal();assert.equal(installed,null);
  modal=null;SB.App.state='playing';await SB.Native.openUpdates();assert.equal(modal,null);
  SB.App.state='menu';answer={available:false};await SB.Native.openUpdates();assert.match(toast,/mais recente/);
+ for (const invalid of [null, {}, {available:'false'}, {available:true,version:'https://example.com',size:1}, {available:true,version:'0.9.2',size:0}, {available:true,version:'0.9.2',size:1.5}]) {
+  answer=invalid;modal=null;await SB.Native.openUpdates();assert.equal(modal,null);assert.match(toast,/Resposta inválida/);
+ }
  fail=true;await SB.Native.openUpdates();assert.match(toast,/offline/);
  // The installed Android bridge exposes Plugins without the module's registerPlugin helper.
  fail=false;answer={available:true,version:'0.9.2',size:123456};modal=null;

@@ -80,7 +80,7 @@ public class MainActivity extends BridgeActivity {
                 int status = c.getResponseCode();
                 if (status == 200) return c;
                 String location = c.getHeaderField("Location");
-                if (status == 403 || status == 429) {
+                if (status < 300 || status >= 400) {
                     // Somente metadados numéricos de diagnóstico; sem tokens ou corpo da resposta.
                     android.util.Log.w("SBUpdates", "http-status=" + status +
                         " host=" + h + " remaining=" + numericHeader(c, "X-RateLimit-Remaining") +
@@ -125,16 +125,18 @@ public class MainActivity extends BridgeActivity {
         }
         @PluginMethod public void check(PluginCall call) {
             new Thread(() -> {
+                long candidateCode=-1;
                 try {
+                    candidateCode=installedCode();
                     Release v=latest(); pending=v;
                     com.getcapacitor.JSObject result=new com.getcapacitor.JSObject();
                     result.put("available",v!=null);
                     if(v!=null){ result.put("version",v.version); result.put("size",v.size); }
-                    android.util.Log.i("SBUpdates", "check-ok available=" + (v!=null));
+                    android.util.Log.i("SBUpdates", "check-ok available=" + (v!=null) + " installed=" + candidateCode);
                     call.resolve(result);
                 } catch(Exception e){
                     pending=null;
-                    android.util.Log.w("SBUpdates", "check-failed " + e.getClass().getSimpleName(), e);
+                    android.util.Log.w("SBUpdates", "check-failed installed=" + candidateCode + " reason=" + e.getClass().getSimpleName(), e);
                     String reason = e instanceof java.io.IOException && e.getMessage()!=null ? e.getMessage() : e.getClass().getSimpleName();
                     call.reject("Consulta indisponível: " + reason);
                 }
