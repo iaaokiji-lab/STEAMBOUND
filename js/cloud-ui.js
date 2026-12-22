@@ -10,7 +10,7 @@
     let entry;
     try { entry = JSON.parse(raw); } catch (_) { /* mensagem de recuperação abaixo */ }
     if (!entry || !/^SB1-[a-f0-9]{64}$/.test(entry.secret) ||
-        !Number.isSafeInteger(entry.revision) || entry.revision < 0) {
+        !Number.isSafeInteger(entry.revision) || entry.revision < 0 || entry.revision > 2147483647) {
       throw new Error('Vínculo local ilegível. Use sua chave para recuperar a campanha ou desvincule este perfil.');
     }
     return entry;
@@ -19,19 +19,20 @@
   let busy = false, view = 0, visibleProfile = null;
   function render(message) {
     if (visibleProfile !== active()) { visibleProfile = active(); view++; }
-    let linked, error;
-    try { linked = load(active()); } catch (e) { error = e.message; }
+    let linked, error = Save.profileProtection;
+    try { if (!error) linked = load(active()); } catch (e) { error = e.message; }
     let status = 'Perfil sem conta vinculada.';
     if (linked) status = linked.revision > 0 ? 'Conta vinculada · revisão ' + linked.revision :
       'Criação sem confirmação. Guarde a chave e toque em Salvar na nuvem para tentar novamente.';
     el('cloud-status').textContent = error || message || status;
     el('cloud-create').hidden = !!linked || !!error;
     for (const id of ['cloud-send','cloud-show','cloud-unlink','cloud-remove']) el(id).hidden = !linked;
-    el('cloud-unlink').hidden = !linked && !error;
+    el('cloud-unlink').hidden = !!Save.profileProtection || (!linked && !error);
     el('cloud-secret').value = '';
   }
   async function act(action) {
     if (busy) return;
+    if (Save.profileProtection) { el('cloud-status').textContent = Save.profileProtection; return; }
     const id = active(), started = view;
     busy = true;
     el('cloud-fields').disabled = true;
@@ -48,18 +49,21 @@
     const row = await Cloud.read(secret);
     if (view !== started || active() !== id || el('screen-profiles').hidden) throw new Error('Selecione novamente o perfil antes de recuperar.');
     Save.createProfile(name, Save.readBackup(row.backup));
-    store(active(), { secret, revision: row.revision });
+    let message = 'Campanha recuperada em ' + name + '.';
+    try { store(active(), { secret, revision: row.revision }); }
+    catch (_) { message += ' A cópia local foi criada, mas o vínculo online não pôde ser salvo. Guarde sua chave.'; }
     window.SB.App.applySettings(); window.SB.UI.renderProfiles();
-    return 'Campanha recuperada em ' + name + '.';
+    return message;
   }
   SB.CloudUI = { render, leave() { view++; el('cloud-secret').value = ''; }, init() {
     el('cloud-create').onclick = () => act(async id => {
       if (Save.protection) throw new Error(Save.protection);
+      const backup = Save.exportProgress();
       const secret = Cloud.newKey();
       // Guarde a chave antes da rede para permitir recuperação após resposta interrompida.
       store(id, {secret, revision:0});
       render('Criando conta…');
-      const revision = await Cloud.save(secret, 0, Save.exportProgress());
+      const revision = await Cloud.save(secret, 0, backup);
       store(id, {secret, revision});
       return 'Conta criada. Toque em Mostrar chave e guarde uma cópia fora do aparelho.';
     });
@@ -76,6 +80,7 @@
     el('cloud-unlink').onclick = () => {
       const id = active();
       SB.UI.confirm('Desvincular a conta?', 'Guarde a chave para recuperar a cópia online. O progresso local será mantido.', 'Desvincular', () => {
+        if (Save.profileProtection || active() !== id) { render('Selecione novamente o perfil antes de desvincular.'); return; }
         try { localStorage.removeItem(binding(id)); render('Conta desvinculada deste perfil.'); }
         catch (_) { render('O aparelho não permitiu alterar o vínculo.'); }
       });
