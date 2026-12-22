@@ -350,7 +350,7 @@
         label.className = 'atlas-node-label';
         label.textContent = (worlds ? 'M' + (i+1) + ' · ' : n.number + ' · ') + n.name;
         const detail = document.createElement('small');
-        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (worlds ? status : n.done ? '★'.repeat(n.stars) + '☆'.repeat(3 - n.stars) : n.info);
+        detail.textContent = !n.open ? (worlds ? n.info : '🔒 Bloqueada') : (worlds ? status : n.done ? n.stars + '/3 ★' : n.info);
         button.append(medallion,label,detail);
         if (n.open) button.onclick = () => { SB.Audio.play('click'); if(worlds&&i)SB.Dispatch.region(i);else if (worlds) this.renderAtlas(selected,false); else this.showBrief(n.id); };
         return button;

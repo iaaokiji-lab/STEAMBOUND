@@ -320,3 +320,7 @@ Total: 2664 entradas (2640 questões numeradas, 24 blocos de etapas 1–3). Não
 
 ## Regra de atualização
 Cada entrega deve marcar somente requisitos individualmente demonstrados, indicar commit/arquivo, teste e resultado; requer aprovação explícita para resolver divergência de cânone. Estados de produção: planejado, em produção, teste, validado, publicado, bloqueado. Revisar antes de novo APK.
+
+
+## Evidências de execução — 01.B (22/12/2026)
+A03 / T00-05/06: contrato de importação local e envelope remoto, proteção do índice, testes de backup e restauração simulada em dois aparelhos, evidências no [relatório 01.B](MARCO-01B.md). Estado candidato/teste, sem afirmar validação física da recuperação nem implantação completa. A02: v0.9.33 instalada após verificação Play Protect no dispositivo do criador; CI 51069493555 aprovado. A11: representação numérica das estrelas no atlas candidata; não modifica design de pontuação.

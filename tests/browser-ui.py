@@ -434,6 +434,8 @@ def exercise(page, width, height):
     expect(find("[data-post]")).to_have_count(3)
     shot("recuperacao")
     expect(find("#atlas-progress")).to_have_text("3/4 setores · 6/12 estrelas")
+    for i in range(3):
+        expect(find("#atlas-nodes button").nth(i).locator("small")).to_have_text("2/3 ★")
     expect(find("[data-region-pin][data-state=done]")).to_have_count(3)
     expect(find("[data-region-pin][data-state=open]")).to_have_count(1)
     tap("[data-region-pin=\"0\"] .pin-hit")
@@ -717,6 +719,23 @@ def recruitment(page):
     assert page.evaluate("SB.App.levelId===SB.MAP.id && SB.availableSectors().length===1")
     assert not errors, errors
     print("Prólogo com zoom, duas construções por toque, retomada e vitória OK",flush=True)
+    # Restauração de uma cópia em novo perfil, sem substituir o visitante (RPC simulado).
+    page.evaluate("""() => {
+      SB.Save.data.gears=17; SB.Save.commit();
+      const data=JSON.parse(SB.Save.exportProgress()); data.progress.gears=123;
+      SB.Cloud.read=async()=>({revision:2,backup:JSON.stringify(data)});
+      SB.UI.showScreen('profiles');
+    }""")
+    page.locator("#profile-name").fill("Recuperado QA")
+    page.locator("#cloud-secret").fill("SB1-"+"a"*64)
+    page.locator("#cloud-restore").tap()
+    expect(page.locator("#cloud-status")).to_contain_text("Campanha recuperada")
+    assert page.evaluate("SB.Save.data.gears===123 && SB.Save.profiles.entries.length===1")
+    assert page.evaluate("""() => JSON.parse(localStorage.getItem('steambound.cloud.'+SB.Save.profiles.active)).revision===2""")
+    page.evaluate("SB.Save.selectProfile(''); SB.UI.renderProfiles()")
+    assert page.evaluate("SB.Save.data.gears===17")
+    assert not errors, errors
+    print("Recuperação em novo perfil, vínculo e preservação do visitante OK",flush=True)
 
 
 with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(StaticFiles, directory=".")) as server:

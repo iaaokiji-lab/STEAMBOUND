@@ -4,6 +4,8 @@
   const SB = window.SB;
   const url = 'https://xiyojqwegiwnqzrjjaxl.supabase.co/rest/v1/rpc/sb_vault';
   const apikey = 'sb_publishable_TitDiBNLe0Y5DWBzbohnUg_umYt98C_';
+  const MAX_ENVELOPE = 65536, MAX_CLEAR = 49124;
+  const validRevision = n => Number.isSafeInteger(n) && n > 0 && n <= 2147483647;
   const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
   const random = n => crypto.getRandomValues(new Uint8Array(n));
 
@@ -32,7 +34,8 @@
         if (detail.code === 'P0002') throw new Error('Conta não encontrada. Confira a chave.');
         throw new Error('A conta não respondeu à operação. Confira a chave e a conexão.');
       }
-      return await response.json();
+      try { return await response.json(); }
+      catch (_) { throw new Error('Resposta de backup ilegível. A operação pode não ter sido confirmada; seu progresso local foi mantido.'); }
     } catch (e) {
       if (e.name === 'AbortError') throw new Error('O servidor demorou a responder. O envio pode não ter sido confirmado; seu progresso local foi mantido.');
       if (e instanceof TypeError) throw new Error('Sem conexão com a nuvem. A rede ou o servidor de backup pode estar indisponível. Seu progresso local foi mantido.');
@@ -42,27 +45,39 @@
   SB.Cloud = {
     newKey: () => 'SB1-' + hex(random(32)),
     async save(secret, revision, backup) {
+      if (revision !== 0 && (!validRevision(revision) || revision === 2147483647)) throw new Error('Revisão de backup inválida.');
+      if (typeof backup !== 'string') throw new Error('Backup inválido.');
+      const clear = new TextEncoder().encode(backup);
+      if (clear.length > MAX_CLEAR) throw new Error('O backup excede o limite da nuvem (49124 bytes UTF-8). Exporte o código local; nenhum progresso foi apagado.');
       const { token, key } = await credentials(secret), iv = random(12);
-      const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(backup)));
+      const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, clear));
       const bytes = new Uint8Array(iv.length + encrypted.length);
       bytes.set(iv); bytes.set(encrypted, iv.length);
       const payload = btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''));
-      if (payload.length > 65536) throw new Error('O backup excede o limite da nuvem. Exporte o código local; nenhum progresso foi apagado.');
+      if (payload.length > MAX_ENVELOPE) throw new Error('O backup excede o limite da nuvem. Exporte o código local; nenhum progresso foi apagado.');
       const row = await rpc({ op: revision ? 'write' : 'create', token, expected: revision, payload });
-      if (!row || !Number.isSafeInteger(row.revision) || row.revision !== revision + 1)
+      if (!row || !validRevision(row.revision) || row.revision !== revision + 1)
         throw new Error('O servidor não confirmou a revisão esperada. Não repita o envio sem verificar a cópia online.');
       return row.revision;
     },
     async read(secret) {
       const { token, key } = await credentials(secret);
       const row = await rpc({ op:'read', token });
-      const bytes = Uint8Array.from(atob(row.payload), c => c.charCodeAt(0));
-      const clear = await crypto.subtle.decrypt({ name:'AES-GCM', iv: bytes.slice(0,12) }, key, bytes.slice(12));
-      return { revision: row.revision, backup: new TextDecoder().decode(clear) };
+      if (!row || !validRevision(row.revision) || typeof row.payload !== 'string' ||
+          row.payload.length < 64 || row.payload.length > MAX_ENVELOPE || row.payload.length % 4 !== 0 ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(row.payload)) throw new Error('Resposta de backup inválida. Nenhum perfil foi alterado.');
+      try {
+        const bytes = Uint8Array.from(atob(row.payload), c => c.charCodeAt(0));
+        const clear = await crypto.subtle.decrypt({ name:'AES-GCM', iv: bytes.slice(0,12) }, key, bytes.slice(12));
+        return { revision: row.revision, backup: new TextDecoder('utf-8',{fatal:true}).decode(clear) };
+      } catch (_) { throw new Error('Não foi possível autenticar o backup cifrado. Nenhum perfil foi alterado.'); }
     },
     async remove(secret, revision) {
       const { token } = await credentials(secret);
-      return rpc({op:'delete', token, expected:revision});
+      if (!validRevision(revision)) throw new Error('Revisão de backup inválida.');
+      const row = await rpc({op:'delete', token, expected:revision});
+      if (!row || row.deleted !== true) throw new Error('Exclusão não confirmada. O vínculo local foi mantido.');
+      return row;
     }
   };
 })();

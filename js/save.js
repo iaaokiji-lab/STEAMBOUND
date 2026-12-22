@@ -5,20 +5,36 @@
   const KEY = 'steambound.save';
   const PROFILE_INDEX = KEY + '.profiles';
   const VERSION = 1;
-  let profiles = { active: '', entries: [] };
+  let profiles = { active: '', entries: [] }, profileProtection = '';
+  const BACKUP_MAX_BYTES = 131072;
+  // Igual à codificação UTF-8 (inclusive pares substitutos e caracteres isolados).
+  function utf8Size(text) {
+    let bytes=0;
+    for (const char of text) { const n=char.codePointAt(0); bytes+=n<128?1:n<2048?2:n<65536?3:4; }
+    return bytes;
+  }
+  const record = value => !!value && typeof value === 'object' && !Array.isArray(value);
   function progressKey() {
     return profiles.active ? KEY + '.profile.' + profiles.active : KEY;
   }
   function loadProfiles() {
+    profileProtection = '';
     try {
-      const index = JSON.parse(window.localStorage.getItem(PROFILE_INDEX));
-      if (!index || !Array.isArray(index.entries)) return;
-      const entries = index.entries.filter(p => p && typeof p.name === 'string' &&
-        typeof p.id === 'string' && /^[a-f0-9]{32}$/.test(p.id));
-      profiles = { entries, active: entries.some(p => p.id === index.active) ? index.active : '' };
-    } catch (_) { /* Primeiro acesso ou armazenamento indisponível. */ }
+      const raw = window.localStorage.getItem(PROFILE_INDEX);
+      if (raw === null) { profiles = { active:'', entries:[] }; return; }
+      const index = JSON.parse(raw);
+      if (!record(index) || !Array.isArray(index.entries) || typeof index.active !== 'string' ||
+          index.entries.some(p => !record(p) || typeof p.name !== 'string' || !p.name.trim() ||
+            typeof p.id !== 'string' || !/^[a-f0-9]{32}$/.test(p.id)) ||
+          new Set(index.entries.map(p=>p.id)).size !== index.entries.length ||
+          (index.active && !index.entries.some(p=>p.id===index.active))) throw new Error('invalid index');
+      profiles = { entries:index.entries, active:index.active };
+    } catch (_) {
+      profileProtection = 'Índice de perfis indisponível ou ilegível. Reabra o jogo; nenhum perfil será substituído.';
+    }
   }
   function persistProfiles(index) {
+    if (profileProtection) throw new Error(profileProtection);
     window.localStorage.setItem(PROFILE_INDEX, JSON.stringify(index));
     profiles = index;
     memoryStore = null;
@@ -161,7 +177,7 @@
   const pending = new Map();
   let protectedRaw = null, protection = '', checkedKey = null;
   function status() {
-    SB.Save.onStorageChange?.(pending.has(progressKey()) || !!protection);
+    SB.Save.onStorageChange?.(pending.has(progressKey()) || !!protection || !!profileProtection);
   }
   function loadData() {
     const key = progressKey();
@@ -196,7 +212,7 @@
   }
 
   function write(data) {
-    if (protection) { status(); return false; }
+    if (protection || profileProtection) { status(); return false; }
     const key = progressKey(), json = JSON.stringify(data);
     memoryStore = JSON.parse(json);
     try {
@@ -214,6 +230,7 @@
     load() { loadProfiles(); this.data = loadData(); status(); return this.data; },
     get profiles() { return profiles; },
     createProfile(rawName, backup) {
+      if (profileProtection) throw new Error(profileProtection);
       const name = rawName.trim();
       if (!name || name.length > 32) throw new Error('Use um nome de 1 a 32 caracteres.');
       if (profiles.entries.some(p => p.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error('Esse nome já existe neste aparelho.');
@@ -221,8 +238,11 @@
       const data = backup ? validate(backup) : (profiles.entries.length || protection ? defaults() : this.data);
       const bytes = window.crypto.getRandomValues(new Uint8Array(16));
       const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-      window.localStorage.setItem(KEY + '.profile.' + id, JSON.stringify(data));
-      persistProfiles({ active: id, entries: [...profiles.entries, { id, name }] });
+      const key = KEY + '.profile.' + id;
+      if (profiles.entries.some(p=>p.id===id) || window.localStorage.getItem(key)!==null) throw new Error('Não foi possível criar um identificador novo. Tente novamente.');
+      window.localStorage.setItem(key, JSON.stringify(data));
+      try { persistProfiles({ active: id, entries: [...profiles.entries, { id, name }] }); }
+      catch (e) { try { window.localStorage.removeItem(key); } catch (_) {} throw e; }
       this.data = loadData(); status();
     },
     selectProfile(id) {
@@ -231,6 +251,7 @@
       this.data = loadData(); status();
     },
     exportProgress() {
+      if (profileProtection) throw new Error(profileProtection);
       if (protection) {
         if (protectedRaw === null) throw new Error(protection);
         try { JSON.parse(protectedRaw); } catch (_) { return protectedRaw; }
@@ -239,11 +260,13 @@
       return JSON.stringify({ game: 'STEAMBOUND', format: 1, progress: this.data });
     },
     readBackup(text) {
-      if (text.length > 131072) throw new Error('Backup muito grande.');
+      if (typeof text !== 'string') throw new Error('Cole o backup completo do STEAMBOUND.');
+      if (text.length > BACKUP_MAX_BYTES || utf8Size(text) > BACKUP_MAX_BYTES) throw new Error('Backup muito grande (limite local de 128 KiB em UTF-8).');
       let b;
       try { b = JSON.parse(text); } catch (_) { /* Mensagem de formato abaixo. */ }
       if (!b || b.game !== 'STEAMBOUND' || b.format !== 1 || !b.progress ||
-          !b.progress.levels || !b.progress.workshop ||
+          !record(b.progress) || !record(b.progress.levels) || !record(b.progress.workshop) ||
+          Object.values(b.progress.levels).some(l=>!record(l)) ||
           !Number.isFinite(b.progress.gears)) throw new Error('Cole o backup completo do STEAMBOUND.');
       if (b.progress.v !== VERSION) throw new Error('Versão de salvamento incompatível.');
       const problem = incompatible(b.progress);
@@ -251,7 +274,8 @@
       return validate(b.progress);
     },
     get temporary() { return pending.has(progressKey()); },
-    get protection() { return protection; },
+    get protection() { return profileProtection || protection; },
+    get profileProtection() { return profileProtection; },
     commit() { return write(this.data); },
     level(id) {
       if (hasOwn(this.data.levels, id)) return this.data.levels[id];
@@ -259,7 +283,7 @@
     },
     hasRun() { return !!this.data.run; },
     setRun(snapshot) {
-      if (protection || (snapshot && (!Array.isArray(snapshot.towers) || !checkpointMap(snapshot)))) return false;
+      if (profileProtection || protection || (snapshot && (!Array.isArray(snapshot.towers) || !checkpointMap(snapshot)))) return false;
       this.data.run = validateRun(snapshot); return this.commit();
     },
     clearRun() { this.data.run = null; this.commit(); },
@@ -318,7 +342,7 @@
       return true;
     },
     resetAll() {
-      if (protection) { status(); return false; }
+      if (protection || profileProtection) { status(); return false; }
       this.data = defaults();
       try {
         window.localStorage.removeItem(progressKey());
