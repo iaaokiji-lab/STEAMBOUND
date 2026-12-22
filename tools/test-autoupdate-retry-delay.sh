@@ -17,4 +17,10 @@ printf '%s\n' 'SBUpdates: http-status=403 host=api.github.com remaining=42 reset
 if bash "$helper" "$tmp" "$now"; then echo '403 não classificado deveria bloquear retry' >&2; exit 1; fi
 printf '%s\n' 'SBUpdates: check-failed IOException' > "$tmp"
 [[ "$(bash "$helper" "$tmp" "$now")" == 30 ]]
+printf '%s\n' 'SBUpdates: http-status=429 host=api.github.com remaining=42 reset=unknown retry-after=unknown' > "$tmp"
+[[ "$(bash "$helper" "$tmp" "$now")" == 60 ]]
+printf '%s\n' 'SBUpdates: http-status=404 host=api.github.com remaining=42 reset=unknown retry-after=unknown' > "$tmp"
+if bash "$helper" "$tmp" "$now"; then echo '404 não deveria repetir' >&2; exit 1; fi
+printf '%s\n' 'SBUpdates: http-status=503 host=api.github.com remaining=unknown reset=unknown retry-after=120' > "$tmp"
+[[ "$(bash "$helper" "$tmp" "$now")" == 125 ]]
 echo 'AutoUpdate: backoff e limites verificados'

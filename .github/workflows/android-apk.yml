@@ -18,10 +18,31 @@ permissions:
 
 concurrency:
   group: android-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.classify.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Classificar mudanças (falha segura para CI integral)
+        id: classify
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SUBJECT: ${{ github.event.head_commit.message }}
+        run: |
+          mode=$(bash tools/ci-scope.sh "$BASE" "$GITHUB_SHA" "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$SUBJECT")
+          [[ "$mode" == full || "$mode" == docs ]]
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "### Escopo do CI: $mode" >> "$GITHUB_STEP_SUMMARY"
   build:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -33,8 +54,9 @@ jobs:
       - name: Validar jogo, assets e scripts de empacotamento
         run: |
           npm test
-          bash -n tools/emulator-smoke-test.sh tools/autoupdate-retry-delay.sh
+          for script in tools/emulator-smoke-test.sh tools/autoupdate-retry-delay.sh tools/autoupdate-check-result.sh tools/ci-scope.sh tools/test-ci-gates.sh; do bash -n "$script"; done
           bash tools/test-autoupdate-retry-delay.sh
+          bash tools/test-ci-gates.sh
       - name: Testar menus, gestos e layout no Chrome
         timeout-minutes: 4
         run: |
@@ -242,10 +264,12 @@ jobs:
 
 
   publish-official:
-    needs: [distribution, emulator-test]
+    needs: [build, distribution, emulator-test]
     if: >-
-      startsWith(github.ref, 'refs/tags/v') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v'))
+      needs.build.result == 'success' && needs.distribution.result == 'success' &&
+      needs.emulator-test.result == 'success' &&
+      (startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release: v')))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

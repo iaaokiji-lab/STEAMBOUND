@@ -132,11 +132,17 @@
         const api = this.updateApi();
         if (manual) SB.UI.toast('Verificando atualizações…');
         const result = await api.check();
+        if (!result || typeof result.available !== 'boolean' ||
+            (result.available && (typeof result.version !== 'string' ||
+              !/^(0|[1-9]\d{0,5})\.(0|[1-9]\d?)\.(0|[1-9]\d?)$/.test(result.version) ||
+              !Number.isSafeInteger(result.size) || result.size < 1 || result.size > 1073741824)))
+          throw new Error('Resposta inválida do atualizador');
         if (!result.available) { if (manual) SB.UI.toast('Você já está na versão mais recente.', 'good'); return; }
         if (document.hidden || !document.getElementById('modal').hidden || SB.App.state !== 'menu' ||
             (!manual && document.getElementById('screen-menu').hidden)) return;
         SB.UI.confirm('Atualização disponível', 'STEAMBOUND '+result.version+' · '+Math.ceil(result.size/1048576)+' MB. Abra a publicação oficial para baixar a atualização. Não desinstale o jogo.', 'Abrir GitHub', async () => {
           try {
+            if (document.hidden || SB.App.state !== 'menu') return;
             await api.openRelease({version:result.version});
           } catch(e) { SB.UI.toast(e.message || 'Não foi possível abrir a publicação.', 'warn'); }
         });
